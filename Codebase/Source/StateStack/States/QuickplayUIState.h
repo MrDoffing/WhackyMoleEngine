@@ -28,10 +28,6 @@ private:
 	void draw(const D2D1::Matrix3x2F& transform) override {
 		m_group->render(transform);
 	}
-	void onRectChange(const D2D1_RECT_F& rect) override {
-
-	}
-
 public:
 
 	void setLocked(bool locked) {

@@ -11,9 +11,8 @@ private:
 	float m_outlineThickness = 0.f;
 
 private:
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	void onRectChange(const D2D1_RECT_F& rect) override {}
-
 public:
 	bool checkMouseIntersection() override;
 

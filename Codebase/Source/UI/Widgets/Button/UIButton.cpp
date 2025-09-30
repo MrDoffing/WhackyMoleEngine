@@ -61,7 +61,7 @@ void UIButton::init()
 {
 	UIComponent::clearChildren(); // reset
 
-	D2D1_RECT_F rect = UIComponent::getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 pos(rect.left, rect.top);
 	float2 size(rect.right - rect.left, rect.bottom - rect.top);
 

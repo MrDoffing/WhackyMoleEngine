@@ -3,8 +3,9 @@
 #include "Palette.h"
 #include "UITextFormats.h"
 
-void UIFlipSelector::onRectChange(const D2D1_RECT_F& rect)
+void UIFlipSelector::refreshUI()
 {
+
 }
 
 void UIFlipSelector::setSelections(const std::vector<std::wstring>& selections)
@@ -122,7 +123,7 @@ UIFlipSelector::UIFlipSelector(UIPosition position)
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);
 
-	UIRect rect = UIComponent::getLocalRect();
+	UIRect rect = m_UIPosition.getRect();
 
 	{ // background 1
 		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));

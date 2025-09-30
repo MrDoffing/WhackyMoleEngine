@@ -1,15 +1,10 @@
 #include "pch.h"
 #include "ScrollableContentList.h"
 
-void ScrollableContentList::draw(const D2D1::Matrix3x2F& transform)
+void ScrollableContentList::refreshUI()
 {
-	// DEBUG code (shows clip region)
-	//this->setBrush(0x000000, 0.4f);
-	//Graphics2D::FillRectangle(getLocalRect(), m_brush.Get());
-}
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 
-void ScrollableContentList::onRectChange(const D2D1_RECT_F& rect)
-{
 	m_listSize = float2(rect.right - rect.left, rect.bottom - rect.top);
 
 	m_listGroup->setUIPosition(UIPosition(rect));
@@ -19,11 +14,18 @@ void ScrollableContentList::onRectChange(const D2D1_RECT_F& rect)
 	m_scrollHandleBackground->setUIPosition(UIPosition(float2(), m_scrollBackgroundSize, HorAlign::Center, VerAlign::Center));
 }
 
+void ScrollableContentList::draw(const D2D1::Matrix3x2F& transform)
+{
+	// DEBUG code (shows clip region)
+	//this->setBrush(0x000000, 0.4f);
+	//Graphics2D::FillRectangle(getLocalRect(), m_brush.Get());
+}
+
 bool ScrollableContentList::checkMouseHover()
 {
 	if (!isVisible())
 		return false;
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
 		&& relativeMP.x < rect.right
@@ -37,7 +39,7 @@ D2D1_RECT_F ScrollableContentList::getItemContentRect()
 	D2D1_RECT_F maxRect{};
 	for (size_t i = 0; i < m_items.size(); i++) {
 		std::shared_ptr<UIComponent> item = m_items[i];
-		D2D1_RECT_F itemRect = item->getLocalRect();
+		D2D1_RECT_F itemRect = item->getUIPosition().getRect();
 		if (i == 0) {
 			maxRect = itemRect;
 		}

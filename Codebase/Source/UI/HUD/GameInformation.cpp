@@ -30,7 +30,7 @@ PlayerInfo::PlayerInfo() noexcept
 	m_position.background->setRoundness(m_item_roundness);
 
 	m_position.text = std::make_shared<Text>(
-		m_position.background->getLocalRect(),
+		m_position.background->getUIPosition().getRect(),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_positionFontSize,
@@ -47,7 +47,7 @@ PlayerInfo::PlayerInfo() noexcept
 	m_ping.background->setRoundness(m_item_roundness);
 
 	m_ping.text = std::make_shared<Text>(
-		m_ping.background->getLocalRect(),
+		m_ping.background->getUIPosition().getRect(),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_pingFontSize,
@@ -64,7 +64,7 @@ PlayerInfo::PlayerInfo() noexcept
 	m_deposit.background->setRoundness(m_item_roundness);
 
 	m_deposit.text = std::make_shared<Text>(
-		m_deposit.background->getLocalRect(),
+		m_deposit.background->getUIPosition().getRect(),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_itemFontSize,
@@ -81,7 +81,7 @@ PlayerInfo::PlayerInfo() noexcept
 	m_bag.background->setRoundness(m_item_roundness);
 
 	m_bag.text = std::make_shared<Text>(
-		m_bag.background->getLocalRect(),
+		m_bag.background->getUIPosition().getRect(),
 		UITextFormats::CreateFormat(
 			UIFonts::GameUI::General,
 			m_itemFontSize,
@@ -137,8 +137,8 @@ void PlayerInfo::updatePosition(int position)
 	{
 		//change color to gold
 		m_position.text->getFillBrush().createLinearGradient(
-			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
-			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left),
+			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right),
 			{
 			D2D1::GradientStop(0.3f, D2D1::ColorF(0xF9C22B, 1.0f)),
 			D2D1::GradientStop(0.7f, D2D1::ColorF(0xF4851C, 1.0f)),
@@ -150,8 +150,8 @@ void PlayerInfo::updatePosition(int position)
 		//change color to silver
 		//m_position.text->setColor(UIPalette::V2::Blue);
 		m_position.text->getFillBrush().createLinearGradient(
-			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left + m_positionBoxPadding),
-			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right - m_positionBoxPadding),
+			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left + m_positionBoxPadding),
+			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right - m_positionBoxPadding),
 			{
 			D2D1::GradientStop(0.0f, D2D1::ColorF(0x9BABB2, 1.0f)),
 			D2D1::GradientStop(1.0f, D2D1::ColorF(0x7E718A, 1.0f)),
@@ -162,8 +162,8 @@ void PlayerInfo::updatePosition(int position)
 		//change color to bronze
 		//m_position.text->setColor(UIPalette::V2::Green);
 		m_position.text->getFillBrush().createLinearGradient(
-			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left + m_positionBoxPadding),
-			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right - m_positionBoxPadding),
+			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left + m_positionBoxPadding),
+			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right - m_positionBoxPadding),
 			{
 			D2D1::GradientStop(0.0f, D2D1::ColorF(0xE6904E, 1.0f)),
 			D2D1::GradientStop(1.0f, D2D1::ColorF(0xCD683D, 1.0f)),
@@ -222,16 +222,16 @@ void PlayerInfo::updateScoreboard()
 	m_player.text->setUIPosition(UIPosition(nameCoordinates, m_nameTextBoxSize, HorAlign::Left, VerAlign::Bottom));
 
 	m_position.background->setUIPosition(UIPosition(positionCoordinates, m_positionBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_position.text->setUIPosition(m_position.background->getLocalRect());
+	m_position.text->setUIPosition(m_position.background->getUIPosition().getRect());
 
 	m_ping.background->setUIPosition(UIPosition(pingCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_ping.text->setUIPosition(UIRect(m_ping.background->getLocalRect()).inset(-100));
+	m_ping.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100));
 
 	m_deposit.background->setUIPosition(UIPosition(depositCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_deposit.text->setUIPosition(UIRect(m_deposit.background->getLocalRect()).inset(-100));
+	m_deposit.text->setUIPosition(UIRect(m_deposit.background->getUIPosition().getRect()).inset(-100));
 
 	m_bag.background->setUIPosition(UIPosition(bagCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_bag.text->setUIPosition(UIRect(m_bag.background->getLocalRect()).inset(-100));
+	m_bag.text->setUIPosition(UIRect(m_bag.background->getUIPosition().getRect()).inset(-100));
 }
 
 const float2 PlayerInfo::getBackgroundSize()

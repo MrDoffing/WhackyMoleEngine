@@ -146,7 +146,7 @@ LoadoutQuickViewUI::LoadoutQuickViewUI(UIPosition position)
 	m_group = std::make_shared<UIGroup>();
 	m_group->setUIPosition(UIPosition(float2(0, 0), float2(0, 0)));
 	UINode::addChild(m_group);
-	D2D1_RECT_F rect = UIComponent::getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 rectPos(rect.left, rect.top);
 	float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
 

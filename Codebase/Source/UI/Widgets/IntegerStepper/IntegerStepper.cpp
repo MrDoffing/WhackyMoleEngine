@@ -1,21 +1,17 @@
 #include "pch.h"
 #include "IntegerStepper.h"
 
-void IntegerStepper::onRectChange(const D2D1_RECT_F& rect)
+void IntegerStepper::refreshUI()
 {
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float height = rect.bottom - rect.top;
 	float buttonSize = height;
 
 	m_descriptor->setUIPosition(UIPosition(rect.left - m_descriptionOffset, rect.top, rect.left, rect.bottom));
-
 	m_decrementButton->setUIPosition(UIPosition(rect.left, rect.top, rect.left + buttonSize, rect.bottom));
-
 	m_incrementButton->setUIPosition(UIPosition(rect.right - buttonSize, rect.top, rect.right, rect.bottom));
-
 	m_backgroundRect = D2D1::RectF(rect.left + buttonSize + PADDING, rect.top, rect.right - buttonSize - PADDING, rect.bottom);
-
 	m_textValue->setUIPosition(m_backgroundRect);
-
 }
 
 void IntegerStepper::draw(const D2D1::Matrix3x2F& transform) {

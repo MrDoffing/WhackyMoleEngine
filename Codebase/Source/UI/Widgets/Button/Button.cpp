@@ -66,7 +66,7 @@ bool Button::checkMouseHover()
 {
 	if (!isVisible())
 		return false;
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
 		&& relativeMP.x < rect.right

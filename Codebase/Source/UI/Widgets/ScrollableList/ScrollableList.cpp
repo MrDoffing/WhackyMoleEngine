@@ -1,15 +1,9 @@
 #include "pch.h"
 #include "ScrollableList.h"
 
-void ScrollableList::draw(const D2D1::Matrix3x2F& transform)
+void ScrollableList::refreshUI()
 {
-	// DEBUG code (shows clip region)
-	//this->setBrush(0x000000, 0.4f);
-	//Graphics2D::FillRectangle(getLocalRect(), m_brush.Get());
-}
-
-void ScrollableList::onRectChange(const D2D1_RECT_F& rect)
-{
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	m_listSize = float2(rect.right - rect.left, rect.bottom - rect.top);
 
 	m_listGroup->setTranslation(rect.left, rect.top);
@@ -21,11 +15,18 @@ void ScrollableList::onRectChange(const D2D1_RECT_F& rect)
 	m_scrollHandleBackground->setUIPosition(UIPosition(float2(), m_scrollHandleSize, HorAlign::Center, VerAlign::Center));
 }
 
+void ScrollableList::draw(const D2D1::Matrix3x2F& transform)
+{
+	// DEBUG code (shows clip region)
+	//this->setBrush(0x000000, 0.4f);
+	//Graphics2D::FillRectangle(getLocalRect(), m_brush.Get());
+}
+
 bool ScrollableList::checkMouseHover()
 {
 	if (!isVisible())
 		return false;
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = getUIPosition().getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
 		&& relativeMP.x < rect.right
@@ -48,7 +49,7 @@ float2 ScrollableList::getListContentSize()
 	float listWidth = 0;
 	for (size_t i = 0; i < m_items.size(); i++)
 	{
-		D2D1_RECT_F rect = m_items[i]->getLocalRect();
+		D2D1_RECT_F rect = m_items[i]->getUIPosition().getRect();
 		listheight += rect.bottom - rect.top;
 		listWidth = max(listWidth, rect.right - rect.left);
 	}
@@ -145,7 +146,7 @@ void ScrollableList::updateInteraction()
 	for (size_t i = 0; i < m_items.size(); i++)
 	{
 		m_items[i]->setTranslation(itemPos);
-		D2D1_RECT_F rect = m_items[i]->getLocalRect();
+		D2D1_RECT_F rect = m_items[i]->getUIPosition().getRect();
 		itemPos.y += (rect.bottom - rect.top) + m_verticalItemPadding;
 	}
 
@@ -155,7 +156,7 @@ void ScrollableList::updateInteraction()
 		if (!m_scrollHandlePressed && isHoveringList) {
 			for (size_t i = 0; i < m_items.size(); i++)
 			{
-				D2D1_RECT_F itemRect = m_items[i]->getLocalRect();
+				D2D1_RECT_F itemRect = m_items[i]->getUIPosition().getRect();
 				D2D1_RECT_F triggerRect = D2D1::RectF(0, itemRect.top - m_verticalItemPadding / 2, m_listSize.x, itemRect.bottom + m_verticalItemPadding / 2);
 				float2 relativeMousePos = m_items[i]->getRelativeMousePosition();
 				bool hover = isPointInRect(triggerRect, relativeMousePos);
@@ -167,7 +168,7 @@ void ScrollableList::updateInteraction()
 			}
 		}
 		if (m_hoveredItem != -1 && m_hoveredItem != m_selectedItem) {
-			D2D1_RECT_F rect = m_items[m_hoveredItem]->getLocalRect();
+			D2D1_RECT_F rect = m_items[m_hoveredItem]->getUIPosition().getRect();
 			float2 hoveredItemPos = m_items[m_hoveredItem]->getTranslation();
 			m_hoverBackground->setVisibility(true);
 			m_hoverBackground->setTranslation(0, hoveredItemPos.y + (rect.bottom - rect.top) / 2); // ignore x-axis
@@ -178,7 +179,7 @@ void ScrollableList::updateInteraction()
 		}
 		if (m_selectedItem != -1) {
 			m_selectionBackground->setVisibility(true);
-			D2D1_RECT_F rect = m_items[m_selectedItem]->getLocalRect();
+			D2D1_RECT_F rect = m_items[m_selectedItem]->getUIPosition().getRect();
 			float2 selectedItemPos = m_items[m_selectedItem]->getTranslation();
 			m_selectionBackground->setTranslation(0, selectedItemPos.y + (rect.bottom - rect.top) / 2); // ignore x-axis
 			m_selectionBackground->setUIPosition(UIPosition(float2(), float2(m_listSize.x, (rect.bottom - rect.top) + m_verticalItemPadding), HorAlign::Left, VerAlign::Center));

@@ -17,9 +17,9 @@ private:
 		std::shared_ptr<Text> getText() const {
 			return m_text;
 		}
-		void onRectChange(const D2D1_RECT_F& rect) override {
-			m_background->setUIPosition(rect);
-			m_text->setUIPosition(rect);
+		void refreshUI() override {
+			m_background->setUIPosition(getUIPosition().getRect());
+			m_text->setUIPosition(getUIPosition().getRect());
 		}
 
 		void setValue(int value) {
@@ -57,7 +57,7 @@ private:
 
 private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	void onRectChange(const D2D1_RECT_F& rect) override;
+	void refreshUI() override;
 
 	void setSelection(int selection);
 

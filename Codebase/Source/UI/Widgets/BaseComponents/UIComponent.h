@@ -47,7 +47,6 @@ protected:
 	// Events for settings or when screen resolution changes
 	virtual void refreshUI() {};
 	virtual void draw(const D2D1::Matrix3x2F& transform) {};
-	virtual void onRectChange(const D2D1_RECT_F& rect) {}
 	void onEvent(const Event* e) override;
 
 public:
@@ -59,9 +58,7 @@ public:
 	bool isVisible() const;
 
 	virtual bool checkMouseIntersection();
-
 	float2 getRelativeMousePosition() const;
-	D2D1_RECT_F getLocalRect();
 
 	//Positon functions
 	void setUIPosition(UIPosition position);

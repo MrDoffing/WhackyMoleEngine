@@ -45,11 +45,9 @@ private:
 	std::shared_ptr<UIGroup> m_group;
 	std::shared_ptr<Text> m_titleTextUI;
 	std::wstring m_title;
-
-	void onRectChange(const D2D1_RECT_F& rect) override;
 public:
 	void setTitle(std::wstring text);
-
+	void refreshUI() override;
 	LobbyStateUI(UIPosition position = UIPosition());
 };
 
@@ -59,6 +57,7 @@ private:
 
 	std::shared_ptr<Button> m_settingsButton;
 	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	Resource<Texture> m_backgroundTexture;
 
@@ -69,7 +68,7 @@ private:
 	std::shared_ptr<UIButton> m_UIReadyButton;
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
+
 	float m_readyButtonAnimationTimer = 0.0f;
 	float m_readyButtonAnimationSpeed = 2.0f;
 	float m_readyButtonClickAnimationSpeed = 2.0f;

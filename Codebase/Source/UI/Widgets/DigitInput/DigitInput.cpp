@@ -6,8 +6,9 @@ void DigitInput::draw(const D2D1::Matrix3x2F& transform)
 {
 }
 
-void DigitInput::onRectChange(const D2D1_RECT_F& rect)
+void DigitInput::refreshUI()
 {
+
 }
 
 void DigitInput::setSelection(int selection)

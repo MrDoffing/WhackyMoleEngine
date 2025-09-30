@@ -164,7 +164,7 @@ private:
 
 		ToolSelector(UIPosition position, std::wstring text) {
 			setUIPosition(position);
-			D2D1_RECT_F rect = getLocalRect();
+			D2D1_RECT_F rect = m_UIPosition.getRect();
 			float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
 
 			m_group = std::make_shared<UIGroup>();

@@ -23,9 +23,7 @@ private:
 	bool m_animDir = true; // true -> left, false -> right
 
 private:
-
-	void onRectChange(const D2D1_RECT_F& rect) override;
-
+	void refreshUI() override;
 public:
 	void setSelection(const std::vector<std::wstring>& selections);
 	std::wstring getSelectedText() const;

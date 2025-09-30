@@ -3,22 +3,22 @@
 #include "UIFonts.h"
 #include "Palette.h"
 
-void WindowPanel::draw(const D2D1::Matrix3x2F& transform)
+void WindowPanel::refreshUI()
 {
-	m_bodybackground->render(transform);
-	m_headerBackground->render(transform);
-	m_header->render(transform);
-}
-
-void WindowPanel::onRectChange(const D2D1_RECT_F& rect)
-{
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	D2D1_RECT_F headerRect = D2D1::RectF(rect.left, rect.top - m_headerHeight, rect.right, rect.top);
 	m_header->setUIPosition(UIPosition(headerRect.left + 20, headerRect.top, headerRect.right, headerRect.bottom));
 	m_headerBackground->setUIPosition(headerRect);
 	m_bodybackground->setUIPosition(UIPosition(rect.left, rect.top - m_headerHeight, rect.right, rect.bottom));
 
 	m_headerBackground->getFillBrush().setLinearGradientPoints(float2(headerRect.left, headerRect.top), float2(headerRect.left, headerRect.bottom));
-	
+}
+
+void WindowPanel::draw(const D2D1::Matrix3x2F& transform)
+{
+	m_bodybackground->render(transform);
+	m_headerBackground->render(transform);
+	m_header->render(transform);
 }
 
 std::shared_ptr<UIRectangle> WindowPanel::getBodyRectangle() const

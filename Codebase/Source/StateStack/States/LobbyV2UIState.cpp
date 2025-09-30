@@ -62,7 +62,7 @@ void PlayerUI::setColor(ShapeLib::Mineral::ColorType colorType) {
 	Color col1 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Right);
 	Color col2 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Left);
 	Color col3 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Top);
-	D2D1_RECT_F rect = colorRectangle->getLocalRect();
+	D2D1_RECT_F rect = colorRectangle->getUIPosition().getRect();
 	colorRectangle->getFillBrush().createLinearGradient(float2(rect.left, rect.top), float2(rect.left, rect.bottom), {
 		D2D1::GradientStop(0.0f, D2D1::ColorF(col1.m_color, col1.m_opacity)),
 		D2D1::GradientStop(0.5f, D2D1::ColorF(col2.m_color, col2.m_opacity)),
@@ -89,7 +89,7 @@ PlayerUI::PlayerUI(UIPosition position) {
 	std::shared_ptr<UIGroup> cellGroup = std::make_shared<UIGroup>();
 	UIComponent::addChild(cellGroup);
 	this->group = cellGroup;
-	const UIRect cellRect = UIRect(UIComponent::getLocalRect());
+	const UIRect cellRect = UIRect(m_UIPosition.getRect());
 	const float2 cellSize = cellRect.size();
 	const float2 checkboxSize(27, 27);
 	const UIRect checkboxRect = UIRect(cellRect.left, (cellRect.top + cellRect.bottom) / 2 - checkboxSize.y / 2, cellRect.left + checkboxSize.x, (cellRect.top + cellRect.bottom) / 2 + checkboxSize.y / 2).move(float2(12.f + (cellSize.y - checkboxSize.y) / 2, 0.f));
@@ -1282,6 +1282,11 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	// Settings Button
 	m_settingsButton = std::make_shared<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Right, VerAlign::Bottom), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
 	m_UIRoot->addChild(m_settingsButton);
+
+	// group matchmaking widget
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
+	m_UIRoot->addChild(m_groupMatchmakingWidget);
 
 	//Exit-pop-up
 	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 200.f));
@@ -2742,13 +2747,7 @@ void LobbyV2UIState::drawUI()
 	*/
 
 	// Stuff to draw
-	m_backButton->render();
-	m_settingsButton->render();
-
 	m_UIRoot->render();
-
-	m_groupMatchmakingWidget->render();
-
 	m_exitPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
@@ -2773,12 +2772,12 @@ void LobbyV2UIState::restart()
 {
 }
 
-void LobbyStateUI::onRectChange(const D2D1_RECT_F& _rect)
+void LobbyStateUI::refreshUI()
 {
 	m_group->clearChildren();
 
 	const float edgeIndent = 25.f;
-	UIRect bodyRect = UIRect(UIComponent::getLocalRect()).inset(-edgeIndent);
+	UIRect bodyRect = UIRect(m_UIPosition.getRect()).inset(-edgeIndent);
 	float2 bodySize = bodyRect.size();
 
 	const float2 headerSize(bodySize.x / 2, edgeIndent * 2);

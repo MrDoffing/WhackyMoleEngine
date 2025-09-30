@@ -74,7 +74,7 @@ void UIComponent::onEvent(const Event* e)
 		//this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_UIPosition.getAbsolutePosition().m_center);
 		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_UIPosition.getAbsolutePosition().m_center);
 
-		this->refreshUI();
+		refreshUI();
 		createHitBox();
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
@@ -82,7 +82,7 @@ void UIComponent::onEvent(const Event* e)
 		// Scale all widgets
 		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
 		m_globalScale = v->percentage;
-		this->refreshUI();
+		refreshUI();
 		createHitBox();
 	}
 }
@@ -138,7 +138,7 @@ bool UIComponent::checkMouseIntersection()
 	if (!isVisible())
 		return false;
 
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
 		&& relativeMP.x < rect.right
@@ -147,18 +147,12 @@ bool UIComponent::checkMouseIntersection()
 		&& IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE;
 }
 
-D2D1_RECT_F UIComponent::getLocalRect()
-{
-	return m_UIPosition.getRect();
-}
-
 //Update UI position, base before matrixes are applied
 void UIComponent::setUIPosition(UIPosition position)
 {
 	m_UIPosition = position;
 	refreshUI();
 	createHitBox();
-	onRectChange(m_UIPosition.getRect());
 }
 
 void UIComponent::render(const D2D1::Matrix3x2F& parent)

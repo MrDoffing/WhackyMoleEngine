@@ -10,13 +10,13 @@ void UISlider::setValue(int value)
 		float factor = (float)(value - m_rangeMin) / (m_rangeMax - m_rangeMin);
 		// update handle position
 		float2 pos = m_sliderButtonGroup->getTranslation();
-		const float movementWidthLimit = UIRect(UIComponent::getLocalRect()).width() - UIRect(m_sliderButtonHitbox->getLocalRect()).width();
+		const float movementWidthLimit = UIRect(m_UIPosition.getRect()).width() - UIRect(m_sliderButtonHitbox->getUIPosition().getRect()).width();
 		const float stepSize = movementWidthLimit / float(m_rangeMax - m_rangeMin);
 		pos.x = movementWidthLimit * factor;
 		pos.x = round(pos.x / stepSize) * stepSize;
 		m_sliderButtonGroup->setTranslation(pos);
 		// update front bar size
-		m_sliderFrontBar->setUIPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getLocalRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
+		m_sliderFrontBar->setUIPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getUIPosition().getRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
 		// set value box text
 		m_valueBoxText->setText(std::to_wstring(m_value));
 	}
@@ -47,7 +47,7 @@ bool UISlider::updateInteraction(float dt)
 	}
 	if (m_isDragging) {
 		// update handle position
-		const float movementWidthLimit = UIRect(UIComponent::getLocalRect()).width() - UIRect(m_sliderButtonHitbox->getLocalRect()).width();
+		const float movementWidthLimit = UIRect(m_UIPosition.getRect()).width() - UIRect(m_sliderButtonHitbox->getUIPosition().getRect()).width();
 		const float stepSize = movementWidthLimit / float(m_rangeMax - m_rangeMin);
 		float newPos = Clamp<float>(m_dragSliderButtonPos.x + (relativeMousePos.x - m_dragMouseStartPos.x), 0, movementWidthLimit);
 		newPos = round(newPos / stepSize) * stepSize;
@@ -65,7 +65,7 @@ bool UISlider::updateInteraction(float dt)
 		float factor = (float)(m_value - m_rangeMin) / (m_rangeMax - m_rangeMin);
 		// update handle position
 		float2 pos = m_sliderButtonGroup->getTranslation();
-		const float movementWidthLimit = UIRect(UIComponent::getLocalRect()).width() - UIRect(m_sliderButtonHitbox->getLocalRect()).width();
+		const float movementWidthLimit = UIRect(m_UIPosition.getRect()).width() - UIRect(m_sliderButtonHitbox->getUIPosition().getRect()).width();
 		const float stepSize = movementWidthLimit / float(m_rangeMax - m_rangeMin);
 		float desiredPosX = movementWidthLimit * factor;
 		//float desiredPosX = Clamp<float>(movementWidthLimit * factor, 0, movementWidthLimit);
@@ -73,7 +73,7 @@ bool UISlider::updateInteraction(float dt)
 		pos.x = SmoothInterpolate(pos.x, desiredPosX, 8.f, dt);
 		m_sliderButtonGroup->setTranslation(pos);
 		// update front bar size
-		m_sliderFrontBar->setUIPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getLocalRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
+		m_sliderFrontBar->setUIPosition(UIRect(m_sliderFrontBar_fullRect.left, m_sliderFrontBar_fullRect.top, m_sliderFrontBar_fullRect.left + pos.x + UIRect(m_sliderButtonHitbox->getUIPosition().getRect()).width() / 2, m_sliderFrontBar_fullRect.bottom));
 	}
 
 	return updated;
@@ -86,7 +86,7 @@ UISlider::UISlider(UIPosition position)
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);
 
-	UIRect rect = UIComponent::getLocalRect();
+	UIRect rect = m_UIPosition.getRect();
 	float sliderHeight = 12.5f;
 	UIRect sliderRect(rect.left, rect.center().y - sliderHeight / 2, rect.right, rect.center().y + sliderHeight / 2);
 	float2 sliderButtonSize(46.f, 27.f);

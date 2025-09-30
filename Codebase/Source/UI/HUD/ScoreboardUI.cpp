@@ -353,8 +353,8 @@ void playerScoreBlock::setLeaderboardPosition(int position)
 	{
 		//change color to gold
 		m_position.text->getFillBrush().createLinearGradient(
-			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
-			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left),
+			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right),
 			{
 			D2D1::GradientStop(0.3f, D2D1::ColorF(0xF9C22B, 1.0f)),
 			D2D1::GradientStop(0.6f, D2D1::ColorF(0xF4851C, 1.0f)),
@@ -364,8 +364,8 @@ void playerScoreBlock::setLeaderboardPosition(int position)
 	{
 		//change color to silver
 		m_position.text->getFillBrush().createLinearGradient(
-			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
-			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left),
+			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right),
 			{
 			D2D1::GradientStop(0.3f, D2D1::ColorF(0x9BABB2, 1.0f)),
 			D2D1::GradientStop(0.6f, D2D1::ColorF(0x7E718A, 1.0f)),
@@ -375,8 +375,8 @@ void playerScoreBlock::setLeaderboardPosition(int position)
 	{
 		//change color to bronze
 		m_position.text->getFillBrush().createLinearGradient(
-			float2(m_position.background->getLocalRect().bottom, m_position.background->getLocalRect().left),
-			float2(m_position.background->getLocalRect().top, m_position.background->getLocalRect().right),
+			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left),
+			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right),
 			{
 			D2D1::GradientStop(0.3f, D2D1::ColorF(0xE6904E, 1.0f)),
 			D2D1::GradientStop(0.6f, D2D1::ColorF(0xCD683D, 1.0f)),

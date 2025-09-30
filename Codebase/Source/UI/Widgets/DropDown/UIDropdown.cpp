@@ -4,8 +4,9 @@
 #include "Palette.h"
 #include "UITextFormats.h"
 
-void UIDropdown::onRectChange(const D2D1_RECT_F& rect)
+void UIDropdown::refreshUI()
 {
+
 }
 
 void UIDropdown::setSelection(const std::vector<std::wstring>& selections)
@@ -93,7 +94,7 @@ UIDropdown::UIDropdown(UIPosition position)
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);
 
-	D2D1_RECT_F rect = UIComponent::getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 
 	{ // background 1
 		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));

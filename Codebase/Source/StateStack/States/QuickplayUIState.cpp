@@ -77,7 +77,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	m_modeOptiongroup->addChild(m_modeOption_2tms);
 	m_modeOptiongroup->addChild(m_modeOption_4tms);
 
-	D2D1_RECT_F optionRect = m_modeOption_4ffa->getLocalRect();
+	D2D1_RECT_F optionRect = m_modeOption_4ffa->getUIPosition().getRect();
 	float2 itemSize = float2(optionRect.right - optionRect.left, optionRect.bottom - optionRect.top);
 	float padding = 20.f;
 	float step = itemSize.x + padding;
