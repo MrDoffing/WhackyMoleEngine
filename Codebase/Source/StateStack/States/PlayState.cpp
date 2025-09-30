@@ -983,6 +983,7 @@ void PlayState::update(float dt)
 		m_healingFlash->updateFlashAnimation(dt);
 		m_hurtFlash->updateFlashAnimation(dt);
 		m_crosshair->updateHitmarker(dt);
+		m_crosshair->updateCrosshair(dt);
 		m_hotspotNotice->update(dt);
 		m_depositInfo->update(dt);
 		m_killfeed->updateKillfeed(dt);

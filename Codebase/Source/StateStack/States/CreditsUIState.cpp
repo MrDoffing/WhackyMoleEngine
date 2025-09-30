@@ -53,9 +53,9 @@ void CreditsUIState::init()
     
     currentY += spacingAfterHeader;
     std::wstring developersText = L"Adrian Tegelind\n"
-                                 L"Elin Hägg\n"
+                                 L"Elin H\u00E4gg\n"
                                  L"Filip Unger\n"
-                                 L"Linus Östergaard\n"
+                                 L"Linus \u00D6stergaard\n"
                                  L"Nathanael Remstedt\n"
                                  L"Simon Andreasson\n"
                                  L"Stephanie Sundqvist Tepfers";

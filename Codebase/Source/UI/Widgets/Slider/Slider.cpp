@@ -128,7 +128,7 @@ Slider::Slider(UIPosition position, std::shared_ptr<TextFormat> descriptiveForma
 
 	sliderFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING);
 	this->m_maxText = std::make_unique<Text>(UIPosition(
-		this->m_sliderBox.rect.right - 25.0f,
+		this->m_sliderBox.rect.right - 26.0f,
 		this->m_sliderBox.rect.bottom,
 		this->m_sliderBox.rect.right,
 		this->m_sliderBox.rect.bottom + 25.0f),
