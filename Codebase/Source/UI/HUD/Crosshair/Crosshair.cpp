@@ -420,8 +420,8 @@ void Crosshair::applyStyleForActiveTool()
 	}
 
 	m_currentCircleSize = m_maxCircleSize;
-	m_screenCenter.x = getAbsolutePositon().m_center.x;
-	m_screenCenter.y = getAbsolutePositon().m_center.y;
+	m_screenCenter.x = getUIPosition().getCenter().x;
+	m_screenCenter.y = getUIPosition().getCenter().y;
 
 	m_crosshairDot = D2D1::Ellipse(
 		m_screenCenter,
