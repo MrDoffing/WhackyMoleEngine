@@ -97,6 +97,9 @@ private:
 	int m_colorPicker_selected = 0;
 	void updateColorPicker(float dt);
 
+	std::shared_ptr<Image> m_playerLoadoutDamageIcon;
+	std::shared_ptr<Image> m_playerLoadoutMovementIcon;
+	std::shared_ptr<Image> m_playerLoadoutMeleeIcon;
 	CharacterPreviewer m_characterPreview;
 	void updateCharacterOverview(float dt);
 

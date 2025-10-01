@@ -369,6 +369,36 @@ void LobbyV2UIState::updateCharacterOverview(float dt)
 {
 	m_characterPreview.lockCameraOrbit( m_groupMatchmakingWidget->checkMouseIntersection() );
 	m_characterPreview.update(dt);
+
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+	
+	for (int i = 0; i < m_damageToolDescriptions.size(); i++)
+	{
+		if (loadoutInfo.m_explosionToolType == m_damageToolDescriptions[i].type &&
+			m_playerLoadoutDamageIcon->getFileName() != str2wstr(m_damageToolDescriptions[i].iconName))
+		{
+			m_playerLoadoutDamageIcon->load(str2wstr(m_damageToolDescriptions[i].iconName));
+		}
+	}
+
+	for (int i = 0; i < m_movementToolDescriptions.size(); i++)
+	{
+		if (loadoutInfo.m_movementToolType == m_movementToolDescriptions[i].type &&
+			m_playerLoadoutMovementIcon->getFileName() != str2wstr(m_movementToolDescriptions[i].iconName))
+		{
+			m_playerLoadoutMovementIcon->load(str2wstr(m_movementToolDescriptions[i].iconName));
+		}
+	}
+
+	for (int i = 0; i < m_meleeToolDescriptions.size(); i++)
+	{
+		if (loadoutInfo.m_meleeToolType == m_meleeToolDescriptions[i].type &&
+			m_playerLoadoutMeleeIcon->getFileName() != str2wstr(m_meleeToolDescriptions[i].iconName))
+		{
+			m_playerLoadoutMeleeIcon->load(str2wstr(m_meleeToolDescriptions[i].iconName));
+		}
+	}
+
 }
 
 void LobbyV2UIState::setupLobbyStateUI()
@@ -1240,6 +1270,58 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	{ // Cam orbit hitbox
 		// Note: translation is set in update
 		m_UIRoot->addChild(m_characterPreview.getCameraOrbitHitbox());
+	}
+
+	{   // Player loadout
+		float2 size(100.f, 100.f);
+
+		{
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
+				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
+			);
+			background->setRoundness(10.f);
+			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+
+			m_playerLoadoutDamageIcon = std::make_shared<Image>(
+				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
+				L"icon_dynamite.png"
+			);
+
+			m_UIRoot->addChild(background);
+			m_UIRoot->addChild(m_playerLoadoutDamageIcon);
+		}
+		
+		{
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
+				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
+			);
+			background->setRoundness(10.f);
+			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+
+			m_playerLoadoutMovementIcon = std::make_shared<Image>(
+				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
+				L"icon_grappling.png"
+			);
+
+			m_UIRoot->addChild(background);
+			m_UIRoot->addChild(m_playerLoadoutMovementIcon);
+		}
+
+		{
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
+				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
+			);
+			background->setRoundness(10.f);
+			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+
+			m_playerLoadoutMeleeIcon = std::make_shared<Image>(
+				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
+				L"icon_pickaxe.png"
+			);
+
+			m_UIRoot->addChild(background);
+			m_UIRoot->addChild(m_playerLoadoutMeleeIcon);
+		}
 	}
 
 	// Used to create new local scope parents
@@ -2629,7 +2711,7 @@ void LobbyV2UIState::update(float dt)
 	if (m_settingsButton->checkMouseClick())
 		push<SettingsUIState>();
 
-
+	
 
 	if (m_exitPopup->isYesButtonPressed())
 	{

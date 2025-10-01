@@ -65,6 +65,8 @@ void CharacterPreviewer::updateInteractions(float dt)
 		homogeneousSpace = homogeneousSpace / homogeneousSpace.w; // perspective divide
 		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5f + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
 		const float2 screenSpacePos = screenSpaceCoords * screenSize;
+
+		m_camOrbitHitbox->setGridPosition(GridPosition(float2(), float2(screenSize.x * 0.30f, screenSize.y * 0.70f)));
 		m_camOrbitHitbox->setTranslation(screenSpacePos);
 	}
 }

@@ -32,6 +32,7 @@ public:
 
 	void load(std::wstring imageFile);
 
+	std::wstring getFileName() const;
 	void setOpacity(float alpha);
 	void setGridPositionType(GRID_POSITION_TYPE positionType);
 	void keepResolutionRatio(bool state);
