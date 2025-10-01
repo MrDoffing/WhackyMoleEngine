@@ -996,6 +996,9 @@ void PlayerClient::updateVisibility(float distanceToCamera)
 
 	const float visibility = Map(distanceToCamera, minFactor, maxFactor, 0.f, 1.f);
 	m_animated_character.setColorAlpha(visibility);
+	m_hat.setColorAlpha(visibility);
+	m_eyeL.setColorAlpha(visibility);
+	m_eyeR.setColorAlpha(visibility);
 
 	//if (m_explosionTool)
 	//	m_explosionTool->setColorAlpha(visibility); // maybe todo
