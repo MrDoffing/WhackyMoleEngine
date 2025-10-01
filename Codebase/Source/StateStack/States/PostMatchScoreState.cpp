@@ -377,8 +377,8 @@ void PostMatchScoreState::update(float dt)
 	{ // animate camera
 		m_cameraAnimTimer += dt;
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
-		const float3 camOriginPos = float3(5.666f, 4.736f, 3.755f);
-		const DirectX::SimpleMath::Quaternion camOriginRot = DirectX::SimpleMath::Quaternion(0.048f, -0.505f, 0.028f, 0.861f);
+		const float3 camOriginPos = float3(4.826f, 4.308f, 5.557f);
+		const DirectX::SimpleMath::Quaternion camOriginRot = DirectX::SimpleMath::Quaternion(0.060f, 0.530f, -0.038f, 0.845f);
 		Transformation trans;
 		trans.setPosition(camOriginPos);
 		trans.setRotation(camOriginRot);
