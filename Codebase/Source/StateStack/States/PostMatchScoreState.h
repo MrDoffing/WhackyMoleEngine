@@ -5,6 +5,8 @@
 #include "ObjectRoot.h"
 #include "CommonMenuFoundation.h"
 #include "ScoreboardUI.h"
+#include "AnimationObject.h"
+#include "DrawableMesh.h"
 
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation, EventListener
 {
@@ -41,6 +43,12 @@ private:
 	std::shared_ptr<UIGroup> m_scoreboardPanelHeader;
 	std::shared_ptr<UIGroup> m_scoreboardPanelContent;
 	bool m_hasInitScore = false;
+
+	std::shared_ptr<AnimationObject> m_character;
+	DrawableMesh m_eye_L;
+	DrawableMesh m_eye_R;
+	DrawableMesh m_hat;
+	DrawableMesh m_pickaxe;
 
 	std::shared_ptr<TextFormat> m_descriptiveTextFormat;
 	std::shared_ptr<TextFormat> m_headerTextFormat;
