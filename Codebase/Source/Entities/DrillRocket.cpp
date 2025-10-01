@@ -49,8 +49,9 @@ void DrillRocket::onInternalMessage(int type, DataStream& message)
 
 void DrillRocket::_draw(const float4x4& matrix)
 {
-	m_drillHead.draw(matrix);
-	m_drillBody.draw(matrix);
+	float4x4 rotMatrix = float4x4::CreateRotationX(DirectX::XM_PI);
+	m_drillHead.draw(rotMatrix * matrix);
+	m_drillBody.draw(rotMatrix * matrix);
 }
 
 bool DrillRocket::withinDamageRadius(const float3& position, float radius)
