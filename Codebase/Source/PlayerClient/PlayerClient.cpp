@@ -999,6 +999,7 @@ void PlayerClient::updateVisibility(float distanceToCamera)
 	m_hat.setColorAlpha(visibility);
 	m_eyeL.setColorAlpha(visibility);
 	m_eyeR.setColorAlpha(visibility);
+	m_mineralBag.setColorAlpha(visibility);
 
 	//if (m_explosionTool)
 	//	m_explosionTool->setColorAlpha(visibility); // maybe todo
