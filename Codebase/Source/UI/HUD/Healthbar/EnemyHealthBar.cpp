@@ -129,9 +129,12 @@ void EnemyHealthbarRenderer::updateHealthBars()
 	for (std::shared_ptr<PlayerState> player : players)
 	{
 		ClientID id = player->getClientId();
-		if (!m_healthBars.count(id))	// first access, init
+		if (id == Network::getInstance()->getClientId())
+			continue;
+
+		if (!m_healthBars.contains(id))	// first access, init
 		{
-			m_healthBars[id] = std::make_shared<EnemyHealthBar>();
+			m_healthBars.emplace(id, std::make_shared<EnemyHealthBar>());
 		}
 
 		float health = player->getHealth() / 100.f; // todo update if max hp change
@@ -168,9 +171,7 @@ void EnemyHealthbarRenderer::update(float dt)
 
 	for (auto& pair : m_healthBars)
 	{
-		std::shared_ptr<EnemyHealthBar> healthBar = pair.second;
-
-		healthBar->updateAnimation(dt);
+		pair.second->updateAnimation(dt);
 	}
 }
 
@@ -201,10 +202,10 @@ void EnemyHealthbarRenderer::draw()
 		const ClientID clientId = player->getClientId();
 		const bool isLocalPlayer = (clientId == getScene()->getPlayer().getClientId());
 		const PlayerObject* playerObject = player->getPlayerObject();
-		if (clientId == CLIENT_ID_NULL || isLocalPlayer || playerObject == nullptr)
+		if (clientId == CLIENT_ID_NULL || isLocalPlayer || playerObject == nullptr || !m_healthBars.contains(clientId))
 			continue;
 		const float3 position = playerObject->getPosition();
-		std::shared_ptr<EnemyHealthBar> healthbar = m_healthBars[clientId];
+		std::shared_ptr<EnemyHealthBar> healthbar = m_healthBars.at(clientId);
 		float4 hPos;
 		if (!isOccluded(position) && camera.isPointInsideFrustum(position, hPos))
 		{
