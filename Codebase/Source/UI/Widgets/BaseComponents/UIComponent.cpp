@@ -66,6 +66,9 @@ void UIComponent::onEvent(const Event* e)
 			const float preScale = std::fmin(std::fmin((float)v->prevClientWidth / sizeReference.x, (float)v->prevClientHeight / sizeReference.y), 1.f);
 			const float newScale = std::fmin(std::fmin((float)v->clientWidth / sizeReference.x, (float)v->clientHeight / sizeReference.y), 1.f);
 			//setScale(getScale() * newScale / preScale);
+
+			refreshUI();
+			createHitBox();
 		}
 
 		// update the transform matrix
@@ -73,9 +76,6 @@ void UIComponent::onEvent(const Event* e)
 		//this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_UIPosition.getAbsolutePosition().m_center);
 		//this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_UIPosition.getAbsolutePosition().m_center);
 		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_UIPosition.getAbsolutePosition().m_center);
-
-		refreshUI();
-		createHitBox();
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
 	{

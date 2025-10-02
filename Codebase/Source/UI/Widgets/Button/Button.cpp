@@ -229,19 +229,22 @@ void Button::setHover(bool gpHover)
 // This will be fixed at a later stage and will happen in this function.
 void Button::refreshUI()
 {
-	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
+	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
 
-	this->m_text.setUIPosition(UIPosition(
+	m_position = D2D1::RoundedRect(m_UIPosition.getRect(), m_roundness * scale, m_roundness * scale);
+	//m_background->setUIPosition(UIPosition(position, m_notificationSize * scale, HorAlign::Left, VerAlign::Top));
+	m_text.setUIPosition(UIPosition(
 		m_position.rect.left + m_currentTextPadding,
 		m_position.rect.right - m_currentTextPadding,
 		m_position.rect.top + m_currentTextPadding,
 		m_position.rect.bottom - m_currentTextPadding
 	));
-	this->m_textShadow.setUIPosition(UIPosition(
-		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
-		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
-		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
-		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
+	m_textShadow.setUIPosition(UIPosition(
+		m_position.rect.left + m_currentTextPadding + this->m_dropShadow,
+		m_position.rect.right - m_currentTextPadding + this->m_dropShadow,
+		m_position.rect.top + m_currentTextPadding + this->m_dropShadow,
+		m_position.rect.bottom - m_currentTextPadding + this->m_dropShadow
 	));
 }
 
