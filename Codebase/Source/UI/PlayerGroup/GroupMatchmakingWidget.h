@@ -60,6 +60,7 @@ public:
 	GroupMatchmakingWidget(UIPosition position = UIPosition());
 
 	void update(float dt);
+	void setInviteButtonVisibility(bool visible);
 	bool checkMouseIntersection() override;
 };
 

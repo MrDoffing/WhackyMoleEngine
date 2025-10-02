@@ -6,6 +6,57 @@
 std::unique_ptr<Sound> UIButton::m_hoverSound;
 std::unique_ptr<Sound> UIButton::m_clickSound;
 
+void UIButton::refreshUI()
+{
+	UIComponent::clearChildren(); // reset
+
+	D2D1_RECT_F rect = m_UIPosition.getRect();
+
+	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
+
+	m_shadowOffset = m_shadowOffset * scale;
+
+	const std::vector<float2> shape = ShapeLib::Utility::roundify({
+			float2(m_UIPosition.getLeftEdge() + m_indentTopLeft * scale, m_UIPosition.getTopEdge()),							//top left
+			float2((m_UIPosition.getRightEdge() * scale) - m_indentTopRight * scale, m_UIPosition.getTopEdge()),				//top right
+			float2((m_UIPosition.getRightEdge() * scale) - m_indentBottomRight * scale, m_UIPosition.getBottomEdge() * scale),	//bottom right
+			float2(m_UIPosition.getLeftEdge() + m_indentBottomLeft * scale, m_UIPosition.getBottomEdge() * scale),				//bottom left
+		}, m_edgeRadius * scale, m_edgeQuality);
+
+	if (m_shadowOffset > 0.f) { // background shadow
+		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+		UIComponent::addChild(node);
+		node->setTranslation(0, m_shadowOffset);
+		node->setSolidFillColor(m_shadowColor);
+		node->createShape(shape);
+		m_hitbox = node;
+	}
+	{ // container for front and text
+		std::shared_ptr<UIGroup> frontGroup = std::make_shared<UIGroup>();
+		UIComponent::addChild(frontGroup);
+		m_frontGroup = frontGroup;
+		{ // front
+			std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+			frontGroup->addChild(node);
+			node->setSolidFillColor(m_frontColor);
+			node->createShape(shape);
+			m_front = node;
+		}
+		if (m_text != L"" && m_textFormat) { // text
+			m_textFormat->setFontSize(m_textFormat->getFontSize() * scale);
+			std::shared_ptr<Text> node = std::make_shared<Text>(
+				UIPosition(rect),
+				m_textFormat,
+				m_text);
+			frontGroup->addChild(node);
+			node->setColor(m_textColor);
+			m_textUI = node;
+		}
+	}
+	m_interpolatedFrontColor = m_frontColor;
+}
+
 bool UIButton::checkMouseIntersection()
 {
 	if (!isVisible())
@@ -59,49 +110,7 @@ void UIButton::setColor(Color front, Color shadow, Color text)
 
 void UIButton::init()
 {
-	UIComponent::clearChildren(); // reset
-
-	D2D1_RECT_F rect = m_UIPosition.getRect();
-	float2 pos(rect.left, rect.top);
-	float2 size(rect.right - rect.left, rect.bottom - rect.top);
-
-	const std::vector<float2> shape = ShapeLib::Utility::roundify({
-			float2(rect.left + m_indentTopLeft, rect.top),
-			float2(rect.right - m_indentTopRight, rect.top),
-			float2(rect.right - m_indentBottomRight, rect.bottom),
-			float2(rect.left + m_indentBottomLeft, rect.bottom),
-		}, m_edgeRadius, m_edgeQuality);
-
-	if (m_shadowOffset > 0.f) { // background shadow
-		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-		UIComponent::addChild(node);
-		node->setTranslation(0, m_shadowOffset);
-		node->setSolidFillColor(m_shadowColor);
-		node->createShape(shape);
-		m_hitbox = node;
-	}
-	{ // container for front and text
-		std::shared_ptr<UIGroup> frontGroup = std::make_shared<UIGroup>();
-		UIComponent::addChild(frontGroup);
-		m_frontGroup = frontGroup;
-		{ // front
-			std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-			frontGroup->addChild(node);
-			node->setSolidFillColor(m_frontColor);
-			node->createShape(shape);
-			m_front = node;
-		}
-		if (m_text != L"" && m_textFormat) { // text
-			std::shared_ptr<Text> node = std::make_shared<Text>(
-				UIPosition(rect),
-				m_textFormat,
-				m_text);
-			frontGroup->addChild(node);
-			node->setColor(m_textColor);
-			m_textUI = node;
-		}
-	}
-	m_interpolatedFrontColor = m_frontColor;
+	refreshUI();
 }
 
 void UIButton::updateInteraction(float dt)

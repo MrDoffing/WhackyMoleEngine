@@ -140,15 +140,6 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 
 	//Set positions and sizes on the screen
 	setUIPosition(position);
-	//m_root->setIsRootParent(true);
-
-
-
-	m_createGroup = std::make_shared<UIButton>();
-	m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
-	m_createGroup->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 45.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L"+");
-	m_playerBorder->addChild(m_createGroup);
-	refreshUI();
 
 	m_button = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), m_buttonSize));
 	m_button->setText(
@@ -470,6 +461,11 @@ void GroupMatchmakingWidget::update(float dt)
 			m_numberOfGroupMembers->setText(numberOfGroupMembersText);
 		}
 	}
+}
+
+void GroupMatchmakingWidget::setInviteButtonVisibility(bool visible)
+{
+	m_createGroup->setVisibility(visible);
 }
 
 bool GroupMatchmakingWidget::checkMouseIntersection()

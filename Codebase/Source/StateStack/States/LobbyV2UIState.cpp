@@ -1173,11 +1173,11 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	m_sceneRoot.load_rootScene("CharacterOverview");
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
-	m_groupMatchmakingWidget->setTranslation(float2(screenSize.x - 500.f, screenSize.y - 50.f));
 	m_groupMatchmakingWidget->setIsRootParent();
+
 	if (Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Sandbox)
 	{
-		m_groupMatchmakingWidget->setVisibility(false);
+		m_groupMatchmakingWidget->setInviteButtonVisibility(false);
 	}
 
 	// Setup tool descriptions
@@ -1282,11 +1282,6 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	// Settings Button
 	m_settingsButton = std::make_shared<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Right, VerAlign::Bottom), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
 	m_UIRoot->addChild(m_settingsButton);
-
-	// group matchmaking widget
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
-	m_groupMatchmakingWidget->setIsRootParent();
-	m_UIRoot->addChild(m_groupMatchmakingWidget);
 
 	//Exit-pop-up
 	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 200.f));
@@ -2748,6 +2743,7 @@ void LobbyV2UIState::drawUI()
 
 	// Stuff to draw
 	m_UIRoot->render();
+	m_groupMatchmakingWidget->render();
 	m_exitPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();

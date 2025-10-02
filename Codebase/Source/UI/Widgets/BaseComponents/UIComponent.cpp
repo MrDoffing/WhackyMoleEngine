@@ -59,23 +59,34 @@ void UIComponent::onEvent(const Event* e)
 			const float ratioHeight = (float)v->clientHeight / (float)v->prevClientHeight;
 			const float ratioWidth = (float)v->clientWidth / (float)v->prevClientWidth;
 			const float2 newTranslation = getTranslation() * float2(ratioWidth, ratioHeight);
-			//setTranslation(newTranslation);
+			setTranslation(newTranslation);
+
+			//The player can still control the UI scale in options if they want.
+			if ((float)v->clientHeight <= 720.f) {
+				m_localScale = 0.5f;
+			}
+			else if ((float)v->clientHeight <= 1080.f) {
+				m_localScale = 0.75f;
+			}
+			else if ((float)v->clientHeight <= 1600.f) {
+				m_localScale = 1.0f;
+			}
+			else if ((float)v->clientHeight <= 2160.f) {
+				m_localScale = 1.5f;
+			}
+			else {
+				m_localScale = 2.0f;
+			}
 			// Handle scaling
 			// UI will scale down when below default size.
-			const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
-			const float preScale = std::fmin(std::fmin((float)v->prevClientWidth / sizeReference.x, (float)v->prevClientHeight / sizeReference.y), 1.f);
-			const float newScale = std::fmin(std::fmin((float)v->clientWidth / sizeReference.x, (float)v->clientHeight / sizeReference.y), 1.f);
+			//const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
+			//const float preScale = std::fmin(std::fmin((float)v->prevClientWidth / sizeReference.x, (float)v->prevClientHeight / sizeReference.y), 1.f);
+			//const float newScale = std::fmin(std::fmin((float)v->clientWidth / sizeReference.x, (float)v->clientHeight / sizeReference.y), 1.f);
 			//setScale(getScale() * newScale / preScale);
 
 			refreshUI();
 			createHitBox();
 		}
-
-		// update the transform matrix
-		//this->m_translation = D2D1::Matrix3x2F::Translation(this->m_x, this->m_y);
-		//this->m_rotation = D2D1::Matrix3x2F::Rotation(this->m_angle, this->m_UIPosition.getAbsolutePosition().m_center);
-		//this->m_scale = D2D1::Matrix3x2F::Scale(this->m_percentage, this->m_percentage, this->m_UIPosition.getAbsolutePosition().m_center);
-		//this->m_skew = D2D1::Matrix3x2F::Skew(this->m_xAngle, this->m_yAngle, this->m_UIPosition.getAbsolutePosition().m_center);
 	}
 	else if (DelegateUIScaleEvent::getEventID() == id)
 	{
