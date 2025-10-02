@@ -7,7 +7,52 @@
 #include "GroupMatchmakingWidget.h"
 #include "SoundEntity.h"
 
-#include "ScreenFlash.h"
+// Separate container class to handle the start menu UI logic
+class StartUI : public UIComponent {
+private:
+	const float2 m_buttonSize = float2(445.0f, 60.0f);
+	const float m_buttonPadding = 30.0f;
+	const float m_buttonShadow = 10.0f;
+	const float m_buttonRoundness = 15.0f;
+	const float m_buttonFontSize = 50.0f;
+
+	int m_selectedButton = -1;
+	bool m_stickInUse = false;
+
+	std::shared_ptr<UIGroup> m_root;
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
+	std::shared_ptr<UIButton> m_playButton;
+	std::shared_ptr<UIButton> m_sandboxButton;
+	std::shared_ptr<UIButton> m_howToPlayButton;
+	std::shared_ptr<UIButton> m_settingsButton;
+	std::shared_ptr<UIButton> m_creditsButton;
+	std::shared_ptr<UIButton> m_exitButton;
+
+	void updateHover();
+	void refreshUI() override;
+public:
+	StartUI() noexcept;
+	virtual ~StartUI() = default;
+	void update(float dt);
+
+	enum StartMenuButtonType
+	{
+		Play,
+		Sandbox,
+		HowToPlay,
+		Settings,
+		Credits,
+		Exit,
+		NR_OF_BUTTONS
+	};
+
+	bool playButtonPressed();
+	bool sandboxButtonPressed();
+	bool howToPlayButtonPressed();
+	bool settingsButtonPressed();
+	bool creditsButtonPressed();
+	bool exitButtonPressed();
+};
 
 // UI examples to showcase how they work
 class StartUIState : public StateItem, public CommonMenuFoundation
@@ -26,13 +71,6 @@ private:
 	//TEST
 
 	std::shared_ptr<UIGroup> m_root;
-	std::shared_ptr<UIButton> m_playButton;
-	std::shared_ptr<UIButton> m_sandboxButton;
-	std::shared_ptr<UIButton> m_howToPlayButton;
-	std::shared_ptr<UIButton> m_settingsButton;
-	std::shared_ptr<UIButton> m_creditsButton;
-	std::shared_ptr<UIButton> m_exitButton;
-	bool m_leftStickinUse;
 
 	//Messageboard
 	float m_messageAnimationTimer = 0;
@@ -52,15 +90,13 @@ private:
 	std::unique_ptr<Button> m_editorStateButton;
 	//std::unique_ptr<Button> m_feedbackButton;
 
+	std::unique_ptr<StartUI> m_startUI;
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
-
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
-
-	int m_selectedButton = -1;
 
 	void updateHover();
 	void updateTitleAnimation(float dt);

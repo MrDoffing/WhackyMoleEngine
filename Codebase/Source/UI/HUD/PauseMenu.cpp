@@ -2,6 +2,7 @@
 #include "PauseMenu.h"
 #include "Controls.h"
 #include "Localization.h"
+#include "StartUIState.h"
 
 void PauseMenu::updateHover()
 {

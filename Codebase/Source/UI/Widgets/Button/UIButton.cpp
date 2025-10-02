@@ -9,20 +9,13 @@ std::unique_ptr<Sound> UIButton::m_clickSound;
 void UIButton::refreshUI()
 {
 	UIComponent::clearChildren(); // reset
-
 	D2D1_RECT_F rect = m_UIPosition.getRect();
-
-	float scale = getGlobalScale();
-	float2 position = m_UIPosition.getPosition();
-
-	m_shadowOffset = m_shadowOffset * scale;
-
 	const std::vector<float2> shape = ShapeLib::Utility::roundify({
-			float2(m_UIPosition.getLeftEdge() + m_indentTopLeft * scale, m_UIPosition.getTopEdge()),							//top left
-			float2((m_UIPosition.getRightEdge() * scale) - m_indentTopRight * scale, m_UIPosition.getTopEdge()),				//top right
-			float2((m_UIPosition.getRightEdge() * scale) - m_indentBottomRight * scale, m_UIPosition.getBottomEdge() * scale),	//bottom right
-			float2(m_UIPosition.getLeftEdge() + m_indentBottomLeft * scale, m_UIPosition.getBottomEdge() * scale),				//bottom left
-		}, m_edgeRadius * scale, m_edgeQuality);
+			float2(m_UIPosition.getLeftEdge() + m_indentTopLeft, m_UIPosition.getTopEdge()),			//top left
+			float2((m_UIPosition.getRightEdge()) - m_indentTopRight, m_UIPosition.getTopEdge()),		//top right
+			float2((m_UIPosition.getRightEdge()) - m_indentBottomRight, m_UIPosition.getBottomEdge()),	//bottom right
+			float2(m_UIPosition.getLeftEdge() + m_indentBottomLeft, m_UIPosition.getBottomEdge()),		//bottom left
+		}, m_edgeRadius, m_edgeQuality);
 
 	if (m_shadowOffset > 0.f) { // background shadow
 		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
@@ -44,7 +37,6 @@ void UIButton::refreshUI()
 			m_front = node;
 		}
 		if (m_text != L"" && m_textFormat) { // text
-			m_textFormat->setFontSize(m_textFormat->getFontSize() * scale);
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				UIPosition(rect),
 				m_textFormat,

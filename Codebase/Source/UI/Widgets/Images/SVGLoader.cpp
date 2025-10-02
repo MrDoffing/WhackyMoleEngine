@@ -23,8 +23,9 @@ HRESULT SVGLoader::createStream(std::wstring filePath)
 
 HRESULT SVGLoader::createSVGdocument()
 {
-	float width = this->m_UIPosition.getWidth();
-	float height = this->m_UIPosition.getHeight();
+	float scale = getGlobalScale();
+	float width = m_UIPosition.getWidth() * scale;
+	float height = m_UIPosition.getHeight() * scale;
 	// If width and height was not specified, set default viewport value (pixelsize of svg)
 	if (width <= 0 || height <= 0)
 	{
@@ -96,11 +97,12 @@ void SVGLoader::setOpacity(float alpha)
 
 void SVGLoader::load(std::wstring imageFile)
 {
+	float scale = getGlobalScale();
 	std::wstring filePath = getSVGFilePath(imageFile);
 	if (m_svgDocument)
 	{
 		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
-		float2 newSize = float2(m_UIPosition.getHeight(), m_UIPosition.getWidth());
+		float2 newSize = float2(m_UIPosition.getHeight() * scale, m_UIPosition.getWidth() * scale);
 		if (m_file == imageFile && newSize == currentSize)
 			return; // already loaded and size has not changed
 	}

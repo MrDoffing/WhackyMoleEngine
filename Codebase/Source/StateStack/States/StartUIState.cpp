@@ -12,63 +12,250 @@
 #pragma comment(lib, "Shell32.lib")
 #include <ShellAPI.h>
 
-void StartUIState::updateHover()
+void StartUI::updateHover()
 {
 	//We technically only need to set the negihbouring buttons to false, not all of them
 	if (m_selectedButton == 0)
 	{
 		m_playButton->setHover(true);
 		m_sandboxButton->setHover(false);
-		m_howToPlayButton->setHover(false);
-		m_settingsButton->setHover(false);
-		m_creditsButton->setHover(false);
-		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 1)
 	{
 		m_playButton->setHover(false);
 		m_sandboxButton->setHover(true);
 		m_howToPlayButton->setHover(false);
-		m_settingsButton->setHover(false);
-		m_creditsButton->setHover(false);
-		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 2)
 	{
-		m_playButton->setHover(false);
 		m_sandboxButton->setHover(false);
 		m_howToPlayButton->setHover(true);
 		m_settingsButton->setHover(false);
-		m_creditsButton->setHover(false);
-		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 3)
 	{
-		m_playButton->setHover(false);
-		m_sandboxButton->setHover(false);
 		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(true);
 		m_creditsButton->setHover(false);
-		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 4)
 	{
-		m_playButton->setHover(false);
-		m_sandboxButton->setHover(false);
-		m_howToPlayButton->setHover(false);
 		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(true);
 		m_exitButton->setHover(false);
 	}
 	else if (m_selectedButton == 5)
 	{
-		m_playButton->setHover(false);
-		m_sandboxButton->setHover(false);
-		m_howToPlayButton->setHover(false);
-		m_settingsButton->setHover(false);
 		m_creditsButton->setHover(false);
 		m_exitButton->setHover(true);
 	}
+}
+
+void StartUI::refreshUI()
+{
+	float scale = getGlobalScale();
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	m_root->setTranslation(screenSize * 0.5f);
+
+	m_buttonTextFormat->setFontSize(m_buttonFontSize * scale);
+
+	float position = -((m_buttonSize.y * scale * NR_OF_BUTTONS + m_buttonPadding * scale * (NR_OF_BUTTONS - 1)) * 0.5f);
+	m_playButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	m_playButton->setTranslation(float2(0.0f, position));
+	m_playButton->setEdgeRoundess(m_buttonRoundness * scale);
+	m_playButton->setShadowOffset(m_buttonShadow * scale);
+	m_playButton->init();
+
+	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
+	m_sandboxButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	m_sandboxButton->setTranslation(float2(0.0f, position));
+	m_sandboxButton->setEdgeRoundess(m_buttonRoundness * scale);
+	m_sandboxButton->setShadowOffset(m_buttonShadow * scale);
+	m_sandboxButton->init();
+
+	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
+	m_howToPlayButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	m_howToPlayButton->setTranslation(float2(0.0f, position));
+	m_howToPlayButton->setEdgeRoundess(m_buttonRoundness * scale);
+	m_howToPlayButton->setShadowOffset(m_buttonShadow * scale);
+	m_howToPlayButton->init();
+
+	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
+	m_settingsButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	m_settingsButton->setTranslation(float2(0.0f, position));
+	m_settingsButton->setEdgeRoundess(m_buttonRoundness * scale);
+	m_settingsButton->setShadowOffset(m_buttonShadow * scale);
+	m_settingsButton->init();
+
+	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
+	m_creditsButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	m_creditsButton->setTranslation(float2(0.0f, position));
+	m_creditsButton->setEdgeRoundess(m_buttonRoundness * scale);
+	m_creditsButton->setShadowOffset(m_buttonShadow * scale);
+	m_creditsButton->init();
+
+	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
+	m_exitButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	m_exitButton->setTranslation(float2(0.0f, position));
+	m_exitButton->setEdgeRoundess(m_buttonRoundness * scale);
+	m_exitButton->setShadowOffset(m_buttonShadow * scale);
+	m_exitButton->init();
+}
+
+StartUI::StartUI() noexcept
+{
+	m_root = std::make_shared<UIGroup>();
+	UINode::addChild(m_root);
+
+	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+	m_playButton = std::make_shared<UIButton>();
+	m_playButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.play"));
+	m_playButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
+	m_root->addChild(m_playButton);
+
+	m_sandboxButton = std::make_shared<UIButton>();
+	m_sandboxButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.sandbox.title"));
+	m_sandboxButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
+	m_root->addChild(m_sandboxButton);
+
+	m_howToPlayButton = std::make_shared<UIButton>();
+	m_howToPlayButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
+	m_howToPlayButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
+	m_root->addChild(m_howToPlayButton);
+
+	m_settingsButton = std::make_shared<UIButton>();
+	m_settingsButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.common.settings"));
+	m_settingsButton->setColor(UIPalette::Button::Settings::Base, UIPalette::Button::Settings::Shadow, UIPalette::Button::Settings::Text);
+	m_root->addChild(m_settingsButton);
+
+	m_creditsButton = std::make_shared<UIButton>();
+	m_creditsButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.credits.title"));
+	m_creditsButton->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
+	m_root->addChild(m_creditsButton);
+
+	m_exitButton = std::make_shared<UIButton>();
+	m_exitButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.common.exit"));
+	m_exitButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
+	m_root->addChild(m_exitButton);
+
+	//also calls refreshUI
+	refreshUI();
+}
+
+void StartUI::update(float dt) {
+	m_playButton->updateInteraction(dt);
+	m_sandboxButton->updateInteraction(dt);
+	m_howToPlayButton->updateInteraction(dt);
+	m_settingsButton->updateInteraction(dt);
+	m_creditsButton->updateInteraction(dt);
+	m_exitButton->updateInteraction(dt);
+
+	if (Controls::usingGamePad())
+	{
+		if (m_selectedButton == -1) {
+			m_selectedButton = 0;
+			updateHover();
+		}
+		if (GP::getInstance()->leftStickY() == 0.0f) {
+			m_stickInUse = false;
+		}
+		if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickY() < -0.5f && m_stickInUse == false)) {
+			m_stickInUse = true;
+			m_selectedButton = min(m_selectedButton + 1, 5);
+			updateHover();
+		}
+		if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickY() > 0.5f && m_stickInUse == false)) {
+			m_stickInUse = true;
+			m_selectedButton = max(m_selectedButton - 1, 0);
+			updateHover();
+		}
+	}
+
+	//check if pressed
+	if (m_playButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_playButton->setPressed(true);
+	}
+
+	if (m_sandboxButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_sandboxButton->setPressed(true);
+	}
+
+	if (m_howToPlayButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_howToPlayButton->setPressed(true);
+	}
+
+	if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_settingsButton->setPressed(true);
+	}
+
+	if (m_creditsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_creditsButton->setPressed(true);
+	}
+
+	if (m_exitButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_exitButton->setPressed(true);
+	}
+}
+
+bool StartUI::playButtonPressed()
+{
+	bool pressed = false;
+	if (m_playButton->isPressed() && m_playButton->checkPlayingAnimation() == false) {
+		pressed = true;
+		m_playButton->setPressed(false);
+	}
+	return pressed;
+}
+
+bool StartUI::sandboxButtonPressed()
+{
+	bool pressed = false;
+	if (m_sandboxButton->isPressed() && m_sandboxButton->checkPlayingAnimation() == false) {
+		pressed = true;
+		m_sandboxButton->setPressed(false);
+	}
+	return false;
+}
+
+bool StartUI::settingsButtonPressed()
+{
+	bool pressed = false;
+	if (m_settingsButton->isPressed() && m_settingsButton->checkPlayingAnimation() == false) {
+		pressed = true;
+		m_settingsButton->setPressed(false);
+	}
+	return false;
+}
+
+bool StartUI::howToPlayButtonPressed()
+{
+	bool pressed = false;
+	if (m_howToPlayButton->isPressed() && m_howToPlayButton->checkPlayingAnimation() == false) {
+		pressed = true;
+		m_howToPlayButton->setPressed(false);
+	}
+	return false;
+}
+
+bool StartUI::creditsButtonPressed()
+{
+	bool pressed = false;
+	if (m_creditsButton->isPressed() && m_creditsButton->checkPlayingAnimation() == false) {
+		pressed = true;
+		m_creditsButton->setPressed(false);
+	}
+	return false;
+}
+
+bool StartUI::exitButtonPressed()
+{
+	bool pressed = false;
+	if (m_exitButton->isPressed() && m_exitButton->checkPlayingAnimation() == false) {
+		pressed = true;
+		m_exitButton->setPressed(false);
+	}
+	return false;
 }
 
 void StartUIState::updateTitleAnimation(float dt)
@@ -157,12 +344,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	//TEST
 
 	std::shared_ptr<TextFormat> buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	float2 buttonSize = float2(445.0f, 60.0f);
 	float2 buttonStartPos = float2(screenSize.x * 0.5f, (screenSize.y * 0.5f) - 175.0f);
-	float buttonPadding = 30.0f;
-	float buttonShadow = 10.0f;
-	float buttonRoundness = 15.0f;
-	m_leftStickinUse = false;
 	m_root->setTranslation(buttonStartPos);
 
 	//Messageboard
@@ -206,73 +388,15 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_discordButton->setTranslation(discordPos.x - (discordSize.x * 0.16f), discordPos.y + (discordSize.y * 0.16f));
 	m_discordButton->setIsRootParent(true);
 
-	m_playButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_playButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.play"));
-	m_playButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
-	m_playButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_playButton->setEdgeRoundess(buttonRoundness);
-	m_playButton->setShadowOffset(buttonShadow);
-	m_playButton->init();
-	m_root->addChild(m_playButton);
-
-	float2 sandboxButtonPosTest = float2(0.0f, buttonSize.y + buttonPadding);
-	m_sandboxButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_sandboxButton->setText(buttonTextFormat, Localization::getWString(L"ui.play_mode.sandbox.title"));
-	m_sandboxButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
-	m_sandboxButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_sandboxButton->setEdgeRoundess(buttonRoundness);
-	m_sandboxButton->setShadowOffset(buttonShadow);
-	m_sandboxButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
-	m_sandboxButton->init();
-	m_playButton->addChild(m_sandboxButton);
-
-	m_howToPlayButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_howToPlayButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
-	m_howToPlayButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
-	m_howToPlayButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_howToPlayButton->setEdgeRoundess(buttonRoundness);
-	m_howToPlayButton->setShadowOffset(buttonShadow);
-	m_howToPlayButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
-	m_howToPlayButton->init();
-	m_sandboxButton->addChild(m_howToPlayButton);
-
-	m_settingsButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_settingsButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.settings"));
-	m_settingsButton->setColor(UIPalette::Button::Settings::Base, UIPalette::Button::Settings::Shadow, UIPalette::Button::Settings::Text);
-	m_settingsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_settingsButton->setEdgeRoundess(buttonRoundness);
-	m_settingsButton->setShadowOffset(buttonShadow);
-	m_settingsButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
-	m_settingsButton->init();
-	m_howToPlayButton->addChild(m_settingsButton);
-
-	m_creditsButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_creditsButton->setText(buttonTextFormat, Localization::getWString(L"ui.credits.title"));
-	m_creditsButton->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
-	m_creditsButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_creditsButton->setEdgeRoundess(buttonRoundness);
-	m_creditsButton->setShadowOffset(buttonShadow);
-	m_creditsButton->setTranslation(float2(0.0f, buttonSize.y + buttonPadding));
-	m_creditsButton->init();
-	m_settingsButton->addChild(m_creditsButton);
-
-	m_exitButton = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_exitButton->setText(buttonTextFormat, Localization::getWString(L"ui.common.exit"));
-	m_exitButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
-	m_exitButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
-	m_exitButton->setEdgeRoundess(buttonRoundness);
-	m_exitButton->setShadowOffset(buttonShadow);
-	m_exitButton->setTranslation(float2(0.0f, (buttonSize.y + buttonPadding) * 2.0f));
-	m_exitButton->init();
-	m_creditsButton->addChild(m_exitButton);
-
-
-
 	// Create buttons
 	//m_feedbackButton = std::make_unique<Button>(UIPosition(GRID_X::X10, GRID_Y::Y20, 300.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, L"FEEDBACK", 10.0f);
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));
 	m_feedbackPopup->setVisibility(false);
+
+	m_startUI = std::make_unique<StartUI>();
+	//m_startUI->setTranslation(float2(screenSize * 0.5f));
+	m_startUI->setIsRootParent();
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
 	m_groupMatchmakingWidget->setIsRootParent();
@@ -333,75 +457,13 @@ void StartUIState::update(float dt)
 	{
 		if (!m_groupMatchmakingWidget->checkMouseIntersection())
 		{
-			m_playButton->updateInteraction(dt);
-			m_sandboxButton->updateInteraction(dt);
-			m_howToPlayButton->updateInteraction(dt);
-			m_settingsButton->updateInteraction(dt);
-			m_creditsButton->updateInteraction(dt);
-			m_exitButton->updateInteraction(dt);
+			m_startUI->update(dt);
 		}
 
 		m_groupMatchmakingWidget->update(dt);
 
-		if (Controls::usingGamePad())
-		{
-			if (m_selectedButton == -1) {
-				m_selectedButton = 0;
-				updateHover();
-			}
-			if (GP::getInstance()->leftStickY() == 0.0f) {
-				m_leftStickinUse = false;
-			}
-			if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickY() < -0.5f && m_leftStickinUse == false)) {
-				m_leftStickinUse = true;
-				m_selectedButton = min(m_selectedButton + 1, 5);
-				updateHover();
-			}
-			if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickY() > 0.5f && m_leftStickinUse == false)) {
-				m_leftStickinUse = true;
-				m_selectedButton = max(m_selectedButton - 1, 0);
-				updateHover();
-			}
-			if (GP::getInstance()->leftStickY() == 0.0f) {
-
-			}
-		}
-		else
-		{
-
-		}
-
-		//check if pressed
-		if (m_playButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_playButton->setPressed(true);
-		}
-
-		if (m_sandboxButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_sandboxButton->setPressed(true);
-		}
-
-		if (m_howToPlayButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_howToPlayButton->setPressed(true);
-		}
-
-		if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_settingsButton->setPressed(true);
-		}
-
-		if (m_creditsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_creditsButton->setPressed(true);
-		}
-
-		if (m_exitButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_exitButton->setPressed(true);
-		}
-
-
-
-		if (m_playButton->isPressed() && m_playButton->checkPlayingAnimation() == false) {
-			m_playButton->setPressed(false);
-			if (Network::getInstance()->m_steamConnected)
-			{
+		if (m_startUI->playButtonPressed()) {
+			if (Network::getInstance()->m_steamConnected) {
 				// For lobby
 				push<PlayModeUIState>();
 			}
@@ -415,76 +477,38 @@ void StartUIState::update(float dt)
 			}
 		}
 
-		if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
-			push<LobbyV2UIState>();
+		if (m_startUI->sandboxButtonPressed()) {
+			Network::getInstance()->getLobbyManager().createLobby_Sandbox();
 		}
 
-		if (m_sandboxButton->isPressed()) {
-			m_sandboxButton->setPressed(false);
-			m_loadSandbox = true;
-		}
-
-		if (m_howToPlayButton->isPressed()) {
-			m_howToPlayButton->setPressed(false);
+		if (m_startUI->howToPlayButtonPressed()) {
 			push<ControlsUIState>();
 		}
 
-		if (m_settingsButton->isPressed() && m_settingsButton->checkPlayingAnimation() == false) {
-			m_settingsButton->setPressed(false);
+		if (m_startUI->settingsButtonPressed()) {
 			push<SettingsUIState>();
 		}
 
-		if (m_creditsButton->isPressed()) {
-			m_creditsButton->setPressed(false);
+		if (m_startUI->creditsButtonPressed()) {
 			push<CreditsUIState>();
 		}
 
-		if (m_exitButton->isPressed()) {
-			m_exitButton->setPressed(false);
+		if (m_startUI->exitButtonPressed()) {
 			if (Settings::getShowFeedbackPrompt())
 				m_feedbackPopup->setVisibility(true);
 			else
 				pop_one(false);
 		}
 
-
 		if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
 			push<LobbyV2UIState>();
 		}
 
-		if (m_loadSandbox)
-		{
-			m_loadSandbox = false;
-			Network::getInstance()->getLobbyManager().createLobby_Sandbox();
-		}
-
-		/*if (m_feedbackButton->checkMouseClick())
-		{
-		ShellExecute(NULL, TEXT("open"), TEXT("https://forms.gle/1uMeBqQqf6uZNJTM7"), NULL, NULL, 0);
-		}*/
-
-#if DEV_MODE
-		//if (m_testingStateButton->checkMouseClick())
-		//{
-		//	push<TestingState>();
-		//}
-		//if (m_editorStateButton->checkMouseClick())
-		//{
-		//	StartEditorEvent event;
-		//	event.dispatch();
-		//}
-#endif
 		if (m_discordButton->checkMouseClick())
 		{
 			ShellExecute(NULL, TEXT("open"), TEXT("https://discord.gg/sZZy9ty7es"), NULL, NULL, 0);
 		}
 	}
-
-	// On disconnect, show disconnect popup
-	//if (/* is disconnected */) {
-	//	disconnectedPopup->setText(L"Connection to server was lost.");
-	//	disconnectedPopup->setTimeVisiable(3.0f);
-	//}
 
 	if (m_feedbackPopup->isYesButtonPressed())
 	{
@@ -497,19 +521,6 @@ void StartUIState::update(float dt)
 	{
 		pop_one(false);
 	}
-
-	/*if (m_tutorialPopup->isYesButtonPressed())
-	{
-		Network::getInstance()->getLobbyManager().createLobby_Tutorial();
-	}
-	else if (m_tutorialPopup->isNoButtonPressed())
-	{
-		m_tutorialPopup->setVisibility(false);
-		Settings::setShowTutorialPrompt(false);
-		Settings::saveAllSettingsJson();
-	}*/
-	//if (Settings::getShowTutorialPrompt())
-	//	Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 
 	m_feedbackPopup->updateButtons(dt);
 }
@@ -529,7 +540,7 @@ void StartUIState::drawUI()
 
 	//Buttons
 	m_root->render();
-
+	m_startUI->render();
 	m_pole->render();
 
 	//TEST

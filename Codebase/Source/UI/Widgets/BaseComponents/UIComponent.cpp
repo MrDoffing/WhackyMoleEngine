@@ -122,10 +122,10 @@ void UIComponent::setIsRootParent(bool parent)
 		
 		// Handle scaling
 		// UI will scale down when below default size.
-		const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
-		const float preScale = 1.f;
-		const float newScale = std::fmin(std::fmin((float)screenSize.x / sizeReference.x, (float)screenSize.y / sizeReference.y), 1.f);
-		setScale(getScale() * newScale / preScale);
+		//const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
+		//const float preScale = 1.f;
+		//const float newScale = std::fmin(std::fmin((float)screenSize.x / sizeReference.x, (float)screenSize.y / sizeReference.y), 1.f);
+		//setScale(getScale() * newScale / preScale);
 	}
 }
 
