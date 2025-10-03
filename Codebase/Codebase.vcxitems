@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyCallback.h" />
@@ -360,8 +361,10 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\ToolVisual.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WoodenSign\WoodenSign.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.cpp" />
@@ -705,6 +708,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\ToolVisual.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WoodenSign\WoodenSign.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_valueiterator.inl" />

@@ -5,7 +5,8 @@
 #include "IpAddress.h"
 #include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
-#include "SoundEntity.h"
+#include "MineralMadnessLogo.h"
+#include "WoodenSign.h"
 
 // Separate container class to handle the start menu UI logic
 class StartUI : public UIComponent {
@@ -42,6 +43,7 @@ public:
 		HowToPlay,
 		Settings,
 		Credits,
+		EMPTY,
 		Exit,
 		NR_OF_BUTTONS
 	};
@@ -58,13 +60,11 @@ public:
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
-	//Logo
-	std::shared_ptr<SVGLoader> m_mineralMadness;
-	std::shared_ptr<SVGLoader> m_fuse;
-	std::shared_ptr<SVGLoader> m_sparkleBomb;
-	std::shared_ptr<SVGLoader> m_sparkleM;
-	std::shared_ptr<SVGLoader> m_sparkleE;
-	float m_titleAnimationTimer = 0;
+	std::shared_ptr<MineralMadnessLogo> m_mineralMadnessLogo;
+	std::shared_ptr<WoodenSign> m_woodenSign;
+	std::unique_ptr<StartUI> m_startUI;
+
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	//TEST
 	std::shared_ptr<Image> UITest;
@@ -72,35 +72,14 @@ private:
 
 	std::shared_ptr<UIGroup> m_root;
 
-	//Messageboard
-	float m_messageAnimationTimer = 0;
-	float m_messageAnimationSpeed = 2.0f;
-	float m_messageClickAnimationSpeed = 2.0f;
-	std::shared_ptr<SVGLoader> m_plank;
-	std::shared_ptr<SVGLoader> m_pole;
-	std::shared_ptr<SVGLoader> m_screw;
-	std::shared_ptr<Text> m_message;
-	SoundEntity m_messageboardHit;
-
 	//Join our discord
 	std::shared_ptr<SVGLoader> m_discord;
 	std::unique_ptr<Button> m_discordButton;
 
-	std::unique_ptr<Button> m_testingStateButton;
-	std::unique_ptr<Button> m_editorStateButton;
-	//std::unique_ptr<Button> m_feedbackButton;
-
-	std::unique_ptr<StartUI> m_startUI;
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
-
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
-
-	void updateHover();
-	void updateTitleAnimation(float dt);
-	void updateMessageboardAnimation(float dt);
 public:
 	StartUIState();
 	~StartUIState();

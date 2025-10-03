@@ -35,6 +35,7 @@ protected:
 	// We have matrix scaling as well, but it does not offer as much control over which direction to scale while keeping resolution and general size.
 	// So I went with the more manual process, it is still very much possible to scale with matrix still for animations and what not.
 	float m_localScale = 1.0f;
+	float m_customScale = 1.0f;
 	float m_globalScale = 1.0f;
 
 	// For setting and editing the color of the created objects

@@ -63,19 +63,19 @@ void UIComponent::onEvent(const Event* e)
 
 			//The player can still control the UI scale in options if they want.
 			if ((float)v->clientHeight <= 720.f) {
-				m_localScale = 0.5f;
+				m_globalScale = 0.5f;
 			}
 			else if ((float)v->clientHeight <= 1080.f) {
-				m_localScale = 0.75f;
+				m_globalScale = 0.75f;
 			}
 			else if ((float)v->clientHeight <= 1600.f) {
-				m_localScale = 1.0f;
+				m_globalScale = 1.0f;
 			}
 			else if ((float)v->clientHeight <= 2160.f) {
-				m_localScale = 1.5f;
+				m_globalScale = 1.5f;
 			}
 			else {
-				m_localScale = 2.0f;
+				m_globalScale = 2.0f;
 			}
 			// Handle scaling
 			// UI will scale down when below default size.
@@ -141,7 +141,7 @@ bool UIComponent::isVisible() const
 
 float UIComponent::getGlobalScale() const
 {
-	return m_localScale * m_globalScale;
+	return m_localScale * m_customScale * m_globalScale;
 }
 
 bool UIComponent::checkMouseIntersection()
