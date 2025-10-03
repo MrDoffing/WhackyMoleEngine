@@ -285,88 +285,6 @@ void PlayState::onEvent(const Event* e)
 	}
 }
 
-void PlayState::drawLoadingScreen()
-{
-	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-
-	// background image
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	x = y * 16.0f / 9.0f;
-	float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
-	m_blackImage->setUIPosition(UIPosition(0.0f, x, 0.0f, y));
-	m_waitingImage->setUIPosition(UIPosition(xLeft, xLeft + x, 0.0f, y));
-	m_blackImage->render();
-	m_waitingImage->render();
-
-	// tips text
-	float tipsOpacity = 0;
-	float tipsOffset = 0;
-	float tipsAnim = 0;
-	switch (m_tipsState)
-	{
-	case PlayState::Tips_FadeIn:
-		tipsAnim = Map(m_tipsTimer, 0, m_tipsFadeTime, 0, 0.5f);
-		tipsOpacity = 1 - abs((float)pow(tipsAnim * 2 - 1, 3));
-		tipsOffset = (float)pow(tipsAnim * 2 - 1, 3);
-		break;
-	case PlayState::Tips_Visible:
-		tipsOpacity = 1.f;
-		tipsOffset = 0.f;
-		break;
-	case PlayState::Tips_FadeOut:
-		tipsAnim = Map(m_tipsTimer, 0, m_tipsFadeTime, 0.5f, 1.f);
-		tipsOpacity = 1 - abs((float)pow(tipsAnim * 2 - 1, 3));
-		tipsOffset = (float)pow(tipsAnim * 2 - 1, 3);
-		break;
-	case PlayState::Tips_Hidden:
-		tipsOpacity = 0.f;
-		tipsOffset = 0.f;
-		break;
-	default:
-		break;
-	}
-	//m_tipsText->setAbsolutePosition(clientSize.x / 2.f, clientSize.y / 2.f + 60);
-	m_tipsText->setTranslation(tipsOffset * m_tipsFadeOffset, 0);
-	m_tipsText->setOpacity(tipsOpacity);
-	m_tipsText->render();
-
-	// icon animation
-	float animLoop = 0.5f;
-	float anim = Map(fmod(m_loadingScreenAnimationTimer, animLoop), 0, animLoop, 0, 1);
-
-	float2 center = float2(clientSize.x - 150, clientSize.y - 100);
-	float2 pickaxePosition = center + float2(-40 - 20, 0);
-	float2 mineralPosition = center + float2(20, 0);
-
-	float pickSpeed = 1.f;
-	float pickAnim = anim * DirectX::XM_PI * 1.f * pickSpeed;
-
-	m_svg_pickaxe->setTranslation(pickaxePosition.x, pickaxePosition.y);
-	float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
-	m_svg_pickaxe->setRotation(pickRot);
-	m_svg_pickaxe->render();
-
-	float mineralAnim = anim;
-	mineralAnim = Map(mineralAnim, 0.5f, 0.7f, 0, 1);
-	mineralAnim = Clamp<float>(mineralAnim, 0, 1);
-
-	m_svg_mineral->setTranslation(mineralPosition.x, mineralPosition.y);
-	float mineralRot = sin(mineralAnim * DirectX::XM_PI * 2 * 1) * 10;
-	m_svg_mineral->setRotation(mineralRot);
-	float mineralScale = Map(-sin(mineralAnim * DirectX::XM_PI * 4), -1, 1, 0.9f, 1.1f);
-	m_svg_mineral->setScale(mineralScale);
-	m_svg_mineral->render();
-
-	// loading state text
-	m_waitingText->setTranslation(center.x, center.y + 75.f / 2 + 15);
-	m_waitingText->render();
-
-	// mouse
-	if (!Controls::usingGamePad())
-		m_mouse.render();
-}
-
 void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction function)
 {
 	const size_t index = m_controlWidgets.size();
@@ -634,15 +552,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_dead = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.25f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Top), textDeadMessage, Localization::getWString(L"ui.game.you_are_dead"));
 	m_dead->setIsRootParent(true);
 
-	// Waiting for players
-	m_waitingText = std::make_unique<Text>(UIPosition(float2(), float2(300, 75)), textLoading, Localization::getWString(L"ui.game.loading"));
-	m_tipsText = std::make_unique<Text>(UIPosition(0, 0, 1000, 50), textTips, L"");
-	m_blackImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
-	m_waitingImage = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
-
-	// pickaxe & mineral animation
-	m_svg_pickaxe = std::make_unique<SVGLoader>(UIPosition(float2(), float2(80.f, 80.f), HorAlign::Left, VerAlign::Bottom), L"pickaxe.svg");
-	m_svg_mineral = std::make_unique<SVGLoader>(UIPosition(float2(), float2(80.f, 80.f), HorAlign::Center, VerAlign::Bottom), L"minerals.svg");
+	//Loading screen when waiting on players
+	m_loadingScreen = std::make_shared<LoadingScreen>();
+	m_loadingScreen->setIsRootParent();
 
 	// the various screen flashes
 	m_hurtFlash = std::make_unique<ScreenFlash>(ScreenFlash::Hurt);
@@ -654,20 +566,6 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_hurtFlash->setVisibility(false);
 	m_healingFlash->setVisibility(false);
 	m_damageFlash->setVisibility(false);
-
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_insectivores"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_digging"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_pets"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_miners"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_underground"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.power_ups"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.deposit_stations"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_competitive"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.global_warming"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_stress"));
-	m_tipsLibrary.push_back(Localization::getWString(L"ui.game.tips.moles_mystery"));
-
-	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
 
 	// Music
 	m_loadingMusic.setSound("LoadingScreenMusic", SoundType::Music);
@@ -774,7 +672,7 @@ void PlayState::update(float dt)
 		if (!m_loaded)
 		{
 			m_loaded = true;
-			m_waitingText->setText(Localization::getWString(L"ui.game.waiting_for_players"));
+			//m_waitingText->setText(Localization::getWString(L"ui.game.waiting_for_players"));
 			Network::getInstance()->doneLoadingMap();
 		}
 
@@ -809,10 +707,10 @@ void PlayState::update(float dt)
 
 		if (m_matchStarted) //If we are online only run if we have started a match, if not, then hop-and-play
 		{
-			if (m_inLoadingScreen)
+			if (m_loadingScreen->isVisible())
 			{
 				// disable loading screen
-				m_inLoadingScreen = false;
+				m_loadingScreen->setVisibility(false);
 				IO::get()->setMouseModeRelative();
 				m_loadingMusic.fadeOut(1.0f);
 			}
@@ -1031,57 +929,15 @@ void PlayState::update(float dt)
 	}
 
 	// update loading screen
-	if (m_inLoadingScreen)
+	if (m_loadingScreen->isVisible())
 	{
-		m_loadingScreenAnimationTimer += dt;
-
-		switch (m_tipsState)
-		{
-		case PlayState::Tips_FadeIn: {
-			m_tipsTimer += dt;
-			if (m_tipsTimer > m_tipsFadeTime) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_Visible;
-			}
-			break;
-		}
-		case PlayState::Tips_Visible: {
-			bool activated = Controls::controlPressed(Controls::ControlFunction::PRIMARY) ||
-				Controls::controlPressed(Controls::ControlFunction::MOVEMENT) ||
-				Controls::controlPressed(Controls::ControlFunction::INTERACT) ||
-				Controls::controlPressed(Controls::ControlFunction::JUMP);
-			if (activated) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_FadeOut;
-			}
-			break;
-		}
-		case PlayState::Tips_FadeOut: {
-			m_tipsTimer += dt;
-			if (m_tipsTimer > m_tipsFadeTime) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_Hidden;
-			}
-			break;
-		}
-		case PlayState::Tips_Hidden: {
-			m_tipsTimer += dt;
-			if (m_tipsTimer > m_tipsHiddenTime) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_FadeIn;
-				m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]); // pick new tip
-			}
-			break;
-		}
-		default:
-			break;
-		}
+		m_loadingScreen->update(dt);
 	}
 }
 
 void PlayState::draw()
 {
-	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
+	if (m_sceneManager.isLoaded() && !m_loadingScreen->isVisible())
 		m_sceneManager->draw();
 
 	if (m_inPauseMenu && !m_pauseStateStack.isEmpty())
@@ -1102,9 +958,9 @@ void PlayState::drawUI()
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
-	if (m_inLoadingScreen)
+	if (m_loadingScreen->isVisible())
 	{
-		drawLoadingScreen();
+		m_loadingScreen->render();
 	}
 	else if (m_sceneManager.isLoaded())
 	{

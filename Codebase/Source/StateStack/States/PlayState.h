@@ -23,6 +23,7 @@
 #include "ScannerUI.h"
 #include "LoadoutQuickViewUI.h"
 #include "Tutorial/Tutorial.h"
+#include "LoadingScreen.h"
 
 class PlayState : public StateItem, public EventListener
 {
@@ -131,28 +132,8 @@ private:
 	// Loadout Quick View UI
 	std::unique_ptr<LoadoutQuickViewUI> m_loadoutQuickViewUI;
 
-	// Loading image
-	std::unique_ptr<Image> m_blackImage;
-	std::unique_ptr<Image> m_waitingImage;
-	std::unique_ptr<Text> m_waitingText;
-	std::unique_ptr<Text> m_tipsText;
-	std::vector<std::wstring> m_tipsLibrary;
-	enum TipsState {
-		Tips_FadeIn,
-		Tips_Visible,
-		Tips_FadeOut,
-		Tips_Hidden
-	} m_tipsState = Tips_FadeIn; // specifies state of tip
-	float m_tipsTimer = 0;
-	const float m_tipsFadeTime = 1.f; // time in seconds the tip fade
-	const float m_tipsHiddenTime = 0.5f; // time in seconds the tip is invisible
-	const float m_tipsFadeOffset = 20; // number of pixels the tip moves on fade animation
-
-	// Animated Loading Screen Resources
-	bool m_inLoadingScreen = true;
-	std::unique_ptr<SVGLoader> m_svg_pickaxe;
-	std::unique_ptr<SVGLoader> m_svg_mineral;
-	float m_loadingScreenAnimationTimer = 0;
+	// Loadingscreen
+	std::shared_ptr<LoadingScreen> m_loadingScreen;
 
 	// Pop up color when player takes damage
 	float m_flashCooldown = 0.0f;

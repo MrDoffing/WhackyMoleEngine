@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.h" />
@@ -364,6 +365,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WoodenSign\WoodenSign.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.cpp" />
