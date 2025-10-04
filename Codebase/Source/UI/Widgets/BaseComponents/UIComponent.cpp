@@ -145,7 +145,7 @@ void UIComponent::checkControllerSelection() {
 		if (GP::getInstance()->leftStickY() == 0.0f) {
 			m_stickInUse = false;
 		}
-		if (Controls::controlPressed(Controls::LEFT) || (GP::getInstance()->leftStickX() < -0.5f && !m_stickInUse)) {
+		if (Controls::controlReleased(Controls::LEFT) || (GP::getInstance()->leftStickX() < -0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::left) != nullptr){
 				m_stickInUse = true;
 				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::left));

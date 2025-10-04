@@ -34,45 +34,6 @@ float StartUI::findLargestButtonWidth()
 	return width;
 }
 
-void StartUI::updateHover()
-{
-	//We technically only need to set the negihbouring buttons to false, not all of them
-	if (m_selectedButton == 0)
-	{
-		m_playButton->setHover(true);
-		m_sandboxButton->setHover(false);
-	}
-	else if (m_selectedButton == 1)
-	{
-		m_playButton->setHover(false);
-		m_sandboxButton->setHover(true);
-		m_howToPlayButton->setHover(false);
-	}
-	else if (m_selectedButton == 2)
-	{
-		m_sandboxButton->setHover(false);
-		m_howToPlayButton->setHover(true);
-		m_settingsButton->setHover(false);
-	}
-	else if (m_selectedButton == 3)
-	{
-		m_howToPlayButton->setHover(false);
-		m_settingsButton->setHover(true);
-		m_creditsButton->setHover(false);
-	}
-	else if (m_selectedButton == 4)
-	{
-		m_settingsButton->setHover(false);
-		m_creditsButton->setHover(true);
-		m_exitButton->setHover(false);
-	}
-	else if (m_selectedButton == 5)
-	{
-		m_creditsButton->setHover(false);
-		m_exitButton->setHover(true);
-	}
-}
-
 void StartUI::refreshUI()
 {
 	float scale = getGlobalScale();
@@ -195,31 +156,6 @@ void StartUI::update(float dt) {
 	m_settingsButton->updateInteraction(dt);
 	m_creditsButton->updateInteraction(dt);
 	m_exitButton->updateInteraction(dt);
-	//check if pressed
-	/*
-	if (m_playButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_playButton->setPressed(true);
-	}
-
-	if (m_sandboxButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_sandboxButton->setPressed(true);
-	}
-
-	if (m_howToPlayButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_howToPlayButton->setPressed(true);
-	}
-
-	if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_settingsButton->setPressed(true);
-	}
-
-	if (m_creditsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_creditsButton->setPressed(true);
-	}
-
-	if (m_exitButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_exitButton->setPressed(true);
-	}*/
 }
 
 bool StartUI::playButtonPressed()

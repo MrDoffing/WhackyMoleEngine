@@ -21,6 +21,8 @@ UINode* UINode::getNeighbour(Neighbour neighbour) const
 		return m_upNeighbour;
 	else if (neighbour == Neighbour::down)
 		return m_downNeighbour;
+	else
+		return nullptr;
 }
 
 D2D1::Matrix3x2F UINode::getHierarchyMatrix() const

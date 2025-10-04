@@ -109,59 +109,35 @@ void UIButton::updateInteraction(float dt)
 {
 	//Display outline for controller only when hover
 	if (isControllerSelected()) {
-		//if selected show outline
+		setHover(true);
 		m_hitbox->setSolidOutline(m_OutlineColor, m_outlineThickness);
 		checkControllerSelection();
 	}
 	else {
-		//otherwise check mouse interaction
-		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
-		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection())) {
-			setHover(checkMouseIntersection());
-		}
-		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
-	}
-
-	//Check for press
-	if (isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		setPressed(true);
-	}
-
-	//Display outline for controller only when hover
-	/*
-	if (Controls::usingGamePad()) {
-		if (m_hover) {
-			m_hitbox->setSolidOutline(m_OutlineColor, m_outlineThickness);
-		}
-		else {
-			m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
-		}
-	}
-	//Do check mouse interaction more mose only
-	else
-	{
 		//We only do this because we want to hover sound to only play when something changes
 		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection())) {
 			setHover(checkMouseIntersection());
 		}
 		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
 	}
-	*/
 
-	//Press animation
-	if (m_pressed) {
+	if (isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 		m_playingPressAnimation = true;
+		setPressed(true);
 	}
+
+	//Press animation}
+	float speed = 1.0f;
 	bool isPressed = (m_pressed || m_playingPressAnimation);
 	float2 pos = m_frontGroup->getTranslation();
 	float desiredYPos = (isPressed ? m_shadowOffset : (m_hover ? m_shadowOffset / 2 : 0.f));
-	pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
+	pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt * speed);
 	m_frontGroup->setTranslation(pos);
 
 	// Coloring
 	float4 color = m_interpolatedFrontColor.getRGBA();
 	float4 desiredColor = (isPressed ? m_shadowColor.getRGBA() : m_frontColor.getRGBA());
-	color = SmoothInterpolate(color, desiredColor, 8.f, dt);
+	color = SmoothInterpolate(color, desiredColor, 8.f, dt * speed);
 	m_interpolatedFrontColor = Color(color);
 	m_front->setSolidFillColor(m_interpolatedFrontColor);
 
@@ -186,7 +162,6 @@ void UIButton::setPressed(bool state)
 		if (m_clickSound->isPlaying()) {
 			m_clickSound->stop();
 		}
-
 		m_clickSound->play();
 	}
 	m_pressed = state;
@@ -199,15 +174,14 @@ bool UIButton::isPressed() const
 
 void UIButton::setHover(bool state)
 {
-	setControllerSelected(state);
-	m_hover = state;
-	if (m_hover) {
+	if (!m_hover && state) {
 		if (m_hoverSound->isPlaying()) {
 			m_hoverSound->stop();
 		}
 
 		m_hoverSound->play();
 	}
+	m_hover = state;
 }
 
 bool UIButton::isHovered() const
