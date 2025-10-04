@@ -12,6 +12,28 @@
 #pragma comment(lib, "Shell32.lib")
 #include <ShellAPI.h>
 
+float StartUI::findLargestButtonWidth()
+{
+	float width = m_playButton->getButtonTextMetrics().x;
+
+	if (width < m_howToPlayButton->getButtonTextMetrics().x)
+		width = m_howToPlayButton->getButtonTextMetrics().x;
+
+	if (width < m_sandboxButton->getButtonTextMetrics().x)
+		width = m_sandboxButton->getButtonTextMetrics().x;
+
+	if (width < m_settingsButton->getButtonTextMetrics().x)
+		width = m_settingsButton->getButtonTextMetrics().x;
+
+	if (width < m_creditsButton->getButtonTextMetrics().x)
+		width = m_creditsButton->getButtonTextMetrics().x;
+
+	if (width < m_exitButton->getButtonTextMetrics().x)
+		width = m_exitButton->getButtonTextMetrics().x;
+
+	return width;
+}
+
 void StartUI::updateHover()
 {
 	//We technically only need to set the negihbouring buttons to false, not all of them
@@ -55,47 +77,51 @@ void StartUI::refreshUI()
 {
 	float scale = getGlobalScale();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-	m_root->setTranslation(float2(screenSize.x * 0.5f, (screenSize.y * 0.5f + (m_buttonSize.y + m_buttonPadding) * scale)));
+	m_root->setTranslation(float2(screenSize.x * 0.5f, (screenSize.y * 0.5f + (m_buttonHeight + m_buttonPadding) * scale)));
 
 	m_buttonTextFormat->setFontSize(m_buttonFontSize * scale);
+	
+	//Find biggest button and set all buttons to that size
+	float2 buttonSize = float2(findLargestButtonWidth() + (m_buttonTextPadding * 2.0f * scale), m_buttonHeight * scale);
 
-	float position = -((m_buttonSize.y * scale * NR_OF_BUTTONS + m_buttonPadding * scale * (NR_OF_BUTTONS - 1)) * 0.5f);
-	m_playButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+
+	float position = -((m_buttonHeight * scale * NR_OF_BUTTONS + m_buttonPadding * scale * (NR_OF_BUTTONS - 1)) * 0.5f);
+	m_playButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_playButton->setTranslation(float2(0.0f, position));
 	m_playButton->setEdgeRoundess(m_buttonRoundness * scale);
 	m_playButton->setShadowOffset(m_buttonShadow * scale);
 	m_playButton->init();
 
-	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
-	m_sandboxButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	position = position + (m_buttonHeight + m_buttonPadding) * scale;
+	m_sandboxButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_sandboxButton->setTranslation(float2(0.0f, position));
 	m_sandboxButton->setEdgeRoundess(m_buttonRoundness * scale);
 	m_sandboxButton->setShadowOffset(m_buttonShadow * scale);
 	m_sandboxButton->init();
 
-	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
-	m_howToPlayButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	position = position + (m_buttonHeight + m_buttonPadding) * scale;
+	m_howToPlayButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_howToPlayButton->setTranslation(float2(0.0f, position));
 	m_howToPlayButton->setEdgeRoundess(m_buttonRoundness * scale);
 	m_howToPlayButton->setShadowOffset(m_buttonShadow * scale);
 	m_howToPlayButton->init();
 
-	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
-	m_settingsButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	position = position + (m_buttonHeight + m_buttonPadding) * scale;
+	m_settingsButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_settingsButton->setTranslation(float2(0.0f, position));
 	m_settingsButton->setEdgeRoundess(m_buttonRoundness * scale);
 	m_settingsButton->setShadowOffset(m_buttonShadow * scale);
 	m_settingsButton->init();
 
-	position = position + (m_buttonSize.y + m_buttonPadding) * scale;
-	m_creditsButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	position = position + (m_buttonHeight + m_buttonPadding) * scale;
+	m_creditsButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_creditsButton->setTranslation(float2(0.0f, position));
 	m_creditsButton->setEdgeRoundess(m_buttonRoundness * scale);
 	m_creditsButton->setShadowOffset(m_buttonShadow * scale);
 	m_creditsButton->init();
 
-	position = position + (m_buttonSize.y + m_buttonPadding) * 2.0f * scale;
-	m_exitButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_buttonSize * scale, HorAlign::Center, VerAlign::Top));
+	position = position + (m_buttonHeight + m_buttonPadding) * 2.0f * scale;
+	m_exitButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_exitButton->setTranslation(float2(0.0f, position));
 	m_exitButton->setEdgeRoundess(m_buttonRoundness * scale);
 	m_exitButton->setShadowOffset(m_buttonShadow * scale);
@@ -302,6 +328,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
 	m_groupMatchmakingWidget->setIsRootParent();
+	m_groupMatchmakingWidget->setBackButtonVisibility(false);
 
 
 	if (!Network::getInstance()->m_steamConnected)

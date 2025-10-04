@@ -63,6 +63,7 @@ public:
 	void init();
 
 	void updateInteraction(float dt);
+	float2 getButtonTextMetrics();
 
 	void setPressed(bool state);
 	bool isPressed() const;

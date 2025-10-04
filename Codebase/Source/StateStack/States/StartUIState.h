@@ -11,7 +11,9 @@
 // Separate container class to handle the start menu UI logic
 class StartUI : public UIComponent {
 private:
-	const float2 m_buttonSize = float2(445.0f, 60.0f);
+	//const float2 m_buttonSize = float2(445.0f, 60.0f);
+	const float m_buttonHeight = 60.0f;
+	const float m_buttonTextPadding = 50.0f;
 	const float m_buttonPadding = 30.0f;
 	const float m_buttonShadow = 10.0f;
 	const float m_buttonRoundness = 15.0f;
@@ -29,6 +31,7 @@ private:
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_exitButton;
 
+	float findLargestButtonWidth();
 	void updateHover();
 	void refreshUI() override;
 public:

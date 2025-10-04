@@ -37,13 +37,11 @@ void UIButton::refreshUI()
 			m_front = node;
 		}
 		if (m_text != L"" && m_textFormat) { // text
-			std::shared_ptr<Text> node = std::make_shared<Text>(
-				UIPosition(rect),
-				m_textFormat,
-				m_text);
-			frontGroup->addChild(node);
-			node->setColor(m_textColor);
-			m_textUI = node;
+			m_textUI->setUIPosition(rect);
+			m_textUI->setFormat(m_textFormat);
+			m_textUI->setText(m_text);
+			m_textUI->setColor(m_textColor);
+			frontGroup->addChild(m_textUI);
 		}
 	}
 	m_interpolatedFrontColor = m_frontColor;
@@ -86,6 +84,8 @@ void UIButton::setText(std::shared_ptr<TextFormat> textFormat, std::wstring text
 {
 	m_text = text;
 	m_textFormat = textFormat;
+	m_textUI->setFormat(m_textFormat);
+	m_textUI->setText(m_text);
 }
 
 void UIButton::updateText(std::wstring text)
@@ -148,6 +148,11 @@ void UIButton::updateInteraction(float dt)
 	}
 }
 
+float2 UIButton::getButtonTextMetrics()
+{
+	return m_textUI->getTextMetrics();
+}
+
 void UIButton::setOutlineThickness(float thickness)
 {
 	m_outlineThickness = thickness;
@@ -202,4 +207,7 @@ UIButton::UIButton(UIPosition position)
 		m_clickSound->setSound("button_click");
 		m_clickSound->setEffects(false);
 	}
+
+	//To measure text we need a text object already
+	m_textUI = std::make_shared<Text>();
 }

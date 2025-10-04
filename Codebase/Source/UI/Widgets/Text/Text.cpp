@@ -217,9 +217,10 @@ float Text::getFontSize()
 	return this->m_textFormat->getFontSize();
 }
 
+//get text metrics without consideration of the text box size/linewrapping.
 float2 Text::getTextMetrics()
 {
-	m_textMetrics = measureText(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_UIPosition.getWidth());
+	m_textMetrics = measureText(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), FLT_MAX);
 	return m_textMetrics;
 }
 
