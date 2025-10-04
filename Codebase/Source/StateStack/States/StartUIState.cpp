@@ -138,6 +138,7 @@ StartUI::StartUI() noexcept
 	m_playButton = std::make_shared<UIButton>();
 	m_playButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.play"));
 	m_playButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
+	m_playButton->setControllerSelected(true);
 	m_root->addChild(m_playButton);
 
 	m_sandboxButton = std::make_shared<UIButton>();
@@ -165,6 +166,24 @@ StartUI::StartUI() noexcept
 	m_exitButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_root->addChild(m_exitButton);
 
+
+	//set Hirachiry for controller navigation
+	m_playButton->setNeighbour(UINode::down, m_sandboxButton);
+
+	m_sandboxButton->setNeighbour(UINode::up, m_playButton);
+	m_sandboxButton->setNeighbour(UINode::down, m_howToPlayButton);
+
+	m_howToPlayButton->setNeighbour(UINode::up, m_sandboxButton);
+	m_howToPlayButton->setNeighbour(UINode::down, m_settingsButton);
+
+	m_settingsButton->setNeighbour(UINode::up, m_howToPlayButton);
+	m_settingsButton->setNeighbour(UINode::down, m_creditsButton);
+
+	m_creditsButton->setNeighbour(UINode::up, m_settingsButton);
+	m_creditsButton->setNeighbour(UINode::down, m_exitButton);
+
+	m_exitButton->setNeighbour(UINode::up, m_creditsButton);
+
 	//also calls refreshUI
 	refreshUI();
 }
@@ -176,29 +195,8 @@ void StartUI::update(float dt) {
 	m_settingsButton->updateInteraction(dt);
 	m_creditsButton->updateInteraction(dt);
 	m_exitButton->updateInteraction(dt);
-
-	if (Controls::usingGamePad())
-	{
-		if (m_selectedButton == -1) {
-			m_selectedButton = 0;
-			updateHover();
-		}
-		if (GP::getInstance()->leftStickY() == 0.0f) {
-			m_stickInUse = false;
-		}
-		if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickY() < -0.5f && m_stickInUse == false)) {
-			m_stickInUse = true;
-			m_selectedButton = min(m_selectedButton + 1, 5);
-			updateHover();
-		}
-		if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickY() > 0.5f && m_stickInUse == false)) {
-			m_stickInUse = true;
-			m_selectedButton = max(m_selectedButton - 1, 0);
-			updateHover();
-		}
-	}
-
 	//check if pressed
+	/*
 	if (m_playButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 		m_playButton->setPressed(true);
 	}
@@ -221,7 +219,7 @@ void StartUI::update(float dt) {
 
 	if (m_exitButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 		m_exitButton->setPressed(true);
-	}
+	}*/
 }
 
 bool StartUI::playButtonPressed()

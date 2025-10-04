@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Controls.h"
 #include "UIComponent.h"
 
 #define MINIMUM_SCREEN_SIZE_FOR_UI_SCALING float2(1920.f, 1080.f)
@@ -139,9 +140,61 @@ bool UIComponent::isVisible() const
 	return m_visibility;
 }
 
+void UIComponent::checkControllerSelection() {
+	if (Controls::usingGamePad() && isVisible()) {
+		if (GP::getInstance()->leftStickY() == 0.0f) {
+			m_stickInUse = false;
+		}
+		if (Controls::controlPressed(Controls::LEFT) || (GP::getInstance()->leftStickX() < -0.5f && !m_stickInUse)) {
+			if (getNeighbour(UINode::left) != nullptr){
+				m_stickInUse = true;
+				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::left));
+				component->setControllerSelected(true);
+				this->setControllerSelected(false);
+			}
+		}
+		else if (Controls::controlPressed(Controls::RIGHT) || (GP::getInstance()->leftStickX() > 0.5f && !m_stickInUse)) {
+			if (getNeighbour(UINode::right) != nullptr) {
+				m_stickInUse = true;
+				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::right));
+				component->setControllerSelected(true);
+				this->setControllerSelected(false);
+			}
+
+		}
+		else if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickY() < -0.5f && !m_stickInUse)) {
+			if (getNeighbour(UINode::down) != nullptr) {
+				m_stickInUse = true;
+				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::down));
+				component->setControllerSelected(true);
+				this->setControllerSelected(false);
+			}
+
+		}
+		else if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickY() > 0.5f && !m_stickInUse)) {
+			if (getNeighbour(UINode::up) != nullptr) {
+				m_stickInUse = true;
+				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::up));
+				component->setControllerSelected(true);
+				this->setControllerSelected(false);
+			}
+		}
+	}
+}
+
+void UIComponent::setControllerSelected(bool selected)
+{
+	m_controllerSelected = selected;
+}
+
 float UIComponent::getGlobalScale() const
 {
 	return m_localScale * m_customScale * m_globalScale;
+}
+
+bool UIComponent::isControllerSelected() const
+{
+	return Controls::usingGamePad() && isVisible() && m_controllerSelected;
 }
 
 bool UIComponent::checkMouseIntersection()

@@ -11,6 +11,18 @@ UINode* UINode::getParent() const
 	return m_parent;
 }
 
+UINode* UINode::getNeighbour(Neighbour neighbour) const
+{
+	if (neighbour == Neighbour::left)
+		return m_leftNeighbour;
+	else if (neighbour == Neighbour::right)
+		return m_rightNeighbour;
+	else if (neighbour == Neighbour::up)
+		return m_upNeighbour;
+	else if (neighbour == Neighbour::down)
+		return m_downNeighbour;
+}
+
 D2D1::Matrix3x2F UINode::getHierarchyMatrix() const
 {
 	const UINode* parent = getParent();
@@ -34,6 +46,51 @@ bool UINode::addChild(const std::shared_ptr<UINode>& node, bool attachToNodeTree
 	if (attachToNodeTree)
 		m_children.push_back(node);
 	return true;
+}
+
+bool UINode::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node)
+{
+	if (node.get() == nullptr)
+		return false; // empty object
+
+	if (neighbour == Neighbour::left) {
+		m_leftNeighbour = node.get();
+		return true;
+	}
+	else if (neighbour == Neighbour::right) {
+		m_rightNeighbour = node.get();
+		return true;
+	}
+	else if (neighbour == Neighbour::up) {
+		m_upNeighbour = node.get();
+		return true;
+	}
+	else if (neighbour == Neighbour::down) {
+		m_downNeighbour = node.get();
+		return true;
+	}
+	return false;
+}
+
+bool UINode::removeNeighbour(Neighbour neighbour)
+{
+	if (neighbour == Neighbour::left) {
+		m_leftNeighbour = nullptr;
+		return true;
+	}
+	else if (neighbour == Neighbour::right) {
+		m_rightNeighbour = nullptr;
+		return true;
+	}
+	else if (neighbour == Neighbour::up) {
+		m_upNeighbour = nullptr;
+		return true;
+	}
+	else if (neighbour == Neighbour::down) {
+		m_downNeighbour = nullptr;
+		return true;
+	}
+	return false;
 }
 
 bool UINode::removeChild(const std::shared_ptr<UINode>& node)

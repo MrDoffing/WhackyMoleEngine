@@ -16,9 +16,10 @@ class UIComponent : public UINode, public EventListener
 {
 private:
 	bool m_visibility = true;
-
 	// the "root parent" has no parent of their own. This they are supposed to have their positions adjusted when the screen size changes. 
 	// Note: in some subclasses, position needs to be set with "setTranslation", not UIPosition in constructor
+	bool m_controllerSelected = false;
+	bool m_stickInUse = false;
 	bool m_isRootParent = false;		
 protected:
 	// All direct2D objects can also be manipulated using matrixes, same as direct3D!
@@ -58,6 +59,9 @@ public:
 	void setVisibility(bool visible);
 	bool isVisible() const;
 
+	void checkControllerSelection();
+	void setControllerSelected(bool selected);
+	bool isControllerSelected() const;
 	virtual bool checkMouseIntersection();
 	float2 getRelativeMousePosition() const;
 

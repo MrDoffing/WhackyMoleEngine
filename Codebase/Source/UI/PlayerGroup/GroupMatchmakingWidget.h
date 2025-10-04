@@ -66,7 +66,6 @@ private:
 	float m_currentTimeFriendList = 0.0f;
 	float m_currentTimeGroup = 0.0f;
 
-	void updateHover();
 	void updateWidgets(float dt);
 	void refreshUI() override;
 	void getFriends();

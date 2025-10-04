@@ -2,20 +2,6 @@
 #include "GroupMatchmakingWidget.h"
 #include "Localization.h"
 
-void GroupMatchmakingWidget::updateHover()
-{
-	if (m_selectedButton == 0)
-	{
-		m_backButton->setHover(true);
-		m_createGroup->setHover(false);
-	}
-	else if (m_selectedButton == 1)
-	{
-		m_backButton->setHover(false);
-		m_createGroup->setHover(true);
-	}
-}
-
 void GroupMatchmakingWidget::updateWidgets(float dt)
 {
 	m_createGroup->updateInteraction(dt);
@@ -363,27 +349,6 @@ void GroupMatchmakingWidget::update(float dt)
 	}
 	if (m_createGroup->isVisible()) {
 		m_createGroup->updateInteraction(dt);
-	}
-
-	if (Controls::usingGamePad())
-	{
-		if (m_selectedButton == -1) {
-			m_selectedButton = 0;
-			updateHover();
-		}
-		if (GP::getInstance()->leftStickY() == 0.0f) {
-			m_stickInUse = false;
-		}
-		if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickX() < -0.5f && m_stickInUse == false)) {
-			m_stickInUse = true;
-			m_selectedButton = min(m_selectedButton + 1, 1);
-			updateHover();
-		}
-		if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickX() > 0.5f && m_stickInUse == false)) {
-			m_stickInUse = true;
-			m_selectedButton = max(m_selectedButton - 1, 0);
-			updateHover();
-		}
 	}
 
 	//check if pressed
