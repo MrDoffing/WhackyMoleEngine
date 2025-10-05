@@ -141,6 +141,15 @@ namespace UIPalette
 		const Color SectionHeaderFadeEnd = DarkPurple;
 	}
 
+	namespace GameInformation {
+		const Color Background = Color(0x251F25, 0.5f);
+		const Color Outline = Color(0x2E222F, 1.0f);
+		const Color ItemBackground = Color(0x3E3546, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
+		const Color PickupTextPositive = Color(0x91DB69, 1.0f);
+		const Color PickupTextNegative = Color(0xE83B3B, 1.0f);
+	}
+
 	namespace Group {
 		const Color Background = Color(0x251F25, 1.0f);
 		const Color BackgroundStrip = Color(0x3E3546, 1.0f);

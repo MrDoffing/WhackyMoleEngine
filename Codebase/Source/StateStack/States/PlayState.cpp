@@ -53,8 +53,7 @@ void PlayState::onEvent(const Event* e)
 			teamColor = TeamVariables::getTeamColor(infoIter->m_playerColor);
 
 		if (lobbyCom.getLobbySettings().isTeams())
-			m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, 0, name, v->mineralInventory, v->mineralBank, teamColor.m_color, 0);
-		//m_playerInformation->updateInformation(CLIENT_ID_NULL, 0, name, inventory, deposit, teamColor.m_color, 0);
+			m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, -1, name, v->mineralInventory, v->mineralBank, teamColor.m_color, -1);
 
 		m_objectiveText->setText(Localization::getWString(L"ui.common.deposit") + L" " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" " + Localization::getWString(L"ui.game.minerals"));
 	}
@@ -121,8 +120,6 @@ void PlayState::onEvent(const Event* e)
 	else if (DropAmountEvent::getEventID() == id)
 	{
 		const DropAmountEvent* v = static_cast<const DropAmountEvent*>(e);
-
-		//m_playerInformation->inventoryChange(v->minerals, 1.0f);
 		m_leaderboardUI->bagChange(v->minerals, 1.0f);
 	}
 	else if (BombCooldownEvent::getEventID() == id)
@@ -725,6 +722,7 @@ void PlayState::update(float dt)
 		Profiler::start("Update leaderboard");
 		const std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
 		std::vector<ServerToClient::ScoreBoardData> playerStats;
+		//Push all data into a new vector
 		for (const auto& entry : scoreboardEntries) {
 			ServerToClient::ScoreBoardData data;
 			data.id = entry.id;
@@ -732,7 +730,7 @@ void PlayState::update(float dt)
 			data.inventory = entry.inventoryScore;
 			data.teamIndex = entry.teamIndex;
 			data.name = entry.playerName;
-			data.ping = 0;
+			data.ping = entry.ping;	//currently this is always 0
 			playerStats.push_back(data);
 		}
 
@@ -744,23 +742,58 @@ void PlayState::update(float dt)
 			return (ta->bank == tb->bank ? tb->inventory - ta->inventory : tb->bank - ta->bank);
 			});
 
-		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
-		constexpr size_t MAX_TEAMS = 8;
-		std::array<std::vector<ServerToClient::ScoreBoardData>, MAX_TEAMS> sortedStatsGroupedByTeam;
-		if (isTeams)
-		{
-			for (int iTeam = 0; iTeam < sortedStatsGroupedByTeam.size(); iTeam++) {
-				for (auto scoreboardData : sortedStats)
-				{
-					if (scoreboardData.teamIndex == iTeam)
-						sortedStatsGroupedByTeam[iTeam].push_back(scoreboardData);
+		const std::vector<LobbyTeamInfo> lobbyTeams = lobbyCom.getLobbyTeams();
+		//If somemone has left the game, clear entries for a clean update
+		if (m_scoreBoard.size() > sortedStats.size()) {
+			m_scoreBoard.clear();
+			m_leaderboardUI->clearEntries();
+		}
+
+		if (isTeams) {
+			/*
+			sudeo code:
+			- sort into what team has the most total score
+			- then sort players in each team.
+			- then push this data based on team color and player to the UI
+			*/
+		}
+		else {
+			for (int i = 0; i < sortedStats.size(); i++)
+			{
+				ClientID id = sortedStats.at(i).id;
+				int leaderboardPosition = i;
+				std::wstring name = sortedStats.at(i).name;
+				int inventory = sortedStats.at(i).inventory;
+				int deposit = sortedStats.at(i).bank;
+				Color color = TeamVariables::getTeamColor(lobbyTeams[sortedStats.at(i).teamIndex].m_teamColor);
+				int ping = (int)std::ceil(sortedStats.at(i).ping);
+
+				if (m_leaderboardUI->getSize() == sortedStats.size()) {
+					m_leaderboardUI->updateLeaderboard(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+				}
+				else {
+					m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
 				}
 			}
 		}
-		else
-			sortedStatsGroupedByTeam[0] = sortedStats;
+
+		m_leaderboardUI->update(dt);
+
+		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
+		/*
+			constexpr size_t MAX_TEAMS = 8;
+			std::array<std::vector<ServerToClient::ScoreBoardData>, MAX_TEAMS> sortedStatsGroupedByTeam;
+			for (int iTeam = 0; iTeam < sortedStatsGroupedByTeam.size(); iTeam++) {
+			for (auto scoreboardData : sortedStats)
+			{
+				if (scoreboardData.teamIndex == iTeam)
+					sortedStatsGroupedByTeam[iTeam].push_back(scoreboardData);
+				}
+			}
+			*/
 
 		//Update info in leaderboard
+		/*
 		const std::vector<LobbyTeamInfo> lobbyTeams = lobbyCom.getLobbyTeams();
 		int leaderboardPosition = 0;
 		int colorIndex = 0;
@@ -810,39 +843,31 @@ void PlayState::update(float dt)
 				int ping = (int)std::ceil(playerScoreboard.ping);
 
 				//Update leaderboard UI
-				if (leaderboardPosition < m_scoreBoard.size())
-				{
+				if (leaderboardPosition < m_scoreBoard.size()) {
 					m_scoreBoard.at(leaderboardPosition).text->setText(stats);
 					m_scoreBoard.at(leaderboardPosition).background->setColor(color.m_color);
 
-					if (!isTeams)
-						m_leaderboardUI->updateLeaderboard(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
-					//m_playerInformation->updateInformation(id, entryIndex, name, inventory, deposit, color.m_color, ping);
+					if (!isTeams) {
+						//m_leaderboardUI->updateLeaderboard(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
+					}
 				}
-				else
-				{
-					if (!isTeams)
-						m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
-					//m_playerInformation->createNewEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+				else {
+					if (!isTeams) {
+						//m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
+					}
 				}
 
 				leaderboardPosition++;
 				colorIndex++;
 			}
 		}
-
+		*/
 		//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
-		if (m_scoreBoard.size() > leaderboardPosition)
-		{
-			m_scoreBoard.clear();
-
-			if (!isTeams)
-				m_leaderboardUI->clearEntries();
-			//m_playerInformation->clearEntries();
-		}
-
-		m_leaderboardUI->refreshUI();
-		//m_playerInformation->update(dt);
+		//if (m_scoreBoard.size() > leaderboardPosition) {
+		//	m_scoreBoard.clear();
+		//	m_leaderboardUI->clearEntries();
+		//}
+		//m_leaderboardUI->update(dt);
 		Profiler::stop();
 
 
@@ -987,7 +1012,6 @@ void PlayState::drawUI()
 				Profiler::stop();
 
 				Profiler::start("Leaderboard");
-				//m_playerInformation->render();
 				m_leaderboardUI->render();
 				Profiler::stop();
 

@@ -6,118 +6,95 @@
 #include "GameInformation.h"
 #include "Localization.h"
 
-PlayerInfo::PlayerInfo() noexcept
+void PlayerInfo::refreshUI()
 {
-	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-	
-	
-	m_UIRoot = std::make_shared<UIGroup>();
-	UINode::addChild(m_UIRoot);
+	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
+	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_root->setTranslation(position);
 
-	//0.0 IS TOP LEFT
+	m_player.background->setUIPosition(UIPosition(float2(), m_backgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_player.background->setRoundness(m_backgroundRoundness * scale);
+	m_player.background->setOutlineThickness(m_outlineSize * scale);
 
-	//Player background
-	float2 baseCoordinates = float2(0.f, 0.f);
-	m_player.background = std::make_shared<UIRectangle>(UIPosition(baseCoordinates, m_backgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_player.background->setRoundness(m_backgroundRoundness);
-	m_player.background->setSolidFillColor(Color(0x251F25, 0.5f));
-	m_player.background->setSolidOutline(UIPalette::V2::DarkRed, m_outlineSize);
+	m_player.text->setUIPosition(UIPosition(float2(), m_nameTextBoxSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_player.text->setTranslation(float2(m_positionBoxPadding + m_positionBackgroundSize.x + m_ItemBoxPaddingInternal, -m_positionBoxPadding) * scale);
 
-	//Position in leaderboard
-	float2 positionCoordinates = float2(baseCoordinates.x + m_positionBoxPadding, baseCoordinates.y - m_positionBoxPadding);
-	m_position.background = std::make_shared<UIRectangle>(UIPosition(positionCoordinates, m_positionBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_position.background->setSolidFillColor(Color(0x3E3546, 1.0f));
-	m_position.background->setRoundness(m_item_roundness);
+	m_position.background->setUIPosition(UIPosition(float2(), m_positionBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_position.background->setTranslation(float2(m_positionBoxPadding, -m_positionBoxPadding) * scale);
+	m_position.background->setRoundness(m_item_roundness * scale);
 
-	m_position.text = std::make_shared<Text>(
-		m_position.background->getUIPosition().getRect(),
-		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
-			m_positionFontSize,
-			DWRITE_TEXT_ALIGNMENT_CENTER,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.position")
-	);
-	m_position.text->setColor(UIPalette::White);
+	m_position.text->setUIPosition(m_position.background->getUIPosition().getRect());
 
-	//Ping
-	float2 pingCoordinates = float2(baseCoordinates.x + m_backgroundSize.x + m_ItemBoxPadding, baseCoordinates.y - m_ItemBoxPadding);
-	m_ping.background = std::make_shared<UIRectangle>(UIPosition(pingCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_ping.background->setSolidFillColor(Color(0x3E3546, 1.0f));
-	m_ping.background->setRoundness(m_item_roundness);
+	m_ping.background->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_ping.background->setTranslation(float2(m_backgroundSize.x + m_ItemBoxPadding, -m_ItemBoxPadding) * scale);
+	m_ping.background->setRoundness(m_item_roundness * scale);
+	m_ping.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100.0f * scale));
 
-	m_ping.text = std::make_shared<Text>(
-		m_ping.background->getUIPosition().getRect(),
-		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
-			m_pingFontSize,
-			DWRITE_TEXT_ALIGNMENT_CENTER,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"ping"
-	);
-	m_ping.text->setColor(UIPalette::White);
+	m_deposit.background->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_deposit.background->setTranslation(float2(m_backgroundSize.x - m_ItemBoxPadding - m_itemBackgroundSize.x, -m_ItemBoxPadding) * scale);
+	m_deposit.background->setRoundness(m_item_roundness * scale);
+	m_deposit.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100.0f * scale));
 
-	//Deposit
-	float2 depositCoordinates = float2(baseCoordinates.x + m_backgroundSize.x - m_ItemBoxPadding - m_itemBackgroundSize.x, baseCoordinates.y - m_ItemBoxPadding);
-	m_deposit.background = std::make_shared<UIRectangle>(UIPosition(depositCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_deposit.background->setSolidFillColor(Color(0x3E3546, 1.0f));
-	m_deposit.background->setRoundness(m_item_roundness);
+	m_bag.background->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_bag.background->setTranslation(float2(m_backgroundSize.x - m_ItemBoxPadding - m_itemBackgroundSize.x - m_ItemBoxPaddingInternal - m_itemBackgroundSize.x, -m_ItemBoxPadding) * scale);
+	m_bag.background->setRoundness(m_item_roundness * scale);
+	m_bag.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100.0f * scale));
+}
 
-	m_deposit.text = std::make_shared<Text>(
-		m_deposit.background->getUIPosition().getRect(),
-		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
-			m_itemFontSize,
-			DWRITE_TEXT_ALIGNMENT_CENTER,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.common.deposit")
-	);
-	m_deposit.text->setColor(UIPalette::White);
+PlayerInfo::PlayerInfo(std::shared_ptr<TextFormat> scoreboardFormat, std::shared_ptr<TextFormat> nameFormat, std::shared_ptr<TextFormat> pingFormat, std::shared_ptr<TextFormat> itemFormat) noexcept
+{
+	m_root = std::make_shared<UIGroup>();
+	UINode::addChild(m_root);
 
-	//Bag
-	float2 bagCoordinates = float2(depositCoordinates.x - m_ItemBoxPaddingInternal - m_itemBackgroundSize.x, baseCoordinates.y - m_ItemBoxPadding);
-	m_bag.background = std::make_shared<UIRectangle>(UIPosition(bagCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_bag.background->setSolidFillColor(Color(0x3E3546, 1.0f));
-	m_bag.background->setRoundness(m_item_roundness);
+	m_player.background = std::make_shared<UIRectangle>();
+	m_player.background->setSolidFillColor(UIPalette::GameInformation::Background);
+	m_player.background->setSolidOutline(UIPalette::GameInformation::Outline, m_outlineSize);
+	m_player.text = std::make_shared<Text>(UIPosition(), nameFormat, Localization::getInstance().getWString(L"ui.common.name"));
+	m_player.text->setColor(UIPalette::GameInformation::Text);
 
-	m_bag.text = std::make_shared<Text>(
-		m_bag.background->getUIPosition().getRect(),
-		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
-			m_itemFontSize,
-			DWRITE_TEXT_ALIGNMENT_CENTER,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.bag")
-	);
-	m_bag.text->setColor(Color(0x7F708A, 1.0f));
+	m_position.background = std::make_shared<UIRectangle>();
+	m_position.background->setSolidFillColor(UIPalette::GameInformation::ItemBackground);
+	m_position.text = std::make_shared<Text>(UIPosition(), scoreboardFormat, Localization::getInstance().getWString(L"ui.position"));
+	m_position.text->setColor(UIPalette::GameInformation::Text);
 
-	//Player name
-	float2 nameCoordinates = float2(positionCoordinates.x + m_positionBackgroundSize.x + m_ItemBoxPaddingInternal, positionCoordinates.y);
-	m_player.text = std::make_shared<Text>(
-		UIPosition(nameCoordinates, m_nameTextBoxSize, HorAlign::Left, VerAlign::Bottom),
-		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
-			m_playerFontSize,
-			DWRITE_TEXT_ALIGNMENT_LEADING,
-			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getInstance().getWString(L"ui.common.name")
-	);
-	m_player.text->setColor(Color(UIPalette::White));
+	m_ping.background = std::make_shared<UIRectangle>();
+	m_ping.background->setSolidFillColor(UIPalette::GameInformation::ItemBackground);
+	m_ping.text = std::make_shared<Text>(UIPosition(), pingFormat, L"ping");
+	m_ping.text->setColor(UIPalette::GameInformation::Text);
 
-	//Set up Hirachry?
-	m_UIRoot->addChild(m_player.background);
+	m_deposit.background = std::make_shared<UIRectangle>();
+	m_deposit.background->setSolidFillColor(UIPalette::GameInformation::ItemBackground);
+	m_deposit.text = std::make_shared<Text>(UIPosition(), itemFormat, Localization::getInstance().getWString(L"ui.common.deposit"));
+	m_deposit.text->setColor(UIPalette::GameInformation::Text);
 
+	m_bag.background = std::make_shared<UIRectangle>();
+	m_bag.background->setSolidFillColor(UIPalette::GameInformation::ItemBackground);
+	m_bag.text = std::make_shared<Text>(UIPosition(), itemFormat, Localization::getInstance().getWString(L"ui.bag"));
+	m_bag.text->setColor(UIPalette::GameInformation::Text);
+
+	//Set up hierarchy
+	m_root->addChild(m_player.background);
 	m_player.background->addChild(m_player.text);
-	m_player.background->addChild(m_position.background);
-	m_player.background->addChild(m_bag.background);
-	m_player.background->addChild(m_deposit.background);
-	m_player.background->addChild(m_ping.background);
 
+	m_player.background->addChild(m_position.background);
 	m_position.background->addChild(m_position.text);
+
+	m_player.background->addChild(m_bag.background);
 	m_bag.background->addChild(m_bag.text);
+
+	m_player.background->addChild(m_deposit.background);
 	m_deposit.background->addChild(m_deposit.text);
+
+	m_player.background->addChild(m_ping.background);
 	m_ping.background->addChild(m_ping.text);
 
+	refreshUI();
+}
+
+const ClientID PlayerInfo::getID()
+{
+	return m_id;
 }
 
 const int PlayerInfo::getLeaderboardPosition()
@@ -143,12 +120,10 @@ void PlayerInfo::updatePosition(int position)
 			D2D1::GradientStop(0.3f, D2D1::ColorF(0xF9C22B, 1.0f)),
 			D2D1::GradientStop(0.7f, D2D1::ColorF(0xF4851C, 1.0f)),
 			});
-		//m_position.text->setColor(UIPalette::V2::LightOrange);
 	}
 	else if (position == 2)
 	{
 		//change color to silver
-		//m_position.text->setColor(UIPalette::V2::Blue);
 		m_position.text->getFillBrush().createLinearGradient(
 			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left + m_positionBoxPadding),
 			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right - m_positionBoxPadding),
@@ -160,7 +135,6 @@ void PlayerInfo::updatePosition(int position)
 	else if (position == 3)
 	{
 		//change color to bronze
-		//m_position.text->setColor(UIPalette::V2::Green);
 		m_position.text->getFillBrush().createLinearGradient(
 			float2(m_position.background->getUIPosition().getRect().bottom, m_position.background->getUIPosition().getRect().left + m_positionBoxPadding),
 			float2(m_position.background->getUIPosition().getRect().top, m_position.background->getUIPosition().getRect().right - m_positionBoxPadding),
@@ -172,7 +146,7 @@ void PlayerInfo::updatePosition(int position)
 	else
 	{
 		//white
-		m_position.text->setColor(UIPalette::White);
+		m_position.text->setColor(UIPalette::GameInformation::Text);
 	}
 }
 
@@ -209,31 +183,6 @@ void PlayerInfo::updatePing(int ping)
 	m_ping.text->setText(pingText + L" " + msText);
 }
 
-void PlayerInfo::updateScoreboard()
-{
-	float2 baseCoordinates = float2(0.f);
-	float2 positionCoordinates = float2(baseCoordinates.x + m_positionBoxPadding, baseCoordinates.y - m_positionBoxPadding);
-	float2 pingCoordinates = float2(baseCoordinates.x + m_backgroundSize.x + m_ItemBoxPadding, baseCoordinates.y - m_ItemBoxPadding);
-	float2 depositCoordinates = float2(baseCoordinates.x + m_backgroundSize.x - m_ItemBoxPadding - m_itemBackgroundSize.x, baseCoordinates.y - m_ItemBoxPadding);
-	float2 bagCoordinates = float2(depositCoordinates.x - m_ItemBoxPaddingInternal - m_itemBackgroundSize.x, baseCoordinates.y - m_ItemBoxPadding);
-	float2 nameCoordinates = float2(positionCoordinates.x + m_positionBackgroundSize.x + m_ItemBoxPaddingInternal, positionCoordinates.y);
-
-	m_player.background->setUIPosition(UIPosition(baseCoordinates, m_backgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_player.text->setUIPosition(UIPosition(nameCoordinates, m_nameTextBoxSize, HorAlign::Left, VerAlign::Bottom));
-
-	m_position.background->setUIPosition(UIPosition(positionCoordinates, m_positionBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_position.text->setUIPosition(m_position.background->getUIPosition().getRect());
-
-	m_ping.background->setUIPosition(UIPosition(pingCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_ping.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100));
-
-	m_deposit.background->setUIPosition(UIPosition(depositCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_deposit.text->setUIPosition(UIRect(m_deposit.background->getUIPosition().getRect()).inset(-100));
-
-	m_bag.background->setUIPosition(UIPosition(bagCoordinates, m_itemBackgroundSize, HorAlign::Left, VerAlign::Bottom));
-	m_bag.text->setUIPosition(UIRect(m_bag.background->getUIPosition().getRect()).inset(-100));
-}
-
 const float2 PlayerInfo::getBackgroundSize()
 {
 	return m_backgroundSize;
@@ -254,8 +203,43 @@ const float PlayerInfo::getItemPadding()
 	return m_ItemBoxPadding;
 }
 
+float GameInformation::calculateTranslation(float position) {
+	return position * (m_localPlayer->getBackgroundSize().y + m_scoreboardPadding);
+}
+
+int GameInformation::findPositionInLeaderboard(ClientID id)
+{
+	int position = 0;
+	for (int i = 0; i < m_leaderboard.size(); i++) {
+		if (m_leaderboard.at(i)->getID() == id)
+		{
+			position = i;
+			break;
+		}
+	}
+	return position;
+}
+
 void GameInformation::refreshUI()
 {
+	float scale = getGlobalScale();
+	m_bagIcon->setUIPosition(UIPosition(float2(), m_iconSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_depositIcon->setUIPosition(UIPosition(float2(), m_iconSize * scale, HorAlign::Left, VerAlign::Bottom));
+	for (size_t i = 0; i < m_leaderboard.size(); i++)
+	{
+		m_leaderboard.at(i)->refreshUI();
+	}
+
+	m_scoreboardPositionFormat->setFontSize(m_positionFontSize * scale);
+	m_playerNameFormat->setFontSize(m_playerFontSize * scale);
+	m_pingFormat->setFontSize(m_pingFontSize * scale);
+	m_itemFormat->setFontSize(m_itemFontSize * scale);
+	m_mineralPickupFormat->setFontSize(m_mineralPickupFontSize * scale);
+
+
+	// - - - - - - - - - - - - - -
+
+	/*
 	float xCoord = m_localPlayer.getBackgroundSize().x - m_localPlayer.getItemPadding() - m_localPlayer.getItemSize().x;
 	float yCoord = -m_localPlayer.getBackgroundSize().y - m_iconPadding;
 	float2 DepositCoordinates = float2(xCoord, yCoord);
@@ -276,96 +260,101 @@ void GameInformation::refreshUI()
 		m_depositIcon->setUIPosition(UIPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
 	}
 
+	
 	for (int i = 0; i < m_leaderboard.size(); i++)
 	{
 		PlayerInfo& playerInfo = m_leaderboard.at(i);
 		playerInfo.updateScoreboard();
 		float yOffset = (m_leaderboard.size() - i - 1) * (playerInfo.getBackgroundSize().y + m_scoreboardPadding);
 		playerInfo.setTranslation(0.f, -yOffset);
-	}
-	m_localPlayer.updateScoreboard();
+	}*/
 }
-
-void GameInformation::draw(const D2D1::Matrix3x2F& transform)
-{
-	if (Controls::controlDown(Controls::SCOREBOARD)) {
-		for (int i = 0; i < m_leaderboard.size(); i++) {
-			//Draw full leaderboard
-			m_leaderboard.at(i).render(transform);
-		}
-	}
-	else {
-		//Draw only player
-		m_localPlayer.render(transform);
-	}
-}
-
 
 GameInformation::GameInformation() noexcept
 {
-	//m_playerAnditemformat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_itemFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	//m_positionformat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_positionFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_bagIcon = std::make_shared<SVGLoader>(UIPosition(0.0f, 0.0f, m_iconSize.y, m_iconSize.x), L"LeaderboardBag.svg");
-	m_depositIcon = std::make_shared<SVGLoader>(UIPosition(0.0f, 0.0f, m_iconSize.y, m_iconSize.x), L"LeaderboardDeposit.svg");
-	UINode::addChild(m_bagIcon);
-	UINode::addChild(m_depositIcon);
+	m_root = std::make_shared<UIGroup>();
+	m_leaderboardRoot = std::make_shared<UIGroup>();
+	UINode::addChild(m_root);
+	m_root->addChild(m_leaderboardRoot);
+
+	m_scoreboardPositionFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_positionFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_playerNameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_playerFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_pingFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_pingFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_itemFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_itemFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_mineralPickupFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_mineralPickupFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+
+	m_bagIcon = std::make_shared<SVGLoader>(UIPosition(), L"LeaderboardBag.svg");
+	m_depositIcon = std::make_shared<SVGLoader>(UIPosition(), L"LeaderboardDeposit.svg");
+	m_root->addChild(m_bagIcon);
+	m_root->addChild(m_depositIcon);
+}
+
+void GameInformation::update(float dt) {
+	float scale = getGlobalScale();
+	if (Controls::controlDown(Controls::SCOREBOARD)) {
+		m_leaderboardRoot->setVisibility(true);
+		for (size_t i = 0; i < m_leaderboard.size(); i++)
+		{
+			m_leaderboard.at(i)->setTranslation(float2(0.0f, calculateTranslation((float)m_leaderboard.at(i)->getLeaderboardPosition())) * scale);
+		}
+		float positionY = calculateTranslation(1.0f);
+		m_bagIcon->setTranslation(float2(
+			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - (m_localPlayer->getItemSize().x * 2.0f) - m_localPlayer->getItemPaddingInternal(),
+			-positionY - m_iconPadding)
+			* scale);
+		m_depositIcon->setTranslation(float2(
+			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x,
+			-positionY - m_iconPadding)
+			* scale);
+	}
+	else {
+		m_leaderboardRoot->setVisibility(false);
+		m_localPlayer->setTranslation(float2(0.0f, calculateTranslation((float)(m_leaderboard.size() - 1))) * scale);
+		m_bagIcon->setTranslation(float2(
+			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - (m_localPlayer->getItemSize().x * 2.0f) - m_localPlayer->getItemPaddingInternal(),
+			-m_localPlayer->getBackgroundSize().y - m_iconPadding)
+			* scale);
+		m_depositIcon->setTranslation(float2(
+			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x,
+			-m_localPlayer->getBackgroundSize().y - m_iconPadding)
+			* scale);
+	}
 }
 
 void GameInformation::updateLeaderboard(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping)
 {
-	for (int i = 0; i < m_leaderboard.size(); i++)
-	{
-		if (m_leaderboard.at(i).getLeaderboardPosition() == leaderboardPosition + 1)
-		{
-			m_leaderboard.at(i).updateName(name);
-			m_leaderboard.at(i).updateBag(bag);
-			m_leaderboard.at(i).updateDeposit(deposit);
-			m_leaderboard.at(i).updatePlayerColor(color);
-			m_leaderboard.at(i).updatePing(ping);
-			m_leaderboard.at(i).updatePosition(leaderboardPosition + 1);
-
-			// Update which entry the player is
-			if (id == Network::getInstance()->getClientId())
-			{
-				m_localPlayer.updateBag(bag);
-				m_localPlayer.updateDeposit(deposit);
-				m_localPlayer.updatePing(ping);
-				m_localPlayer.updatePosition(leaderboardPosition + 1);
-			}
-		}
-	}
-	//this->update();
+	int position = findPositionInLeaderboard(id);
+	m_leaderboard.at(position)->updateID(id);
+	m_leaderboard.at(position)->updatePosition(leaderboardPosition + 1);
+	m_leaderboard.at(position)->updateName(name);
+	m_leaderboard.at(position)->updateBag(bag);
+	m_leaderboard.at(position)->updateDeposit(deposit);
+	m_leaderboard.at(position)->updatePlayerColor(color);
+	m_leaderboard.at(position)->updatePing(ping);
 }
 
-//Gets called when
+// gets called at the start of the game only
 void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping)
 {
-	PlayerInfo newEntry;
+	int positon = (int)m_leaderboard.size();
+	m_leaderboard.push_back(std::make_shared<PlayerInfo>(m_scoreboardPositionFormat, m_playerNameFormat, m_pingFormat, m_itemFormat));
+	m_leaderboardRoot->addChild(m_leaderboard.at(positon));
 
-	newEntry.updateID(id);
-	newEntry.updatePosition(leaderboardPosition + 1);
-	newEntry.updateName(name);
-	newEntry.updateBag(bag);
-	newEntry.updateDeposit(deposit);
-	newEntry.updatePlayerColor(color);
-	newEntry.updatePing(ping);
+	m_leaderboard.at(positon)->updateID(id);
+	m_leaderboard.at(positon)->updatePosition(leaderboardPosition + 1);
+	m_leaderboard.at(positon)->updateName(name);
+	m_leaderboard.at(positon)->updateBag(bag);
+	m_leaderboard.at(positon)->updateDeposit(deposit);
+	m_leaderboard.at(positon)->updatePlayerColor(color);
+	m_leaderboard.at(positon)->updatePing(ping);
 
-	m_leaderboard.push_back(newEntry);
-
-	if (id == Network::getInstance()->getClientId())
-	{
-		//m_localPlayer = newEntry;
-		//m_localPlayer = PlayerInfo();
-		m_localPlayer.updateID(id);
-		m_localPlayer.updatePosition(leaderboardPosition + 1);
-		m_localPlayer.updateName(name);
-		m_localPlayer.updateBag(bag);
-		m_localPlayer.updateDeposit(deposit);
-		m_localPlayer.updatePlayerColor(color);
-		m_localPlayer.updatePing(ping);
+	if (id == Network::getInstance()->getClientId()) {
+		m_localPlayer = m_leaderboard.at(positon);
+		m_root->addChild(m_localPlayer);
 	}
-
-	this->refreshUI();
+	std::cout << "Created player entry for ID: " << id << "\n";
+	std::cout << "Total entries: " << m_leaderboard.size() << "\n";
 }
 
 void GameInformation::clearEntries()
