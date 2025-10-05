@@ -62,7 +62,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	FbxNode* F_rootNode = F_scene->GetRootNode();
 	if (F_rootNode)
 	{
-		//getVertexData(F_rootNode, &mesh);
+		getVertexData(F_rootNode, &mesh);
 
 	}
 	else
@@ -71,7 +71,7 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 		return false;
 	}
 	*/
-
+	
 
 	// --------------- ufbx -----------------
 	ufbx_load_opts opts = { };
@@ -225,8 +225,8 @@ void FbxLoader::getVertexData(ufbx_node* node, Mesh* XMMesh)
 			//Maps controllpoint indices to the index of the vertexBuffer. 
 			//Needed to put the correct weight paired with the correct vertex point/index in the shader. 
 			//Used in the weight set up in getAnimationData()
-			//XMMesh->setControllPointMapping(indices[i], i); // --- BIG TODO, probably important ---
-
+			XMMesh->setControllPointMapping(mesh->vertex_indices[i], i); // TODO, don't know if this is correct
+			
 			//set vertex buffer (position, normal, UV)
 			currentVertex.position = getXMFLOAT3(ufbx_get_vertex_vec3(&mesh->vertex_position, i));
 			currentVertex.normal = getXMFLOAT3(ufbx_get_vertex_vec3(&mesh->vertex_normal, i));
@@ -234,13 +234,15 @@ void FbxLoader::getVertexData(ufbx_node* node, Mesh* XMMesh)
 
 			XMMesh->addVertex(currentVertex);
 
-			ufbx_material* material = mesh->materials[0]; // TODO find correct materials
+			int poly = (int)floor((float)i / 3.f);
+			int materialIndex = mesh->face_material[poly];
+			ufbx_material* material = mesh->materials[materialIndex];
 			if (material->shader_type == UFBX_SHADER_FBX_PHONG)
 			{
 				currentMaterial.color = getXMFLOAT4(material->fbx.diffuse_color.value_vec4);
 
 				//currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
-				currentMaterial.roughness = 0.5f; //TODO find roughness
+				currentMaterial.roughness = material->fbx.specular_exponent.value_real; // Don't know if this is what we want but it is the value we used with the old FBX loader
 				currentMaterial.metallicness = 0.f;
 				ufbx_vec3 emissionF3 = material->fbx.emission_color.value_vec3;
 				float emissionF = material->fbx.emission_factor.value_real;
