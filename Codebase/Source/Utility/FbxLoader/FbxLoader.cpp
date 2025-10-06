@@ -683,7 +683,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				int nrOfFrames = animationLength * animationRate;
 				for (int i = 0; i <= nrOfFrames; i++)
 				{
-					double time = i * animationRate;
+					double time = i * 1.0 / animationRate;
 
 					//Go through all the bones in the current deformer
 					for (int c = 0; c < nrOfClusters; c++)
