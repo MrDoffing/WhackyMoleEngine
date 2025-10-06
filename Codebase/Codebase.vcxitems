@@ -169,7 +169,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\StateStack.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\BenchmarkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CommonMenuFoundation.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CreditsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\EditorState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\PlayModeUIState.h" />
@@ -178,7 +177,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\RemapUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyListUIState.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\MenuState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\NetworkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ParticleCreationState.h" />
@@ -499,7 +497,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\StateStack.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\BenchmarkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CommonMenuFoundation.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CreditsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\EditorState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\PlayModeUIState.cpp" />
@@ -508,7 +505,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\RemapUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyListUIState.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\MenuState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\NetworkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ParticleCreationState.cpp" />

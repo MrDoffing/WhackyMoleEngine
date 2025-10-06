@@ -142,7 +142,9 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_inputPrompt->setText(L"Waiting for input . . . Press " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
 	m_inputPrompt->setVisibility(false);
 
-	m_backButton = std::make_unique<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"BACK", 10.0f);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
+
 	m_resetButton = std::make_unique<Button>(UIPosition(float2(250.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"RESET", 10.0f);
 
 	m_UIRoot = std::make_shared<UIGroup>();
@@ -212,10 +214,7 @@ void RemapUIState::destruct()
 void RemapUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
-
-	if (Controls::controlDown(Controls::BACK) && !(m_remapKeyboard || m_remapMouse || m_remapGamePad))
-		m_backButton->setGamepadDown(true);
-
+	m_groupMatchmakingWidget->update(dt);
 
 	if (m_remapKeyboard || m_remapMouse || m_remapGamePad)
 	{
@@ -227,25 +226,24 @@ void RemapUIState::update(float dt)
 	}
 
 
-	if (!(m_remapKeyboard || m_remapMouse || m_remapGamePad) && (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK) || m_leaveState))
+	if (!(m_remapKeyboard || m_remapMouse || m_remapGamePad) && (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK) || m_leaveState))
 	{
-		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
 	else if (m_resetButton->checkMouseClick())
 	{
 		resetCurrentBindings();
 	}
-	else if (m_remapKeyboard && !m_backButton->checkMouseHover())
+	else if (m_remapKeyboard && !m_groupMatchmakingWidget->backButtonPressed())
 	{
 		m_remapKeyboard = !remapKeyboard();
 	}
-	else if (m_remapMouse && !m_backButton->checkMouseHover())
+	else if (m_remapMouse && !m_groupMatchmakingWidget->backButtonPressed())
 	{
 		m_remapMouse = !remapMouse();
 
 	}
-	else if (m_remapGamePad && !m_backButton->checkMouseHover())
+	else if (m_remapGamePad && !m_groupMatchmakingWidget->backButtonPressed())
 	{
 		m_remapGamePad = !remapGamePad();
 	}
@@ -304,7 +302,7 @@ void RemapUIState::drawUI()
 
 	m_UIRoot->render();
 
-	m_backButton->render();
+	m_groupMatchmakingWidget->render();
 	m_resetButton->render();
 
 	CommonMenuFoundation::drawUI_cursor();

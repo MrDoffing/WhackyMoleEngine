@@ -156,7 +156,7 @@ class QuickplayUIState : public StateItem, public CommonMenuFoundation
 private:
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::shared_ptr<UIGroup> m_group;
 
@@ -169,8 +169,6 @@ private:
 	std::shared_ptr<Button> m_button_matchmake;
 	std::shared_ptr<Checkbox> m_checkbox_autoRequeue;
 	std::shared_ptr<Text> m_text_autoRequeue;
-
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::shared_ptr<UIGroup> m_searchingSection;
 	std::shared_ptr<UIGroup> m_searching_animGroup;

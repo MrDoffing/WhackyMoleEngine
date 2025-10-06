@@ -11,13 +11,12 @@ void PlayerInfo::refreshUI()
 	float scale = getGlobalScale();
 	float2 position = m_UIPosition.getPosition();
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-	m_root->setTranslation(position);
 
 	m_player.background->setUIPosition(UIPosition(float2(), m_backgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
 	m_player.background->setRoundness(m_backgroundRoundness * scale);
 	m_player.background->setOutlineThickness(m_outlineSize * scale);
 
-	m_player.text->setUIPosition(UIPosition(float2(), m_nameTextBoxSize * scale, HorAlign::Left, VerAlign::Bottom));
+	m_player.text->setUIPosition(UIPosition(float2(), m_nameTextBoxSize, HorAlign::Left, VerAlign::Bottom));
 	m_player.text->setTranslation(float2(m_positionBoxPadding + m_positionBackgroundSize.x + m_ItemBoxPaddingInternal, -m_positionBoxPadding) * scale);
 
 	m_position.background->setUIPosition(UIPosition(float2(), m_positionBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
@@ -29,20 +28,24 @@ void PlayerInfo::refreshUI()
 	m_ping.background->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
 	m_ping.background->setTranslation(float2(m_backgroundSize.x + m_ItemBoxPadding, -m_ItemBoxPadding) * scale);
 	m_ping.background->setRoundness(m_item_roundness * scale);
-	m_ping.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100.0f * scale));
+	m_ping.text->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
 
 	m_deposit.background->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
 	m_deposit.background->setTranslation(float2(m_backgroundSize.x - m_ItemBoxPadding - m_itemBackgroundSize.x, -m_ItemBoxPadding) * scale);
 	m_deposit.background->setRoundness(m_item_roundness * scale);
-	m_deposit.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100.0f * scale));
+	m_deposit.text->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
 
 	m_bag.background->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
 	m_bag.background->setTranslation(float2(m_backgroundSize.x - m_ItemBoxPadding - m_itemBackgroundSize.x - m_ItemBoxPaddingInternal - m_itemBackgroundSize.x, -m_ItemBoxPadding) * scale);
 	m_bag.background->setRoundness(m_item_roundness * scale);
-	m_bag.text->setUIPosition(UIRect(m_ping.background->getUIPosition().getRect()).inset(-100.0f * scale));
+	m_bag.text->setUIPosition(UIPosition(float2(), m_itemBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
 }
 
-PlayerInfo::PlayerInfo(std::shared_ptr<TextFormat> scoreboardFormat, std::shared_ptr<TextFormat> nameFormat, std::shared_ptr<TextFormat> pingFormat, std::shared_ptr<TextFormat> itemFormat) noexcept
+PlayerInfo::PlayerInfo(
+	std::shared_ptr<TextFormat> scoreboardFormat, 
+	std::shared_ptr<TextFormat> nameFormat, 
+	std::shared_ptr<TextFormat> pingFormat, 
+	std::shared_ptr<TextFormat> itemFormat) noexcept
 {
 	m_root = std::make_shared<UIGroup>();
 	UINode::addChild(m_root);
@@ -203,8 +206,13 @@ const float PlayerInfo::getItemPadding()
 	return m_ItemBoxPadding;
 }
 
+const float PlayerInfo::getOutlineSize()
+{
+	return m_outlineSize;
+}
+
 float GameInformation::calculateTranslation(float position) {
-	return position * (m_localPlayer->getBackgroundSize().y + m_scoreboardPadding);
+	return ((float)m_leaderboard.size() - position) * (m_localPlayer->getBackgroundSize().y + m_scoreboardPadding);
 }
 
 int GameInformation::findPositionInLeaderboard(ClientID id)
@@ -225,16 +233,16 @@ void GameInformation::refreshUI()
 	float scale = getGlobalScale();
 	m_bagIcon->setUIPosition(UIPosition(float2(), m_iconSize * scale, HorAlign::Left, VerAlign::Bottom));
 	m_depositIcon->setUIPosition(UIPosition(float2(), m_iconSize * scale, HorAlign::Left, VerAlign::Bottom));
-	for (size_t i = 0; i < m_leaderboard.size(); i++)
-	{
-		m_leaderboard.at(i)->refreshUI();
-	}
-
 	m_scoreboardPositionFormat->setFontSize(m_positionFontSize * scale);
 	m_playerNameFormat->setFontSize(m_playerFontSize * scale);
 	m_pingFormat->setFontSize(m_pingFontSize * scale);
 	m_itemFormat->setFontSize(m_itemFontSize * scale);
 	m_mineralPickupFormat->setFontSize(m_mineralPickupFontSize * scale);
+
+	for (size_t i = 0; i < m_leaderboard.size(); i++)
+	{
+		m_leaderboard.at(i)->refreshUI();
+	}
 
 
 	// - - - - - - - - - - - - - -
@@ -288,50 +296,46 @@ GameInformation::GameInformation() noexcept
 	m_depositIcon = std::make_shared<SVGLoader>(UIPosition(), L"LeaderboardDeposit.svg");
 	m_root->addChild(m_bagIcon);
 	m_root->addChild(m_depositIcon);
+
+	refreshUI();
 }
 
 void GameInformation::update(float dt) {
 	float scale = getGlobalScale();
+	float depositIconX = m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x;
+	float bagIconX = depositIconX - m_localPlayer->getItemPaddingInternal() - m_localPlayer->getItemSize().x;
+	float iconY = calculateTranslation((float)m_leaderboard.size()) - m_localPlayer->getBackgroundSize().y - (m_localPlayer->getOutlineSize() * 0.5f);
+
 	if (Controls::controlDown(Controls::SCOREBOARD)) {
 		m_leaderboardRoot->setVisibility(true);
 		for (size_t i = 0; i < m_leaderboard.size(); i++)
 		{
-			m_leaderboard.at(i)->setTranslation(float2(0.0f, calculateTranslation((float)m_leaderboard.at(i)->getLeaderboardPosition())) * scale);
+			m_leaderboard.at(i)->setTranslation(float2(0.0f, -calculateTranslation((float)m_leaderboard.at(i)->getLeaderboardPosition())) * scale);
 		}
-		float positionY = calculateTranslation(1.0f);
-		m_bagIcon->setTranslation(float2(
-			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - (m_localPlayer->getItemSize().x * 2.0f) - m_localPlayer->getItemPaddingInternal(),
-			-positionY - m_iconPadding)
-			* scale);
-		m_depositIcon->setTranslation(float2(
-			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x,
-			-positionY - m_iconPadding)
-			* scale);
+		iconY = -(calculateTranslation((float)m_leaderboard.at(0)->getLeaderboardPosition()) + m_localPlayer->getBackgroundSize().y + (m_localPlayer->getOutlineSize() * 0.5f));
+		m_bagIcon->setTranslation(float2(bagIconX, iconY) * scale);
+		m_depositIcon->setTranslation(float2(depositIconX, iconY) * scale);
 	}
 	else {
 		m_leaderboardRoot->setVisibility(false);
-		m_localPlayer->setTranslation(float2(0.0f, calculateTranslation((float)(m_leaderboard.size() - 1))) * scale);
-		m_bagIcon->setTranslation(float2(
-			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - (m_localPlayer->getItemSize().x * 2.0f) - m_localPlayer->getItemPaddingInternal(),
-			-m_localPlayer->getBackgroundSize().y - m_iconPadding)
-			* scale);
-		m_depositIcon->setTranslation(float2(
-			m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x,
-			-m_localPlayer->getBackgroundSize().y - m_iconPadding)
-			* scale);
+		float depositIconX = m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x;
+		float bagIconX = depositIconX - m_localPlayer->getItemPaddingInternal() - m_localPlayer->getItemSize().x;
+
+		m_localPlayer->setTranslation(float2(0.0f, calculateTranslation((float)m_leaderboard.size())) * scale);
+		m_bagIcon->setTranslation(float2(bagIconX, iconY) * scale);
+		m_depositIcon->setTranslation(float2(depositIconX, iconY) * scale);
 	}
 }
 
-void GameInformation::updateLeaderboard(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping)
+void GameInformation::updateLeaderboard(int i, ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping)
 {
-	int position = findPositionInLeaderboard(id);
-	m_leaderboard.at(position)->updateID(id);
-	m_leaderboard.at(position)->updatePosition(leaderboardPosition + 1);
-	m_leaderboard.at(position)->updateName(name);
-	m_leaderboard.at(position)->updateBag(bag);
-	m_leaderboard.at(position)->updateDeposit(deposit);
-	m_leaderboard.at(position)->updatePlayerColor(color);
-	m_leaderboard.at(position)->updatePing(ping);
+	m_leaderboard.at(i)->updateID(id);
+	m_leaderboard.at(i)->updatePosition(leaderboardPosition + 1);
+	m_leaderboard.at(i)->updateName(name);
+	m_leaderboard.at(i)->updateBag(bag);
+	m_leaderboard.at(i)->updateDeposit(deposit);
+	m_leaderboard.at(i)->updatePlayerColor(color);
+	m_leaderboard.at(i)->updatePing(ping);
 }
 
 // gets called at the start of the game only
@@ -348,6 +352,7 @@ void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, st
 	m_leaderboard.at(positon)->updateDeposit(deposit);
 	m_leaderboard.at(positon)->updatePlayerColor(color);
 	m_leaderboard.at(positon)->updatePing(ping);
+	m_leaderboard.at(positon)->setIsRootParent();
 
 	if (id == Network::getInstance()->getClientId()) {
 		m_localPlayer = m_leaderboard.at(positon);

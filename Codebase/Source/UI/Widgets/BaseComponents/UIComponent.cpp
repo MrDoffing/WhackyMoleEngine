@@ -141,7 +141,26 @@ bool UIComponent::isVisible() const
 }
 
 void UIComponent::checkControllerSelection() {
-	if (Controls::usingGamePad() && isVisible()) {
+	/*
+	bool PauseMenu::settingsButtonPressed()
+{
+	if (Controls::usingGamePad() && m_selectedButton == 0)
+	{
+		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+			m_settingsButton->setGamepadDown(true);
+		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		{
+			m_settingsButton->setGamepadDown(false);
+			return true;
+		}
+		return false;
+	}
+	else
+		return m_settingsButton->checkMouseClick();
+}
+	*/
+
+	if (Controls::usingGamePad() && this->isControllerSelected() && isVisible()) {
 		if (GP::getInstance()->leftStickY() == 0.0f) {
 			m_stickInUse = false;
 		}

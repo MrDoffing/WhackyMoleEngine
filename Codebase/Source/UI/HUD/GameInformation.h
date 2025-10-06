@@ -34,7 +34,11 @@ private:
 	const float2 m_positionBackgroundSize = float2(52.0f, 68.0f); 
 	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
-	PlayerInfo(std::shared_ptr<TextFormat> scoreboardFormat, std::shared_ptr<TextFormat> nameFormat, std::shared_ptr<TextFormat> pingFormat, std::shared_ptr<TextFormat> itemFormat) noexcept;
+	PlayerInfo(
+		std::shared_ptr<TextFormat> scoreboardFormat, 
+		std::shared_ptr<TextFormat> nameFormat, 
+		std::shared_ptr<TextFormat> pingFormat, 
+		std::shared_ptr<TextFormat> itemFormat) noexcept;
 	virtual ~PlayerInfo() = default;
 
 	void refreshUI() override;
@@ -52,6 +56,7 @@ public:
 	const float2 getItemSize();
 	const float getItemPaddingInternal();
 	const float getItemPadding();
+	const float getOutlineSize();
 };
 
 class GameInformation : public UIComponent
@@ -60,8 +65,8 @@ private:
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIGroup> m_leaderboardRoot;
 
-	const float m_iconPadding = 9.0f;
-	const float2 m_iconSize = float2(92.3f, 67.2f);
+	const float m_iconPadding = 10.0f;
+	const float2 m_iconSize = float2(75.0f, 50.0f);
 	std::shared_ptr<SVGLoader> m_bagIcon;
 	std::shared_ptr<SVGLoader> m_depositIcon;
 
@@ -80,7 +85,7 @@ private:
 	std::vector<std::shared_ptr<PlayerInfo>> m_leaderboard;
 	std::shared_ptr<PlayerInfo> m_localPlayer;
 
-	const float m_scoreboardPadding = 15.0f;
+	const float m_scoreboardPadding = 20.0f;
 
 	//const float m_padding = 36.6f; //padding between the leaderboard boxes
 	float calculateTranslation(float position);
@@ -91,7 +96,7 @@ public:
 	virtual ~GameInformation() = default;
 
 
-	void updateLeaderboard(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping);
+	void updateLeaderboard(int i, ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping);
 	void createPlayerEntry(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping);
 	void clearEntries();
 

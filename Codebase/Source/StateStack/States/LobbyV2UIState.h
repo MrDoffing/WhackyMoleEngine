@@ -56,7 +56,6 @@ class LobbyV2UIState : public StateItem, public CommonMenuFoundation
 private:
 
 	std::shared_ptr<Button> m_settingsButton;
-	std::shared_ptr<Button> m_backButton;
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	Resource<Texture> m_backgroundTexture;

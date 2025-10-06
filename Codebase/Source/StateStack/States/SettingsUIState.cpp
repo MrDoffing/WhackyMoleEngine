@@ -49,11 +49,8 @@ void SettingsUIState::updateVideoTab()
 	}
 	else
 	{
-		if (Controls::controlDown(Controls::BACK))
-			m_backButton->setGamepadDown(true);
-		if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+		if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 		{
-			m_backButton->setGamepadDown(false);
 			Settings::saveAllSettingsJson();
 			pop_one(false);
 		}
@@ -163,11 +160,8 @@ void SettingsUIState::updateAudioTab()
 	m_effectVolumeSlider->checkMouseHold();
 	AudioController::getInstance()->setEffectsVolume(m_effectVolumeSlider->getSliderValue() / 100.0f);
 
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		Settings::saveAllSettingsJson();
 		pop_one(false);
 	}
@@ -201,13 +195,8 @@ void SettingsUIState::updateControlsTab()
 	{
 		push<RemapUIState>();
 	}
-
-
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		Settings::saveAllSettingsJson();
 		pop_one(false);
 	}
@@ -367,7 +356,6 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_buttonBackground->setOutlineRender(true);
 
 	m_title = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.3f), float2(1000.0f, 150.0f), HorAlign::Center, VerAlign::Center), mainTitleTextFormat, Localization::getWString(L"ui.common.settings"));
-	m_backButton = std::make_unique<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
 	m_resetButton = std::make_unique<Button>(UIPosition(float2(250.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.reset"), 10.0f);
 	m_benchmarkButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(200.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.settings.benchmark"), 10.0f);
 
@@ -516,9 +504,8 @@ void SettingsUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_buttonBackground->render();
-
+	
 	m_title->render();
-	m_backButton->render();
 	m_resetButton->render();
 
 	m_videoButton->render();
@@ -562,7 +549,7 @@ void SettingsUIState::drawUI()
 	default:
 		break;
 	}
-
+	m_groupMatchmakingWidget->render();
 	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();

@@ -152,7 +152,7 @@ class PlayModeUIState : public StateItem, public CommonMenuFoundation
 private:
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Menu
 	std::shared_ptr<UIGroup> m_group;
@@ -160,8 +160,6 @@ private:
 	std::shared_ptr<SelectionCard> m_lobbyListCard;
 	std::shared_ptr<SelectionCard> m_quickplayCard;
 	std::shared_ptr<SelectionCard> m_sandboxCard;
-
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	int m_selectedButton = -1;
 	void updateHover();

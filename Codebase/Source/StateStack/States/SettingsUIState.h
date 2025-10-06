@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "CommonMenuFoundation.h"
+#include "GroupMatchmakingWidget.h"
 #include "Events.h"
 
 class SettingsUIState : public StateItem, public CommonMenuFoundation, public EventListener
@@ -16,7 +17,8 @@ private:
 
 	std::unique_ptr<Text> m_title;
 
-	std::unique_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
+
 	std::unique_ptr<Button> m_resetButton;
 	std::unique_ptr<Button> m_benchmarkButton;
 	std::unique_ptr<Button> m_videoButton;

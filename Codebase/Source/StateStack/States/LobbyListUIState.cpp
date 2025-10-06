@@ -553,7 +553,8 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_backButton = std::make_shared<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), m_buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
 
 	// default settings
 	std::string name = Network::getInstance()->getName();
@@ -822,12 +823,8 @@ void LobbyListUIState::update(float dt)
 		m_serverList_scrollableList->setListSelectable(true);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
-
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
 
@@ -991,7 +988,7 @@ void LobbyListUIState::update(float dt)
 		}
 	}
 
-	//m_groupManager->updateInteraction(dt);
+	m_groupMatchmakingWidget->update(dt);
 }
 
 void LobbyListUIState::draw()
@@ -1004,13 +1001,12 @@ void LobbyListUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	m_backButton->render();
+	
 
 	m_mainSection->render();
 
-	//m_groupManager->render();
-	m_groupMatchmakingWidget->render();
 
+	m_groupMatchmakingWidget->render();
 	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();

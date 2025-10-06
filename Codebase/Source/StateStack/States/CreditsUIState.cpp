@@ -103,7 +103,8 @@ void CreditsUIState::init()
     m_thanksText = std::make_shared<Text>(UIPosition(float2(screenWidth * 0.5f, currentY), float2(400.0f, contentHeight), HorAlign::Center, VerAlign::Top), creditsFormat, thanksText);
 
     // Back button positioned in bottom left
-    m_backButton = std::make_shared<Button>(UIPosition(20.0f, screenHeight - 65.0f, 220.0f, screenHeight - 20.0f), buttonFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+    m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+    m_groupMatchmakingWidget->setIsRootParent();
 }
 
 void CreditsUIState::destruct()
@@ -119,18 +120,15 @@ void CreditsUIState::destruct()
     m_marketingText.reset();
     m_thanksHeader.reset();
     m_thanksText.reset();
-    m_backButton.reset();
+    m_groupMatchmakingWidget.reset();
 }
 
 void CreditsUIState::update(float dt)
 {
+    m_groupMatchmakingWidget->update(dt);
     CommonMenuFoundation::update(dt);
-
-    if (Controls::controlDown(Controls::BACK))
-        m_backButton->setGamepadDown(true);
-    if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+    if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
     {
-        m_backButton->setGamepadDown(false);
         StateItem::pop_one(false);
     }
 }
@@ -156,7 +154,7 @@ void CreditsUIState::drawUI()
     m_marketingText->render();
     m_thanksHeader->render();
     m_thanksText->render();
-    m_backButton->render();
+    m_groupMatchmakingWidget->render();
 
     CommonMenuFoundation::drawUI_cursor();
 

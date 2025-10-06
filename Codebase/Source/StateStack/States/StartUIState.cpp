@@ -150,6 +150,7 @@ StartUI::StartUI() noexcept
 }
 
 void StartUI::update(float dt) {
+	m_howToPlayButton->setVisibility(!Network::getInstance()->getLobbyManager().isConnectedToMatchLobby());
 	m_playButton->updateInteraction(dt);
 	m_sandboxButton->updateInteraction(dt);
 	m_howToPlayButton->updateInteraction(dt);
@@ -326,7 +327,7 @@ void StartUIState::update(float dt)
 		}
 
 		if (m_startUI->howToPlayButtonPressed()) {
-			push<ControlsUIState>();
+			Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 		}
 
 		if (m_startUI->settingsButtonPressed()) {

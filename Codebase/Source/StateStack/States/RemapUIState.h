@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Controls.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 
 class ControlEntry : public UIComponent
@@ -44,7 +45,7 @@ private:
 	std::vector<std::shared_ptr<ControlEntry>> m_playstationButtons;
 	std::vector<std::shared_ptr<ControlEntry>> m_switchButtons;
 
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 	std::shared_ptr<Button> m_resetButton;
 
 	//std::vector<ControlEntry> m_remapButtons;

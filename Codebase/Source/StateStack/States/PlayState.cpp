@@ -52,8 +52,8 @@ void PlayState::onEvent(const Event* e)
 		if (infoIter != playerInfos.end())
 			teamColor = TeamVariables::getTeamColor(infoIter->m_playerColor);
 
-		if (lobbyCom.getLobbySettings().isTeams())
-			m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, -1, name, v->mineralInventory, v->mineralBank, teamColor.m_color, -1);
+		//if (lobbyCom.getLobbySettings().isTeams())
+			//m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, -1, name, v->mineralInventory, v->mineralBank, teamColor.m_color, -1);
 
 		m_objectiveText->setText(Localization::getWString(L"ui.common.deposit") + L" " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" " + Localization::getWString(L"ui.game.minerals"));
 	}
@@ -498,8 +498,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	// Leaderboard at the bottom left corner of the HUD
 	m_leaderboardUI = std::make_unique<GameInformation>();
-	m_leaderboardUI->setTranslation(22.f, screenSize.y - 31.f);
-	m_leaderboardUI->setScale(0.8f);
+	m_leaderboardUI->setTranslation(20.0f, screenSize.y - 20.0f);
 	m_leaderboardUI->setIsRootParent(true);
 
 	// Top of the HUD
@@ -651,10 +650,6 @@ void PlayState::update(float dt)
 					m_pauseStateStack.push<SettingsUIState>();
 				}
 
-				if (m_pauseMenu->controlsButtonPressed())
-				{
-					m_pauseStateStack.push<ControlsUIState>();
-				}
 				if (m_pauseMenu->backButtonPressed())
 				{
 					Network::getInstance()->getLobbyManager().leaveMatchLobby();
@@ -769,7 +764,7 @@ void PlayState::update(float dt)
 				int ping = (int)std::ceil(sortedStats.at(i).ping);
 
 				if (m_leaderboardUI->getSize() == sortedStats.size()) {
-					m_leaderboardUI->updateLeaderboard(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+					m_leaderboardUI->updateLeaderboard(i, id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
 				}
 				else {
 					m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);

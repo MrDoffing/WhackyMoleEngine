@@ -1275,10 +1275,6 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_UIRoot = std::make_shared<UIGroup>();
 
-	// Back Button
-	m_backButton = std::make_shared<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
-	m_UIRoot->addChild(m_backButton);
-
 	// Settings Button
 	m_settingsButton = std::make_shared<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Right, VerAlign::Bottom), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
 	m_UIRoot->addChild(m_settingsButton);
@@ -2642,17 +2638,8 @@ void LobbyV2UIState::update(float dt)
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		//m_backButton->setGamepadDown(false);
-		//// Request to leave lobby
-		//lobbyManager.leaveMatchLobby();
-		//pop_one(false);
-
-		//this only works once for some reason
 		m_exitPopup->setVisibility(true);
 	}
 	else if (!lobbyManager.isConnectedToMatchLobby()) {
@@ -2673,7 +2660,6 @@ void LobbyV2UIState::update(float dt)
 
 	if (m_exitPopup->isYesButtonPressed())
 	{
-		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		lobbyManager.leaveMatchLobby();
 		pop_one(false);

@@ -47,7 +47,9 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_backButton = std::make_shared<Button>(UIPosition(float2(50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
+
 	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 	m_title->setIsRootParent();
@@ -104,11 +106,8 @@ void PlayModeUIState::update(float dt)
 	}
 
 	// Back button
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		pop_multi<StartUIState>(false);
 	}
 
@@ -176,6 +175,8 @@ void PlayModeUIState::update(float dt)
 		// Setup sandbox lobby
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
 	}
+
+	m_groupMatchmakingWidget->update(dt);
 }
 
 void PlayModeUIState::draw()
@@ -188,8 +189,6 @@ void PlayModeUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	m_backButton->render();
-
 	m_group->render();
 
 	m_groupMatchmakingWidget->render();
