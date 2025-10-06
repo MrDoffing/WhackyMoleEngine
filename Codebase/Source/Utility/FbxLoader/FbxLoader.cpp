@@ -951,8 +951,14 @@ float4x4 FbxLoader::get4x4Matrix(fbxsdk::FbxAMatrix aMatrix)
 
 float4x4 FbxLoader::get4x4Matrix(ufbx_matrix aMatrix)
 {
-	// BIG TODO
-	return float4x4();
+	const float4x4 matrix(
+		(float)aMatrix.cols[0].x, (float)aMatrix.cols[1].x, (float)aMatrix.cols[2].x, (float)aMatrix.cols[3].x,
+		(float)aMatrix.cols[0].y, (float)aMatrix.cols[1].y, (float)aMatrix.cols[2].y, (float)aMatrix.cols[3].y,
+		(float)aMatrix.cols[0].z, (float)aMatrix.cols[1].z, (float)aMatrix.cols[2].z, (float)aMatrix.cols[3].z,
+		0.f, 0.f, 0.f, 1.f
+	);
+
+	return matrix;
 }
 
 
