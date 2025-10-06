@@ -144,6 +144,7 @@ namespace PlayerStateMachine {
 			Pickaxe_Holding,		// 38
 			Bomb_Holding,			// 39
 			Grappling,				// 40
+			Spade_Holding,			// 41
 			LENGTH
 		};
 		static std::string ToString(Enum e) {
@@ -190,6 +191,7 @@ namespace PlayerStateMachine {
 			case Animation::Enum::Pickaxe_Holding: return "Pickaxe_Holding";
 			case Animation::Enum::Bomb_Holding: return "Bomb_Holding";
 			case Animation::Enum::Grappling: return "Grappling";
+			case Animation::Enum::Spade_Holding: return "Spade_Holding";
 			case Animation::Enum::LENGTH: return "LENGTH";
 			default: return "";
 			}
@@ -334,6 +336,7 @@ namespace PlayerStateMachine {
 			//Spade
 			Spade,
 			SpadeBedrock,
+			SpadeHolding,
 			LobbySpade,
 			//Bomb
 			BombHolding,
@@ -390,6 +393,7 @@ namespace PlayerStateMachine {
 			case ModeId::Enum::Spade: return "Spade";
 			case ModeId::Enum::SpadeBedrock: return "SpadeBedrock";
 			case ModeId::Enum::LobbySpade: return "LobbySpade";
+			case ModeId::Enum::SpadeHolding: return "SpadeHolding";
 			case ModeId::Enum::BombHolding: return "BombHolding";
 			case ModeId::Enum::BombReloading: return "BombRealoding";
 			case ModeId::Enum::BombThrowing: return "BombThrowing";
@@ -454,9 +458,10 @@ namespace PlayerStateMachine {
 			modesData[ModeId::PickaxeHolding] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Holding, 1.f);
 			modesData[ModeId::LobbyPickaxe] = AnimationData(PlayerStateMachine::Animation::Pickaxe_Lobby, 1.f);
 			//Spade
-			modesData[ModeId::Spade] = AnimationData(PlayerStateMachine::Animation::Spade_Mining, 1.f);				// doesn't exist yet
-			modesData[ModeId::SpadeBedrock] = AnimationData(PlayerStateMachine::Animation::Spade_Bedrock, 1.f);		// doesn't exist yet
+			modesData[ModeId::Spade] = AnimationData(PlayerStateMachine::Animation::Spade_Mining, 1.f);				
+			modesData[ModeId::SpadeBedrock] = AnimationData(PlayerStateMachine::Animation::Spade_Bedrock, 1.f);		
 			modesData[ModeId::LobbySpade] = AnimationData(PlayerStateMachine::Animation::Spade_Lobby, 1.f);			// doesn't exist yet
+			modesData[ModeId::SpadeHolding] = AnimationData(PlayerStateMachine::Animation::Spade_Holding, 1.f);
 			//Bomb
 			modesData[ModeId::BombThrowing] = AnimationData(PlayerStateMachine::Animation::Bomb_Throwing, 1.f);
 			modesData[ModeId::BombHolding] = AnimationData(PlayerStateMachine::Animation::Bomb_Holding, 1.f);
