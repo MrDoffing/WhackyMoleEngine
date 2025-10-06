@@ -339,6 +339,9 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	EventListener::attach<LobbyCountdownStartedEvent>();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
+
 	//Create text formats
 	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
@@ -455,6 +458,7 @@ void SettingsUIState::destruct()
 void SettingsUIState::update(float dt)
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	m_groupMatchmakingWidget->update(dt);
 	CommonMenuFoundation::update(dt);
 
 	if (m_videoButton->checkMouseClick())
