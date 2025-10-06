@@ -46,8 +46,8 @@ private:
 private:
 	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override {};
-
 public:
+	UIButton(UIPosition position = UIPosition());
 
 	bool checkMouseIntersection() override;
 	bool checkPlayingAnimation();
@@ -70,6 +70,4 @@ public:
 
 	void setHover(bool state);
 	bool isHovered() const;
-
-	UIButton(UIPosition position = UIPosition());
 };

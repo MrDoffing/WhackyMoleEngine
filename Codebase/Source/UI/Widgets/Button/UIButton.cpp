@@ -108,22 +108,17 @@ void UIButton::init()
 void UIButton::updateInteraction(float dt)
 {
 	//Display outline for controller only when hover
-	if (isControllerSelected()) {
+	if (Controls::usingGamePad() && this->isControllerSelected()) {
 		setHover(true);
 		m_hitbox->setSolidOutline(m_OutlineColor, m_outlineThickness);
 		checkControllerSelection();
 	}
 	else {
-		//We only do this because we want to hover sound to only play when something changes
+		//check mouse interaction
 		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection())) {
 			setHover(checkMouseIntersection());
 		}
 		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
-	}
-
-	if (isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_playingPressAnimation = true;
-		setPressed(true);
 	}
 
 	//Press animation}
@@ -158,7 +153,7 @@ void UIButton::setOutlineThickness(float thickness)
 
 void UIButton::setPressed(bool state)
 {
-	if (!m_pressed && state) {
+	if (!m_pressed && state == true) {
 		if (m_clickSound->isPlaying()) {
 			m_clickSound->stop();
 		}
@@ -174,7 +169,7 @@ bool UIButton::isPressed() const
 
 void UIButton::setHover(bool state)
 {
-	if (!m_hover && state) {
+	if (!m_hover && state == true) {
 		if (m_hoverSound->isPlaying()) {
 			m_hoverSound->stop();
 		}

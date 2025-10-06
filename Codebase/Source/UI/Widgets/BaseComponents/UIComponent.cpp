@@ -160,7 +160,7 @@ void UIComponent::checkControllerSelection() {
 }
 	*/
 
-	if (Controls::usingGamePad() && this->isControllerSelected() && isVisible()) {
+	if (isVisible()) {
 		if (GP::getInstance()->leftStickY() == 0.0f) {
 			m_stickInUse = false;
 		}

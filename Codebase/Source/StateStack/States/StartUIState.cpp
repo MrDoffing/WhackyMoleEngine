@@ -162,7 +162,10 @@ void StartUI::update(float dt) {
 bool StartUI::playButtonPressed()
 {
 	bool pressed = false;
-	if (m_playButton->isPressed() && m_playButton->checkPlayingAnimation() == false) {
+	if (m_playButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_playButton->setPressed(true);
+	}
+	else if (m_playButton->isPressed() && m_playButton->checkPlayingAnimation() == false) {
 		pressed = true;
 		m_playButton->setPressed(false);
 	}
@@ -172,7 +175,10 @@ bool StartUI::playButtonPressed()
 bool StartUI::sandboxButtonPressed()
 {
 	bool pressed = false;
-	if (m_sandboxButton->isPressed() && m_sandboxButton->checkPlayingAnimation() == false) {
+	if (m_sandboxButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_sandboxButton->setPressed(true);
+	}
+	else if (m_sandboxButton->isPressed() && m_sandboxButton->checkPlayingAnimation() == false) {
 		pressed = true;
 		m_sandboxButton->setPressed(false);
 	}
@@ -182,7 +188,10 @@ bool StartUI::sandboxButtonPressed()
 bool StartUI::settingsButtonPressed()
 {
 	bool pressed = false;
-	if (m_settingsButton->isPressed() && m_settingsButton->checkPlayingAnimation() == false) {
+	if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_settingsButton->setPressed(true);
+	}
+	else if (m_settingsButton->isPressed() && m_settingsButton->checkPlayingAnimation() == false) {
 		pressed = true;
 		m_settingsButton->setPressed(false);
 	}
@@ -192,7 +201,10 @@ bool StartUI::settingsButtonPressed()
 bool StartUI::howToPlayButtonPressed()
 {
 	bool pressed = false;
-	if (m_howToPlayButton->isPressed() && m_howToPlayButton->checkPlayingAnimation() == false) {
+	if (m_howToPlayButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_howToPlayButton->setPressed(true);
+	}
+	else if (m_howToPlayButton->isPressed() && m_howToPlayButton->checkPlayingAnimation() == false) {
 		pressed = true;
 		m_howToPlayButton->setPressed(false);
 	}
@@ -202,7 +214,10 @@ bool StartUI::howToPlayButtonPressed()
 bool StartUI::creditsButtonPressed()
 {
 	bool pressed = false;
-	if (m_creditsButton->isPressed() && m_creditsButton->checkPlayingAnimation() == false) {
+	if (m_creditsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_creditsButton->setPressed(true);
+	}
+	else if (m_creditsButton->isPressed() && m_creditsButton->checkPlayingAnimation() == false) {
 		pressed = true;
 		m_creditsButton->setPressed(false);
 	}
@@ -212,7 +227,10 @@ bool StartUI::creditsButtonPressed()
 bool StartUI::exitButtonPressed()
 {
 	bool pressed = false;
-	if (m_exitButton->isPressed() && m_exitButton->checkPlayingAnimation() == false) {
+	if (m_exitButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+		m_exitButton->setPressed(true);
+	}
+	else if (m_exitButton->isPressed() && m_exitButton->checkPlayingAnimation() == false) {
 		pressed = true;
 		m_exitButton->setPressed(false);
 	}
