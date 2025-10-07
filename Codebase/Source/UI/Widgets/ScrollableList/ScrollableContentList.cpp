@@ -17,8 +17,8 @@ void ScrollableContentList::refreshUI()
 void ScrollableContentList::draw(const D2D1::Matrix3x2F& transform)
 {
 	// DEBUG code (shows clip region)
-	//this->setBrush(0x000000, 0.4f);
-	//Graphics2D::FillRectangle(getLocalRect(), m_brush.Get());
+	//this->setBrush(0x4DA24A, 0.5f);
+	//Graphics2D::FillRectangle(m_UIPosition.getRect(), m_brush.Get());
 }
 
 bool ScrollableContentList::checkMouseHover()
@@ -183,7 +183,7 @@ ScrollableContentList::ScrollableContentList(UIPosition position)
 	m_scrollHandleFront->setRoundness(m_scrollHandleWidth / 4);
 	m_scrollHandleShadow->addChild(m_scrollHandleFront);
 
-	//UIPosition(position);
+	setUIPosition(position);
 
 	UINode::addChild(m_listGroup);
 	UINode::addChild(m_scrollHandleGroup);

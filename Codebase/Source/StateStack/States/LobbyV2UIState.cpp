@@ -2068,7 +2068,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
 						//contentGroup->addChild(node);
-						//node->setSolidFillColor(UIPalette::Black);
+						//node->setSolidFillColor(Color(0xF79617, 0.5));
 					}
 
 					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(UIPosition(toolListRect));
