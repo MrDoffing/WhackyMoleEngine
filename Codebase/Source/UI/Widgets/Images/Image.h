@@ -27,6 +27,7 @@ public:
 	Image(UIPosition position = UIPosition(), std::wstring imageFile = L"") noexcept;
 	virtual ~Image() = default;
 
+	void load();
 	void load(std::wstring imageFile);
 
 	void setOpacity(float alpha);

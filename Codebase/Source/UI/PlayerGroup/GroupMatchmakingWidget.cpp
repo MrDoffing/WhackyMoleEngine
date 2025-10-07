@@ -12,7 +12,7 @@ void GroupMatchmakingWidget::updateWidgets(float dt)
 		m_createGroup->setPressed(false);
 	}
 
-
+	/*
 	m_button->updateInteraction(dt);
 
 	if (m_windowGroup->isVisible())
@@ -51,7 +51,7 @@ void GroupMatchmakingWidget::updateWidgets(float dt)
 		m_leaveGroupButton->setPressed(true);
 	else
 		m_leaveGroupButton->setPressed(false);
-
+	*/
 }
 
 void GroupMatchmakingWidget::refreshUI()
@@ -78,6 +78,37 @@ void GroupMatchmakingWidget::refreshUI()
 	float2 backButtonSize = float2(m_backButton->getButtonTextMetrics().x + (m_backButtonTextPadding * 2.0f * scale), m_backButtonHeight * scale);
 	m_backButton->setUIPosition(UIPosition(float2(-screenSize.x + (m_buttonPadding * scale), -(m_stripHeight + m_buttonPadding) * scale), backButtonSize, HorAlign::Left, VerAlign::Bottom));
 	m_backButton->init();
+
+	m_windowGroup->setTranslation(float2(0.0f, -m_stripHeight) * scale);
+	m_window->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_windowSize * scale, HorAlign::Right, VerAlign::Bottom));
+	m_friendList->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_windowSize * scale, HorAlign::Right, VerAlign::Bottom));
+	//m_friendList->setEdgePadding(m_listPadding * scale, m_listPadding * scale, m_listPadding * scale, m_listPadding * scale);
+
+	m_frame->createShape({
+	float2(screenSize.x - m_windowSize.x + m_frameHeight,  -m_windowSize.y -m_frameHeight) * scale,	//top left
+	float2(screenSize.x - m_windowSize.x,  -m_windowSize.y) * scale,								//bottom left
+	float2(screenSize.x, -m_windowSize.y) * scale,													//bottom right
+	float2(screenSize.x, -m_windowSize.y - m_frameHeight) * scale,									//top right
+	});
+
+	m_frame->createShape({
+	float2(-m_windowSize.x + m_frameHeight,  -m_windowSize.y - m_frameHeight) * scale,
+	float2(-m_windowSize.x,  -m_windowSize.y) * scale,
+	float2(0.0f, -m_windowSize.y) * scale,
+	float2(0.0f, -m_windowSize.y - m_frameHeight) * scale
+		});
+
+	for (size_t i = 0; i < m_friends.size(); i++)
+	{
+		
+	}
+
+	for (size_t i = 0; i < m_groupMembers.size(); i++)
+	{
+		float2 position = float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)i), -m_stripHeight * 0.5f);
+		float2 posTest = float2(-100.0f * i, -m_stripHeight * 0.5f);
+		m_groupMembers.at(i)->setUIPosition(UIPosition(position * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
+	}
 }
 
 void GroupMatchmakingWidget::getFriends()
@@ -126,10 +157,20 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_root = std::make_shared<UIGroup>();
 	UINode::addChild(m_root);
 
+	m_barGroup = std::make_shared<UIGroup>();
+	m_windowGroup = std::make_shared<UIGroup>();
+	m_friendListGroup = std::make_shared<UIGroup>();
+	m_groupMembersGroup = std::make_shared<UIGroup>();
+	m_root->addChild(m_barGroup);
+	m_barGroup->addChild(m_groupMembersGroup);
+
+	m_root->addChild(m_windowGroup);
+	m_windowGroup->addChild(m_friendListGroup);
+
 	// Background strip
 	m_strip = std::make_shared<UIRectangle>();
-	m_strip->setSolidFillColor(UIPalette::Group::BackgroundStrip);
-	m_root->addChild(m_strip);
+	m_strip->setSolidFillColor(UIPalette::Group::Strip);
+	m_barGroup->addChild(m_strip);
 
 	// Player border and icon
 	m_playerBorder = std::make_shared<UIRectangle>();
@@ -137,7 +178,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_strip->addChild(m_playerBorder);
 
 	m_playerIcon = std::make_shared<UIRectangle>();
-	m_playerIcon->setSolidFillColor(UIPalette::Group::Background);
+	m_playerIcon->setSolidFillColor(UIPalette::Group::Icon);
 	m_playerBorder->addChild(m_playerIcon);
 
 	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_backButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -154,176 +195,37 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_backButton->setText(m_buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"));
 	m_playerBorder->addChild(m_backButton);
 
-	//Set positions and sizes on the screen
-	setUIPosition(position);
+	//Create window
+	m_window = std::make_shared<UIRectangle>();
+	m_window->setSolidFillColor(UIPalette::Group::Window);
+	m_windowGroup->addChild(m_window);
 
-	m_button = std::make_shared<UIButton>(UIPosition(float2(0.0f, 0.0f), m_buttonSize));
-	m_button->setText(
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getWString(L"ui.group.group")
-	);
-	m_button->setShadowOffset(5.0f);
-	m_button->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
-	m_button->setEdgeRoundess(8.f);
-	m_button->init();
+	//Create frame for the window
+	m_frame = std::make_shared<UIShape>();
+	m_frame->setSolidFillColor(UIPalette::Group::Frame);
+	m_windowGroup->addChild(m_frame);
 
-	UIPosition groupWindowPosition = UIPosition(
-		m_button->getUIPosition().getRightEdge() - m_groupWindowOffset.x - m_groupWindowSize.x,
-		m_button->getUIPosition().getTopEdge() - m_groupWindowOffset.y - m_groupWindowSize.y,
-		m_button->getUIPosition().getRightEdge(),
-		m_button->getUIPosition().getTopEdge() - m_groupWindowOffset.y
-	);
+	//Create scrollable list
+	m_friendList = std::make_shared<ScrollableContentList>();
+	m_window->addChild(m_friendList);
 
-	m_window = std::make_shared<UIRectangle>(groupWindowPosition);
-	m_window->setSolidFillColor(UIPalette::Purple);
-	m_window->setSolidOutline(UIPalette::CarrotOrange, 8.0f);
-	m_window->setRoundness(5.0f);
-
-	UIPosition togglButtonPosition = UIPosition(
-		float2(
-			(groupWindowPosition.getLeftEdge() + groupWindowPosition.getRightEdge()) / 2.0f,
-			groupWindowPosition.getTopEdge() + 45.0f
-		),
-		m_toggleButtonSize,
-		HorAlign::Center, VerAlign::Center
-	);
-	m_toggleButton = std::make_shared<UIButton>(togglButtonPosition);
-	m_toggleButton->setText(
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getWString(L"ui.group.toggle")
-	);
-	m_toggleButton->setShadowOffset(5.0f);
-	m_toggleButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
-	m_toggleButton->setEdgeRoundess(8.f);
-	m_toggleButton->init();
-
-	UIPosition noFriendsOnlinePosition = UIPosition(
-		groupWindowPosition.getLeftEdge() + 10.0f,
-		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getRightEdge() - 10.0f,
-		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + 50.0f
-	);
-	m_noFriendsOnline = std::make_shared<Text>(
-		noFriendsOnlinePosition,
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getWString(L"ui.group.no_friends_online")
-	);
-
-	UIPosition friendListPosition = UIPosition(
-		groupWindowPosition.getLeftEdge() + 10.0f,
-		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getRightEdge() - 10.0f,
-		groupWindowPosition.getBottomEdge() - 10.0f
-	);
-	m_friendList = std::make_shared<ScrollableList>(friendListPosition);
-	m_friendList->setItemPadding(15);
-	m_friendList->setEdgePadding(0, 0, 15, 15);
-	m_friendList->setListSelectable(false);
-
-	UIPosition createGroupButtonPosition = UIPosition(
-		groupWindowPosition.getLeftEdge() + 10.0f,
-		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getRightEdge() - 10.0f,
-		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + 50.0f
-	);
-	m_createGroupButton = std::make_shared<UIButton>(createGroupButtonPosition);
-	m_createGroupButton->setText(
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getWString(L"ui.group.create_group")
-	);
-	m_createGroupButton->setShadowOffset(5.0f);
-	m_createGroupButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
-	m_createGroupButton->setEdgeRoundess(8.f);
-	m_createGroupButton->init();
-
-	UIPosition leaveGroupButtonPosition = UIPosition(
-		groupWindowPosition.getRightEdge() - m_leaveGroupButtonSize.x - 10.0f,
-		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getRightEdge() - 10.0f,
-		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + m_leaveGroupButtonSize.y
-	);
-	m_leaveGroupButton = std::make_shared<UIButton>(leaveGroupButtonPosition);
-	m_leaveGroupButton->setText(
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getWString(L"ui.group.leave")
-	);
-	m_leaveGroupButton->setShadowOffset(5.0f);
-	m_leaveGroupButton->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
-	m_leaveGroupButton->setEdgeRoundess(8.f);
-	m_leaveGroupButton->init();
-
-	UIPosition numberOfGroupMembersPosition = UIPosition(
-		groupWindowPosition.getLeftEdge() + 10.0f,
-		togglButtonPosition.getBottomEdge() + 10.0f + m_toggleButtonSize.y / 2.0f,
-		groupWindowPosition.getRightEdge() - 10.0f,
-		togglButtonPosition.getBottomEdge() + m_toggleButtonSize.y / 2.0f + 50.0f
-	);
-	m_numberOfGroupMembers = std::make_shared<Text>(
-		numberOfGroupMembersPosition,
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		Localization::getWString(L"ui.group.group") + L": 0/8"
-	);
-	m_numberOfGroupMembers->setColor(UIPalette::V2::Orange);
-
-	UIPosition groupStatePosition = UIPosition(
-		groupWindowPosition.getLeftEdge() + 10.0f,
-		numberOfGroupMembersPosition.getBottomEdge() + 5.0f + numberOfGroupMembersPosition.getHeight() / 2.0f,
-		groupWindowPosition.getRightEdge() - 10.0f,
-		numberOfGroupMembersPosition.getBottomEdge() + numberOfGroupMembersPosition.getHeight() / 2.0f + 15.0f
-	);
-	m_groupState = std::make_shared<Text>(
-		groupStatePosition,
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 35.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L""
-	);
-	m_groupState->setColor(UIPalette::V2::Orange);
-
+	//Create a temp group
 	for (int i = 0; i < 8; i++)
 	{
-		std::shared_ptr<Text> groupMember = std::make_shared<Text>(
-			UIPosition(
-				groupWindowPosition.getLeftEdge() + 10.0f,
-				groupStatePosition.getBottomEdge() + 10.0f,
-				groupWindowPosition.getRightEdge() - 10.0f,
-				groupStatePosition.getBottomEdge() + 90.0f * (i + 1)
-			),
-			UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-			L""
-		);
-		groupMember->setLineBreakFormat(LineBreakFormat::Truncating);
+		std::shared_ptr<UIRectangle> groupMember = std::make_shared<UIRectangle>();
+		groupMember->setSolidFillColor(UIPalette::Group::Icon);
+		m_root->addChild(groupMember);
 		m_groupMembers.push_back(groupMember);
 	}
 
-	m_windowGroup = std::make_shared<UIGroup>();
-	m_friendListGroup = std::make_shared<UIGroup>();
-	m_groupListGroup = std::make_shared<UIGroup>();
-	m_groupMembersGroup = std::make_shared<UIGroup>();
-
-	m_root->addChild(m_windowGroup);
-
-	m_windowGroup->addChild(m_window);
-	m_windowGroup->addChild(m_friendListGroup);
-	m_windowGroup->addChild(m_groupListGroup);
-	m_windowGroup->addChild(m_toggleButton);
-	m_windowGroup->setVisibility(false);
-
-	m_friendListGroup->addChild(m_friendList);
-	m_friendListGroup->addChild(m_noFriendsOnline);
-	m_friendListGroup->setVisibility(false);
-
-	m_groupListGroup->addChild(m_createGroupButton);
-	m_groupListGroup->addChild(m_groupMembersGroup);
-
-	m_groupMembersGroup->addChild(m_leaveGroupButton);
-	m_groupMembersGroup->addChild(m_groupState);
-	m_groupMembersGroup->addChild(m_numberOfGroupMembers);
-	for (int i = 0; i < m_groupMembers.size(); i++)
-	{
-		m_groupMembersGroup->addChild(m_groupMembers[i]);
-	}
-	m_groupMembersGroup->setVisibility(false);
-	
 	getFriends();
+
+	//Localization::getWString(L"ui.group.toggle")
+	//Localization::getWString(L"ui.group.no_friends_online")
+	//Localization::getWString(L"ui.group.create_group")
+	//Localization::getWString(L"ui.group.leave")
+	//Set positions and sizes on the screen
+	setUIPosition(position);
 }
 
 void GroupMatchmakingWidget::setBackButtonVisibility(bool visible)
@@ -356,29 +258,67 @@ void GroupMatchmakingWidget::update(float dt)
 		m_backButton->setPressed(true);
 	}
 
-	if (m_createGroup->isVisible() && m_createGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_createGroup->setPressed(true);
-	}
-
-	//If pressed do action  (back is in a seprate function)
-	if (m_createGroup->isPressed() && m_createGroup->checkPlayingAnimation() == false) {
+	if (m_createGroup->isVisible() && m_createGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM) && m_createGroup->checkPlayingAnimation() == false) {
 		m_windowGroup->setVisibility(!m_windowGroup->isVisible());
-		m_createGroup->setPressed(false);
-		
+		m_createGroup->setPressed(m_windowGroup->isVisible());
 	}
 
+	//Change color of button based on state for clearity
+	if (m_windowGroup->isVisible()) {
+		//m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Base);
+	}
+
+	LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+	for (int i = 0; i < m_groupMembers.size(); i++)
+	{
+		//if player is group host, display kick button
+		if (m_groupMembers.at(i)->checkMouseIntersection()) {
+			m_groupMembers.at(i)->setSolidFillColor(UIPalette::Button::Back::Base);
+			//if host then presses button, kick player from group
+		}
+		else {
+			m_groupMembers.at(i)->setSolidFillColor(UIPalette::Group::Icon);
+		}
+		if (i < groupInfo.members.size())
+		{
+			// Convert UTF-8 -> UTF-16 (wstring)
+			int sizeNeeded = MultiByteToWideChar(CP_UTF8, 0, groupInfo.members[i].c_str(), -1, nullptr, 0);
+			std::wstring wstr(sizeNeeded - 1, 0);
+			MultiByteToWideChar(CP_UTF8, 0, groupInfo.members[i].c_str(), -1, &wstr[0], sizeNeeded);
+			//m_groupMembers[i]->setText(wstr);
+		}
+	}
+
+	if (m_groupMembers.size() > groupInfo.members.size()) {
+		//m_groupMembers.clear();
+		//recreate group
+	}
+	m_currentTimeGroup = 0.0f;
+
+
+
+
+	if (m_friendListGroup->isVisible()) {
+		m_friendList->clearItems();
+		for (int i = 0; i < m_friends.size(); i++)
+		{
+			if (m_friends[i]->isOnline())
+			{
+				std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(m_friends[i], UIPosition(float2(0.0f, 0), float2(m_windowSize.x - 50.0f, 50.0f), HorAlign::Right, VerAlign::Top));
+				m_friendList->addItem(friendItem);
+			}
+		}
+		m_currentTimeFriendList = 0.0f;
+	}
+
+	if (m_friendListGroup->isVisible())
+	{
+		m_currentTimeFriendList += (float)dt;
+
+	}
 	// - - - - - - - - - - - - - - -
 
-	if (m_createGroup->isPressed())
-	{
-		m_windowGroup->setVisibility(!m_windowGroup->isVisible());
-	}
-
-	if (m_toggleButton->isPressed())
-	{
-		m_groupListGroup->setVisibility(m_friendListGroup->isVisible());
-		m_friendListGroup->setVisibility(!m_friendListGroup->isVisible());
-
+	/*
 		if (m_friendListGroup->isVisible())
 		{
 			m_friendList->clearItems();
@@ -514,6 +454,7 @@ void GroupMatchmakingWidget::update(float dt)
 			m_numberOfGroupMembers->setText(numberOfGroupMembersText);
 		}
 	}
+	*/
 }
 
 void GroupMatchmakingWidget::setInviteButtonVisibility(bool visible)

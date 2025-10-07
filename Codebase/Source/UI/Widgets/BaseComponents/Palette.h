@@ -151,9 +151,11 @@ namespace UIPalette
 	}
 
 	namespace Group {
-		const Color Background = Color(0x251F25, 1.0f);
-		const Color BackgroundStrip = Color(0x3E3546, 1.0f);
+		const Color Strip = Color(0x3E3546, 1.0f);
+		const Color Icon = Color(0x251F25, 1.0f);
 		const Color PlayerBorder = Color(0xF79617, 1.0f);
+		const Color Window = Color(0x2E222F, 0.7f);
+		const Color Frame = Color(0x3D3445, 1.0f);
 		const Color Offline = Color(0x625465, 1.0f);
 		const Color Online = Color(0x4DA24A, 1.0f);
 		const Color Invited = Color(0xF79617, 1.0f);

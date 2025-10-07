@@ -6,33 +6,32 @@
 class GroupMatchmakingWidget : public UIComponent
 {
 private:
-	const float2 m_groupWindowSize = float2(400.0f, 600.0f);
-	const float2 m_buttonSize = float2(150.0f, 50.0f);
-	const float2 m_groupWindowOffset = float2(0.0f, 25.0f);
-	const float2 m_toggleButtonSize = float2(250.0f, 50.0f);
-	const float2 m_leaveGroupButtonSize = float2(150.0f, 50.0f);
-	const float m_updateGroupMembersInterval = 1.0f;
-	const float m_updateFriendListInterval = 2.0f;
+	//const float2 m_groupWindowSize = float2(400.0f, 600.0f);
+	//const float2 m_buttonSize = float2(150.0f, 50.0f);
+	//const float2 m_groupWindowOffset = float2(0.0f, 25.0f);
+	//const float2 m_toggleButtonSize = float2(250.0f, 50.0f);
+	//const float2 m_leaveGroupButtonSize = float2(150.0f, 50.0f);
+	//const float m_updateGroupMembersInterval = 1.0f;
+	//const float m_updateFriendListInterval = 2.0f;
 
-	std::shared_ptr<UIGroup> m_UIRoot;
-	std::shared_ptr<UIGroup> m_windowGroup;
-	std::shared_ptr<UIGroup> m_friendListGroup;
-	std::shared_ptr<UIGroup> m_groupListGroup;
-	std::shared_ptr<UIGroup> m_groupMembersGroup;
+	//std::shared_ptr<UIGroup> m_UIRoot;
+	//std::shared_ptr<UIGroup> m_groupListGroup;
 
-	std::shared_ptr<UIRectangle> m_window;
-	std::shared_ptr<UIButton> m_button;
-	std::shared_ptr<UIButton> m_toggleButton;
-	std::shared_ptr<ScrollableList> m_friendList;
-	std::shared_ptr<Text> m_noFriendsOnline;
-	std::shared_ptr<UIButton> m_createGroupButton;
-	std::shared_ptr<UIButton> m_leaveGroupButton;
-	std::shared_ptr<Text> m_groupState;
-	std::shared_ptr<Text> m_numberOfGroupMembers;
-	std::vector<std::shared_ptr<Text>> m_groupMembers;
-	std::vector<std::shared_ptr<FriendInfo>> m_friends;
+	//std::shared_ptr<UIRectangle> m_window;
+	//std::shared_ptr<UIButton> m_button;
+	//std::shared_ptr<UIButton> m_toggleButton;
+	//std::shared_ptr<Text> m_noFriendsOnline;
+	//std::shared_ptr<UIButton> m_createGroupButton;
+	//std::shared_ptr<UIButton> m_leaveGroupButton;
+	//std::shared_ptr<Text> m_groupState;
+	//std::shared_ptr<Text> m_numberOfGroupMembers;
+	//std::vector<std::shared_ptr<Text>> m_groupMembers;
 	// - - - -  - - - - - - -
 	std::shared_ptr<UIGroup> m_root;
+	std::shared_ptr<UIGroup> m_barGroup;
+	std::shared_ptr<UIGroup> m_windowGroup;
+	std::shared_ptr<UIGroup> m_friendListGroup;
+	std::shared_ptr<UIGroup> m_groupMembersGroup;
 
 	std::shared_ptr<UIRectangle> m_strip;
 	std::shared_ptr<UIRectangle> m_playerBorder;
@@ -41,9 +40,18 @@ private:
 	std::shared_ptr<SVGLoader> m_inviteIcon;
 	std::shared_ptr<SVGLoader> m_hostIcon;
 
-	std::shared_ptr<TextFormat> m_buttonTextFormat;
+	std::shared_ptr<UIShape> m_frame;
+	std::shared_ptr<UIRectangle> m_window;
+	std::shared_ptr<ScrollableContentList> m_friendList;
+	std::vector<std::shared_ptr<FriendInfo>> m_friends;
+	std::vector<std::shared_ptr<UIRectangle>> m_groupMembers;	//picture and frame
 
+	const float m_updateGroupMembersInterval = 5.0f;
+	const float m_updateFriendListInterval = 5.0f;
+
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
 	std::shared_ptr<UIButton> m_backButton;
+	std::shared_ptr<UIButton> m_settingsButton;
 	const float m_backButtonHeight = 60.0f;
 	const float m_backButtonTextPadding = 20.0f;
 	const float m_buttonPadding = 30.0f;
@@ -57,6 +65,10 @@ private:
 	const float2 m_profilePictureIconSize = float2(50.0f, 50.0f);
 	const float m_buttonSizeOffset = 10.0f;
 	const float m_buttonOffset = 2.5f;
+
+	const float2 m_windowSize = float2(450.0f, 600.0f);
+	const float m_listPadding = 25.0f;
+	const float m_frameHeight = 25.0f;
 
 	int m_selectedButton = -1;
 	bool m_stickInUse = false;

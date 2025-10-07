@@ -13,9 +13,18 @@ private:
 	std::shared_ptr<UIGroup> m_group;
 	std::shared_ptr<Text> m_friendName;
 	std::shared_ptr<UIButton> m_inviteButton;
-	CSteamID m_steamId;
-	bool m_invite = false;
+	// - - - -  - - - - - - -
+	std::shared_ptr<UIGroup> m_root;
 
+	std::shared_ptr<UIRectangle> m_background;
+	std::shared_ptr<UIRectangle> m_icon;
+	std::shared_ptr<Text> m_name;
+	std::shared_ptr<Text> m_status;
+	std::shared_ptr<UIButton> m_invite;
+	std::shared_ptr<UIButton> m_kick;
+
+	CSteamID m_steamId;
+	bool m_invited = false;
 public:
 	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position);
 	void update(double dt);

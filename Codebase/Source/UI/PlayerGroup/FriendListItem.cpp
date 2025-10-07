@@ -57,16 +57,16 @@ void FriendListItem::update(double dt) {
 		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
 		if (!groupInfo.isInGroup)
 			Network::getInstance()->getLobbyManager().createGroupLobby();
-		m_invite = true;
+		m_invited = true;
 	}
 
-	if (m_invite)
+	if (m_invited)
 	{
 		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
 		if (groupInfo.isInGroup)
 		{
 			Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_steamId);
-			m_invite = false;
+			m_invited = false;
 		}
 	}
 
