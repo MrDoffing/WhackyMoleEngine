@@ -27,7 +27,7 @@ private:
 	int m_value = 0;
 
 private:
-
+	void refreshUI() override;
 
 public:
 

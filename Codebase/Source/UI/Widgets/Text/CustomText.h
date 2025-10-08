@@ -69,6 +69,8 @@ private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void setDefeatStyle();
 	void setVictoryStyle();
+
+	void refreshUI() override;
 public:
 	enum textStyle
 	{

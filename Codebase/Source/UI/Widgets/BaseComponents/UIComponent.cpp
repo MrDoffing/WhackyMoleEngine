@@ -78,6 +78,8 @@ void UIComponent::onEvent(const Event* e)
 			else {
 				m_globalScale = 2.0f;
 			}
+
+			//setScale(getGlobalScale());
 			// Handle scaling
 			// UI will scale down when below default size.
 			//const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
@@ -160,7 +162,7 @@ void UIComponent::checkControllerSelection() {
 }
 	*/
 
-	if (isVisible()) {
+	if (isControllerSelected()) {
 		if (GP::getInstance()->leftStickY() == 0.0f) {
 			m_stickInUse = false;
 		}

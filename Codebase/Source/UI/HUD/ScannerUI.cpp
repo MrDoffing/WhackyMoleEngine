@@ -9,6 +9,10 @@ void ScannerUI::draw(const D2D1::Matrix3x2F& transform)
 	m_group->render(transform);
 }
 
+void ScannerUI::refreshUI()
+{
+}
+
 void ScannerUI::updateSegments()
 {
 	const float factor = m_normCharge;

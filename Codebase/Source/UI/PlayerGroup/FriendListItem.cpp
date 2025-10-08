@@ -39,6 +39,10 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_group->addChild(m_inviteButton);
 }
 
+void FriendListItem::refreshUI()
+{
+}
+
 void FriendListItem::update(double dt) {
 
 	m_inviteButton->updateInteraction(dt);

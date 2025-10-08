@@ -150,6 +150,10 @@ keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 	return key;
 }
 
+void keyIcon::refreshUI()
+{
+}
+
 void keyIcon::draw(const D2D1::Matrix3x2F& transform)
 {
 

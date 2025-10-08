@@ -1,6 +1,10 @@
 #include "pch.h"
 #include "UIClipRegion.h"
 
+void UIClipRegion::refreshUI()
+{
+}
+
 void UIClipRegion::draw(const D2D1::Matrix3x2F& transform)
 {
 #if SHOW_LAYER_OUTLINE

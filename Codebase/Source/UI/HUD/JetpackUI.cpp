@@ -10,6 +10,10 @@ void JetpackUI::draw(const D2D1::Matrix3x2F& transform)
 	m_group->render(transform);
 }
 
+void JetpackUI::refreshUI()
+{
+}
+
 void JetpackUI::updateSegments()
 {
 	float factor = m_normalizedJetpackCharge;

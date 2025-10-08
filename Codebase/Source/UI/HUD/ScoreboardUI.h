@@ -132,6 +132,7 @@ private:
 	std::vector<std::shared_ptr<playerScoreBlock>> m_scoreboard;
 
 	float getInteralScoreboardHeight();
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	ScoreboardUI(int nrOfPlayers);

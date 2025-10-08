@@ -2,6 +2,10 @@
 #include "LoadoutQuickViewUI.h"
 #include "_UIWidgets.h"
 
+void LoadoutQuickViewUI::refreshUI()
+{
+}
+
 void LoadoutQuickViewUI::draw(const D2D1::Matrix3x2F& transform)
 {
 	// Render background, covering entire screen

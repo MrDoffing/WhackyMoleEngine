@@ -8,7 +8,7 @@ class UIClipRegion : public UIComponent
 private:
 
 private:
-	void refreshUI() override {}
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 
 public:

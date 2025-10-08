@@ -35,6 +35,10 @@ void EnemyHealthBar::updateAnimation(float dt)
 	}
 }
 
+void EnemyHealthBar::refreshUI()
+{
+}
+
 void EnemyHealthBar::draw(const D2D1::Matrix3x2F& transform)
 {
 	//if (ImGui::BeginMainMenuBar())		// to try out bar size. remember to comment out when merging

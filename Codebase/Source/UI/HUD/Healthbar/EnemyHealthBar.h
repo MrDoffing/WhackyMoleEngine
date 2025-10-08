@@ -18,6 +18,7 @@ private:
 	float m_animationTimer = 0.f;
 	float m_animationTimerDuration = 0.5f;
 
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	float getBarPosition(float percentage);	// get lerped position between m_background right and left, based on health
 public:

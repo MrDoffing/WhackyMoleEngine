@@ -3,6 +3,10 @@
 #include "UITextFormats.h"
 #include "Palette.h"
 
+void UISlider::refreshUI()
+{
+}
+
 void UISlider::setValue(int value)
 {
 	if (value >= m_rangeMin && value <= m_rangeMax) {

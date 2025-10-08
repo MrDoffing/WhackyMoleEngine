@@ -1281,6 +1281,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	//Exit-pop-up
 	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 200.f));
+	m_exitPopup->setIsRootParent(true);
 	m_exitPopup->setVisibility(false);
 
 	{ // Cam orbit hitbox

@@ -508,6 +508,10 @@ float ScoreboardUI::getInteralScoreboardHeight()
 	return 0.0f;
 }
 
+void ScoreboardUI::refreshUI()
+{
+}
+
 void ScoreboardUI::draw(const D2D1::Matrix3x2F& transform)
 {
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);

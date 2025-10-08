@@ -45,6 +45,10 @@ void DepositInfo::draw(const D2D1::Matrix3x2F& transform)
 		si.second.render(transform);
 }
 
+void DepositInfo::refreshUI()
+{
+}
+
 DepositInfo::DepositInfo()
 {
 	attach<DepositActiveEvent>();

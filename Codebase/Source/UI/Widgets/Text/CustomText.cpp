@@ -262,6 +262,11 @@ void CustomText::setVictoryStyle()
 	m_shadowBrush.setSolidColor(Color(0xAE5211, 1.0f));
 }
 
+void CustomText::refreshUI()
+{
+
+}
+
 CustomText::CustomText(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
 {
 	UIComponent::setUIPosition(position);

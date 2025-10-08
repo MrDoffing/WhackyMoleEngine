@@ -24,6 +24,10 @@ void PowerupSlots::draw(const D2D1::Matrix3x2F& transform)
 	m_buttonText.render(transform);
 }
 
+void PowerupSlots::refreshUI()
+{
+}
+
 void PowerupSlots::drawSlot(const D2D1::Matrix3x2F& transform, float radius, PowerupType type)
 {
 	Graphics2D::SetTransform(transform);

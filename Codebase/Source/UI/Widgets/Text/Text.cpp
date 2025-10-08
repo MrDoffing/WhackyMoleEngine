@@ -147,7 +147,7 @@ std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fon
 	return finalText;
 }
 
-Text::Text(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
+Text::Text(UIPosition position, const std::shared_ptr<TextFormat>& textFormat, std::wstring text) noexcept
 {
 	m_textFormat = textFormat;
 	m_format = m_textFormat->GetFormat();

@@ -269,6 +269,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));
 	m_feedbackPopup->setVisibility(false);
+	m_feedbackPopup->setIsRootParent(true);
 
 	m_mineralMadnessLogo = std::make_unique<MineralMadnessLogo>();
 	m_mineralMadnessLogo->setIsRootParent();
