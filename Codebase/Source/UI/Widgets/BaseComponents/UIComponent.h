@@ -18,6 +18,7 @@ private:
 	bool m_visibility = true;
 	// the "root parent" has no parent of their own. This they are supposed to have their positions adjusted when the screen size changes. 
 	// Note: in some subclasses, position needs to be set with "setTranslation", not UIPosition in constructor
+	bool m_dynamicScaling = false;	//So we still support matrix scaling with root parent
 	bool m_controllerSelected = false;
 	bool m_stickInUse = false;
 	bool m_isRootParent = false;		
@@ -55,6 +56,7 @@ public:
 	UIComponent() noexcept;
 	virtual ~UIComponent() = default;
 
+	void setDynamicScaling(bool dynamic = true);
 	void setIsRootParent(bool parent = true);
 	void setVisibility(bool visible);
 	bool isVisible() const;

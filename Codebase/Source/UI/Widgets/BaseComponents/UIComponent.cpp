@@ -63,31 +63,32 @@ void UIComponent::onEvent(const Event* e)
 			setTranslation(newTranslation);
 
 			//The player can still control the UI scale in options if they want.
-			if ((float)v->clientHeight <= 720.f) {
-				m_globalScale = 0.5f;
-			}
-			else if ((float)v->clientHeight <= 1080.f) {
-				m_globalScale = 0.75f;
-			}
-			else if ((float)v->clientHeight <= 1600.f) {
-				m_globalScale = 1.0f;
-			}
-			else if ((float)v->clientHeight <= 2160.f) {
-				m_globalScale = 1.5f;
+			if (m_dynamicScaling) {
+				const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
+				const float preScale = std::fmin(std::fmin((float)v->prevClientWidth / sizeReference.x, (float)v->prevClientHeight / sizeReference.y), 1.f);
+				const float newScale = std::fmin(std::fmin((float)v->clientWidth / sizeReference.x, (float)v->clientHeight / sizeReference.y), 1.f);
+				setScale(getScale() * newScale / preScale);
 			}
 			else {
-				m_globalScale = 2.0f;
+				if ((float)v->clientHeight <= 720.f) {
+					m_globalScale = 0.5f;
+				}
+				else if ((float)v->clientHeight <= 1080.f) {
+					m_globalScale = 0.75f;
+				}
+				else if ((float)v->clientHeight <= 1600.f) {
+					m_globalScale = 1.0f;
+				}
+				else if ((float)v->clientHeight <= 2160.f) {
+					m_globalScale = 1.5f;
+				}
+				else {
+					m_globalScale = 2.0f;
+				}
+
+				refreshUI();
 			}
 
-			//setScale(getGlobalScale());
-			// Handle scaling
-			// UI will scale down when below default size.
-			//const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
-			//const float preScale = std::fmin(std::fmin((float)v->prevClientWidth / sizeReference.x, (float)v->prevClientHeight / sizeReference.y), 1.f);
-			//const float newScale = std::fmin(std::fmin((float)v->clientWidth / sizeReference.x, (float)v->clientHeight / sizeReference.y), 1.f);
-			//setScale(getScale() * newScale / preScale);
-
-			refreshUI();
 			createHitBox();
 		}
 	}
@@ -111,11 +112,23 @@ UIComponent::UIComponent() noexcept
 	this->m_globalScale = 1.0f;
 }
 
+void UIComponent::setDynamicScaling(bool dynamic)
+{
+	m_dynamicScaling = dynamic;
+}
+
 void UIComponent::setIsRootParent(bool parent)
 {
 	m_isRootParent = parent;
 	if (parent) {
 		const float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
+		if (m_dynamicScaling) {
+			const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
+			const float preScale = 1.f;
+			const float newScale = std::fmin(std::fmin((float)screenSize.x / sizeReference.x, (float)screenSize.y / sizeReference.y), 1.f);
+			setScale(getScale() * newScale / preScale);
+		}
 
 		//// Keep relative position
 		//const float ratioHeight = (float)v->clientHeight / (float)v->prevClientHeight;

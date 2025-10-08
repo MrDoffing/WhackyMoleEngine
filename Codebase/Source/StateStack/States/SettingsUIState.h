@@ -1,6 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "SettingsUI.h"
 #include "CommonMenuFoundation.h"
 #include "GroupMatchmakingWidget.h"
 #include "Events.h"

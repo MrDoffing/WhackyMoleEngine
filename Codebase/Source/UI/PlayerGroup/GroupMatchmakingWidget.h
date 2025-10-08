@@ -67,6 +67,7 @@ private:
 	const float m_buttonOffset = 2.5f;
 
 	const float2 m_windowSize = float2(450.0f, 600.0f);
+	const float m_windowOffset = 50.0f;
 	const float m_listPadding = 25.0f;
 	const float m_frameHeight = 25.0f;
 

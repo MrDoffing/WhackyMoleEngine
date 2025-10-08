@@ -81,7 +81,8 @@ void GroupMatchmakingWidget::refreshUI()
 
 	m_windowGroup->setTranslation(float2(0.0f, -m_stripHeight) * scale);
 	m_window->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_windowSize * scale, HorAlign::Right, VerAlign::Bottom));
-	m_friendList->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_windowSize * scale, HorAlign::Right, VerAlign::Bottom));
+	m_friendList->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_windowSize.x - m_windowOffset, m_windowSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
+	m_friendList->setTranslation(float2(-m_windowOffset, 0.0f));
 	//m_friendList->setEdgePadding(m_listPadding * scale, m_listPadding * scale, m_listPadding * scale, m_listPadding * scale);
 
 	m_frame->createShape({

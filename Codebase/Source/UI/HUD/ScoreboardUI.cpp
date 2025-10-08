@@ -3,12 +3,6 @@
 #include "Network.h"
 #include "Localization.h"
 
-void playerScoreBlock::draw(const D2D1::Matrix3x2F& transform)
-{
-	//Appereantly we do not need to call draw, as everything is drawn based on the hirachy
-	//m_root->render();
-}
-
 playerScoreBlock::playerScoreBlock() noexcept
 {
 	m_root = std::make_shared<UIGroup>();
@@ -500,6 +494,10 @@ void playerScoreBlock::setBagAmount(int amount)
 void playerScoreBlock::setDepositAmount(int amount)
 {
 	m_score.text->setText(std::to_wstring(amount));
+}
+
+void playerScoreBlock::refreshUI()
+{
 }
 
 float ScoreboardUI::getInteralScoreboardHeight()
