@@ -605,7 +605,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 			//const ufbx_vec4 lT = node->mesh->GetNode()->GetGeometricTranslation(FbxNode::eSourcePivot);
 			//const ufbx_vec4 lR = mesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
 			//const ufbx_vec4 lS = mesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
-			ufbx_matrix geometryTransform;// = ufbx_matrix(lT, lR, lS); //Global transform in the fbx scene
+			ufbx_matrix geometryTransform = ufbx_transform_to_matrix(&node->geometry_transform);// = ufbx_matrix(lT, lR, lS); //Global transform in the fbx scene
 			
 			//The skin binds the geometry to the nodes( i.e bones)
 			ufbx_skin_deformer* skin = mesh->skin_deformers[d];
@@ -627,7 +627,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				ufbx_matrix globalBindposeInverseMatrix;
 
 				transformMatrix = cluster->geometry_to_world; //Global transform of the mesh at the binding moment
-				transformLinkMatrix = cluster->geometry_to_bone; //Link = bone. Global Transform of the bone  
+				transformLinkMatrix = cluster->bone_node->geometry_to_world; //Link = bone. Global Transform of the bone  
 				ufbx_matrix inverseTransformLinkMatrix = ufbx_matrix_invert(&transformLinkMatrix);
 				ufbx_matrix multiplyMatrix = ufbx_matrix_mul(&transformMatrix, &geometryTransform);
 				globalBindposeInverseMatrix = ufbx_matrix_mul(&inverseTransformLinkMatrix, &multiplyMatrix); // TODO, almost certainly incorrect
@@ -659,7 +659,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				}
 			}
 
-			
+
 			//------------------------- Pick out keyframes -----------------------------------------------------------------------------------------
 			for (int a = 0; a < scene->anim_stacks.count; a++) //Pick out the animations from the animationstack
 			{
@@ -695,9 +695,9 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 						ufbx_transform transformOffset = ufbx_evaluate_transform(animationStack->anim, node, time);// *geometryTransform; // *GeometryTransform not needed for the mole but keep it for other cases
 						ufbx_matrix transformOffsetMatrix = ufbx_transform_to_matrix(&transformOffset);
 						ufbx_matrix transformOffsetMatrixInverse = ufbx_matrix_invert(&transformOffsetMatrix);
-
+						
 						ufbx_transform boneTransformOffset = ufbx_evaluate_transform(animationStack->anim, fbxBone, time);
-						ufbx_matrix boneTransformOffsetMatrix = ufbx_transform_to_matrix(&transformOffset);
+						ufbx_matrix boneTransformOffsetMatrix = ufbx_transform_to_matrix(&boneTransformOffset);
 
 						float4x4 globalMatrix = get4x4Matrix(ufbx_matrix_mul(&transformOffsetMatrixInverse, &boneTransformOffsetMatrix)); // TODO, almost certainly incorrect
 
