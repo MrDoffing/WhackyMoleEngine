@@ -16,7 +16,7 @@ void PlayerInfo::refreshUI()
 	m_player.background->setRoundness(m_backgroundRoundness * scale);
 	m_player.background->setOutlineThickness(m_outlineSize * scale);
 
-	m_player.text->setUIPosition(UIPosition(float2(), m_nameTextBoxSize, HorAlign::Left, VerAlign::Bottom));
+	m_player.text->setUIPosition(UIPosition(float2(), m_nameTextBoxSize * scale, HorAlign::Left, VerAlign::Bottom));
 	m_player.text->setTranslation(float2(m_positionBoxPadding + m_positionBackgroundSize.x + m_ItemBoxPaddingInternal, -m_positionBoxPadding) * scale);
 
 	m_position.background->setUIPosition(UIPosition(float2(), m_positionBackgroundSize * scale, HorAlign::Left, VerAlign::Bottom));
@@ -175,7 +175,8 @@ void PlayerInfo::updateDeposit(int deposit)
 
 void PlayerInfo::updatePlayerColor(UINT32 color)
 {
-	m_player.background->setSolidOutline(color, m_outlineSize);
+	float scale = getGlobalScale();
+	m_player.background->setSolidOutline(color, m_outlineSize * scale);
 	m_player.text->setColor(color);
 }
 
@@ -184,6 +185,15 @@ void PlayerInfo::updatePing(int ping)
 	std::wstring pingText = std::to_wstring(ping);
 	std::wstring msText = L"ms";
 	m_ping.text->setText(pingText + L" " + msText);
+}
+
+void PlayerInfo::setFormat(std::shared_ptr<TextFormat> scoreboardFormat, std::shared_ptr<TextFormat> nameFormat, std::shared_ptr<TextFormat> pingFormat, std::shared_ptr<TextFormat> itemFormat)
+{
+	m_position.text->setFormat(scoreboardFormat);
+	m_player.text->setFormat(nameFormat);
+	m_ping.text->setFormat(pingFormat);
+	m_bag.text->setFormat(itemFormat);
+	m_deposit.text->setFormat(itemFormat);
 }
 
 const float2 PlayerInfo::getBackgroundSize()
@@ -241,41 +251,9 @@ void GameInformation::refreshUI()
 
 	for (size_t i = 0; i < m_leaderboard.size(); i++)
 	{
+		m_leaderboard.at(i)->setFormat(m_scoreboardPositionFormat, m_playerNameFormat, m_pingFormat, m_itemFormat);
 		m_leaderboard.at(i)->refreshUI();
 	}
-
-
-	// - - - - - - - - - - - - - -
-
-	/*
-	float xCoord = m_localPlayer.getBackgroundSize().x - m_localPlayer.getItemPadding() - m_localPlayer.getItemSize().x;
-	float yCoord = -m_localPlayer.getBackgroundSize().y - m_iconPadding;
-	float2 DepositCoordinates = float2(xCoord, yCoord);
-	float2 bagCoordinates = float2(xCoord - m_localPlayer.getItemPaddingInternal() - m_localPlayer.getItemSize().x, yCoord);
-
-
-	if (Controls::controlDown(Controls::SCOREBOARD))
-	{
-		float up = float(this->getSize() - 1) * (m_localPlayer.getBackgroundSize().y + m_scoreboardPadding);
-		bagCoordinates = float2(bagCoordinates.x, bagCoordinates.y - up);
-		DepositCoordinates = float2(DepositCoordinates.x, DepositCoordinates.y - up);
-		m_bagIcon->setUIPosition(UIPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
-		m_depositIcon->setUIPosition(UIPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
-	}
-	else
-	{
-		m_bagIcon->setUIPosition(UIPosition(bagCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
-		m_depositIcon->setUIPosition(UIPosition(DepositCoordinates, m_iconSize, HorAlign::Left, VerAlign::Bottom));
-	}
-
-	
-	for (int i = 0; i < m_leaderboard.size(); i++)
-	{
-		PlayerInfo& playerInfo = m_leaderboard.at(i);
-		playerInfo.updateScoreboard();
-		float yOffset = (m_leaderboard.size() - i - 1) * (playerInfo.getBackgroundSize().y + m_scoreboardPadding);
-		playerInfo.setTranslation(0.f, -yOffset);
-	}*/
 }
 
 GameInformation::GameInformation() noexcept

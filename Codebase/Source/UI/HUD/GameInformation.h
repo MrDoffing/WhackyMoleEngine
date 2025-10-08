@@ -52,6 +52,11 @@ public:
 	void updatePlayerColor(UINT32 color);
 	void updatePing(int ping);
 
+	void setFormat(std::shared_ptr<TextFormat> scoreboardFormat,
+		std::shared_ptr<TextFormat> nameFormat,
+		std::shared_ptr<TextFormat> pingFormat,
+		std::shared_ptr<TextFormat> itemFormat);
+
 	const float2 getBackgroundSize();
 	const float2 getItemSize();
 	const float getItemPaddingInternal();
