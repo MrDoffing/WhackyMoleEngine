@@ -1310,6 +1310,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	// Ready button
 	{
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
+		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		parent->setTranslation(screenSize * float2(1920.f * 0.75f, 75.f) / float2(1920.f, 1080.f));
 		{ // button
@@ -1350,6 +1351,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	// Color Picker
 	{
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
+		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		parent->setTranslation(screenSize * float2(1920.f - 129.f - 60.f, 129.f + 60.f) / float2(1920.f, 1080.f));
 		{ // Bounding Area
@@ -1467,6 +1469,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	{ // lobby state
 		std::shared_ptr<LobbyStateUI> lobbyStateUI = std::make_shared<LobbyStateUI>();
+		lobbyStateUI->setDynamicScaling(true);
 		lobbyStateUI->setIsRootParent(true);
 		lobbyStateUI->setTranslation(screenSize* float2(600, 100) / float2(1920.f, 1080.f));
 		m_UIRoot->addChild(lobbyStateUI);
@@ -1479,6 +1482,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	}
 	{ // setup tabs
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
+		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		const float2 bodySize(1088, 520);
 		parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));

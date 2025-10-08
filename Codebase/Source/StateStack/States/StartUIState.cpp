@@ -257,6 +257,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	float discordScale = 0.75f;
 	float2 discordSize = float2(126.6f * discordScale, 96.0f * discordScale);
 	m_discord = std::make_shared<SVGLoader>(UIPosition(float2(50, 0), discordSize, HorAlign::Left, VerAlign::Bottom), L"Discord-Symbol-White.svg");
+	m_discord->setDynamicScaling(true);
 	m_discord->setIsRootParent();
 
 	float2 discordPos = float2(20.f + 40.f - (discordSize.x * 0.5f), screenSize.y - 20.f - (discordSize.y * 0.5f)); // Center within the 80x80 button
@@ -265,6 +266,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	//Discord button (no text) - positioned at editor state button location
 	m_discordButton = std::make_unique<Button>(UIPosition(float2(50, 0), discordSize * 1.5f, HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"", 10.0f);
 	m_discordButton->setTranslation(discordPos.x - (discordSize.x * 0.16f), discordPos.y + (discordSize.y * 0.16f));
+	m_discordButton->setDynamicScaling(true);
 	m_discordButton->setIsRootParent(true);
 
 	m_feedbackPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.start.feedback_prompt"), float2(500.f, 200.f));

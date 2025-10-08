@@ -568,6 +568,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	m_lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 
 	m_mainSection = std::make_shared<UIGroup>();
+	m_mainSection->setDynamicScaling(true);
 	m_mainSection->setIsRootParent(true);
 	m_mainSection->setTranslation(screenSize * 0.5f);
 

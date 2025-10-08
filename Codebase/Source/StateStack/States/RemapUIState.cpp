@@ -149,6 +149,7 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 
 	m_UIRoot = std::make_shared<UIGroup>();
 	m_UIRoot->setTranslation(screenSize.x / 2.f, 0.0f);
+	m_UIRoot->setDynamicScaling(true);
 	m_UIRoot->setIsRootParent(true);
 
 	m_UIRoot->addChild(m_title);

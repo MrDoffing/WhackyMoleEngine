@@ -44,6 +44,7 @@ TutorialUIState::TutorialUIState() : StateItem("TutorialUIState")
 	m_root = std::make_shared<UIGroup>();
 	float2 rootStartPos = float2(screenSize.x * 0.5f, (screenSize.y * 0.5f));
 	m_root->setTranslation(rootStartPos);
+	m_root->setDynamicScaling(true);
 	m_root->setIsRootParent(true);
 
 	float scale = 1.2f;

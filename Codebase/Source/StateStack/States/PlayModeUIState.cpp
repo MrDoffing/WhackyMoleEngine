@@ -52,6 +52,7 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 
 	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
+	m_title->setDynamicScaling(true);
 	m_title->setIsRootParent();
 
 	float2 sectionSize(300, 450);
@@ -77,6 +78,7 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	m_groupMatchmakingWidget->setIsRootParent();
 
 	m_group = std::make_shared<UIGroup>();
+	m_group->setDynamicScaling(true);
 	m_group->setIsRootParent();
 	m_group->setTranslation(screenSize / 2);
 	m_group->addChild(m_lobbyListCard);

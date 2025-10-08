@@ -439,6 +439,7 @@ PlayState::PlayState() : StateItem("PlayState")
 		CustomText::textStyle::Victory
 	);
 	m_victoryText->init();
+	m_victoryText->setDynamicScaling(true);
 	m_victoryText->setIsRootParent();
 	m_victoryText->setTranslation(float2((screenSize.x * 0.5f) - (m_victoryText->getTextMesurement().x * 0.5f), 150.0f + m_victoryText->getTextMesurement().y));
 
@@ -452,6 +453,7 @@ PlayState::PlayState() : StateItem("PlayState")
 		CustomText::textStyle::Defeat
 	);
 	m_defeatText->init();
+	m_defeatText->setDynamicScaling(true);
 	m_defeatText->setIsRootParent();
 	m_defeatText->setTranslation(float2((screenSize.x * 0.5f) - (m_defeatText->getTextMesurement().x * 0.5f), 150.0f + m_defeatText->getTextMesurement().y));
 
@@ -460,6 +462,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Crosshair
 	m_crosshair = std::make_unique<Crosshair>();
 	m_crosshair->setTranslation(screenSize / 2.f);
+	m_crosshair->setDynamicScaling(true);
 	m_crosshair->setIsRootParent(true);
 
 	// Pause Menu
@@ -468,6 +471,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Bottom right corner of the HUD
 	m_bottomRightGroupHUD = std::make_unique<UIGroup>();
 	m_bottomRightGroupHUD->setTranslation(screenSize * float2(1920.f - 25.f, 1080.f - 60.f) / float2(1920.f, 1080.f));
+	m_bottomRightGroupHUD->setDynamicScaling(true);
 	m_bottomRightGroupHUD->setIsRootParent(true);
 
 	m_healthBar = std::make_shared<Healthbar>(UIPosition(float2(0, 0), float2(250.0f, 30.0f), HorAlign::Right, VerAlign::Center), 100.0f);
@@ -505,10 +509,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_timeLimitUI = std::make_unique<TimeLimitUI>();
 	m_timeLimitUI->setTranslation(screenSize.x / 2, 0.f);
 	m_timeLimitUI->setScale(0.8f);
+	m_timeLimitUI->setDynamicScaling(true);
 	m_timeLimitUI->setIsRootParent(true);
 
 	m_topGroupHUD = std::make_shared<UIGroup>();
 	m_topGroupHUD->setTranslation(screenSize.x / 2.f, 0.f);
+	m_topGroupHUD->setDynamicScaling(true);
 	m_topGroupHUD->setIsRootParent(true);
 
 	m_hotspotNotice = std::make_shared<HotspotEventNotice>(UIPosition(float2(0.f, 7.f * 24.f), float2(800.0f, 80.0f), HorAlign::Center, VerAlign::Top), textHotspotSpawnNotice, Localization::getWString(L"ui.game.hotspot_spawned"));
@@ -526,26 +532,33 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformationUI = std::make_unique<PlayerInformation>();
 	m_playerInformationUI->setTranslation(screenSize.x / 2.0f, screenSize.y - 100.f);
 	m_playerInformationUI->setScale(0.85f);
+	m_playerInformationUI->setDynamicScaling(true);
 	m_playerInformationUI->setIsRootParent(true);
 
 	m_powerUpText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y - 100.f), float2(500.0f, 50.0f), HorAlign::Center, VerAlign::Bottom), textPowerupPickup, L":");
+	m_powerUpText->setDynamicScaling(true);
 	m_powerUpText->setIsRootParent(true);
 
 	// Top left of the HUD, currently server information
 	m_fpsText = std::make_unique<Text>(UIPosition(float2(0.0f, 0.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textFPS, L"FPS");
+	m_fpsText->setDynamicScaling(true);
 	m_fpsText->setIsRootParent(true);
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
 	m_protocolText = std::make_unique<Text>(UIPosition(float2(0.0f, 80.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
+	m_protocolText->setDynamicScaling(true);
 	m_protocolText->setIsRootParent(true);
 	//m_protocolText->setColor(0xd5e04b, 1.0f);
 	m_killfeed = std::make_unique<Killfeed>(UIPosition(float2(), float2(450.0f, 80.0f), HorAlign::Right, VerAlign::Top));
 	m_killfeed->setTranslation(screenSize.x, 0.f);
+	m_killfeed->setDynamicScaling(true);
 	m_killfeed->setIsRootParent(true);
 
 	// Event text at the center
 	m_nearDeposit = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.25f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Top), textBodyFormat, Localization::getWString(L"ui.game.collect_minerals_to_deposit"));
+	m_nearDeposit->setDynamicScaling(true);
 	m_nearDeposit->setIsRootParent(true);
 	m_dead = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.25f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Top), textDeadMessage, Localization::getWString(L"ui.game.you_are_dead"));
+	m_dead->setDynamicScaling(true);
 	m_dead->setIsRootParent(true);
 
 	//Loading screen when waiting on players
@@ -570,6 +583,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
+		m_jetpackUI->setDynamicScaling(true);
 		m_jetpackUI->setIsRootParent(true);
 	}
 	{ // scanner UI
@@ -578,6 +592,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	}
 	{ // Loadout Quick View UI
 		m_loadoutQuickViewUI = std::make_unique<LoadoutQuickViewUI>(UIPosition(float2(0, 0), screenSize, HorAlign::Left, VerAlign::Top));
+		m_loadoutQuickViewUI->setDynamicScaling(true);
 		m_loadoutQuickViewUI->setIsRootParent(true);
 	}
 
