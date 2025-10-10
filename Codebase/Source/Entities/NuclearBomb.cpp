@@ -29,12 +29,11 @@ NuclearBomb::NuclearBomb() : GameObject(Identifier::GetClassID<NuclearBomb>(), P
 {
 	InitPhysics();
 
-	m_mesh.load("Bomb.fbx");
+	m_mesh.load("Nuke.fbx");
 	m_mesh.setScale(m_scale);
 
-	m_fuse.load("Bomb_fuse.fbx");
-	m_fuse.setPosition(m_fuseOffset);
-	m_fuse.setScale(m_scale);
+	m_meshEmission.load("Nuke_Emission.fbx");
+	m_meshEmission.setScale(m_scale);
 
 	m_explosionSound.setSound("big_explosion");
 	m_explosionSound.setPitch(0.6f);
@@ -53,11 +52,6 @@ NuclearBomb::~NuclearBomb()
 {
 	if (m_explosionParticles.get())
 		m_explosionParticles->markForDeletion();
-
-	if (m_fuseParticles.get()) {
-		m_fuseParticles->setEmitingState(false); // stop emitting
-		m_fuseParticles->markForDeletion();
-	}
 }
 
 void NuclearBomb::setMeshName(std::string name)
@@ -110,14 +104,21 @@ void NuclearBomb::updateBuildup(float dt)
 		// buildup
 		m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
 		m_mesh.setColor(float3::One * Lerp<float>(1.f, 20.f, anim)); // white flash
-		m_fuse.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
+		m_meshEmission.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
+		m_meshEmission.setColor(float3::One * Lerp<float>(1.f, 20.f, anim)); // white flash
 	}
 	else {
 		// constant
 		m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
 		m_mesh.setColor(Lerp<float3>(float3::One, float3(10, 0, 0), anim)); // red flash
-		m_fuse.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
+		m_meshEmission.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
+		m_meshEmission.setColor(Lerp<float3>(float3::One, float3(10, 0, 0), anim)); // red flash
 	}
+
+	if (anim >= 0.6f || blastProc >= 0.9f)
+		m_lightsOn = true;
+	else
+		m_lightsOn = false;	
 
 	if (int(animX) - int(m_preAnimX) >= 1) {
 		m_preAnimX = animX;
@@ -142,8 +143,10 @@ void NuclearBomb::setExplosionParticles()
 
 void NuclearBomb::_draw(const float4x4& matrix)
 {
-	m_mesh.draw(matrix);
-	m_fuse.draw(matrix);
+	if (m_lightsOn)
+		m_meshEmission.draw(matrix);
+	else
+		m_mesh.draw(matrix);
 }
 
 float NuclearBomb::getExplosionDamageByDistance(float blastRadius, float distanceToExplosion) const
@@ -184,7 +187,7 @@ void NuclearBomb::explode()
 		if (isHost()) {
 			physicsActive(false);
 			m_mesh.setVisibility(false);
-			m_fuse.setVisibility(false);
+			m_meshEmission.setVisibility(false);
 		}
 	}
 
@@ -384,9 +387,6 @@ void NuclearBomb::ignite()
 	m_ignited = true;
 	m_blastBuildupTimer = 0.f; // reset
 
-	m_fuseParticles = getScene()->createGameObject<ParticleSystem>();
-	m_fuseParticles->loadPreset("bombFuse");
-
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Ignite, NetworkMessageDestination::Clients);
 		msg.send();
@@ -464,20 +464,6 @@ void NuclearBomb::update(float dt)
 
 	if (m_ignited)
 	{
-		// fuse updating
-		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, 0.f));
-		m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, 0.f));
-
-		// fuse particles
-		if (m_fuseParticles.get()) {
-			float4x4 fuseTipMatrix = float4x4::CreateTranslation(m_fuseTipOffset) * m_fuse.getMatrix() * getMatrix();
-			float3 fuseTipPosition = float3::Transform(float3::Zero, fuseTipMatrix);
-			float3 fuseTipNormal = float3::TransformNormal(float3(1, 0, 0), fuseTipMatrix.Transpose().Invert());
-			fuseTipNormal.Normalize();
-			m_fuseParticles->setPosition(fuseTipPosition);
-			m_fuseParticles->lookTo(fuseTipNormal);
-		}
-
 		updateBuildup(dt);
 	}
 
