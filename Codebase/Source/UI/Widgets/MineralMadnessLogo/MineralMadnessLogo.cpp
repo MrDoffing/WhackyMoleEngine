@@ -17,8 +17,13 @@ void MineralMadnessLogo::refreshUI()
 	m_sparkleE->setUIPosition(UIPosition(float2(0, 0), m_sparkleSize * 0.65f * scale, HorAlign::Center, VerAlign::Center));
 	m_sparkleE->setTranslation(m_logoSize * scale * 0.5f * float2(-0.925f, -0.84f));
 
-	m_root->setTranslation(float2(screenSize.x * 0.5f, (screenSize.y * 0.5f) - ((m_logoSize.y + m_logoPadding) * scale)));
-
+	// do we take main menu buttons into consideration or not
+	if (m_mainMenuPosition) {
+		m_root->setTranslation(float2(screenSize.x * 0.5f, (screenSize.y * 0.5f) - ((m_logoSize.y + m_logoPadding) * scale)));
+	}
+	else {
+		m_root->setTranslation(float2(screenSize.x * 0.5f, (60.0f + (m_logoSize.y * 0.5f) * scale)));
+	}
 }
 
 MineralMadnessLogo::MineralMadnessLogo() noexcept
@@ -61,4 +66,39 @@ void MineralMadnessLogo::update(float dt) {
 	m_sparkleBomb->setRotation(-sin(sparkleAnimation) * 30.0f);
 	m_sparkleM->setRotation(sin(sparkleAnimation) * 30.0f);
 	m_sparkleE->setRotation(-sin(sparkleAnimation) * 30.0f);
+}
+
+void MineralMadnessLogo::updateTitleZoomIn(float dt)
+{
+	m_startTimer += dt;
+	if(m_startTimer <= m_zoomDuration)
+	{
+		float scale = sqrt(m_startTimer / m_zoomDuration);
+		m_fuse->setScale(scale);
+		m_sparkleBomb->setScale(scale);
+		m_sparkleM->setScale(scale);
+		m_sparkleE->setScale(scale);
+		m_mineralMadness->setScale(scale);
+	}
+}
+
+bool MineralMadnessLogo::isZoomAnimationFinished() const
+{
+	bool finished = false;
+	if (m_startTimer >= m_zoomDuration)
+	{
+		finished = true;
+	}
+	return finished;
+}
+
+void MineralMadnessLogo::setLocalScale(float scale)
+{
+	m_localScale = scale;
+	refreshUI();
+}
+
+void MineralMadnessLogo::toggleMainMenuPosition(bool position)
+{
+	m_mainMenuPosition = position;
 }

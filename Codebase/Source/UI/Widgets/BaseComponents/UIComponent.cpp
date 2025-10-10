@@ -129,6 +129,25 @@ void UIComponent::setIsRootParent(bool parent)
 			const float newScale = std::fmin(std::fmin((float)screenSize.x / sizeReference.x, (float)screenSize.y / sizeReference.y), 1.f);
 			setScale(getScale() * newScale / preScale);
 		}
+		else {
+			if (screenSize.y <= 720.f) {
+				m_globalScale = 0.5f;
+			}
+			else if (screenSize.y <= 1080.f) {
+				m_globalScale = 0.75f;
+			}
+			else if (screenSize.y <= 1600.f) {
+				m_globalScale = 1.0f;
+			}
+			else if (screenSize.y <= 2160.f) {
+				m_globalScale = 1.5f;
+			}
+			else {
+				m_globalScale = 2.0f;
+			}
+
+			refreshUI();
+		}
 
 		//// Keep relative position
 		//const float ratioHeight = (float)v->clientHeight / (float)v->prevClientHeight;

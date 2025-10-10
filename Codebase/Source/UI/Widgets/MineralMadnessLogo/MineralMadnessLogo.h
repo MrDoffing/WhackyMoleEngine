@@ -13,6 +13,9 @@ private:
 
 	const float m_animationLoop = 2.f;
 	const float m_animationSpeed = 1.0f;
+	double m_startTimer = 0.0;
+	const double m_zoomDuration = 1.0;
+	bool m_mainMenuPosition = false; //true = main menu, false = anywhere else
 
 	std::shared_ptr<SVGLoader> m_mineralMadness;
 	std::shared_ptr<SVGLoader> m_fuse;
@@ -25,4 +28,8 @@ public:
 	MineralMadnessLogo() noexcept;
 	virtual ~MineralMadnessLogo() = default;
 	void update(float dt);
+	void updateTitleZoomIn(float dt);
+	bool isZoomAnimationFinished() const;
+	void setLocalScale(float scale);
+	void toggleMainMenuPosition(bool position);
 };

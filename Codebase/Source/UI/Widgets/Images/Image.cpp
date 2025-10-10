@@ -90,21 +90,6 @@ Image::Image(UIPosition position, std::wstring imageFile) noexcept
 		load(imageFile);
 }
 
-void Image::load()
-{
-	/*
-	if (this->encodeBitMapFile(filePath.c_str()))
-	{
-		if (this->fetchImageFrame() && this->createFormatConverter())
-		{
-			if (this->createDirect2DBitMap(m_bitmap.ReleaseAndGetAddressOf())) {
-				m_loadedFile = filePath;
-			}
-		}
-	}
-	*/
-}
-
 void Image::load(std::wstring imageFile)
 {
 	std::wstring filePath = getImageFilePath(imageFile);

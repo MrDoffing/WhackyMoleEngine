@@ -274,6 +274,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_feedbackPopup->setIsRootParent(true);
 
 	m_mineralMadnessLogo = std::make_unique<MineralMadnessLogo>();
+	m_mineralMadnessLogo->toggleMainMenuPosition(true);
 	m_mineralMadnessLogo->setIsRootParent();
 
 	m_woodenSign = std::make_unique<WoodenSign>();
@@ -348,7 +349,8 @@ void StartUIState::update(float dt)
 		}
 
 		if (m_startUI->howToPlayButtonPressed()) {
-			Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+			push<TutorialUIState>();
+			//Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 		}
 
 		if (m_startUI->settingsButtonPressed()) {
