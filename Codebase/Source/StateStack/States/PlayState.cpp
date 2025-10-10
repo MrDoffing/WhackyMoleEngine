@@ -282,22 +282,6 @@ void PlayState::onEvent(const Event* e)
 	}
 }
 
-void PlayState::addControlWidget(std::wstring svgIcon, Controls::ControlFunction function)
-{
-	const size_t index = m_controlWidgets.size();
-	const float2 skew(0.f, 5.0f);
-	const float2 stepOffset(0, -50 - 20);
-	const float2 position = stepOffset * (float)index;
-
-	std::shared_ptr<ControlWidget> widget = std::make_shared<ControlWidget>();
-	widget->init(svgIcon, function);
-	widget->setTranslation(position);
-	widget->setSkew(skew);
-
-	m_controlWidgets.push_back(widget);
-	m_controlWidgetGroup->addChild(widget);
-}
-
 void PlayState::logMatchInfo(ServerToClient::ScoreBoardEntry playerResults)
 {
 	std::ofstream file("matchLog.txt", std::ios_base::app);
@@ -395,9 +379,6 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	// UI TEST
-	HUDTest = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"MineralMadnessHUD2.png");
-
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
@@ -484,21 +465,8 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_bottomRightGroupHUD->addChild(m_UIPowerupSlots);
 	//m_UIPowerupSlots->setSkew(float2(0.f, 5.f));
 
-	{ // Control Widget Group
-		const float2 screenEdgeOffset(0, -70);
-		m_controlWidgetGroup = std::make_shared<UIGroup>();
-		m_controlWidgetGroup->setTranslation(screenEdgeOffset);
-	}
-	m_bottomRightGroupHUD->addChild(m_controlWidgetGroup);
-
 	// Texts describing controls
 	constexpr float2 testStep = float2(-50 - 20, 0);
-
-	// Control Widgets
-	addControlWidget(L"listIcon.svg", Controls::CONTROLS_OVERVIEW); // shows controls for loadout
-	addControlWidget(L"podium.svg", Controls::SCOREBOARD);
-	addControlWidget(L"scan.svg", Controls::SCANNER);
-	addControlWidget(L"weapon_switch_icon.svg", Controls::INTERACT);
 
 	// Leaderboard at the bottom left corner of the HUD
 	m_leaderboardUI = std::make_unique<GameInformation>();
@@ -754,8 +722,7 @@ void PlayState::update(float dt)
 
 		const std::vector<LobbyTeamInfo> lobbyTeams = lobbyCom.getLobbyTeams();
 		//If somemone has left the game, clear entries for a clean update
-		if (m_scoreBoard.size() > sortedStats.size()) {
-			m_scoreBoard.clear();
+		if (m_leaderboardUI->getSize() > sortedStats.size()) {
 			m_leaderboardUI->clearEntries();
 		}
 
@@ -786,101 +753,8 @@ void PlayState::update(float dt)
 				}
 			}
 		}
-
 		m_leaderboardUI->update(dt);
-
-		//If teams -> Divide into seperate vectors dependent on color. Otherwise, put them all at index=0
-		/*
-			constexpr size_t MAX_TEAMS = 8;
-			std::array<std::vector<ServerToClient::ScoreBoardData>, MAX_TEAMS> sortedStatsGroupedByTeam;
-			for (int iTeam = 0; iTeam < sortedStatsGroupedByTeam.size(); iTeam++) {
-			for (auto scoreboardData : sortedStats)
-			{
-				if (scoreboardData.teamIndex == iTeam)
-					sortedStatsGroupedByTeam[iTeam].push_back(scoreboardData);
-				}
-			}
-			*/
-
-		//Update info in leaderboard
-		/*
-		const std::vector<LobbyTeamInfo> lobbyTeams = lobbyCom.getLobbyTeams();
-		int leaderboardPosition = 0;
-		int colorIndex = 0;
-		for (int iTeam = 0; iTeam < sortedStatsGroupedByTeam.size(); iTeam++)
-		{
-			const std::vector<ServerToClient::ScoreBoardData>& teamScoreboard = sortedStatsGroupedByTeam[iTeam];
-			if (teamScoreboard.size() == 0) //If noone is in this team -> skip to next iteration.
-				continue;
-
-			int teamScore = 0;
-			for (int i = 0; i < teamScoreboard.size(); i++)
-				teamScore += teamScoreboard.at(i).bank;
-
-			//Display team name and total score if teams=true
-			if (isTeams)
-			{
-				std::wstring teamName = lobbyTeams[iTeam].m_teamName;
-				TeamVariables::ColorType teamColor = lobbyTeams[iTeam].m_teamColor;
-				if (leaderboardPosition < m_scoreBoard.size())
-				{
-					m_scoreBoard.at(leaderboardPosition).text->setText(teamName);
-				}
-				else
-				{
-					m_scoreBoard.at(leaderboardPosition).background->setColor(TeamVariables::getTeamColor(teamColor).m_color);
-				}
-
-				leaderboardPosition++;
-			}
-
-			//Display players + stats
-			for (auto playerScoreboard : teamScoreboard)
-			{
-				Color color = TeamVariables::getTeamColor(lobbyTeams[playerScoreboard.teamIndex].m_teamColor);
-
-				std::wstring stats = playerScoreboard.name;
-				stats.append(L" [" + std::to_wstring((int)std::ceil(playerScoreboard.ping)) + L" ms]\n");
-				stats.append(Localization::getWString(L"ui.game.bank") + L": " + std::to_wstring(playerScoreboard.bank));
-				stats.append(L"   ");
-				stats.append(Localization::getWString(L"ui.game.inventory") + L": " + std::to_wstring(playerScoreboard.inventory));
-
-				// Information for playerInformation widget
-				ClientID id = playerScoreboard.id;
-				std::wstring name = std::wstring(playerScoreboard.name.begin(), playerScoreboard.name.end());
-				std::wstring inventory = std::to_wstring(playerScoreboard.inventory);
-				std::wstring deposit = std::to_wstring(playerScoreboard.bank);
-				int ping = (int)std::ceil(playerScoreboard.ping);
-
-				//Update leaderboard UI
-				if (leaderboardPosition < m_scoreBoard.size()) {
-					m_scoreBoard.at(leaderboardPosition).text->setText(stats);
-					m_scoreBoard.at(leaderboardPosition).background->setColor(color.m_color);
-
-					if (!isTeams) {
-						//m_leaderboardUI->updateLeaderboard(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
-					}
-				}
-				else {
-					if (!isTeams) {
-						//m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, playerScoreboard.inventory, playerScoreboard.bank, color.m_color, ping);
-					}
-				}
-
-				leaderboardPosition++;
-				colorIndex++;
-			}
-		}
-		*/
-		//If m_scoreBoard.size() > entryIndex -> someone has left the game -> clear vectors for next Update()
-		//if (m_scoreBoard.size() > leaderboardPosition) {
-		//	m_scoreBoard.clear();
-		//	m_leaderboardUI->clearEntries();
-		//}
-		//m_leaderboardUI->update(dt);
 		Profiler::stop();
-
-
 
 		// Should the damage flash be rendered
 		if (m_flashCooldown >= 0.0f)
@@ -1007,10 +881,6 @@ void PlayState::drawUI()
 				m_sceneManager->drawUI();
 				Profiler::stop();
 
-				//TEST
-				//HUDTest->render();
-				//TEST
-
 				Profiler::start("Damage Effect");
 				m_hurtFlash->render();
 				m_damageFlash->render();
@@ -1033,8 +903,6 @@ void PlayState::drawUI()
 				m_jetpackUI->render();
 				Profiler::stop();
 
-				//m_scoreboardCooldown->render();
-					//m_scoreboardControl->render();
 				m_killfeed->render();
 
 				if (m_playerDead)
@@ -1064,15 +932,6 @@ void PlayState::drawUI()
 					m_timeLimitUI->render();
 
 					m_topGroupHUD->render();
-				}
-
-				if (Controls::controlDown(Controls::SCOREBOARD) && lobbyCom.getLobbySettings().isTeams())
-				{
-					for (int i = 0; i < m_scoreBoard.size(); i++)
-					{
-						m_scoreBoard.at(i).background->render();
-						m_scoreBoard.at(i).text->render();
-					}
 				}
 
 				if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_RELATIVE)
@@ -1136,7 +995,6 @@ void PlayState::drawUI()
 		{
 			m_victoryText->render();
 			m_defeatText->render();
-			//m_gameWonText->render();
 		}
 	}
 	Profiler::start("End 2D Draw");

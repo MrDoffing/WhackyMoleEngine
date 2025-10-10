@@ -13,17 +13,17 @@ TutorialUIState::TutorialUIState() : StateItem("TutorialUIState")
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 	m_root = std::make_shared<UIGroup>();
-	float2 rootStartPos = float2(screenSize.x * 0.5f, (screenSize.y * 0.5f));
+	float2 rootStartPos = float2(screenSize.x * 0.5f, screenSize.y);
 	m_root->setTranslation(rootStartPos);
 	m_root->setDynamicScaling(true);
 	m_root->setIsRootParent(true);
 
-	m_startText = std::make_shared<Text>(UIPosition(float2(0, 0), float2(500.f, 100.f), HorAlign::Center, VerAlign::Center),
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+	m_startText = std::make_shared<Text>(UIPosition(float2(0, 0), float2(1000.f, 200.f), HorAlign::Center, VerAlign::Bottom),
+		UITextFormats::CreateFormat(UIFonts::GameUI::General, m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getInstance().getWString(L"ui.main_menu.press_to_start")
 	);
 	m_startText->setOpacity(0.0f);
-	m_startText->setTranslation(float2(0, 200.f));
+	m_startText->setTranslation(float2(0, -m_textPadding));
 	m_root->addChild(m_startText);
 }
 
@@ -42,11 +42,17 @@ void TutorialUIState::destruct()
 
 void TutorialUIState::update(float dt)
 {
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
 	CommonMenuFoundation::update(dt);
 
 	//updates animation and hover
 	m_mineralMadnessLogo->update(dt);
 	m_mineralMadnessLogo->updateTitleZoomIn(dt);
+
+	m_root->setTranslation(float2(screenSize.x * 0.5f, screenSize.y));
+	m_startText->setFontSize(m_fontSize * m_startText->getGlobalScale());
+	m_startText->setTranslation(float2(0, -m_textPadding) * m_startText->getGlobalScale());
 
 	m_startTimer += dt;
 

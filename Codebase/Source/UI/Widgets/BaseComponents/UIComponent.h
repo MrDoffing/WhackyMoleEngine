@@ -45,7 +45,6 @@ protected:
 	void setBrush(UINT32 hexColor, float opacity);
 	void setBrush(Color color);
 	void createHitBox();
-	float getGlobalScale() const;
 
 	// Events for settings or when screen resolution changes
 	virtual void refreshUI() {};
@@ -56,6 +55,7 @@ public:
 	UIComponent() noexcept;
 	virtual ~UIComponent() = default;
 
+	float getGlobalScale() const;
 	void setDynamicScaling(bool dynamic = true);
 	void setIsRootParent(bool parent = true);
 	void setVisibility(bool visible);

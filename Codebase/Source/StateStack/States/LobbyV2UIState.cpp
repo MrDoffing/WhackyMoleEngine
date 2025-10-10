@@ -1168,7 +1168,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 {
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backgroundTexture = TextureRepository::getInstance()->get("mine.png", false);
+	m_backgroundTexture = TextureRepository::getInstance()->get("Background_Empty.jpg", false);
 
 	m_sceneRoot.load_rootScene("CharacterOverview");
 
