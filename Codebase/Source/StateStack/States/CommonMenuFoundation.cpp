@@ -5,7 +5,13 @@
 
 CommonMenuFoundation::CommonMenuFoundation()
 {
-	m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Cave.png");
+	//m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Blur.png");
+}
+
+void CommonMenuFoundation::loadBackgroundImage(std::wstring imageFile)
+{
+	m_background->load(imageFile);
 }
 
 void CommonMenuFoundation::update(float dt)

@@ -305,6 +305,7 @@ StartUIState::~StartUIState()
 
 void StartUIState::init()
 {
+	CommonMenuFoundation::loadBackgroundImage(L"Background_Cave.png");
 	if (Settings::getShowTutorialPrompt())
 		push<TutorialUIState>();
 }

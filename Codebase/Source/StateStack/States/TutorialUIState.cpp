@@ -33,6 +33,7 @@ TutorialUIState::~TutorialUIState()
 
 void TutorialUIState::init()
 {
+	CommonMenuFoundation::loadBackgroundImage(L"Background_Blur.png");
 }
 
 void TutorialUIState::destruct()
