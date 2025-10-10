@@ -26,12 +26,57 @@ void Tutorial::onEvent(const Event* e)
 	}
 }
 
+void Tutorial::refreshUI()
+{
+	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
+	m_textBackground->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x - (m_tutorialPadding * 2.0f) * scale, m_tutorialHeight * scale), HorAlign::Center, VerAlign::Top));
+
+}
+
 Tutorial::Tutorial()
 {
 	EventListener::attach<Event_ClaimedPowerupShard>();
 	EventListener::attach<HitMineralEvent>();
 	EventListener::attach<PlayerNearDepositStationEvent>();
 	EventListener::attach<UpdateKillfeedEvent>();
+
+	m_root = std::make_shared<UIGroup>();
+	UINode::addChild(m_root);
+
+	m_tutorial = std::make_shared<UIGroup>();
+	m_objectives = std::make_shared<UIGroup>();
+	m_root->addChild(m_tutorial);
+	m_root->addChild(m_objectives);
+
+	m_objectiveFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_objectiveFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_tutorialFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_objectiveFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+
+	m_textBackground = std::make_shared<UIRectangle>();
+	m_tutorialText = std::make_unique<Text>(UIPosition(), m_tutorialFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
+	m_tutorialInput = std::make_shared<keyIcon>(float2(0.0f, 0.0f), keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
+	m_tutorial->addChild(m_textBackground);
+	m_textBackground->addChild(m_tutorialText);
+	m_textBackground->addChild(m_tutorialInput);	
+
+	for (size_t i = 0; i < NR_OF_OBJECTIVES; i++)
+	{
+		std::shared_ptr<UIRectangle> checkBox = std::make_shared<UIRectangle>();
+		checkBox->setVisibility(false);
+		m_objectives->addChild(checkBox);
+		m_checkbox.push_back(checkBox);
+
+		std::shared_ptr<CustomText> objective = std::make_shared<CustomText>(UIPosition(), m_objectiveFormat, L"");
+		objective->setVisibility(false);
+		m_objectives->addChild(objective);
+		m_objective.push_back(objective);
+	}
+
+	//Localization::getWString(L"ui.tutorial.title")
+	//Localization::getWString(L"ui.tutorial.objective.mine_minerals")
+
 }
 
 Tutorial::~Tutorial()
@@ -54,28 +99,6 @@ void Tutorial::init()
 	m_tutorialCurrent.grappleTime = 0;
 	m_tutorialCurrent.scannerTime = 0;
 	m_tutorialCurrent.botKills = 0;
-
-	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 22.0f);
-	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_tutorialText = std::make_unique<Text>(UIPosition(float2(0.0f, 50.0f), float2(200.0f, 25.0f), HorAlign::Left, VerAlign::Top), titleFormat, Localization::getWString(L"ui.tutorial.title"));
-
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
-	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_mineBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 100.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
-	m_shardBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 150.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
-	m_grappleBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 200.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
-	m_scannerBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 250.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
-	m_botKillBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 300.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
-	m_depositBox = std::make_unique<Checkbox>(UIPosition(float2(0.0f, 350.0f), float2(20.0f, 20.0f), HorAlign::Left, VerAlign::Top), textFormat, L"", 255.f);
-
-	m_botKillBox->setTextColor(Color(float4(0.5f, 0.5f, 0.5f, 0.5f)));
-	m_botKillBox->setCheckBoxColor(Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)));
-	m_depositBox->setTextColor(Color(float4(0.5f, 0.5f, 0.5f, 0.5f)));
-	m_depositBox->setCheckBoxColor(Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)), Color(float4(0.4f, 0.5f, 0.6f, 0.5f)));
-
-	std::shared_ptr<TextFormat> objectiveFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 32.0f);
-	objectiveFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_currentObjectiveText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, 100.0f), float2(800.0f, 50.0f), HorAlign::Center, VerAlign::Top), objectiveFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
 }
 
 void Tutorial::update(float dt)
@@ -92,17 +115,17 @@ void Tutorial::update(float dt)
 	m_botKillsDone = m_tutorialCurrent.botKills >= m_tutorialObjective.botKills;
 
 	if (!m_miningDone)
-		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.mine_minerals") + L" [" + Controls::getBinding(Controls::PRIMARY) + L"]");
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.mine_minerals") + L" [" + Controls::getBinding(Controls::PRIMARY) + L"]");
 	else if (!m_shardsDone)
-		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.pick_up_shards") + L"\n" + Localization::getWString(L"ui.tutorial.objective.switch_to_bomb") + L" [" + Controls::getBinding(Controls::INTERACT) + L"]");
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.pick_up_shards") + L"\n" + Localization::getWString(L"ui.tutorial.objective.switch_to_bomb") + L" [" + Controls::getBinding(Controls::INTERACT) + L"]");
 	else if (!m_grappleDone)
-		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.use_grappling_hook") + L" [" + Controls::getBinding(Controls::MOVEMENT) + L"]");
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.use_grappling_hook") + L" [" + Controls::getBinding(Controls::MOVEMENT) + L"]");
 	else if (!m_scannerDone)
-		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.use_scanner") + L" [" + Controls::getBinding(Controls::SCANNER) + L"]");
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.use_scanner") + L" [" + Controls::getBinding(Controls::SCANNER) + L"]");
 	else if (!m_botKillsDone)
-		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.kill_bots"));
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.kill_bots"));
 	else
-		m_currentObjectiveText->setText(Localization::getWString(L"ui.tutorial.objective.deposit_minerals"));
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.deposit_minerals"));
 
 	m_mineBox->setText(Localization::getWString(L"ui.tutorial.task.mine_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.minedMinerals) + L"/" + std::to_wstring(m_tutorialObjective.minedMinerals) + L")");
 	m_mineBox->setCheckedStatus(m_miningDone);
@@ -135,16 +158,4 @@ void Tutorial::update(float dt)
 		TutorialStationEvent e;
 		e.dispatch();
 	}
-}
-
-void Tutorial::drawUI()
-{
-	m_tutorialText->render();
-	m_mineBox->render();
-	m_shardBox->render();
-	m_grappleBox->render();
-	m_scannerBox->render();
-	m_depositBox->render();
-	m_botKillBox->render();
-	m_currentObjectiveText->render();
 }

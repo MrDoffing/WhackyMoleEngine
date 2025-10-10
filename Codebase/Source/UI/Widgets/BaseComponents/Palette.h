@@ -133,6 +133,15 @@ namespace UIPalette
 	const Color DarkPurple = Color(0x341E39);
 	const Color BlackPurple = Color(0x120A14);
 
+	namespace Tutorial {
+		const Color Background = Color(0x3E3546, 1.0f);
+		//const Color Background = Color(0x2e222f, 1.0f);
+		const Color CompletedText = Color(0x7f708a, 1.0f);
+		const Color TutorialText = Color(0xffffff, 1.0f);
+		const Color Checkbox = Color(0x2e222f, 1.0f);
+		const Color CheckboxCheck = Color(0x4DA24A, 1.0f);
+	}
+
 	namespace GameUI {
 		const Color SectionOutline = White;
 		const Color SectionBackground = Color(BlackPurple.m_color, 0.25f);
