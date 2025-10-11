@@ -242,6 +242,7 @@
       "error": "Error",
       "feedback_prompt": "Do you want to give us feedback?",
       "how_to_play": "How to play",
+      "arcade": "Arcade",
       "multiplayer_ununavailable": "Multiplayer is unavailable.",
       "play": "Play",
       "steam_not_connected_title": "Steam not connected",

@@ -100,9 +100,9 @@ void PlayModeUIState::update(float dt)
 	m_lobbyListCard->setLocked(multiplayerCardsLocked);
 	m_quickplayCard->setLocked(multiplayerCardsLocked);
 
-	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
-		push<LobbyV2UIState>();
-	}
+    if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
+        push<LobbyV2UIState>();
+    }
 
 	// Back button
 	if (Controls::controlDown(Controls::BACK))

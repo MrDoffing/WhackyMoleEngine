@@ -35,6 +35,7 @@ private:
 	bool m_hover = false;
 	bool m_pressed = false;
 	Color m_interpolatedFrontColor;
+	Color m_interpolatedShadowColor;
 	Color m_interpolatedOutlineColor;
 
 	bool m_playingPressAnimation = false;

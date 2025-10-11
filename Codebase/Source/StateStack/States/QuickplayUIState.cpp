@@ -198,9 +198,9 @@ void QuickplayUIState::update(float dt)
 		pop_one(false);
 	}
 
-	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
-		push<LobbyV2UIState>();
-	}
+    if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
+        push<LobbyV2UIState>();
+    }
 
 	const bool inMatchmaking = matchmaker.getMatchmakingState() != MatchmakingState::Idle;
 	bool matchmakingStateUpdated = m_inMatchmaking != inMatchmaking;
