@@ -298,6 +298,11 @@ CustomText::CustomText(UIPosition position, std::shared_ptr<TextFormat> textForm
 	}
 }
 
+void CustomText::setTextFormat(std::shared_ptr<TextFormat> textFormat)
+{
+	m_textFormat = textFormat;
+}
+
 void CustomText::setOutlineColor(Color color)
 {
 	m_outlineBrush.setSolidColor(color);
@@ -332,6 +337,11 @@ void CustomText::setstrikeThrough(float width, float offset)
 {
 	m_strikeThroughWidth = width;
 	m_strikeThroughOffset = offset;
+}
+
+void CustomText::setText(std::wstring text)
+{
+	m_text = text;
 }
 
 void CustomText::renderUnderline(bool render)

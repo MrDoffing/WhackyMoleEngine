@@ -34,7 +34,7 @@ private:
 
 	// Tutorial stuff
 	bool m_isTutorial = false;
-	Tutorial m_tutorial;
+	std::unique_ptr<Tutorial> m_tutorial;
 
 	//Pause menu
 	StateStack m_pauseStateStack = StateStack("PauseStates");

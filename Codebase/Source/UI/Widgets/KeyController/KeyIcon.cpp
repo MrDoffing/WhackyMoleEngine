@@ -337,6 +337,25 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 
 }
 
+void keyIcon::setOpacity(float alpha)
+{
+	m_keyNormal->setOpacity(alpha);
+	m_keyPressed->setOpacity(alpha);
+	m_keyTextNormal->setOpacity(alpha);
+	m_keyTextPressed->setOpacity(alpha);
+}
+
+float2 keyIcon::getIconSize() const
+{
+	return m_keyNormal->getUIPosition().getSize();
+}
+
+void keyIcon::setControlFunction(Controls::ControlFunction function)
+{
+	m_function = function;
+	setKey();
+}
+
 void keyIcon::setKey()
 {
 	keyInfo key;

@@ -583,7 +583,8 @@ void PlayState::init()
 	if (lobbyManager.getType() == LobbyMatchType::Tutorial)
 	{
 		m_isTutorial = true;
-		m_tutorial.init();
+		m_tutorial = std::make_unique<Tutorial>();
+		m_tutorial->setIsRootParent();
 	}
 }
 
@@ -813,7 +814,7 @@ void PlayState::update(float dt)
 
 		// Tutorial update
 		if (m_isTutorial)
-			m_tutorial.update(dt);
+			m_tutorial->update(dt);
 
 		if (m_gameWon)
 		{
@@ -955,7 +956,7 @@ void PlayState::drawUI()
 
 				// Tutorial UI
 				if (m_isTutorial)
-					m_tutorial.drawUI();
+					m_tutorial->render();
 
 #if DEV_MODE
 				std::wstring protocolText;

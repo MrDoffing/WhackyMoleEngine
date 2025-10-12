@@ -89,13 +89,14 @@ public:
 
 	float2 getTextMesurement();
 
+	void setTextFormat(std::shared_ptr<TextFormat> format);
 	void setTextFillColor(Color color);
 	void setOutlineColor(Color color);
 	void setOutlineWidth(float size);
 	void setOutline(Color color, float size);
 	void setText(std::wstring text);
 	void setUnderline(float width);
-	void setstrikeThrough(float width, float offset);
+	void setstrikeThrough(float width = 2.5f, float offset = 0.0f);
 	void setShadowHeight(float hight);
 	void renderUnderline(bool render);
 	void renderStrikeThrough(bool render);

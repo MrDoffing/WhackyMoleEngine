@@ -57,6 +57,10 @@ private:
 public:
 	keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~keyIcon() = default;
+
+	void setOpacity(float alpha);
+	float2 getIconSize() const;
+	void setControlFunction(Controls::ControlFunction function);
 	void setKey();
 	void updateKey();
 };
