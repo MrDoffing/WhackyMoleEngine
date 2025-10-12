@@ -325,6 +325,12 @@ void PlayerClient::updatePowerups(float dt)
 		m_powerups.back()->activate();
 	}
 
+	m_powerupBlockingMovement = false;
+	for (std::shared_ptr<PowerupItem>& powerup : m_powerups)
+	{
+		m_powerupBlockingMovement |= powerup->isBlockingMovement();
+	}
+
 	// Remove spent powerups
 	for (std::vector<std::shared_ptr<PowerupItem>>::iterator it = m_powerups.begin(); it != m_powerups.end();)
 	{
@@ -520,9 +526,11 @@ void PlayerClient::_update(float dt)
 		// Only update input if mousemode is relative (i.e. not in pause menu)
 		if (io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 		{
-			horizontalMovement = Controls::getHorizontalMovementInput();
-
-			jump = Controls::controlDown(Controls::JUMP);
+			if (!m_powerupBlockingMovement)
+			{
+				horizontalMovement = Controls::getHorizontalMovementInput();
+				jump = Controls::controlDown(Controls::JUMP);
+			}
 
 			if (jump)
 				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJumping);

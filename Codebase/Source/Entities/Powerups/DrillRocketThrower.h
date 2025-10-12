@@ -9,6 +9,11 @@ private:
 	void _draw(const float4x4& matrix) override;
 	void _update(float dt) override;
 
+	bool m_fired = false;
+	bool m_playerAttached = false;
+
+	std::shared_ptr<DrillRocket> m_drillRocket;
+
 public:
 	void init(ClientID clientIdOwner);
 
