@@ -416,8 +416,8 @@ void PlayerClient::handleRegeneration()
 	{
 	case RegenerateState::Begin: {
 		m_regenerateState = RegenerateState::Active;
-		m_regenHealthSound.fadeIn(1.0);
-		m_regenHealthSound.play();
+		m_regenHealthSound.play(true);
+		m_regenHealthSound.fadeIn(0.1f);
 		break;
 	}
 	case RegenerateState::Active: {
@@ -426,7 +426,7 @@ void PlayerClient::handleRegeneration()
 		event.healthPercentage = percentage;
 		event.dispatch();
 
-		m_regenHealthSound.setPitch(percentage);
+		m_regenHealthSound.setPitch(percentage * 0.8);
 		break;
 	}
 	case RegenerateState::End: {
