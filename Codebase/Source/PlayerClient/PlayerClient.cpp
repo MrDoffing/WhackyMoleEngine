@@ -395,7 +395,7 @@ void PlayerClient::updateToolBobbing(float dt)
 	float walkingSpeed = min(float3(getPosition() - m_toolBobbingOldPos).Length() / max(float(dt), 0.0001f), 2.0f);
 	m_toolBobbingOldPos = getPosition();
 
-	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f)
+	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f && !m_riding)
 	{
 		m_toolBobbingPosReturnAnimationValue = 0.f;
 		m_toolBobbingPosAnimationValue += dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
