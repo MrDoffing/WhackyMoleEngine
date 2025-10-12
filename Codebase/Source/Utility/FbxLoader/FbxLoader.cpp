@@ -685,7 +685,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				}
 				
 				//Go through the keyframes
-				int animationRate = 30;
+				double animationRate = 30.0;
 				int nrOfFrames = animationLength * animationRate;
 				for (int i = 0; i <= nrOfFrames; i++)
 				{
