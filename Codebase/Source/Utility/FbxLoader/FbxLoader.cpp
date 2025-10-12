@@ -282,72 +282,76 @@ bool FbxLoader::loadAnimation(AnimatedModel& model, std::string filepath)
 
 bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::string filepath)
 {
-	/*
-	//Create manager, empty scene and importer - Change to smart pointers?
-	static FbxManager* fbxManager = FbxManager::Create();
-	static FbxScene* F_scene = FbxScene::Create(fbxManager, "");
-	FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
-
-	//Import the data from the fbx file and store in the scene
-	bool importStatus;
-	fbxImporter->Initialize(filepath.c_str());
-	importStatus = fbxImporter->Import(F_scene);
-	if (importStatus == false)
+	if (filepath != "Assets/Models/mole.fbx")
 	{
-		ErrorLogger::logWarning("(FBxLoader/loadFbxAnimation)Error: " + filepath + " fbx import failed");
-		return false;
-	}
-	//Clean up
-	fbxImporter->Destroy();
+		//Create manager, empty scene and importer - Change to smart pointers?
+		static FbxManager* fbxManager = FbxManager::Create();
+		static FbxScene* F_scene = FbxScene::Create(fbxManager, "");
+		FbxImporter* fbxImporter = FbxImporter::Create(fbxManager, name.c_str());
 
-	auto axesSystem = FbxAxisSystem(FbxAxisSystem::eDirectX);
-	axesSystem.DeepConvertScene(F_scene);
+		//Import the data from the fbx file and store in the scene
+		bool importStatus;
+		fbxImporter->Initialize(filepath.c_str());
+		importStatus = fbxImporter->Import(F_scene);
+		if (importStatus == false)
+		{
+			ErrorLogger::logWarning("(FBxLoader/loadFbxAnimation)Error: " + filepath + " fbx import failed");
+			return false;
+		}
+		//Clean up
+		fbxImporter->Destroy();
 
-	//Pick out the data 
-	FbxNode* F_rootNode = F_scene->GetRootNode();
-	if (F_rootNode)
-	{
-		getBones(F_rootNode, model.getRootBone(), model);
-		getVertexData(F_rootNode, &model);
-		getAnimationData(F_rootNode, &model, F_scene);
-		model.getBoneCount();
-	}
-	else
-	{
-		ErrorLogger::log("Error: " + name + ": Root node not found ");
-		return false;
-	}
-	*/
+		auto axesSystem = FbxAxisSystem(FbxAxisSystem::eDirectX);
+		axesSystem.DeepConvertScene(F_scene);
 
-
-	// --------------- ufbx -----------------
-	ufbx_load_opts opts = { };
-	opts.target_axes = ufbx_axes_left_handed_y_up;
-	opts.target_unit_meters = 1.0f;
-
-	ufbx_error error;
-	ufbx_scene* scene = ufbx_load_file(filepath.c_str(), &opts, &error);
-	if (!scene) {
-		fprintf(stderr, "Failed to load scene: %s\n", error.description.data);
-	}
-
-	//Pick out the data 
-	ufbx_node* rootNode = scene->root_node;
-	if (rootNode)
-	{
-		getBones(rootNode, model.getRootBone(), model);
-		getVertexData(rootNode, &model);
-		getAnimationData(rootNode, &model, scene);
-		model.getBoneCount();
+		//Pick out the data 
+		FbxNode* F_rootNode = F_scene->GetRootNode();
+		if (F_rootNode)
+		{
+			getBones(F_rootNode, model.getRootBone(), model);
+			getVertexData(F_rootNode, &model);
+			getAnimationData(F_rootNode, &model, F_scene);
+			model.getBoneCount();
+		}
+		else
+		{
+			ErrorLogger::log("Error: " + name + ": Root node not found ");
+			return false;
+		}
 	}
 	else
 	{
-		ErrorLogger::log("Error: " + name + ": Root node not found ");
+
+
+		// --------------- ufbx -----------------
+		ufbx_load_opts opts = { };
+		opts.target_axes = ufbx_axes_left_handed_y_up;
+		opts.target_unit_meters = 1.0f;
+
+		ufbx_error error;
+		ufbx_scene* scene = ufbx_load_file(filepath.c_str(), &opts, &error);
+		if (!scene) {
+			fprintf(stderr, "Failed to load scene: %s\n", error.description.data);
+		}
+
+		//Pick out the data 
+		ufbx_node* rootNode = scene->root_node;
+		if (rootNode)
+		{
+			getBones(rootNode, model.getRootBone(), model);
+			getVertexData(rootNode, &model);
+			getAnimationData(rootNode, &model, scene);
+			model.getBoneCount();
+		}
+		else
+		{
+			ErrorLogger::log("Error: " + name + ": Root node not found ");
+			ufbx_free_scene(scene);
+			return false;
+		}
+
 		ufbx_free_scene(scene);
-		return false;
 	}
-
-	ufbx_free_scene(scene);
 	return true;
 }
 
@@ -724,7 +728,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 						{
 							const int index = bone->getIndex();
 							currentKeyframe.transforms[index] = globalMatrix;
-							if (bone->getParent())
+							if (bone->getParent() && bone->getParent()->validParent())
 							{
 								const int indexParent = bone->getParent()->getIndex();
 								currentKeyframe.transforms[index] = currentKeyframe.transforms[indexParent] * currentKeyframe.transforms[index];
