@@ -25,28 +25,34 @@ private:
 	float m_ringTimer = ANGEL_RING_DURATION;
 
 private:
-	void draw(const D2D1::Matrix3x2F& transform) override {
+	void draw(const D2D1::Matrix3x2F& transform) override
+	{
 		m_group->render(transform);
 	}
-	void onRectChange(const D2D1_RECT_F& rect) override {
+	void onRectChange(const D2D1_RECT_F& rect) override
+	{
 
 	}
 
 public:
 
-	void setLocked(bool locked) {
+	void setLocked(bool locked)
+	{
 		m_isLocked = locked;
 		m_lockGroup->setVisibility(locked);
 	}
-	bool checkMouseClick() const {
+	bool checkMouseClick() const
+	{
 		return m_hover && !m_isLocked && (IO::mousePressed(IO::LEFT)/* || GP::getInstance()->gamePadPressed(GamePadButton::A)*/);
 	}
 
-	void setGamepadSelect(bool gpSelect) {
+	void setGamepadSelect(bool gpSelect)
+	{
 		m_gamepadSelected = gpSelect;
 	}
 
-	void updateInteraction(float dt) {
+	void updateInteraction(float dt)
+	{
 		m_ringTimer = Clamp(m_ringTimer + dt, 0.f, ANGEL_RING_DURATION);
 		float animFactor = fmod(m_ringTimer, ANGEL_RING_DURATION) / ANGEL_RING_DURATION;
 		m_angelRing->setGridPosition(GridPosition(float2(), float2(300, 450) + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
@@ -58,7 +64,8 @@ public:
 		m_group->setScale(currentScale + ((m_hover ? 1.05f : 1.f) - currentScale) * (1.f - pow(0.00001f, dt)));
 	}
 
-	SelectionCard(std::wstring iconName, std::wstring title, std::wstring description) {
+	SelectionCard(std::wstring iconName, std::wstring title, std::wstring description)
+	{
 		std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 		sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);

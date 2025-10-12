@@ -72,7 +72,8 @@ void UIButton::init()
 			float2(rect.left + m_indentBottomLeft, rect.bottom),
 		}, m_edgeRadius, m_edgeQuality);
 
-	if (m_shadowOffset > 0.f) { // background shadow
+	if (m_shadowOffset > 0.f)
+	{ // background shadow
 		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
 		UIComponent::addChild(node);
 		node->setTranslation(0, m_shadowOffset);
@@ -91,7 +92,8 @@ void UIButton::init()
 			node->createShape(shape);
 			m_front = node;
 		}
-		if (m_text != L"" && m_textFormat) { // text
+		if (m_text != L"" && m_textFormat)
+		{ // text
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				GridPosition(rect),
 				m_textFormat,
@@ -102,16 +104,20 @@ void UIButton::init()
 		}
 	}
 	m_interpolatedFrontColor = m_frontColor;
+	m_interpolatedShadowColor = m_shadowColor;
 }
 
 void UIButton::updateInteraction(float dt)
 {
 	//Display outline for controller only when hover
-	if (Controls::usingGamePad()) {
-		if (m_hover) {
+	if (Controls::usingGamePad())
+	{
+		if (m_hover)
+		{
 			m_hitbox->setSolidOutline(m_OutlineColor, m_outlineThickness);
 		}
-		else {
+		else
+		{
 			m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
 		}
 	}
@@ -119,14 +125,16 @@ void UIButton::updateInteraction(float dt)
 	else
 	{
 		//We only do this because we want to hover sound to only play when something changes
-		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection())) {
+		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection()))
+		{
 			setHover(checkMouseIntersection());
 		}
 		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
 	}
 
 	//Press animation
-	if (m_pressed) {
+	if (m_pressed)
+	{
 		m_playingPressAnimation = true;
 	}
 	bool isPressed = (m_pressed || m_playingPressAnimation);
@@ -135,6 +143,20 @@ void UIButton::updateInteraction(float dt)
 	pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt);
 	m_frontGroup->setTranslation(pos);
 
+	// Ensure background shadow and text reflect current theme colors
+	if (m_hitbox)
+	{
+		float4 shadow = m_interpolatedShadowColor.getRGBA();
+		float4 desiredShadow = m_shadowColor.getRGBA();
+		shadow = SmoothInterpolate(shadow, desiredShadow, 8.f, dt);
+		m_interpolatedShadowColor = Color(shadow);
+		m_hitbox->setSolidFillColor(m_interpolatedShadowColor);
+	}
+	if (m_textUI)
+	{
+		m_textUI->setColor(m_textColor);
+	}
+
 	// Coloring
 	float4 color = m_interpolatedFrontColor.getRGBA();
 	float4 desiredColor = (isPressed ? m_shadowColor.getRGBA() : m_frontColor.getRGBA());
@@ -142,7 +164,8 @@ void UIButton::updateInteraction(float dt)
 	m_interpolatedFrontColor = Color(color);
 	m_front->setSolidFillColor(m_interpolatedFrontColor);
 
-	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f) {
+	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f)
+	{
 		m_playingPressAnimation = false;
 	}
 }
@@ -155,8 +178,10 @@ void UIButton::setOutlineThickness(float thickness)
 void UIButton::setPressed(bool state)
 {
 	m_pressed = state;
-	if (m_pressed) {
-		if (m_clickSound->isPlaying()) {
+	if (m_pressed)
+	{
+		if (m_clickSound->isPlaying())
+		{
 			m_clickSound->stop();
 		}
 
@@ -172,8 +197,10 @@ bool UIButton::isPressed() const
 void UIButton::setHover(bool state)
 {
 	m_hover = state;
-	if (m_hover) {
-		if (m_hoverSound->isPlaying()) {
+	if (m_hover)
+	{
+		if (m_hoverSound->isPlaying())
+		{
 			m_hoverSound->stop();
 		}
 
@@ -190,13 +217,15 @@ UIButton::UIButton(GridPosition position)
 {
 	UIComponent::setGridPosition(position);
 
-	if (m_hoverSound.get() == nullptr) {
+	if (m_hoverSound.get() == nullptr)
+	{
 		m_hoverSound = std::make_unique<Sound>();
 		m_hoverSound->setSound("button_hover");
 		m_hoverSound->setEffects(false);
 	}
 
-	if (m_clickSound.get() == nullptr) {
+	if (m_clickSound.get() == nullptr)
+	{
 		m_clickSound = std::make_unique<Sound>();
 		m_clickSound->setSound("button_click");
 		m_clickSound->setEffects(false);

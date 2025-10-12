@@ -32,9 +32,12 @@ private:
 	void _update(float dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
+	void updateAnimation(float dt);
 
+	void setMesh(PowerupType type);
 	void setPowerupType(PowerupType type);
 	void setColorByType(PowerupType type);
+
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
@@ -125,6 +128,7 @@ private:
 	void updateColor(float3 color);
 	void shake();
 
+	void setMeshPowerup(PowerupType type);
 	void setType(PowerupType type);
 
 public:
