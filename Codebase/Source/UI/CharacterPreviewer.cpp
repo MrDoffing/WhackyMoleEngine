@@ -275,7 +275,8 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 		toolLoaded = m_movementTool.mesh.load("grapplingHookAnimated.fbx");
 		m_movementTool.animationId = 4;
 		m_movementTool.boneId = 74;
-		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(-DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
+		//m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(-DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
+		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
 		break;
 	case MovementToolType::Jetpack:
 		toolLoaded = m_movementTool.mesh.load("Jetpack.fbx");
