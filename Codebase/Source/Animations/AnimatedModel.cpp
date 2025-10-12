@@ -117,8 +117,8 @@ int AnimatedModel::getAnimationCount() const
 
 void AnimatedModel::addAnimation(const std::vector<Keyframe>& keyframes, float length, std::string name)
 {
-	std::cout << "Animation Name: " << name << std::endl;
-	std::cout << "Nr of keyframes: " << keyframes.size() << std::endl;
+	/*std::cout << "Animation Name: " << name << std::endl;
+	std::cout << "Nr of keyframes: " << keyframes.size() << std::endl;*/
 	int id = (int)m_animations.size();
 	m_animations.push_back(Animation(id, name, keyframes, length));
 }
@@ -148,6 +148,13 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<Ani
 void AnimatedModel::setupFromData()
 {
 	Mesh::setupFromData();
+
+	// for each animation
+	//		for each bone
+				//transforms = transformsLocal * previousboneTransform;
+
+
+
     checkWeights();
 	m_boneVertexBuffer.updateBuffer();
 }
