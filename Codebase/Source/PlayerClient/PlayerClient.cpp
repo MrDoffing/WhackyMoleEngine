@@ -329,6 +329,11 @@ void PlayerClient::updatePowerups(float dt)
 	for (std::shared_ptr<PowerupItem>& powerup : m_powerups)
 	{
 		m_powerupBlockingMovement |= powerup->isBlockingMovement();
+
+		if (powerup->getPowerupType() == PowerupType::Drill && powerup->isBlockingMovement())
+			m_riding = true;
+		else
+			m_riding = false;
 	}
 
 	// Remove spent powerups
@@ -336,6 +341,7 @@ void PlayerClient::updatePowerups(float dt)
 	{
 		if (it->get()->isFinished())
 		{
+			it->get()->markForDeletion();
 			it = m_powerups.erase(it);
 		}
 		else
@@ -921,7 +927,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	bool hasControlOfMovement = ((m_movementTool.get() == nullptr || !m_movementTool->isMovementActive()) && m_knockbackFrictionTimer <= 0.0f); // player will slide if movement tool is active
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if (collidedWithGround && flatGround && hasControlOfMovement)
+	if (collidedWithGround && flatGround && hasControlOfMovement || m_riding)
 	{
 		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnLanding); // spam event every frame to ensure animation dont get stuck in falling animation
 		if (m_airTime > m_airTimeLimit)

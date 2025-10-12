@@ -60,6 +60,8 @@ private:
 	std::vector<std::shared_ptr<PowerupItem>> m_powerups;
 	bool m_powerupBlockingMovement = false;
 
+	bool m_riding = false; // is the player riding a vehicle
+
 	// Camera
 	const int m_linkedCameraIndex = 0;
 

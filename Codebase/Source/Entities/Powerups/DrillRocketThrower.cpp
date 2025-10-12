@@ -29,10 +29,7 @@ void DrillRocketThrower::_update(float dt)
 		if (m_drillRocket)
 		{
 			if (Controls::controlDown(Controls::JUMP))
-			{
-				m_playerAttached = false;
-				m_blockMovement = false;
-			}
+				detachPlayer();
 
 			if (m_playerAttached)
 			{
@@ -44,9 +41,7 @@ void DrillRocketThrower::_update(float dt)
 
 			if (!m_drillRocket->isActive())
 			{
-				m_playerAttached = false;
-				m_blockMovement = false;
-
+				detachPlayer();
 				stop();
 			}
 		}
@@ -54,6 +49,18 @@ void DrillRocketThrower::_update(float dt)
 }
 
 
+
+void DrillRocketThrower::attachPlayer()
+{
+	m_playerAttached = true;
+	m_blockMovement = true;
+}
+
+void DrillRocketThrower::detachPlayer()
+{
+	m_playerAttached = false;
+	m_blockMovement = false;
+}
 
 void DrillRocketThrower::init(ClientID clientIdOwner)
 {
@@ -76,7 +83,23 @@ DrillRocketThrower::~DrillRocketThrower()
 
 void DrillRocketThrower::fire()
 {
-	float3 drillRocketPos = getPosition() + getUp() * -0.12f;
+	PlayerClient& player = getScene()->getPlayer();
+
+	{
+		const std::vector<std::shared_ptr<PowerupItem>>& powerups = *getScene()->getGameObjects<PowerupItem>();
+		for (int i = 0; i < powerups.size(); i++)
+		{
+			if (powerups[i]->getPowerupType() == PowerupType::Drill)
+			{
+				std::shared_ptr<DrillRocketThrower> drillRocketThrower = std::static_pointer_cast<DrillRocketThrower>(powerups[i]);
+
+				if (drillRocketThrower->m_owner == m_owner && drillRocketThrower->playerAttachedToRocket())
+					std::static_pointer_cast<DrillRocketThrower>(powerups[i])->detachPlayer();
+			}
+		}
+	}
+
+	float3 drillRocketPos = getPosition() + player.getForward();
 	std::shared_ptr<GameObject> drillRocketPtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_drillRocket, drillRocketPos);
 	
 	m_drillRocket = std::static_pointer_cast<DrillRocket>(drillRocketPtr);
@@ -84,13 +107,9 @@ void DrillRocketThrower::fire()
 	m_drillRocket->setRotation(getRotation());
 	m_drillRocket->setPosition(drillRocketPos);
 
-	float3 throwVec = getForward() + float3(0.0f, 0.4f, 0.0f);
-	throwVec.Normalize();
-
 	m_drillRocket->activate();
+	attachPlayer();
 	m_fired = true;
-	m_blockMovement = true;
-	m_playerAttached = true;
 
 	const std::vector<std::shared_ptr<DepositStation>>& stations = *getScene()->getGameObjects<DepositStation>();
 	for (int i = 0; i < stations.size(); i++)
@@ -99,6 +118,11 @@ void DrillRocketThrower::fire()
 		ev.stationId = stations[i]->getStationId();
 		ev.dispatch();
 	}
+}
+
+bool DrillRocketThrower::playerAttachedToRocket()
+{
+	return m_playerAttached;
 }
 
 
