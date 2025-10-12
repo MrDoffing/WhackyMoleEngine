@@ -148,6 +148,13 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<Ani
 void AnimatedModel::setupFromData()
 {
 	Mesh::setupFromData();
+
+	// for each animation
+	//		for each bone
+				//transforms = transformsLocal * previousboneTransform;
+
+
+
     checkWeights();
 	m_boneVertexBuffer.updateBuffer();
 }

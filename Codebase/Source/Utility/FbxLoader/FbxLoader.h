@@ -38,6 +38,7 @@ private:
 	static std::string nodeTypeEnumDecoder(int number); //If we want to print what node type was found
 	static float4x4 get4x4Matrix(fbxsdk::FbxAMatrix aMatrix);
 	static float4x4 get4x4Matrix(ufbx_matrix aMatrix);
+	static float4x4 get4x4MatrixTranspose(ufbx_matrix aMatrix);
 
 public:
 

@@ -597,15 +597,18 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 	if (node->mesh)
 	{
 		model->reserveBoneVertexBuffer(mesh->num_indices);
+		// TODO
+		//ufbx_node* ufbxNode = node->geometry_transform_helper();
+		//const auto transform = node->geometry_transform;
+		//const ufbx_vec3 lT = ufbxNode->adjust_pre_translation;//GetGeometricTranslation(FbxNode::eSourcePivot);
+		//const ufbx_vec4 lR = ufbxNode->//GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
+		//const ufbx_vec4 lS = ufbxNode->//GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
+		//ufbx_matrix geometryTransform; //Global transform in the fbx scene
+		const ufbx_matrix geometryTransform = ufbx_identity_matrix ;//node->geometry_to_world;
 		
 		int nrOfDeformers = mesh->all_deformers.count;
 		for (int d = 0; d < nrOfDeformers; d++)
 		{
-			// TODO
-			//const ufbx_vec4 lT = node->mesh->GetNode()->GetGeometricTranslation(FbxNode::eSourcePivot);
-			//const ufbx_vec4 lR = mesh->GetNode()->GetGeometricRotation(FbxNode::eSourcePivot);
-			//const ufbx_vec4 lS = mesh->GetNode()->GetGeometricScaling(FbxNode::eSourcePivot);
-			ufbx_matrix geometryTransform;// = ufbx_matrix(lT, lR, lS); //Global transform in the fbx scene
 			
 			//The skin binds the geometry to the nodes( i.e bones)
 			ufbx_skin_deformer* skin = mesh->skin_deformers[d];
@@ -623,14 +626,17 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				int boneId = (int)fbxBone->element_id;
 				//------------------------- Extract inversebind matrix ----------------------------------------------------------------------------------------------
 				ufbx_matrix transformMatrix;
-				ufbx_matrix transformLinkMatrix;
-				ufbx_matrix globalBindposeInverseMatrix;
-
-				transformMatrix = cluster->geometry_to_world; //Global transform of the mesh at the binding moment
-				transformLinkMatrix = cluster->geometry_to_bone; //Link = bone. Global Transform of the bone  
-				ufbx_matrix inverseTransformLinkMatrix = ufbx_matrix_invert(&transformLinkMatrix);
-				ufbx_matrix multiplyMatrix = ufbx_matrix_mul(&transformMatrix, &geometryTransform);
-				globalBindposeInverseMatrix = ufbx_matrix_mul(&inverseTransformLinkMatrix, &multiplyMatrix); // TODO, almost certainly incorrect
+				ufbx_matrix transformLinkMatrixInverted = ufbx_matrix_invert(&cluster->geometry_to_bone);
+				ufbx_matrix globalBindposeInverseMatrix = cluster->geometry_to_bone;
+				//ufbx_matrix globalBindposeInverseMatrix = ufbx_matrix_mul(&node->geometry_to_world, &cluster->geometry_to_world);
+				//globalBindposeInverseMatrix = ufbx_matrix_mul(&globalBindposeInverseMatrix, &transformLinkMatrixInverted);
+				//globalBindposeInverseMatrix = ufbx_matrix_mul(&node->geometry_to_world, &cluster->geometry_to_world);
+				
+				//transformMatrix = cluster->geometry_to_world; //Global transform of the mesh at the binding moment
+				//transformLinkMatrix = cluster->geometry_to_bone; //Link = bone. Global Transform of the bone  
+				//ufbx_matrix inverseTransformLinkMatrix = ufbx_matrix_invert(&transformLinkMatrix);
+				//ufbx_matrix multiplyMatrix = ufbx_matrix_mul(&transformMatrix, &geometryTransform);
+				//globalBindposeInverseMatrix = cluster->geometry_to_bone;// ufbx_matrix_mul(&inverseTransformLinkMatrix, &transformMatrix); // TODO, almost certainly incorrect
 
 				int boneIndex; //The index in the cbuffer bonematrix array
 				Bone* bone = nullptr;
@@ -670,7 +676,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				//scene->SetCurrentAnimationStack(animationStack);
 				double animationLength = end - start;
 				std::vector<Keyframe> keyframes;
-
+			
 				Keyframe currentKeyframe;
 				//Fill the keyframe transform with default data 
 				for (int u = 0; u < model->getBoneCount(); u++)
@@ -683,30 +689,36 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				int nrOfFrames = animationLength * animationRate;
 				for (int i = 0; i <= nrOfFrames; i++)
 				{
-					double time = i * animationRate;
-
+					double time = i / animationRate;
+			
 					//Go through all the bones in the current deformer
 					for (int c = 0; c < nrOfClusters; c++)
 					{
 						ufbx_skin_cluster* cluster = skin->clusters[c];
 						ufbx_node* fbxBone = cluster->bone_node;
 						int boneId = (int)fbxBone->element_id;
-
+			
 						ufbx_transform transformOffset = ufbx_evaluate_transform(animationStack->anim, node, time);// *geometryTransform; // *GeometryTransform not needed for the mole but keep it for other cases
 						ufbx_matrix transformOffsetMatrix = ufbx_transform_to_matrix(&transformOffset);
+						transformOffsetMatrix = ufbx_matrix_mul(&transformOffsetMatrix, &geometryTransform);
 						ufbx_matrix transformOffsetMatrixInverse = ufbx_matrix_invert(&transformOffsetMatrix);
-
+			
 						ufbx_transform boneTransformOffset = ufbx_evaluate_transform(animationStack->anim, fbxBone, time);
-						ufbx_matrix boneTransformOffsetMatrix = ufbx_transform_to_matrix(&transformOffset);
-
+						ufbx_matrix boneTransformOffsetMatrix = ufbx_transform_to_matrix(&boneTransformOffset);
+						
+			
 						float4x4 globalMatrix = get4x4Matrix(ufbx_matrix_mul(&transformOffsetMatrixInverse, &boneTransformOffsetMatrix)); // TODO, almost certainly incorrect
-
+			
 						Bone* bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
 						if (bone != nullptr)
 						{
-							int index = bone->getIndex();
-							currentKeyframe.transforms[index] = globalMatrix * bone->getInverseBindTransform();
-							currentKeyframe.transforms[index] = currentKeyframe.transforms[index];
+							const int index = bone->getIndex();
+							currentKeyframe.transforms[index] = globalMatrix;
+							if (bone->getParent())
+							{
+								const int indexParent = bone->getParent()->getIndex();
+								currentKeyframe.transforms[index] = currentKeyframe.transforms[indexParent] * currentKeyframe.transforms[index];
+							}
 						}
 						else
 						{
@@ -714,6 +726,19 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 						}
 					}
 
+					for (int c = 0; c < nrOfClusters; c++)
+					{
+						ufbx_skin_cluster* cluster = skin->clusters[c];
+						ufbx_node* fbxBone = cluster->bone_node;
+						const int boneId = (int)fbxBone->element_id;
+						Bone* bone = getBoneFromIdRecursiveSearch(model->getRootBone(), boneId);
+						if (bone != nullptr)
+						{
+							const int index = bone->getIndex();
+							currentKeyframe.transforms[index] *= bone->getInverseBindTransform();
+						}
+					}
+			
 					currentKeyframe.timestamp = (float)time;
 					keyframes.push_back(currentKeyframe);
 				}
@@ -959,6 +984,20 @@ float4x4 FbxLoader::get4x4Matrix(ufbx_matrix aMatrix)
 	);
 
 	return matrix;
+}
+
+float4x4 FbxLoader::get4x4MatrixTranspose(ufbx_matrix aMatrix)
+{
+
+	const float4x4 matrixT(
+		(float)aMatrix.cols[0].x, (float)aMatrix.cols[0].y, (float)aMatrix.cols[0].z, 0.f,
+		(float)aMatrix.cols[1].x, (float)aMatrix.cols[1].y, (float)aMatrix.cols[1].z, 0.f,
+		(float)aMatrix.cols[2].x, (float)aMatrix.cols[2].y, (float)aMatrix.cols[2].z, 0.f,
+		(float)aMatrix.cols[3].x, (float)aMatrix.cols[3].y, (float)aMatrix.cols[3].z, 1.f
+
+	);
+
+	return matrixT;
 }
 
 
