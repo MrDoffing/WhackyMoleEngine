@@ -702,6 +702,13 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				int nrOfFrames = animationLength * animationRate;
 				for (int i = 0; i <= nrOfFrames; i++)
 				{
+					// Specific solution to animation glitch. Remove if we fix the model or want to use ufbx for other models as well
+					if (animationStackname == "Idle" && i == 0)
+					{
+						i = 1;
+						continue;
+					}
+
 					double time = i / animationRate;
 			
 					//Go through all the bones in the current deformer
