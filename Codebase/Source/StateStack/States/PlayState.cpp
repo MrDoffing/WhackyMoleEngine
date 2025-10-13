@@ -614,7 +614,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_playerInformationUI->setScale(0.85f);
 	m_playerInformationUI->setIsRootParent(true);
 
-	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y3, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
+	m_powerUpText = std::make_unique<Text>(GridPosition(GRID_X::X10, GRID_Y::Y15, 500.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM), textPowerupPickup, L":");
 	m_powerUpText->setIsRootParent(true);
 
 	// Top left of the HUD, currently server information
