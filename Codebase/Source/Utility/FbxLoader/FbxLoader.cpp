@@ -301,8 +301,8 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 		//Clean up
 		fbxImporter->Destroy();
 
-		auto axesSystem = FbxAxisSystem(FbxAxisSystem::eDirectX);
-		axesSystem.DeepConvertScene(F_scene);
+		//auto axesSystem = FbxAxisSystem(FbxAxisSystem::eDirectX);
+		//axesSystem.DeepConvertScene(F_scene);
 
 		//Pick out the data 
 		FbxNode* F_rootNode = F_scene->GetRootNode();
