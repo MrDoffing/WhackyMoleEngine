@@ -14,6 +14,9 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\CharacterPreviewer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerAnimationStateMachine.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\TestPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Settings\SettingsUI\SettingsUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.h" />
@@ -367,6 +370,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Settings\SettingsUI\SettingsUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\CharacterPreviewer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.cpp" />

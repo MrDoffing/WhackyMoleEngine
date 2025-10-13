@@ -50,14 +50,9 @@ bool PowerupItem::isActivated() const
 	return m_activated;
 }
 
-bool PowerupItem::isBlockingRightTool() const
+bool PowerupItem::isBlockingTools() const
 {
-	return m_blockRightTool;
-}
-
-bool PowerupItem::isBlockingLeftTool() const
-{
-	return m_blockLeftTool;
+	return m_blockTools;
 }
 
 bool PowerupItem::isBlockingMovement() const

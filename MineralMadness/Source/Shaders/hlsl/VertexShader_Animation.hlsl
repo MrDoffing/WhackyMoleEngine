@@ -43,7 +43,7 @@ cbuffer camBuffer : register(b1)
 {
     CameraMatrices cb_camMatrices;
 };
-#define MAX_BONE_MATRICES 64
+#define MAX_BONE_MATRICES 99 // Number of bones our current mole has, funilly enough I changed it to 20 and it still animated the same??
 cbuffer BoneMatricesBuffer : register(b2)
 {
     float4x4 boneMatrices[MAX_BONE_MATRICES];
@@ -54,24 +54,33 @@ v2p main(input ip, materialColor mc, BoneData bd)
     v2p output;
     float4 finalPos = float4(0.f, 0.f, 0.f, 0.f);
     float4 finalNormal = float4(0.f, 0.f, 0.f, 0.f);
-    float4x4 finalTransform = {{ 0, 0, 0, 0 },
-                               { 0, 0, 0, 0 },
-                               { 0, 0, 0, 0 },
-                               { 0, 0, 0, 0 }};
 
-    float boneWeightSum = 0;
+    // Linear blend skinning: sum(weight * (boneMatrix * vertex))
+    float weightSum = 0.0f;
+    [unroll]
     for (int i = 0; i < MAX_BONE_COUNT; i++)
     {
-        if (bd.boneIndex[i] > -1)
+        const int idx = bd.boneIndex[i];
+        const float w = bd.boneWeights[i];
+        if (idx >= 0 && idx < MAX_BONE_MATRICES && w > 0.0f)
         {
-            finalTransform += boneMatrices[bd.boneIndex[i]] * bd.boneWeights[i];
-            boneWeightSum += bd.boneWeights[i];
+            finalPos += mul(float4(ip.pos, 1.0f), boneMatrices[idx]) * w;
+            finalNormal += mul(float4(ip.norm, 0.0f), boneMatrices[idx]) * w;
+            weightSum += w;
         }
     }
-    finalTransform /= boneWeightSum; // normalize animation matrix from weights
 
-    finalPos = mul(float4(ip.pos, 1.0f), finalTransform);
-    finalNormal = mul(float4(ip.norm, 0.0f), finalTransform);
+    if (weightSum > 0.0f)
+    {
+        finalPos /= weightSum;
+        finalNormal /= weightSum;
+    }
+    else
+    {
+        // Fallback if vertex has no skinning weights
+        finalPos = float4(ip.pos, 1.0f);
+        finalNormal = float4(ip.norm, 0.0f);
+    }
 
     output.vPos = mul(finalPos, cb_objMatrices.worldMatrix); // world space
     output.vPos = mul(output.vPos, cb_camMatrices.viewMatrix); // view space

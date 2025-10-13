@@ -1,5 +1,7 @@
 #include "pch.h"
+#include "Scene.h"
 #include "Worm.h"
+#include "Mineral.h"
 #include "Graphics.h"
 #include "IOHandler.h"
 #include "Profiler.h"

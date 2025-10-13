@@ -22,9 +22,9 @@ private:
 
 	bool isIgnited = false;
 	const float m_damageRadius = 0.5f;
-	const float m_terrainDamageRadius = 0.5f;
+	const float m_terrainDamageRadius = 1.0f;
 	const float m_damage = 30.0f;
-	const float m_maxSpeed = 10.0f;
+	const float m_maxSpeed = 5.0f;
 	float m_currentSpeed = 0.0f;
 
 	const float m_chargUpTime = 3.0f;
@@ -41,7 +41,8 @@ private:
 	CountdownTimer m_syncTimer{ m_syncInterval, true, true };
 	const float m_damageTickRate = 0.1f;
 	CountdownTimer m_damageTimer{ m_damageTickRate, true, true };
-	double m_lifeTime = 10.0f;
+	//float m_lifeTime = 10.0f;
+	float m_lifeTime = 5.0f;
 
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;

@@ -358,92 +358,46 @@ void LobbyV2UIState::updateColorPicker(float dt)
 			m_colorSelectSound.play();
 			m_colorPicker_selected = lobbyPlayerColor;
 			// update mole color
-			const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-			if (objects.size() > 0) {
-				const std::shared_ptr<AnimationObject>& obj = objects[0];
-				if (obj->getAnimation().isLoaded()) {
-					Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-					obj->getAnimation().setColor(col.getRGB());
-				}
-			}
+			Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+			m_characterPreview.setColor(col);
 		}
 	}
 }
 
 void LobbyV2UIState::updateCharacterOverview(float dt)
 {
-	float2 screenSize((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	m_characterPreview.lockCameraOrbit( m_groupMatchmakingWidget->checkMouseIntersection() );
+	m_characterPreview.update(dt);
 
-	m_sceneRoot.update(dt);
-
-	// First time setup of character
-	if (!m_setupCharacter) {
-		const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-		if (objects.size() > 0) {
-			const std::shared_ptr<AnimationObject>& obj = objects[0];
-			if (obj->getAnimation().isLoaded()) {
-				m_setupCharacter = true;
-				obj->getAnimation().setAnimation(4);
-				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-				obj->getAnimation().setColor(col.getRGB());
-			}
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+	
+	for (int i = 0; i < m_damageToolDescriptions.size(); i++)
+	{
+		if (loadoutInfo.m_explosionToolType == m_damageToolDescriptions[i].type &&
+			m_playerLoadoutDamageIcon->getFileName() != str2wstr(m_damageToolDescriptions[i].iconName))
+		{
+			m_playerLoadoutDamageIcon->load(str2wstr(m_damageToolDescriptions[i].iconName));
 		}
 	}
 
-	// Setup perspective
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f);
-	Quaternion cameraRot = Quaternion(0.021f, 0.930f, -0.053f, 0.364f);
-	camera.setPosition(cameraPos);
-	camera.setRotation(cameraRot);
-	camera.projectionProperties().m_fieldOfView = DegreeToRadian(60.f);
-
-	// handle cam orbit
-	if (Controls::usingGamePad()) {
-		bool stickActive = abs(GP::getInstance()->leftStickX()) > 0.001f || abs(GP::getInstance()->leftStickY()) > 0.001f;
-		if (!m_camOrbitEnabled && stickActive)
-			m_camOrbitEnabled = true;
-		if (m_camOrbitEnabled && !stickActive)
-			m_camOrbitEnabled = false;
+	for (int i = 0; i < m_movementToolDescriptions.size(); i++)
+	{
+		if (loadoutInfo.m_movementToolType == m_movementToolDescriptions[i].type &&
+			m_playerLoadoutMovementIcon->getFileName() != str2wstr(m_movementToolDescriptions[i].iconName))
+		{
+			m_playerLoadoutMovementIcon->load(str2wstr(m_movementToolDescriptions[i].iconName));
+		}
 	}
 
-	if (IO::mousePressed(IO::LEFT) && m_camOrbitHitbox->checkMouseIntersection() && !m_groupMatchmakingWidget->checkMouseIntersection()) {
-		m_camOrbitEnabled = true;
-	}
-	if (IO::mouseReleased(IO::LEFT))
-		m_camOrbitEnabled = false;
-	if (m_camOrbitEnabled) {
-		// mouse input
-		float2 mouseMovement = float2((float)IO::getMouseMovement().x, (float)IO::getMouseMovement().y);
-		m_camOrbit += -mouseMovement.x * 0.01f;
-		// controller input
-		m_camOrbit += -GP::getInstance()->leftStickX() * dt * 4.f;
-		// Wrap orbit
-		if (m_camOrbit > DirectX::XM_PI)
-			m_camOrbit -= DirectX::XM_2PI;
-		if (m_camOrbit < -DirectX::XM_PI)
-			m_camOrbit += DirectX::XM_2PI;
-	}
-	else {
-		m_camOrbit += (0.f - m_camOrbit) * (1.f - pow(0.0001f, dt));
+	for (int i = 0; i < m_meleeToolDescriptions.size(); i++)
+	{
+		if (loadoutInfo.m_meleeToolType == m_meleeToolDescriptions[i].type &&
+			m_playerLoadoutMeleeIcon->getFileName() != str2wstr(m_meleeToolDescriptions[i].iconName))
+		{
+			m_playerLoadoutMeleeIcon->load(str2wstr(m_meleeToolDescriptions[i].iconName));
+		}
 	}
 
-	// update mole rotation
-	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_sceneRoot.getGameObjects<AnimationObject>();
-	if (objects.size() > 0) {
-		const std::shared_ptr<AnimationObject>& obj = objects[0];
-		float4x4 orbitRotation = float4x4::CreateRotationY(m_camOrbit);
-		obj->lookTo(float3::TransformNormal(float3(0, 0, 1), orbitRotation));
-	}
-
-	{ // update mole hitbox screen position
-		const float3 focusWorldPoint(0, 0.2f, 0); // center of mole
-		float4 homogeneousSpace = float4::Transform(float4(focusWorldPoint.x, focusWorldPoint.y, focusWorldPoint.z, 1), camera.getPerspectiveMatrix());
-		homogeneousSpace = homogeneousSpace / homogeneousSpace.w; // perspective divide
-		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5f + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
-		const float2 screenSpacePos = screenSpaceCoords * screenSize;
-		m_camOrbitHitbox->setTranslation(screenSpacePos);
-	}
 }
 
 void LobbyV2UIState::setupLobbyStateUI()
@@ -736,6 +690,8 @@ void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
 
 void LobbyV2UIState::updateSetupTabLogic(float dt)
 {
+	SetupTabs currentTab = m_activeSetupTab;
+
 	// Handle setup tabs
 	for (size_t i = 0; i < m_setupTabButtons.size(); i++)
 	{
@@ -759,6 +715,13 @@ void LobbyV2UIState::updateSetupTabLogic(float dt)
 		setActiveSetupTab(nextTab);
 	}
 
+	if (currentTab != m_activeSetupTab)
+	{
+		if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Damage)
+			m_characterPreview.swapToolToExplosive();
+		else if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Melee)
+			m_characterPreview.swapToolToMelee();
+	}
 
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
@@ -877,6 +840,8 @@ void LobbyV2UIState::updateSetupTab_damage(float dt)
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
+	ExplosionToolType currentlySelectedType = loadoutInfo.m_explosionToolType;
+
 	auto iterTool = std::find_if(m_damageToolDescriptions.begin(), m_damageToolDescriptions.end(), [&](const DamageToolDescription& desc) {
 		return desc.type == loadoutInfo.m_explosionToolType;
 		});
@@ -922,6 +887,10 @@ void LobbyV2UIState::updateSetupTab_damage(float dt)
 			loadoutInfo.m_explosionToolType = nextIter->type;
 		}
 	}
+
+	if (currentlySelectedType != loadoutInfo.m_explosionToolType) {
+		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
+	}
 }
 
 void LobbyV2UIState::updateSetupTab_movement(float dt)
@@ -929,6 +898,8 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	MovementToolType currentlySelectedType = loadoutInfo.m_movementToolType;
 
 	auto iterTool = std::find_if(m_movementToolDescriptions.begin(), m_movementToolDescriptions.end(), [&](const MovementToolDescription& desc) {
 		return desc.type == loadoutInfo.m_movementToolType;
@@ -975,6 +946,10 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 			loadoutInfo.m_movementToolType = nextIter->type;
 		}
 	}
+
+	if (currentlySelectedType != loadoutInfo.m_movementToolType) {
+		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
+	}
 }
 
 void LobbyV2UIState::updateSetupTab_melee(float dt)
@@ -982,6 +957,8 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	MeleeToolType currentlySelectedType = loadoutInfo.m_meleeToolType;
 
 	auto iterTool = std::find_if(m_meleeToolDescriptions.begin(), m_meleeToolDescriptions.end(), [&](const MeleeToolDescription& desc) {
 		return desc.type == loadoutInfo.m_meleeToolType;
@@ -1027,6 +1004,10 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 		if (nextIter != m_meleeToolDescriptions.end()) {
 			loadoutInfo.m_meleeToolType = nextIter->type;
 		}
+	}
+
+	if (currentlySelectedType != loadoutInfo.m_meleeToolType) {
+		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 	}
 }
 
@@ -1170,7 +1151,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_backgroundTexture = TextureRepository::getInstance()->get("Background_Empty.jpg", false);
 
-	m_sceneRoot.load_rootScene("CharacterOverview");
+
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
 	m_groupMatchmakingWidget->setIsRootParent();
@@ -1286,11 +1267,59 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	{ // Cam orbit hitbox
 		// Note: translation is set in update
-		std::shared_ptr<UIEllipse> camOrbitHitbox = std::make_shared<UIEllipse>(UIPosition(float2(0, 0), float2(screenSize.x * 0.30f, screenSize.y * 0.70f), HorAlign::Center, VerAlign::Center));
-		m_UIRoot->addChild(camOrbitHitbox);
-		m_camOrbitHitbox = camOrbitHitbox;
-		camOrbitHitbox->setSolidFillColor(UIPalette::Transparent);
-		//camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
+		m_UIRoot->addChild(m_characterPreview.getCameraOrbitHitbox());
+	}
+
+	{   // Player loadout
+		float2 size(100.f, 100.f);
+
+		{
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
+				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
+			);
+			background->setRoundness(10.f);
+			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+
+			m_playerLoadoutDamageIcon = std::make_shared<Image>(
+				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
+				L"icon_dynamite.png"
+			);
+
+			m_UIRoot->addChild(background);
+			m_UIRoot->addChild(m_playerLoadoutDamageIcon);
+		}
+		
+		{
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
+				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
+			);
+			background->setRoundness(10.f);
+			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+
+			m_playerLoadoutMovementIcon = std::make_shared<Image>(
+				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
+				L"icon_grappling.png"
+			);
+
+			m_UIRoot->addChild(background);
+			m_UIRoot->addChild(m_playerLoadoutMovementIcon);
+		}
+
+		{
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
+				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
+			);
+			background->setRoundness(10.f);
+			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+
+			m_playerLoadoutMeleeIcon = std::make_shared<Image>(
+				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
+				L"icon_pickaxe.png"
+			);
+
+			m_UIRoot->addChild(background);
+			m_UIRoot->addChild(m_playerLoadoutMeleeIcon);
+		}
 	}
 
 	// Used to create new local scope parents
@@ -2620,6 +2649,20 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		}
 	}
 
+	{ // Character preview
+		Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+		m_characterPreview.setColor(col);
+		PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
+		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
+		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
+
+		if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Melee)
+			m_characterPreview.swapToolToMelee();
+		else if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Damage)
+			m_characterPreview.swapToolToExplosive();
+	}
+
 	setActiveSetupTab(SetupTabs::Damage);
 }
 
@@ -2661,7 +2704,7 @@ void LobbyV2UIState::update(float dt)
 	if (m_settingsButton->checkMouseClick())
 		push<SettingsUIState>();
 
-
+	
 
 	if (m_exitPopup->isYesButtonPressed())
 	{
@@ -2719,7 +2762,7 @@ void LobbyV2UIState::draw()
 	}
 
 	// Draw character overview
-	m_sceneRoot.draw();
+	m_characterPreview.draw();
 }
 
 void LobbyV2UIState::drawUI()

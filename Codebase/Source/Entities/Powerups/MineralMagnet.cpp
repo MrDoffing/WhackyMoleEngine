@@ -4,6 +4,7 @@
 #include "Scene.h"
 #include "Graphics.h"
 #include "IOHandler.h"
+#include "Mineral.h"
 #include "MineralShard.h"
 #include "Powerup.h"
 #include "Worm.h"

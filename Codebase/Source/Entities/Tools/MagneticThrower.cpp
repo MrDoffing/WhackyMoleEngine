@@ -49,7 +49,7 @@ void MagneticThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 		return;
 
 	float3 toolOffset{};
-	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(49);
 	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
 	float3 scale, position;
 	Quaternion rotation;
@@ -82,7 +82,7 @@ void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	// Clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 
-	getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
+	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Throwing, 2.f, RightArmAnimMode::Single);
 }
 
 void MagneticThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)

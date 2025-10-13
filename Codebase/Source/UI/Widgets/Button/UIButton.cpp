@@ -44,6 +44,7 @@ void UIButton::refreshUI()
 			frontGroup->addChild(m_textUI);
 		}
 	}
+	m_interpolatedShadowColor = m_shadowColor;
 	m_interpolatedFrontColor = m_frontColor;
 }
 
@@ -104,6 +105,55 @@ void UIButton::init()
 {
 	refreshUI();
 }
+/*
+	UIComponent::clearChildren(); // reset
+
+	D2D1_RECT_F rect = UIComponent::getLocalRect();
+	float2 pos(rect.left, rect.top);
+	float2 size(rect.right - rect.left, rect.bottom - rect.top);
+
+	const std::vector<float2> shape = ShapeLib::Utility::roundify({
+			float2(rect.left + m_indentTopLeft, rect.top),
+			float2(rect.right - m_indentTopRight, rect.top),
+			float2(rect.right - m_indentBottomRight, rect.bottom),
+			float2(rect.left + m_indentBottomLeft, rect.bottom),
+		}, m_edgeRadius, m_edgeQuality);
+
+	if (m_shadowOffset > 0.f)
+	{ // background shadow
+		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+		UIComponent::addChild(node);
+		node->setTranslation(0, m_shadowOffset);
+		node->setSolidFillColor(m_shadowColor);
+		node->createShape(shape);
+		m_hitbox = node;
+	}
+	{ // container for front and text
+		std::shared_ptr<UIGroup> frontGroup = std::make_shared<UIGroup>();
+		UIComponent::addChild(frontGroup);
+		m_frontGroup = frontGroup;
+		{ // front
+			std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
+			frontGroup->addChild(node);
+			node->setSolidFillColor(m_frontColor);
+			node->createShape(shape);
+			m_front = node;
+		}
+		if (m_text != L"" && m_textFormat)
+		{ // text
+			std::shared_ptr<Text> node = std::make_shared<Text>(
+				GridPosition(rect),
+				m_textFormat,
+				m_text);
+			frontGroup->addChild(node);
+			node->setColor(m_textColor);
+			m_textUI = node;
+		}
+	}
+	m_interpolatedFrontColor = m_frontColor;
+	m_interpolatedShadowColor = m_shadowColor;
+	*/
+}
 
 void UIButton::updateInteraction(float dt)
 {
@@ -121,13 +171,31 @@ void UIButton::updateInteraction(float dt)
 		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
 	}
 
-	//Press animation}
+	//Press animation
+	if (m_pressed)
+	{
+		m_playingPressAnimation = true;
+	}
 	float speed = 1.0f;
 	bool isPressed = (m_pressed || m_playingPressAnimation);
 	float2 pos = m_frontGroup->getTranslation();
 	float desiredYPos = (isPressed ? m_shadowOffset : (m_hover ? m_shadowOffset / 2 : 0.f));
 	pos.y = SmoothInterpolate(pos.y, desiredYPos, 8.f, dt * speed);
 	m_frontGroup->setTranslation(pos);
+
+	// Ensure background shadow and text reflect current theme colors
+	if (m_hitbox)
+	{
+		float4 shadow = m_interpolatedShadowColor.getRGBA();
+		float4 desiredShadow = m_shadowColor.getRGBA();
+		shadow = SmoothInterpolate(shadow, desiredShadow, 8.f, dt);
+		m_interpolatedShadowColor = Color(shadow);
+		m_hitbox->setSolidFillColor(m_interpolatedShadowColor);
+	}
+	if (m_textUI)
+	{
+		m_textUI->setColor(m_textColor);
+	}
 
 	// Coloring
 	float4 color = m_interpolatedFrontColor.getRGBA();
@@ -136,7 +204,8 @@ void UIButton::updateInteraction(float dt)
 	m_interpolatedFrontColor = Color(color);
 	m_front->setSolidFillColor(m_interpolatedFrontColor);
 
-	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f) {
+	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f)
+	{
 		m_playingPressAnimation = false;
 	}
 }
@@ -153,8 +222,11 @@ void UIButton::setOutlineThickness(float thickness)
 
 void UIButton::setPressed(bool state)
 {
-	if (!m_pressed && state == true) {
-		if (m_clickSound->isPlaying()) {
+	m_pressed = state;
+	if (m_pressed)
+	{
+		if (m_clickSound->isPlaying())
+		{
 			m_clickSound->stop();
 		}
 		m_clickSound->play();
@@ -169,8 +241,11 @@ bool UIButton::isPressed() const
 
 void UIButton::setHover(bool state)
 {
-	if (!m_hover && state == true) {
-		if (m_hoverSound->isPlaying()) {
+	m_hover = state;
+	if (m_hover)
+	{
+		if (m_hoverSound->isPlaying())
+		{
 			m_hoverSound->stop();
 		}
 
@@ -188,13 +263,15 @@ UIButton::UIButton(UIPosition position)
 {
 	UIComponent::setUIPosition(position);
 
-	if (m_hoverSound.get() == nullptr) {
+	if (m_hoverSound.get() == nullptr)
+	{
 		m_hoverSound = std::make_unique<Sound>();
 		m_hoverSound->setSound("button_hover");
 		m_hoverSound->setEffects(false);
 	}
 
-	if (m_clickSound.get() == nullptr) {
+	if (m_clickSound.get() == nullptr)
+	{
 		m_clickSound = std::make_unique<Sound>();
 		m_clickSound->setSound("button_click");
 		m_clickSound->setEffects(false);

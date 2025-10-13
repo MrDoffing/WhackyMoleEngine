@@ -87,7 +87,7 @@ const Keyframe* Animation::getKeyframe(float time)
 	return &m_keyframes[keyframeIdx];
 }
 
-bool Animation::getInterpolatedKeyframe(float time, Keyframe& keyframe)
+bool Animation::getInterpolatedKeyframe(float time, Keyframe& keyframe, int nrOfBones)
 {
 	int keyframeIdx = getKeyframeIndex(time);
 	if (keyframeIdx == -1)
@@ -97,7 +97,7 @@ bool Animation::getInterpolatedKeyframe(float time, Keyframe& keyframe)
 		return true;
 	}
 	float weight = (time - m_keyframes[keyframeIdx].timestamp) / (m_keyframes[keyframeIdx + 1].timestamp - m_keyframes[keyframeIdx].timestamp);
-	blendAnimation(m_keyframes[keyframeIdx], m_keyframes[keyframeIdx + 1], weight, 42, keyframe);
+	blendAnimation(m_keyframes[keyframeIdx], m_keyframes[keyframeIdx + 1], weight, nrOfBones, keyframe);
 	return true;
 }
 

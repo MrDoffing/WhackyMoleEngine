@@ -8,7 +8,9 @@
 #include "Powerup.h"
 #include "Worm.h"
 #include "DecorationObject.h"
-
+#include "BotPlayer.h"
+#include "Mineral.h"
+#include "ImpenetrableBox.h"
 
 void DrillRocket::onInternalMessage(int type, DataStream& message)
 {
@@ -48,6 +50,9 @@ void DrillRocket::onInternalMessage(int type, DataStream& message)
 
 void DrillRocket::_draw(const float4x4& matrix)
 {
+	//float4x4 rotMatrix = float4x4::CreateRotationX(DirectX::XM_PI);
+	//m_drillHead.draw(rotMatrix * matrix);
+	//m_drillBody.draw(rotMatrix * matrix);
 	m_drillHead.draw(matrix);
 	m_drillBody.draw(matrix);
 }
@@ -141,6 +146,17 @@ void DrillRocket::dealDamage()
 		{
 			worms[i]->damageSphere(getPosition(), m_damageRadius * getScale().x, m_damage, m_owner);
 		}
+
+		// bedrock
+		bool collision = false;
+		const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *scene->getGameObjects<ImpenetrableBox>();
+		float distance = m_terrainDamageRadius;
+		float3 intersectionPoint, intersectionNormal;
+		for (size_t i = 0; i < boxes.size(); i++)
+			collision |= boxes[i]->raycast(getPosition(), getForward(), distance, intersectionPoint, intersectionNormal);
+
+		if (collision)
+			deactivate();
 	}
 
 }
@@ -284,6 +300,11 @@ void DrillRocket::activate()
 
 void DrillRocket::deactivate()
 {
+	if (m_trailParticles.get()) {
+		m_trailParticles->setEmitingState(false);
+		m_trailParticles->markForDeletion();
+	}
+
 	markForDeletion();
 	isIgnited = false;
 

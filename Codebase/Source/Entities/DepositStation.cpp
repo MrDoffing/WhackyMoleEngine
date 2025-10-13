@@ -1,9 +1,11 @@
 #include "pch.h"
+#include "Scene.h"
 #include "DepositStation.h"
+#include "Mineral.h"
+#include "MineralShard.h"
 #include "Events.h"
 #include "Graphics.h"
 #include "Controls.h"
-#include "Scene.h"
 #include "MeshRepository.h"
 
 
@@ -188,7 +190,6 @@ void DepositStation::updatePileAnimation(float dt)
 	int maxGems = m_stationCapacity;
 
 	float totalFrameTime = m_pileAnimation.getCurrentAnimationLastFrameTime();
-	float currentFrameTime = m_pileAnimation.getFrameTime();
 
 	float gemsDiff = m_stationInventory - m_depositedAmountTotalAnimated;
 

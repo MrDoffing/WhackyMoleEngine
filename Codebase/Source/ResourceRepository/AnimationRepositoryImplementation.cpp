@@ -15,12 +15,20 @@ void AnimationRepositoryImplementation::meshPreloader()
 {
 	// Mole
 	m_meshList.push_back("Mole.fbx");
+	m_meshList.push_back("mole_eyes_normal_r.fbx");
+	m_meshList.push_back("mole_hat_mining.fbx");
+	m_meshList.push_back("mole_eyes_normal_l.fbx");
 
 	// Equipment
 	m_meshList.push_back("grapplingHookAnimated.fbx");
-	m_meshList.push_back("grapplingHookGoldAnimated.fbx");
 	m_meshList.push_back("PickaxeAnimated.fbx");
-	m_meshList.push_back("PickaxeGoldAnimated.fbx");
+	m_meshList.push_back("pickaxe.fbx");
+	m_meshList.push_back("bomb.fbx");
+	m_meshList.push_back("firework.fbx");
+	m_meshList.push_back("shovel.fbx");
+	m_meshList.push_back("pickaxeanimated2.fbx");
+
+	m_meshList.push_back("treasurepile.fbx");
 
 	// Centipede
 	m_meshList.push_back("bughead.fbx");

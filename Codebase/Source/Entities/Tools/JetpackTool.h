@@ -2,6 +2,8 @@
 #include "MovementTool.h"
 #include "SoundEntity.h"
 #include "ParticleSystem.h"
+#include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 
 class JetpackTool : public MovementTool {
 private:

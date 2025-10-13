@@ -21,7 +21,7 @@ void PickaxeTool::_draw(const float4x4& matrix)
 
 float4x4 PickaxeTool::getDrawTransform(DrawableAnimation& player)
 {
-	float4x4 boneMatrix = player.getBoneMatrix(32);
+	float4x4 boneMatrix = player.getBoneMatrix(49);
 	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
 	return toolMatrix;
 }
@@ -41,10 +41,11 @@ void PickaxeTool::_update(float dt)
 	case State::Idle: {
 		if (m_digActionPressed) {
 			setState(State::Digging);
-			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (25.f / 60));
+			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f / (25.f / 60));
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(getAnimationIdFromState(m_state));
+			//getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Holding, 1.f / (25.f / 60), RightArmAnimMode::Looping);
 		}
 		break;
 	}
@@ -57,7 +58,7 @@ void PickaxeTool::_update(float dt)
 		if (!m_animation.isOngoing()) {
 			if (m_digActionPressed) {
 				setAnimation(getAnimationIdFromState(m_state));
-				getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (25.f / 60));
+				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f / (25.f / 60));
 			}
 			else {
 				setState(State::Idle);
@@ -75,7 +76,7 @@ void PickaxeTool::_update(float dt)
 		obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
 		m_throwedPickaxe = obj->getID();
 
-		getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
+		getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 2.f, RightArmAnimMode::Single);
 		break;
 	}
 	case State::Throwing_Active: {

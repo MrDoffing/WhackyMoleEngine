@@ -10,6 +10,8 @@
 #include "Powerup.h"
 #include "Worm.h"
 #include "DecorationObject.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void Dynamite::setHeld(bool held)
 {

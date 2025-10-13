@@ -13,6 +13,8 @@
 #include "DecorationObject.h"
 #include "ExtendedSTL.h"
 #include "MagneticField.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void MagneticBomb::setHeld(bool held)
 {

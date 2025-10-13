@@ -8,6 +8,8 @@
 #include "ShapeLib_Mineral.h"
 #include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
+#include "DrawableMesh.h"
+#include "CharacterPreviewer.h"
 
 class PlayerUI : public UIComponent {
 public:
@@ -93,11 +95,10 @@ private:
 	int m_colorPicker_selected = 0;
 	void updateColorPicker(float dt);
 
-	ObjectRoot m_sceneRoot;
-	bool m_setupCharacter = false;
-	float m_camOrbit = 0;
-	bool m_camOrbitEnabled = false;
-	std::shared_ptr<UIEllipse> m_camOrbitHitbox;
+	std::shared_ptr<Image> m_playerLoadoutDamageIcon;
+	std::shared_ptr<Image> m_playerLoadoutMovementIcon;
+	std::shared_ptr<Image> m_playerLoadoutMeleeIcon;
+	CharacterPreviewer m_characterPreview;
 	void updateCharacterOverview(float dt);
 
 	std::array<std::shared_ptr<PlayerUI>, MAX_PLAYERS_LOBBY> m_playerUIs;

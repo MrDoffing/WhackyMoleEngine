@@ -5,6 +5,9 @@
 #include "GamePadHandler.h"
 #include "Profiler.h"
 #include "DecorationObject.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "Mineral.h"
 
 void Rocket::onInternalMessage(int type, DataStream& message)
 {
@@ -403,8 +406,8 @@ Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kin
 
 	m_mesh.load(m_meshName);
 	//m_mesh.setScale(float3(m_rocketRadius, m_rocketRadius, m_rocketLength)); // for cube
-	m_mesh.setScale(0.035f);
-	m_mesh.rotateByAxis(float3::Right, DirectX::XM_PI / 2.f);
+	//m_mesh.setScale(0.035f);
+	m_mesh.rotateByAxis(float3::Right, DirectX::XM_PI);
 
 	m_explosionSound.setSound("rocketExplosion");
 	m_flyingSound.setSound("flyingRocket");

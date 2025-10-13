@@ -2181,8 +2181,8 @@ void Graphics::setFogColor(float3 color)
 	{
 		m_fogCbuffer.color = color;
 		m_fogCbuffer.updateBuffer();
-		//m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
-		//m_cbuffer_volymetricLightSettings.updateBuffer();
+		m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
+		m_cbuffer_volymetricLightSettings.updateBuffer();
 	}
 }
 
@@ -2193,12 +2193,6 @@ ConstantBuffer<ScanningProperties>& Graphics::getScanningPropertiesBuffer()
 
 Graphics::~Graphics()
 {
-	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
-	removeFont(L"blogger-sans.regular.ttf");
-	removeFont(L"blok.heavy.ttf");
-	removeFont(L"luckiest-guy.regular.ttf");
-	removeFont(L"sofija.regular.ttf");*/
-
 	freeImGui();
 }
 
@@ -3759,7 +3753,7 @@ void Graphics::createResources()
 	// light
 	m_cbuffer_lightBatch.updateBuffer();
 	// ambient
-	float4 ambient = float4(1, 1, 1, 0.02f);
+	float4 ambient = float4(0.30f, 0.39f, 0.70f, 0.04f);
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
 	// gamma

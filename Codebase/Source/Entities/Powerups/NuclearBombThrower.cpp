@@ -15,7 +15,7 @@ void NuclearBombThrower::_update(float dt)
 
 	if (m_owner == player.getClientId())
 	{
-		setPosition(player.getPosition());
+		setPosition(player.getCenterPosition());
 		setRotation(player.getRotation());
 		setScale(player.getScale());
 
@@ -48,7 +48,7 @@ NuclearBombThrower::~NuclearBombThrower()
 
 void NuclearBombThrower::throwBomb()
 {
-	float3 nukePos = getPosition() + getUp() * -0.12f;
+	float3 nukePos = getPosition();
 	std::shared_ptr<GameObject> nukePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Nuke, nukePos);
 	NuclearBomb* heldNukePtr = static_cast<NuclearBomb*>(nukePtr.get());
 	heldNukePtr->init(m_owner);

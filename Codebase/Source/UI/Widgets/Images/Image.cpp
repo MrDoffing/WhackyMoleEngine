@@ -108,6 +108,11 @@ void Image::load(std::wstring imageFile)
 	}
 }
 
+std::wstring Image::getFileName() const
+{
+	return m_loadedFile;
+}
+
 void Image::setOpacity(float alpha)
 {
 	this->m_opacity = alpha;

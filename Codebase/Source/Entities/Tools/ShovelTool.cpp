@@ -21,8 +21,9 @@ float4x4 ShovelTool::getDrawTransform(DrawableAnimation& player)
 {
 	static float3 toolOffset(0, 0, -0.24f);
 
-	float4x4 boneMatrix = player.getBoneMatrix(32);
-	float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(toolOffset) * float4x4::CreateRotationX(DirectX::XM_PI) * boneMatrix;
+	float4x4 boneMatrix = player.getBoneMatrix(49);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
+	//float4x4 toolMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateTranslation(toolOffset) * float4x4::CreateRotationX(DirectX::XM_PI) * boneMatrix;
 
 	return toolMatrix;
 }
@@ -38,7 +39,7 @@ void ShovelTool::_update(float dt)
 		if (m_digActionPressed) {
 			setState(State::Digging);
 			setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-			getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (50.f / 60));
+			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Spade_Mining, 1.f / (50.f / 60));
 		}
 		else if (!m_animation.isOngoing()) {
 			setAnimation(AnimationId::Idle);
@@ -48,7 +49,7 @@ void ShovelTool::_update(float dt)
 		if (!m_animation.isOngoing()) {
 			if (m_digActionPressed) {
 				setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-				getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::Dig, 1.f / (50.f / 60));
+				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Spade_Mining, 1.f / (50.f / 60));
 			}
 			else {
 				setState(State::Idle);

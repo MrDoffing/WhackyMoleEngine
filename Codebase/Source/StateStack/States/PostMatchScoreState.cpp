@@ -2,7 +2,6 @@
 #include "PostMatchScoreState.h"
 #include "States.h"
 #include "GamePadHandler.h"
-#include "AnimationObject.h"
 #include "Localization.h"
 #include "GameplayEvents.h"
 
@@ -343,6 +342,17 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 
 	m_rootScene = std::make_shared<ObjectRoot>();
 	m_rootScene->load_rootScene("ffaScore");
+
+	m_eye_L.load("Mole_Eyes_Happy_L.fbx");
+	m_eye_R.load("Mole_Eyes_Happy_R.fbx");
+	m_hat.load("Mole_Hat_Mining.fbx");
+	m_pickaxe.load("Pickaxe.fbx");
+
+	const std::vector<std::shared_ptr<AnimationObject>>& objects = *m_rootScene->getGameObjects<AnimationObject>();
+	for (int i = 0; i < objects.size(); i++)
+		if (objects[0]->getNodeName() == "mole")
+			m_character = objects[0];
+
 }
 
 void PostMatchScoreState::init()
@@ -376,8 +386,8 @@ void PostMatchScoreState::update(float dt)
 	{ // animate camera
 		m_cameraAnimTimer += dt;
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
-		const float3 camOriginPos = float3(5.666f, 4.736f, 3.755f);
-		const DirectX::SimpleMath::Quaternion camOriginRot = DirectX::SimpleMath::Quaternion(0.048f, -0.505f, 0.028f, 0.861f);
+		const float3 camOriginPos = float3(4.826f, 4.308f, 5.557f);
+		const DirectX::SimpleMath::Quaternion camOriginRot = DirectX::SimpleMath::Quaternion(0.060f, 0.530f, -0.038f, 0.845f);
 		Transformation trans;
 		trans.setPosition(camOriginPos);
 		trans.setRotation(camOriginRot);
@@ -398,6 +408,18 @@ void PostMatchScoreState::update(float dt)
 void PostMatchScoreState::draw()
 {
 	m_rootScene->draw();
+
+	if (m_character.get() != nullptr)
+	{
+		float4x4 matrix = m_character->getHierarchyMatrix();
+		m_hat.draw(m_character->getAnimation().getBoneMatrix(13) * matrix);
+		m_eye_L.draw(m_character->getAnimation().getBoneMatrix(21) * matrix);
+		m_eye_R.draw(m_character->getAnimation().getBoneMatrix(24) * matrix);
+
+		float4x4 drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.02f, 0.f, 0.02f));
+		m_pickaxe.draw(drawMatrix * m_character->getAnimation().getBoneMatrix(49) * matrix);
+	}
+
 }
 
 void PostMatchScoreState::drawUI()

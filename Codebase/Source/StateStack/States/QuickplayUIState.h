@@ -25,24 +25,29 @@ private:
 	float2 m_sectionSize;
 
 private:
-	void draw(const D2D1::Matrix3x2F& transform) override {
+	void draw(const D2D1::Matrix3x2F& transform) override
+	{
 		m_group->render(transform);
 	}
 public:
 
-	void setLocked(bool locked) {
+	void setLocked(bool locked)
+	{
 		m_isLocked = locked;
 		m_lockGroup->setVisibility(locked);
 	}
-	void toggleLocked() {
+	void toggleLocked()
+	{
 		setLocked(!m_isLocked);
 	}
 	bool isLocked() const { return m_isLocked; }
-	bool checkMouseClick() const {
+	bool checkMouseClick() const
+	{
 		return m_hover && IO::mousePressed(IO::LEFT);
 	}
 
-	void updateInteraction(float dt) {
+	void updateInteraction(float dt)
+	{
 		m_ringTimer = Clamp(m_ringTimer + dt, 0.f, ANGEL_RING_DURATION);
 		float animFactor = fmod(m_ringTimer, ANGEL_RING_DURATION) / ANGEL_RING_DURATION;
 		m_angelRing->setUIPosition(UIPosition(float2(), m_sectionSize + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
@@ -54,7 +59,8 @@ public:
 		m_group->setScale(currentScale + ((m_hover ? 1.05f : 1.f) - currentScale) * (1.f - pow(0.00001f, dt)));
 	}
 
-	GameModeOption(std::wstring iconName, std::wstring title, std::wstring description) {
+	GameModeOption(std::wstring iconName, std::wstring title, std::wstring description)
+	{
 		std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 		sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -183,7 +189,8 @@ private:
 	const float m_autoRequeueTimerDuration = 6.f;
 
 private:
-	float searchAnimation(float x) {
+	float searchAnimation(float x)
+	{
 		return (1 - cos(x * DirectX::XM_PI)) * 0.5f;
 	}
 

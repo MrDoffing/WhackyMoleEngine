@@ -70,6 +70,22 @@ Bone* Bone::searchChild(int index)
 	return nullptr;
 }
 
+Bone* Bone::searchChild(std::string name)
+{
+	if (getName() == name)
+	{
+		return this;
+	}
+
+	for (Bone* c : getChildren())
+	{
+		Bone* result = c->searchChild(name);
+		if (result != nullptr)
+			return result;
+	}
+	return nullptr;
+}
+
 int Bone::getNrOfChildren() const
 {
 	return (int)m_children.size();

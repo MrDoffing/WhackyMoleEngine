@@ -145,7 +145,7 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\dr_libs\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\ufbx\include;$(SolutionDir)Libraries\dr_libs\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>
@@ -172,7 +172,7 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <DisableSpecificWarnings>26812</DisableSpecificWarnings>
-      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\dr_libs\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Libraries\ufbx\include;$(SolutionDir)Libraries\dr_libs\include;$(SolutionDir)Libraries\SteamAPI\include;$(SolutionDir)Libraries\FBXLib\include;$(SolutionDir)Libraries\PhysX\include;$(SolutionDir)Libraries\OpenAL\include;$(SolutionDir)Libraries\GamePad;$(SolutionDir)Codebase</AdditionalIncludeDirectories>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <LanguageStandard>stdcpp20</LanguageStandard>
     </ClCompile>

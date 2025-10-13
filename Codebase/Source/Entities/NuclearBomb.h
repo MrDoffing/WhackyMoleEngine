@@ -19,10 +19,12 @@ private:
 	};
 
 	DrawableMesh m_mesh;
+	DrawableMesh m_meshEmission;
 	float3 m_color;
+	bool m_lightsOn = false;
 
-	const float m_meshRadius = 0.12f; // radius of bomb mesh (non-scaled)
-	const float m_scale = 0.6f; // internal scale of object
+	const float m_meshRadius = 1.f; // radius of bomb mesh (non-scaled)
+	const float m_scale = 0.1f; // internal scale of object
 
 	float3 m_targetPos = float3(0, 0, 0);
 
@@ -64,15 +66,7 @@ private:
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_explosionParticles;
-	std::shared_ptr<ParticleSystem> m_fuseParticles;
 	std::string m_particleName = "NuclearExplosion";
-
-	// fuse
-	DrawableMesh m_fuse;
-	const float3 m_fuseOffset = float3(0, 0.135f, 0) * m_scale;
-	const float3 m_fuseOffset2 = float3(0, 0.028f, 0) * m_scale;
-	const DirectX::SimpleMath::Quaternion m_fuseRotOffset = DirectX::SimpleMath::Quaternion::CreateFromAxisAngle(float3(0, 0, 1), 54.5f / 180.f * float(M_PI));
-	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset / m_scale;
 
 	// Sounds
 	Sound m_explosionSound;

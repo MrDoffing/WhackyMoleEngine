@@ -10,6 +10,7 @@ protected:
 
 public:
 	virtual PlayerObject* getPlayerObject() const = 0;
+	virtual const PlayerData& getPlayerData() const = 0;
 	virtual ClientID getClientId() const = 0;
 	virtual float getMaxHealth() const = 0;
 	virtual float getHealth() const = 0;
@@ -19,13 +20,14 @@ public:
 	virtual void giveBankScore(int score) = 0;
 	virtual bool isAlive() const = 0;
 	virtual void earnKill() = 0;
-
 	virtual void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) = 0;
 };
 
 class I_PlayerForwarder : public I_Player {
 private:
 	I_Player* m_player = nullptr;
+
+	PlayerData m_dummy;
 
 protected:
 	void setPlayerInterface(I_Player* player) {
@@ -38,6 +40,7 @@ protected:
 public:
 
 	PlayerObject* getPlayerObject() const override { return (m_player ? m_player->getPlayerObject() : nullptr); }
+	const PlayerData& getPlayerData() const override { return m_player ? m_player->getPlayerData() : m_dummy; }
 	ClientID getClientId() const override { return (m_player ? m_player->getClientId() : CLIENT_ID_NULL); }
 	float getMaxHealth() const override { return (m_player ? m_player->getMaxHealth() : 0); }
 	float getHealth() const override { return (m_player ? m_player->getHealth() : 0); }

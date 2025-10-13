@@ -30,6 +30,7 @@ public:
 	void load(ID2D1Bitmap** bitmap);
 	void load(std::wstring imageFile);
 
+	std::wstring getFileName() const;
 	void setOpacity(float alpha);
 	void keepResolutionRatio(bool state);
 

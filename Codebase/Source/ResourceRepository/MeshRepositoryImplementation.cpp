@@ -63,7 +63,7 @@ MeshRepositoryImplementation::~MeshRepositoryImplementation()
 }
 
 void MeshRepositoryImplementation::meshPreloader()
-{	
+{
 	//Equipment
 	m_meshList.push_back("PickaxeAnimated.fbx");
 	m_meshList.push_back("PickaxeGoldAnimated.fbx");
@@ -74,6 +74,8 @@ void MeshRepositoryImplementation::meshPreloader()
 	m_meshList.push_back("Bomb_fuse.fbx");
 	m_meshList.push_back("bomb_cluster.fbx");
 	m_meshList.push_back("Firework.fbx");
+	m_meshList.push_back("pickaxe.fbx");
+	m_meshList.push_back("shovel.fbx");
 
 	//Minerals
 	std::vector<std::vector<std::string>> mineralSets = {
@@ -104,6 +106,9 @@ void MeshRepositoryImplementation::meshPreloader()
 	m_meshList.push_back("powerup_infGrapple.fbx");
 	m_meshList.push_back("powerup_scanEnemy.fbx");
 	m_meshList.push_back("powerup_quickpick.fbx");
+	m_meshList.push_back("nuke.fbx");
+	m_meshList.push_back("drillrocket.fbx");
+	m_meshList.push_back("magnet.fbx");
 
 	//Decor
 	m_meshList.push_back("wallMush_0_0.fbx");
@@ -116,6 +121,45 @@ void MeshRepositoryImplementation::meshPreloader()
 	m_meshList.push_back("mush_1_0.fbx");
 	m_meshList.push_back("mush_1_1.fbx");
 	m_meshList.push_back("mush_1_2.fbx");
+	m_meshList.push_back("mushroom_wall_type2_1.fbx");
+	m_meshList.push_back("mushroom_wall_type2_0.fbx");
+	m_meshList.push_back("mushroom_type1_4.fbx");
+	m_meshList.push_back("mushroom_type1_1.fbx");
+	m_meshList.push_back("mushroom_wall_type1_1.fbx");
+	m_meshList.push_back("mushroom_type2_1.fbx");
+	m_meshList.push_back("mushroom_wall_type1_0.fbx");
+	m_meshList.push_back("mushroom_wall_type4_0.fbx");
+	m_meshList.push_back("mushroom_wall_type3_1.fbx");
+	m_meshList.push_back("mushroom_type2_4.fbx");
+	m_meshList.push_back("mushroom_wall_type3_0.fbx");
+	m_meshList.push_back("mushroom_type2_0.fbx");
+	m_meshList.push_back("mushroom_type3_4.fbx");
+	m_meshList.push_back("mushroom_wall_type7_1.fbx");
+	m_meshList.push_back("mushroom_wall_type5_1.fbx");
+	m_meshList.push_back("mushroom_wall_type5_0.fbx");
+	m_meshList.push_back("mushroom_wall_type4_1.fbx");
+	m_meshList.push_back("mushroom_type1_0.fbx");
+	m_meshList.push_back("mushroom_wall_type7_0.fbx");
+	m_meshList.push_back("mushroom_type3_1.fbx");
+	m_meshList.push_back("mushroom_type4_1.fbx");
+	m_meshList.push_back("mushroom_type7_4.fbx");
+	m_meshList.push_back("mushroom_type7_0.fbx");
+	m_meshList.push_back("mushroom_type0_4.fbx");
+	m_meshList.push_back("mushroom_wall_type0_0.fbx");
+	m_meshList.push_back("mushroom_wall_type0_1.fbx");
+	m_meshList.push_back("mushroom_type6_1.fbx");
+	m_meshList.push_back("mushroom_wall_type6_1.fbx");
+	m_meshList.push_back("mushroom_wall_type6_0.fbx");
+	m_meshList.push_back("mushroom_type5_1.fbx");
+	m_meshList.push_back("mushroom_type3_0.fbx");
+	m_meshList.push_back("mushroom_type4_4.fbx");
+	m_meshList.push_back("mushroom_type4_0.fbx");
+	m_meshList.push_back("mushroom_type0_1.fbx");
+	m_meshList.push_back("mushroom_type5_4.fbx");
+	m_meshList.push_back("mushroom_type6_4.fbx");
+	m_meshList.push_back("mushroom_type5_0.fbx");
+	m_meshList.push_back("mushroom_type6_0.fbx");
+	m_meshList.push_back("mushroom_type7_1.fbx");
 
 	//Misc
 	m_meshList.push_back("Particle1.fbx");
@@ -123,8 +167,12 @@ void MeshRepositoryImplementation::meshPreloader()
 	m_meshList.push_back("Particle3.fbx");
 	m_meshList.push_back("Particle4.fbx");
 	m_meshList.push_back("Particle5.fbx");
+	m_meshList.push_back("star_particle.fbx");
 	m_meshList.push_back("Bank.fbx");
 	m_meshList.push_back("BankSpotlight.fbx");
+	m_meshList.push_back("bankspotlightoff.fbx");
+	m_meshList.push_back("bankspotlightgreen.fbx");
+	m_meshList.push_back("bankspotlightred.fbx");
 	m_meshList.push_back("chain.fbx");
 	m_meshList.push_back("inventory_bag_0.fbx");
 	m_meshList.push_back("inventory_bag_1.fbx");
@@ -132,6 +180,11 @@ void MeshRepositoryImplementation::meshPreloader()
 	m_meshList.push_back("Bag.fbx");
 	m_meshList.push_back("cube.fbx");
 	m_meshList.push_back("sphere.fbx");
+	m_meshList.push_back("mole_eyes_normal_r.fbx");
+	m_meshList.push_back("mole_eyes_normal_l.fbx");
+	m_meshList.push_back("mole_eyes_happy_l.fbx");
+	m_meshList.push_back("mole_eyes_happy_r.fbx");
+	m_meshList.push_back("mole_hat_mining.fbx");
 
 	// Bug
 	m_meshList.push_back("bugHead.fbx"); // TODO fix Worm class to not load fbx after death. (is animation)
