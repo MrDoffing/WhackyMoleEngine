@@ -56,8 +56,6 @@ public:
 class LobbyV2UIState : public StateItem, public CommonMenuFoundation
 {
 private:
-
-	std::shared_ptr<Button> m_settingsButton;
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	Resource<Texture> m_backgroundTexture;
@@ -95,6 +93,10 @@ private:
 	int m_colorPicker_selected = 0;
 	void updateColorPicker(float dt);
 
+	const float2 m_playerLoadoutIconSize = float2(100.f, 100.f);
+	const float m_playerLoadoutIconPadding = 30.0f;
+	const float m_playerLoadoutIconScreenOffset = 80.0f;
+	const float m_playerLoadoutIconInternalPadding = 10.0f;
 	std::shared_ptr<Image> m_playerLoadoutDamageIcon;
 	std::shared_ptr<Image> m_playerLoadoutMovementIcon;
 	std::shared_ptr<Image> m_playerLoadoutMeleeIcon;

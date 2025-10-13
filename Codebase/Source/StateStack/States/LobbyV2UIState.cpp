@@ -1256,10 +1256,6 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_UIRoot = std::make_shared<UIGroup>();
 
-	// Settings Button
-	m_settingsButton = std::make_shared<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Right, VerAlign::Bottom), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
-	m_UIRoot->addChild(m_settingsButton);
-
 	//Exit-pop-up
 	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 200.f));
 	m_exitPopup->setIsRootParent(true);
@@ -1274,34 +1270,43 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		float2 size(100.f, 100.f);
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size));
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+			background->setTranslation(float2((screenSize.x * 0.75) - m_playerLoadoutIconSize.x - m_playerLoadoutIconPadding, screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+			background->setDynamicScaling(true);
+			background->setIsRootParent(true);
 
-			m_playerLoadoutDamageIcon = std::make_shared<Image>(background->getUIPosition(), L"icon_dynamite.png");
+			m_playerLoadoutDamageIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding), L"icon_dynamite.png");
 			m_UIRoot->addChild(background);
-			m_UIRoot->addChild(m_playerLoadoutDamageIcon);
+			background->addChild(m_playerLoadoutDamageIcon);
 		}
 		
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size));
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+			background->setTranslation(float2((screenSize.x * 0.75), screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+			background->setDynamicScaling(true);
+			background->setIsRootParent(true);
 
-			m_playerLoadoutMovementIcon = std::make_shared<Image>(background->getUIPosition(),L"icon_grappling.png");
+			m_playerLoadoutMovementIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding),L"icon_grappling.png");
 			m_UIRoot->addChild(background);
-			m_UIRoot->addChild(m_playerLoadoutMovementIcon);
+			background->addChild(m_playerLoadoutMovementIcon);
 		}
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size));
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+			background->setTranslation(float2((screenSize.x * 0.75) + m_playerLoadoutIconSize.x + m_playerLoadoutIconPadding, screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+			background->setDynamicScaling(true);
+			background->setIsRootParent(true);
 
-			m_playerLoadoutMeleeIcon = std::make_shared<Image>(background->getUIPosition(),L"icon_pickaxe.png");
+			m_playerLoadoutMeleeIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding), L"icon_pickaxe.png");
 
 			m_UIRoot->addChild(background);
-			m_UIRoot->addChild(m_playerLoadoutMeleeIcon);
+			background->addChild(m_playerLoadoutMeleeIcon);
 		}
 	}
 
@@ -1497,7 +1502,8 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		const float2 bodySize(1088, 520);
-		parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));
+		parent->setTranslation(screenSize* float2(600, 1080 - bodySize.y - 150) / float2(1920.f, 1080.f));
+		//parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));
 		const float indent = 25.f;
 		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
 		{ // background

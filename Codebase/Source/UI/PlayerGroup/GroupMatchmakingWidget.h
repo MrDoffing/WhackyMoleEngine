@@ -52,11 +52,11 @@ private:
 	std::shared_ptr<TextFormat> m_buttonTextFormat;
 	std::shared_ptr<UIButton> m_backButton;
 	std::shared_ptr<UIButton> m_settingsButton;
-	const float m_utilityButtonHeight = 40.0f;
+	const float m_utilityButtonHeight = 45.0f;
 	const float m_utilityButtonTextPadding = 20.0f;
-	const float m_utilityBarOffset = 15.0f;
+	const float m_utilityBarOffset = 10.0f;
 	const float m_utilityPadding = 10.0f;
-	const float m_utilityButtonShadow = 10.0f;
+	const float m_utilityButtonShadow = 7.5f;
 	const float m_utilityButtonRoundness = 10.0f;
 	const float m_utilityButtonFontSize = 36.0f;
 
