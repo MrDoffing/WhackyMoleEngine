@@ -331,14 +331,14 @@ void PlayerClient::updatePowerups(float dt)
 	}
 
 	m_powerupBlockingMovement = false;
+	m_riding = false;
 	for (std::shared_ptr<PowerupItem>& powerup : m_powerups)
 	{
 		m_powerupBlockingMovement |= powerup->isBlockingMovement();
 
-		if (powerup->getPowerupType() == PowerupType::Drill && powerup->isBlockingMovement())
-			m_riding = true;
-		else
-			m_riding = false;
+		if (powerup->getPowerupType() == PowerupType::Drill)
+			if (std::static_pointer_cast<DrillRocketThrower>(powerup)->playerAttachedToRocket())
+				m_riding = true;
 	}
 
 	// Remove spent powerups
