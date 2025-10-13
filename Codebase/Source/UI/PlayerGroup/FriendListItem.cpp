@@ -3,7 +3,12 @@
 
 FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position)
 {
-	m_steamId = friendInfo->getSteamId();
+	m_root = std::make_shared<UIGroup>();
+	UINode::addChild(m_root);
+
+	// - - - - - - - - - 
+
+	//m_steamId = friendInfo->getSteamId();
 	setUIPosition(position);
 
 	UIPosition inviteButtonPosition = UIPosition(
@@ -33,10 +38,8 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_friendName->setColor(m_textOnlineColor);
 	m_friendName->setLineBreakFormat(LineBreakFormat::Truncating);
 
-	m_group = std::make_shared<UIGroup>();
-	UINode::addChild(m_group);
-	m_group->addChild(m_friendName);
-	m_group->addChild(m_inviteButton);
+	m_root->addChild(m_friendName);
+	m_root->addChild(m_inviteButton);
 }
 
 void FriendListItem::refreshUI()

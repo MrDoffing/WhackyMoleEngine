@@ -40,11 +40,25 @@ private:
 	std::shared_ptr<SVGLoader> m_inviteIcon;
 	std::shared_ptr<SVGLoader> m_hostIcon;
 
+	//Test
+	std::shared_ptr<FriendListItem> m_testFriendListItem;
+
 	std::shared_ptr<UIShape> m_frame;
 	std::shared_ptr<UIRectangle> m_window;
 	std::shared_ptr<ScrollableContentList> m_friendList;
 	std::vector<std::shared_ptr<FriendInfo>> m_friends;
 	std::vector<std::shared_ptr<UIRectangle>> m_groupMembers;	//picture and frame
+	std::vector<std::shared_ptr<UIButton>> m_kickMember;
+
+	struct GroupMember
+	{
+		std::shared_ptr<UIRectangle> picture;
+		std::shared_ptr<UIRectangle> background;
+		std::shared_ptr<Text> name;
+		std::shared_ptr<UIButton> kickButton;
+	};
+
+	std::vector<GroupMember> m_newGroupMembers;
 
 	const float m_updateGroupMembersInterval = 5.0f;
 	const float m_updateFriendListInterval = 5.0f;

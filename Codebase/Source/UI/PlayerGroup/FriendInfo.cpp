@@ -1,15 +1,21 @@
 #include "pch.h"
 #include "FriendInfo.h"
 
+FriendInfo::FriendInfo(std::wstring name)
+{
+	m_name = name;
+}
+
 FriendInfo::FriendInfo(CSteamID steamId) {
 	m_steamId = steamId;
+	m_name = getName();
 }
 
 bool FriendInfo::isOnline() {
-	FriendGameInfo_t gameInfo;
-	SteamFriends()->GetFriendGamePlayed(m_steamId, &gameInfo);
-	//SteamFriends()->GetMediumFriendAvatar(m_steamId);
-	bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
+	//FriendGameInfo_t gameInfo;
+	//SteamFriends()->GetFriendGamePlayed(m_steamId, &gameInfo);
+	//bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
+	bool isPlayingSameGame = false;
 	return isPlayingSameGame;
 }
 

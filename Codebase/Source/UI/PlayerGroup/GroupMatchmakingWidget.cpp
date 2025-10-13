@@ -171,6 +171,11 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_friendList = std::make_shared<ScrollableContentList>();
 	m_window->addChild(m_friendList);
 
+	//Create a test friend list item
+	m_testFriendListItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Testy"), UIPosition(float2(0.0f, 0.0f), m_windowSize, HorAlign::Right, VerAlign::Bottom));
+	m_root->addChild(m_testFriendListItem);
+
+
 	//Create a temp group
 	for (int i = 0; i < 8; i++)
 	{
@@ -180,7 +185,14 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 		m_groupMembers.push_back(groupMember);
 	}
 
-	getFriends();
+	for (size_t i = 0; i < 10; i++)
+	{
+		std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Steve"), UIPosition(float2(-200.0f, -100.0f), float2(200.0f, 100.0f), HorAlign::Right, VerAlign::Top));
+		m_friendListGroup->addChild(friendItem);
+		m_friendList->addItem(friendItem);
+	}
+
+	//getFriends();
 
 	//Localization::getWString(L"ui.group.toggle")
 	//Localization::getWString(L"ui.group.no_friends_online")
@@ -254,6 +266,7 @@ void GroupMatchmakingWidget::update(float dt)
 
 	//Change color of button based on state for clearity
 	if (m_windowGroup->isVisible()) {
+		m_friendList->updateInteraction(dt);
 		//m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Base);
 	}
 
