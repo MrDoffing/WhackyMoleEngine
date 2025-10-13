@@ -800,9 +800,6 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	//	m_groupManager = std::make_shared<PlayerGroupWidget>(UIPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
 	//	m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	//}
-
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
-	m_groupMatchmakingWidget->setIsRootParent();
 }
 
 void LobbyListUIState::init()
@@ -827,6 +824,11 @@ void LobbyListUIState::update(float dt)
 	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
 		pop_one(false);
+	}
+
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
 	}
 
 	if (lobbyMan.isReadyToDisplayLobby()) {

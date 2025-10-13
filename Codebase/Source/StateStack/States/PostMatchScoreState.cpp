@@ -332,6 +332,7 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setSettingsButtonVisibility(false);
 	m_groupMatchmakingWidget->setIsRootParent();
 
 	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.post_match.title"));

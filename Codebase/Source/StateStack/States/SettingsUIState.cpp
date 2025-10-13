@@ -340,6 +340,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setSettingsButtonVisibility(false);
 	m_groupMatchmakingWidget->setIsRootParent();
 
 	//Create text formats

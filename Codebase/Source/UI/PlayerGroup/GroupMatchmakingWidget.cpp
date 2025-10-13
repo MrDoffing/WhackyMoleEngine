@@ -2,58 +2,6 @@
 #include "GroupMatchmakingWidget.h"
 #include "Localization.h"
 
-void GroupMatchmakingWidget::updateWidgets(float dt)
-{
-	m_createGroup->updateInteraction(dt);
-	if (m_createGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_createGroup->setPressed(true);
-	}
-	else {
-		m_createGroup->setPressed(false);
-	}
-
-	/*
-	m_button->updateInteraction(dt);
-
-	if (m_windowGroup->isVisible())
-	{
-		m_toggleButton->updateInteraction(dt);
-
-		if (m_groupListGroup->isVisible())
-		{
-			m_createGroupButton->updateInteraction(dt);
-
-			if (m_groupMembersGroup->isVisible())
-				m_leaveGroupButton->updateInteraction(dt);
-		}
-		else if (m_friendListGroup->isVisible())
-		{
-			m_friendList->updateInteraction();
-		}
-	}
-
-	if (m_button->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-		m_button->setPressed(true);
-	else
-		m_button->setPressed(false);
-
-	if (m_toggleButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-		m_toggleButton->setPressed(true);
-	else
-		m_toggleButton->setPressed(false);
-
-	if (m_createGroupButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-		m_createGroupButton->setPressed(true);
-	else
-		m_createGroupButton->setPressed(false);
-
-	if (m_leaveGroupButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-		m_leaveGroupButton->setPressed(true);
-	else
-		m_leaveGroupButton->setPressed(false);
-	*/
-}
-
 void GroupMatchmakingWidget::refreshUI()
 {
 	float scale = getGlobalScale();
@@ -66,18 +14,24 @@ void GroupMatchmakingWidget::refreshUI()
 	m_playerBorder->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
 	m_playerIcon->setUIPosition(UIPosition(float2(-m_stripHeight * 0.5f, -m_stripHeight * 0.5f) * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
 
-	m_buttonTextFormat->setFontSize(m_backButtonFontSize * scale);
+	m_buttonTextFormat->setFontSize(m_utilityButtonFontSize * scale);
 
 	m_createGroup->setEdgeRoundess(m_buttonOffset * 0.5f * scale);
 	m_createGroup->setShadowOffset(m_buttonOffset * scale);
 	m_createGroup->setUIPosition(UIPosition(float2(-m_stripHeight, -m_buttonOffset * 0.5f) * scale, float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
 	m_createGroup->init();
 
-	m_backButton->setEdgeRoundess(m_backButtonRoundness * scale);
-	m_backButton->setShadowOffset(m_backButtonShadow * scale);
-	float2 backButtonSize = float2(m_backButton->getButtonTextMetrics().x + (m_backButtonTextPadding * 2.0f * scale), m_backButtonHeight * scale);
-	m_backButton->setUIPosition(UIPosition(float2(-screenSize.x + (m_buttonPadding * scale), -(m_stripHeight + m_buttonPadding) * scale), backButtonSize, HorAlign::Left, VerAlign::Bottom));
+	m_backButton->setEdgeRoundess(m_utilityButtonRoundness * scale);
+	m_backButton->setShadowOffset(m_utilityButtonShadow * scale);
+	float2 backButtonSize = float2(m_backButton->getButtonTextMetrics().x + (m_utilityButtonTextPadding * 2.0f * scale), m_utilityButtonHeight * scale);
+	m_backButton->setUIPosition(UIPosition(float2(-screenSize.x + (m_utilityPadding * scale), -m_utilityBarOffset * scale), backButtonSize, HorAlign::Left, VerAlign::Bottom));
 	m_backButton->init();
+
+	m_settingsButton->setEdgeRoundess(m_utilityButtonRoundness * scale);
+	m_settingsButton->setShadowOffset(m_utilityButtonShadow * scale);
+	float2 settingsButtonSize = float2(m_settingsButton->getButtonTextMetrics().x + (m_utilityButtonTextPadding * 2.0f * scale), m_utilityButtonHeight * scale);
+	m_settingsButton->setUIPosition(UIPosition(float2(-screenSize.x + backButtonSize.x + ((m_utilityPadding + m_utilityBarOffset) * scale), -m_utilityBarOffset * scale), settingsButtonSize, HorAlign::Left, VerAlign::Bottom));
+	m_settingsButton->init();
 
 	m_windowGroup->setTranslation(float2(0.0f, -m_stripHeight) * scale);
 	m_window->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_windowSize * scale, HorAlign::Right, VerAlign::Bottom));
@@ -182,7 +136,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_playerIcon->setSolidFillColor(UIPalette::Group::Icon);
 	m_playerBorder->addChild(m_playerIcon);
 
-	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_backButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_utilityButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	// Create invite button - TODO: remove text and add icon
 	m_createGroup = std::make_shared<UIButton>();
@@ -194,7 +148,14 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_backButton = std::make_shared<UIButton>();
 	m_backButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_backButton->setText(m_buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"));
+	//Localization::getWString(L"ui.common.exit")
 	m_playerBorder->addChild(m_backButton);
+
+	// Create settings button
+	m_settingsButton = std::make_shared<UIButton>();
+	m_settingsButton->setColor(UIPalette::Button::Settings::Base, UIPalette::Button::Settings::Shadow, UIPalette::Button::Settings::Text);
+	m_settingsButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.common.settings"));
+	m_playerBorder->addChild(m_settingsButton);
 
 	//Create window
 	m_window = std::make_shared<UIRectangle>();
@@ -234,21 +195,48 @@ void GroupMatchmakingWidget::setBackButtonVisibility(bool visible)
 	m_backButton->setVisibility(visible);
 }
 
+void GroupMatchmakingWidget::setSettingsButtonVisibility(bool visible)
+{
+	m_settingsButton->setVisibility(visible);
+}
+
 bool GroupMatchmakingWidget::backButtonPressed()
 {
 	bool pressed = false;
-	if (m_backButton->isPressed() && m_backButton->checkPlayingAnimation() == false) {
-		pressed = true;
-		m_backButton->setPressed(false);
+	if (m_backButton->isVisible()) {
+		if (m_backButton->isPressed() && m_backButton->checkPlayingAnimation() == false) {
+			pressed = true;
+			m_backButton->setPressed(false);
+		}
+		else if (m_backButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_backButton->setPressed(true);
+		}
+	}
+	return pressed;
+}
+
+bool GroupMatchmakingWidget::settingsButtonPressed()
+{
+	bool pressed = false;
+	if (m_settingsButton->isVisible()) {
+		if (m_settingsButton->isPressed() && m_settingsButton->checkPlayingAnimation() == false) {
+			pressed = true;
+			m_settingsButton->setPressed(false);
+		}
+		else if (m_settingsButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_settingsButton->setPressed(true);
+		}
 	}
 	return pressed;
 }
 
 void GroupMatchmakingWidget::update(float dt)
 {
-	//updateWidgets(dt);
 	if (m_backButton->isVisible()) {
 		m_backButton->updateInteraction(dt);
+	}
+	if (m_settingsButton->isVisible()) {
+		m_settingsButton->updateInteraction(dt);
 	}
 	if (m_createGroup->isVisible()) {
 		m_createGroup->updateInteraction(dt);

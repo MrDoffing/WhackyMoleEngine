@@ -19,34 +19,33 @@ private:
 	const float m_buttonFontSize = 50.0f;
 
 	std::shared_ptr<UIGroup> m_root;
+	std::shared_ptr<UIGroup> m_animatedButtonGroup;
+	// Animated Y-offset for the arcade button row when showing the searching section
+	float m_currentAnimationY = 0.0f;
+	float m_targetAnimationY = 0.0f;
+
+	std::shared_ptr<UIGroup> m_searchingSection;
+	std::shared_ptr<UIGroup> m_searching_animGroup;
+
 	std::shared_ptr<TextFormat> m_buttonTextFormat;
 
 	std::shared_ptr<UIButton> m_playButton;
 	std::shared_ptr<UIButton> m_arcadeButton;
 	std::shared_ptr<UIButton> m_sandboxButton;
 	std::shared_ptr<UIButton> m_howToPlayButton;
-	std::shared_ptr<UIButton> m_settingsButton;
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_discordButton;
-	std::shared_ptr<UIButton> m_exitButton;
 
 	//Join our discord
 	const float2 m_discordSize = float2(126.6f, 96.0f);
 	std::shared_ptr<SVGLoader> m_discord;
 
 	// Quickplay searching UI (mirrors QuickplayUIState)
-	std::shared_ptr<UIGroup> m_searchingSection;
-	std::shared_ptr<UIGroup> m_searching_animGroup;
 	std::shared_ptr<Text> m_searching_text;
 	float m_searchAnimtimer = 0.f;
 	bool m_inMatchmaking = false;
-	// Cached layout metrics for button spacing so we can shift rows when searching
-	float2 m_quickplayButtonSize = float2(0.f, 0.f);
-	float m_quickplayButtonPadding = 0.f;
-	bool m_quickplayButtonsShifted = false;
-	// Animated Y-offset for the arcade button row when showing the searching section
-	float m_arcadeButtonY = 0.f;
-	float m_arcadeButtonYTarget = 0.f;
+	bool m_buttonsShifted = false;
+
 	// Searching spinner (reuses lobby color picker visuals/behaviour)
 	struct SearchSpinnerShard
 	{
@@ -64,8 +63,8 @@ private:
 	std::vector<SearchSpinnerShard> m_searchSpinnerShards;
 	float m_searchSpinnerHoverT = 0.f;
 	// - - - - - - - - - - -
+	void createShards();
 	float findLargestButtonWidth();
-	void updateHover();
 	void updateQuickplaySearching(float dt);
 	void refreshUI() override;
 public:
@@ -79,11 +78,8 @@ public:
 		Arcade,
 		Sandbox,
 		HowToPlay,
-		Settings,
 		Credits,
 		Discord,
-		EMPTY,
-		Exit,
 		NR_OF_BUTTONS
 	};
 
@@ -94,10 +90,8 @@ public:
 	bool arcadeButtonPressed();
 	bool sandboxButtonPressed();
 	bool howToPlayButtonPressed();
-	bool settingsButtonPressed();
 	bool creditsButtonPressed();
 	bool discordButtonPressed();
-	bool exitButtonPressed();
 };
 
 // UI examples to showcase how they work

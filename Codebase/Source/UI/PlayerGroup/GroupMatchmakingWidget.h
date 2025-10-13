@@ -52,12 +52,13 @@ private:
 	std::shared_ptr<TextFormat> m_buttonTextFormat;
 	std::shared_ptr<UIButton> m_backButton;
 	std::shared_ptr<UIButton> m_settingsButton;
-	const float m_backButtonHeight = 60.0f;
-	const float m_backButtonTextPadding = 20.0f;
-	const float m_buttonPadding = 30.0f;
-	const float m_backButtonShadow = 10.0f;
-	const float m_backButtonRoundness = 15.0f;
-	const float m_backButtonFontSize = 50.0f;
+	const float m_utilityButtonHeight = 40.0f;
+	const float m_utilityButtonTextPadding = 20.0f;
+	const float m_utilityBarOffset = 15.0f;
+	const float m_utilityPadding = 10.0f;
+	const float m_utilityButtonShadow = 10.0f;
+	const float m_utilityButtonRoundness = 10.0f;
+	const float m_utilityButtonFontSize = 36.0f;
 
 	const float m_stripHeight = 60.0f;
 	const float2 m_hostIconSize = float2(50.0f, 50.0f);
@@ -79,7 +80,6 @@ private:
 	float m_currentTimeFriendList = 0.0f;
 	float m_currentTimeGroup = 0.0f;
 
-	void updateWidgets(float dt);
 	void refreshUI() override;
 	void getFriends();
 	std::wstring convertGroupStateToString(GroupState state);
@@ -87,7 +87,9 @@ private:
 public:
 	GroupMatchmakingWidget(UIPosition position = UIPosition());
 	void setBackButtonVisibility(bool visible);
+	void setSettingsButtonVisibility(bool visible);
 	bool backButtonPressed();
+	bool settingsButtonPressed();
 	void update(float dt);
 	void setInviteButtonVisibility(bool visible);
 	bool checkMouseIntersection() override;

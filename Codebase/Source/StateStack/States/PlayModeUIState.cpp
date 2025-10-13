@@ -74,9 +74,6 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	m_sandboxCard->setSkew(0, 10);
 	m_sandboxCard->setTranslation(sectionSize.x + 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
-	m_groupMatchmakingWidget->setIsRootParent();
-
 	m_group = std::make_shared<UIGroup>();
 	m_group->setDynamicScaling(true);
 	m_group->setIsRootParent();
@@ -111,6 +108,11 @@ void PlayModeUIState::update(float dt)
 	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
 		pop_multi<StartUIState>(false);
+	}
+
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
 	}
 
 	if (Controls::usingGamePad())

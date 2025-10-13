@@ -104,6 +104,7 @@ void CreditsUIState::init()
 
     // Back button positioned in bottom left
     m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+    m_groupMatchmakingWidget->setSettingsButtonVisibility(false);
     m_groupMatchmakingWidget->setIsRootParent();
 }
 

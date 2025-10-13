@@ -166,9 +166,6 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		m_searchingSection->addChild(shape);
 		m_searching_text = shape;
 	}
-
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
-	m_groupMatchmakingWidget->setIsRootParent();
 }
 
 void QuickplayUIState::init()
@@ -193,6 +190,11 @@ void QuickplayUIState::update(float dt)
 	// Back button
 	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK)) {
 		pop_one(false);
+	}
+
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
 	}
 
     if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {

@@ -1274,31 +1274,31 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		float2 size(100.f, 100.f);
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition());
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 
-			m_playerLoadoutDamageIcon = std::make_shared<Image>(UIPosition(),L"icon_dynamite.png");
+			m_playerLoadoutDamageIcon = std::make_shared<Image>(background->getUIPosition(), L"icon_dynamite.png");
 			m_UIRoot->addChild(background);
 			m_UIRoot->addChild(m_playerLoadoutDamageIcon);
 		}
 		
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition());
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 
-			m_playerLoadoutMovementIcon = std::make_shared<Image>(UIPosition(),L"icon_grappling.png");
+			m_playerLoadoutMovementIcon = std::make_shared<Image>(background->getUIPosition(),L"icon_grappling.png");
 			m_UIRoot->addChild(background);
 			m_UIRoot->addChild(m_playerLoadoutMovementIcon);
 		}
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition());
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 
-			m_playerLoadoutMeleeIcon = std::make_shared<Image>(UIPosition(),L"icon_pickaxe.png");
+			m_playerLoadoutMeleeIcon = std::make_shared<Image>(background->getUIPosition(),L"icon_pickaxe.png");
 
 			m_UIRoot->addChild(background);
 			m_UIRoot->addChild(m_playerLoadoutMeleeIcon);
@@ -2678,16 +2678,15 @@ void LobbyV2UIState::update(float dt)
 		pop_one(false);
 	}
 
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
+	}
+
 	// Controller Button Logic
 	if (GP::getInstance()->gamePadPressed(GamePadButton::X)) {
 		Network::getInstance()->getLobbyManager().getLobby().requestBot();
 	}
-
-	// Settings state
-	if (m_settingsButton->checkMouseClick())
-		push<SettingsUIState>();
-
-	
 
 	if (m_exitPopup->isYesButtonPressed())
 	{

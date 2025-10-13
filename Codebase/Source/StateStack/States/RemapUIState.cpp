@@ -143,6 +143,7 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_inputPrompt->setVisibility(false);
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setSettingsButtonVisibility(false);
 	m_groupMatchmakingWidget->setIsRootParent();
 
 	m_resetButton = std::make_unique<Button>(UIPosition(float2(250.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, L"RESET", 10.0f);
@@ -225,7 +226,6 @@ void RemapUIState::update(float dt)
 	{
 		m_inputPrompt->setVisibility(false);
 	}
-
 
 	if (!(m_remapKeyboard || m_remapMouse || m_remapGamePad) && (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK) || m_leaveState))
 	{
