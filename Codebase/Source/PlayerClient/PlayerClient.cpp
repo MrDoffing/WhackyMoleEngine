@@ -56,6 +56,9 @@ PlayerClient::PlayerClient() :
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
+	m_animated_character.setRenderingSpace(DrawableAnimation::ScanningSpace | DrawableAnimation::WorldSpace);
+	m_hat.setRenderingSpace(DrawableMesh::ScanningSpace | DrawableMesh::WorldSpace);
+
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
 }
@@ -139,7 +142,9 @@ void PlayerClient::_draw(const float4x4& matrix)
 			drawMovementTool = !drawMovementTool;
 #endif
 		if (drawMovementTool && m_movementTool)
+		{			
 			m_movementTool->draw();
+		}
 
 		static bool drawMeleeTool = true;
 #if DEV_MODE
