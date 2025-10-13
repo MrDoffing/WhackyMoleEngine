@@ -12,21 +12,12 @@ private:
 		Throwing_Begin,
 		Throwing_Active
 	};
-	enum class AnimationId {
-		Idle,
-		Dig1,
-		Dig2,
-		Dig3,
-		Throw,
-		Catch,
-		LENGTH
-	};
 	State m_state = State::Idle;
-	AnimationId m_animId = AnimationId::Idle;
 
 	bool m_digActionPressed = false;
-	DrawableAnimation m_animation;
-	float m_hitThresholdForAnimation = 10.f / 60.f; // hit is on 10:th frame. Animation is 60 hz.
+	float m_hitAnim_timer = 0.f;
+	const float m_hitAnim_hitThreshold = 11.f / 60.f; // time when tool destroys world (hit on 11:th frame, 60hz)
+	const float m_hitAnim_fullDuration = 26.f / 60.f; // time until tool animation is done (duration 26 frames, 60hz)
 
 	InstanceID m_throwedPickaxe = INSTANCE_ID_NULL;
 
@@ -34,8 +25,6 @@ private:
 	float m_throwedCooldownTimer = 0.f;
 
 private:
-	AnimationId getAnimationIdFromState(State state) const;
-	void setAnimation(AnimationId id);
 	void setState(State state);
 
 	void _draw(const float4x4& matrix) override;

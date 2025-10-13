@@ -10,10 +10,6 @@ void PickaxeTool::_draw(const float4x4& matrix)
 {
 	bool isThrowing = (m_state == State::Throwing_Active);
 	if (!isThrowing) {
-		//m_animation.draw(matrix);
-	}
-
-	if (!isThrowing) {
 		float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 		Graphics::getInstance()->debugDraw_model("Pickaxe.fbx", toolMatrix, float3::One);
 	}
@@ -29,8 +25,8 @@ float4x4 PickaxeTool::getDrawTransform(DrawableAnimation& player)
 void PickaxeTool::_update(float dt)
 {
 	// update animation
-	float preAnimationTime = m_animation.getAnimationTime();
-	m_animation.update(dt);
+	float preAnimationTime = m_hitAnim_timer;
+	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt, 0, m_hitAnim_fullDuration);
 
 	// Update throw cooldown
 	m_throwedCooldownTimer = max(m_throwedCooldownTimer - dt, 0.f);
@@ -42,22 +38,19 @@ void PickaxeTool::_update(float dt)
 		if (m_digActionPressed) {
 			setState(State::Digging);
 			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f / (25.f / 60));
-		}
-		else if (!m_animation.isOngoing()) {
-			setAnimation(getAnimationIdFromState(m_state));
-			//getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Holding, 1.f / (25.f / 60), RightArmAnimMode::Looping);
+			m_hitAnim_timer = 0.f; // reset
 		}
 		break;
 	}
 	case State::Digging: {
 		// update strike state
-		if (preAnimationTime < m_hitThresholdForAnimation && m_animation.getAnimationTime() >= m_hitThresholdForAnimation) {
+		if (preAnimationTime < m_hitAnim_hitThreshold && m_hitAnim_timer >= m_hitAnim_hitThreshold) {
 			// hit world
 			hitWorld();
 		}
-		if (!m_animation.isOngoing()) {
+		if (m_hitAnim_timer >= m_hitAnim_fullDuration) {
 			if (m_digActionPressed) {
-				setAnimation(getAnimationIdFromState(m_state));
+				m_hitAnim_timer = 0.f; // reset
 				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f / (25.f / 60));
 			}
 			else {
@@ -94,35 +87,9 @@ void PickaxeTool::_update(float dt)
 	}
 }
 
-PickaxeTool::AnimationId PickaxeTool::getAnimationIdFromState(State state) const
-{
-	switch (state)
-	{
-	case State::Idle:
-		return AnimationId::Idle;
-		break;
-	case State::Digging:
-		return (AnimationId)RandomInt((int)AnimationId::Dig1, (int)AnimationId::Dig3);
-		break;
-	case State::Throwing_Begin:
-		return AnimationId::Throw;
-	case State::Throwing_Active:
-		return AnimationId::Idle;
-		break;
-	}
-	return AnimationId::Idle;
-}
-
-void PickaxeTool::setAnimation(AnimationId id)
-{
-	m_animId = id;
-	m_animation.setAnimation((int)id, getStats().speed);
-}
-
 void PickaxeTool::setState(State state)
 {
 	m_state = state;
-	setAnimation(getAnimationIdFromState(state));
 }
 
 void PickaxeTool::onEquipped()
@@ -163,12 +130,6 @@ void PickaxeTool::reset()
 void PickaxeTool::onInitilization()
 {
 	MeleeTool::onInitilization();
-
-	m_animation.load("PickaxeAnimated2.fbx");
-	m_animation.setAnimation(0);
-	m_animation.setRenderingSpace(
-		DrawableAnimation::RenderingSpace::WorldSpace |
-		DrawableAnimation::RenderingSpace::ViewSpace);
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
