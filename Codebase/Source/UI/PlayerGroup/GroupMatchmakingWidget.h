@@ -45,7 +45,7 @@ private:
 
 	std::shared_ptr<UIShape> m_frame;
 	std::shared_ptr<UIRectangle> m_window;
-	std::shared_ptr<ScrollableContentList> m_friendList;
+	std::shared_ptr<ScrollableList> m_friendList;
 	std::vector<std::shared_ptr<FriendInfo>> m_friends;
 	std::vector<std::shared_ptr<UIRectangle>> m_groupMembers;	//picture and frame
 	std::vector<std::shared_ptr<UIButton>> m_kickMember;
