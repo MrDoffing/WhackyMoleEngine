@@ -413,7 +413,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 
 	const float outlineSize = 3.f;
 	const int cellColumnCount = 2;
-	const int cellRowCount = lobbySettings.isTeams() ?
+	const int cellRowCount = (int)lobbySettings.isTeams() ?
 		(playerCapacity + teamCapacity) / cellColumnCount :
 		playerCapacity / cellColumnCount;
 	const float2 cellSize(500, 50);
@@ -484,7 +484,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 				{
 					const LobbyTeamInfo& teamInfo = teamInfos[iTeam];
 					int teamColumnI = (int)iTeam % cellColumnCount;
-					int teamRowI = ((int)iTeam / cellColumnCount) * (playerPerTeam + 1);
+					int teamRowI = ((int)iTeam / cellColumnCount) * ((int)playerPerTeam + 1);
 					{ // team header
 						const UIRect rect = cellRect.move(float2(outlineSize) + float2((float)teamColumnI, (float)teamRowI) * (cellSize + float2(outlineSize)));
 						{ // background
@@ -1274,48 +1274,31 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		float2 size(100.f, 100.f);
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
-				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
-			);
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition());
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 
-			m_playerLoadoutDamageIcon = std::make_shared<Image>(
-				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
-				L"icon_dynamite.png"
-			);
-
+			m_playerLoadoutDamageIcon = std::make_shared<Image>(UIPosition(),L"icon_dynamite.png");
 			m_UIRoot->addChild(background);
 			m_UIRoot->addChild(m_playerLoadoutDamageIcon);
 		}
 		
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
-				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
-			);
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition());
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 
-			m_playerLoadoutMovementIcon = std::make_shared<Image>(
-				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
-				L"icon_grappling.png"
-			);
-
+			m_playerLoadoutMovementIcon = std::make_shared<Image>(UIPosition(),L"icon_grappling.png");
 			m_UIRoot->addChild(background);
 			m_UIRoot->addChild(m_playerLoadoutMovementIcon);
 		}
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
-				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
-			);
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition());
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 
-			m_playerLoadoutMeleeIcon = std::make_shared<Image>(
-				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
-				L"icon_pickaxe.png"
-			);
+			m_playerLoadoutMeleeIcon = std::make_shared<Image>(UIPosition(),L"icon_pickaxe.png");
 
 			m_UIRoot->addChild(background);
 			m_UIRoot->addChild(m_playerLoadoutMeleeIcon);

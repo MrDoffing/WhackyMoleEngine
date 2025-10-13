@@ -43,7 +43,7 @@ void FriendListItem::refreshUI()
 {
 }
 
-void FriendListItem::update(double dt) {
+void FriendListItem::update(float dt) {
 
 	m_inviteButton->updateInteraction(dt);
 

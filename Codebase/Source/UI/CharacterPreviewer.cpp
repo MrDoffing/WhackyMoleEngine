@@ -66,7 +66,7 @@ void CharacterPreviewer::updateInteractions(float dt)
 		const float2 screenSpaceCoords = float2(homogeneousSpace.x * 0.5f + 0.5f, 1.f - (homogeneousSpace.y * 0.5f + 0.5f)); // homogeneous space to screen space
 		const float2 screenSpacePos = screenSpaceCoords * screenSize;
 
-		m_camOrbitHitbox->setGridPosition(GridPosition(float2(), float2(screenSize.x * 0.30f, screenSize.y * 0.70f)));
+		m_camOrbitHitbox->setUIPosition(UIPosition(float2(), float2(screenSize.x * 0.30f, screenSize.y * 0.70f)));
 		m_camOrbitHitbox->setTranslation(screenSpacePos);
 	}
 }
@@ -90,11 +90,7 @@ CharacterPreviewer::CharacterPreviewer()
 
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_camOrbitHitbox = std::make_shared<UIEllipse>(
-		GridPosition(float2(0, 0), 
-			float2(screenSize.x * 0.30f, screenSize.y * 0.70f), 
-			HorAlign::Center, VerAlign::Center)
-	);
+	m_camOrbitHitbox = std::make_shared<UIEllipse>(UIPosition(float2(0, 0), float2(screenSize.x * 0.30f, screenSize.y * 0.70f), HorAlign::Center, VerAlign::Center));
 
 	m_camOrbitHitbox->setSolidFillColor(UIPalette::Transparent);
 	//m_camOrbitHitbox->setSolidFillColor(Color(float3::One, 0.25f)); // DEBUG show hitbox
@@ -281,7 +277,7 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 	case MovementToolType::Jetpack:
 		toolLoaded = m_movementTool.mesh.load("Jetpack.fbx");
 		m_movementTool.boneId = 75;
-		m_movementTool.drawMatrix = float4x4::CreateScale(0.15f) * float4x4::CreateRotationX(DirectX::XM_PI / 2.2);
+		m_movementTool.drawMatrix = float4x4::CreateScale(0.15f) * float4x4::CreateRotationX(DirectX::XM_PI / 2.2f);
 		break;
 	}
 

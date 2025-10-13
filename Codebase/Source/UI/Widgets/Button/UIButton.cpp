@@ -153,7 +153,6 @@ void UIButton::init()
 	m_interpolatedFrontColor = m_frontColor;
 	m_interpolatedShadowColor = m_shadowColor;
 	*/
-}
 
 void UIButton::updateInteraction(float dt)
 {

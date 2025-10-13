@@ -28,7 +28,7 @@ private:
 public:
 	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position);
 	void refreshUI() override;
-	void update(double dt);
+	void update(float dt);
 	CSteamID getSteamId() const;
 };
 

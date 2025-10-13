@@ -224,6 +224,11 @@ namespace UIPalette
 			const Color Base = Color(0x4DA24A, 1.0f);
 			const Color Shadow = Color(0x265C42, 1.0f);
 		}
+		namespace Discord { //For discord only
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x7289da, 1.0f);
+			const Color Shadow = Color(0x4f5f98, 1.0f);
+		}
 	}
 
 	namespace V2 {

@@ -11,7 +11,6 @@
 // Separate container class to handle the start menu UI logic
 class StartUI : public UIComponent {
 private:
-	//const float2 m_buttonSize = float2(445.0f, 60.0f);
 	const float m_buttonHeight = 60.0f;
 	const float m_buttonTextPadding = 50.0f;
 	const float m_buttonPadding = 30.0f;
@@ -19,64 +18,21 @@ private:
 	const float m_buttonRoundness = 15.0f;
 	const float m_buttonFontSize = 50.0f;
 
-	int m_selectedButton = -1;
-	bool m_stickInUse = false;
-
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<TextFormat> m_buttonTextFormat;
+
 	std::shared_ptr<UIButton> m_playButton;
+	std::shared_ptr<UIButton> m_arcadeButton;
 	std::shared_ptr<UIButton> m_sandboxButton;
 	std::shared_ptr<UIButton> m_howToPlayButton;
 	std::shared_ptr<UIButton> m_settingsButton;
 	std::shared_ptr<UIButton> m_creditsButton;
+	std::shared_ptr<UIButton> m_discordButton;
 	std::shared_ptr<UIButton> m_exitButton;
 
-	float findLargestButtonWidth();
-	void updateHover();
-	void refreshUI() override;
-public:
-	StartUI() noexcept;
-	virtual ~StartUI() = default;
-	void update(float dt);
-
-	enum StartMenuButtonType
-	{
-		Play,
-		Sandbox,
-		HowToPlay,
-		Settings,
-		Credits,
-		EMPTY,
-		Exit,
-		NR_OF_BUTTONS
-	};
-
-	bool playButtonPressed();
-	bool sandboxButtonPressed();
-	bool howToPlayButtonPressed();
-	bool settingsButtonPressed();
-	bool creditsButtonPressed();
-	bool exitButtonPressed();
-};
-
-// UI examples to showcase how they work
-class StartUIState : public StateItem, public CommonMenuFoundation
-{
-private:
-	std::shared_ptr<MineralMadnessLogo> m_mineralMadnessLogo;
-	std::shared_ptr<WoodenSign> m_woodenSign;
-	std::unique_ptr<StartUI> m_startUI;
-
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
-
-	//TEST
-	std::shared_ptr<Image> UITest;
-	//TEST
-
-	std::shared_ptr<UIGroup> m_root;
-	std::shared_ptr<UIButton> m_playButton;
-	std::shared_ptr<UIButton> m_arcadeButton;
-	std::shared_ptr<UIButton> m_sandboxButton;
+	//Join our discord
+	const float2 m_discordSize = float2(126.6f, 96.0f);
+	std::shared_ptr<SVGLoader> m_discord;
 
 	// Quickplay searching UI (mirrors QuickplayUIState)
 	std::shared_ptr<UIGroup> m_searchingSection;
@@ -107,37 +63,57 @@ private:
 	};
 	std::vector<SearchSpinnerShard> m_searchSpinnerShards;
 	float m_searchSpinnerHoverT = 0.f;
-	std::shared_ptr<UIButton> m_howToPlayButton;
-	std::shared_ptr<UIButton> m_settingsButton;
-	std::shared_ptr<UIButton> m_creditsButton;
-	std::shared_ptr<UIButton> m_exitButton;
-	bool m_leftStickinUse;
+	// - - - - - - - - - - -
+	float findLargestButtonWidth();
+	void updateHover();
+	void updateQuickplaySearching(float dt);
+	void refreshUI() override;
+public:
+	StartUI() noexcept;
+	virtual ~StartUI() = default;
+	void update(float dt);
 
-	//Messageboard
-	float m_messageAnimationTimer = 0;
-	float m_messageAnimationSpeed = 2.0f;
-	float m_messageClickAnimationSpeed = 2.0f;
-	std::shared_ptr<SVGLoader> m_plank;
-	std::shared_ptr<SVGLoader> m_pole;
-	std::shared_ptr<SVGLoader> m_screw;
-	std::shared_ptr<Text> m_message;
-	SoundEntity m_messageboardHit;
+	enum StartMenuButtonType
+	{
+		Play,
+		Arcade,
+		Sandbox,
+		HowToPlay,
+		Settings,
+		Credits,
+		Discord,
+		EMPTY,
+		Exit,
+		NR_OF_BUTTONS
+	};
 
-	//Join our discord
-	std::shared_ptr<SVGLoader> m_discord;
-	std::unique_ptr<Button> m_discordButton;
+	void toggleSearch(bool search);
+	void setPlayButtonText(std::wstring text);
+	void stopMatchmakingIfActive();
+	bool playButtonPressed();
+	bool arcadeButtonPressed();
+	bool sandboxButtonPressed();
+	bool howToPlayButtonPressed();
+	bool settingsButtonPressed();
+	bool creditsButtonPressed();
+	bool discordButtonPressed();
+	bool exitButtonPressed();
+};
+
+// UI examples to showcase how they work
+class StartUIState : public StateItem, public CommonMenuFoundation
+{
+private:
+	std::shared_ptr<MineralMadnessLogo> m_mineralMadnessLogo;
+	std::shared_ptr<WoodenSign> m_woodenSign;
+	std::unique_ptr<StartUI> m_startUI;
+
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
-
-	int m_selectedButton = -1;
-
-	void updateHover();
-	void updateTitleAnimation(float dt);
-	void updateMessageboardAnimation(float dt);
-	void stopMatchmakingIfActive();
 public:
 	StartUIState();
 	~StartUIState();
