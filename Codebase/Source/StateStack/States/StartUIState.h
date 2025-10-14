@@ -21,6 +21,7 @@ private:
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIGroup> m_animatedButtonGroup;
 	// Animated Y-offset for the arcade button row when showing the searching section
+	float m_startingAnimationY = 0.0f;
 	float m_currentAnimationY = 0.0f;
 	float m_targetAnimationY = 0.0f;
 
@@ -41,7 +42,9 @@ private:
 	std::shared_ptr<SVGLoader> m_discord;
 
 	// Quickplay searching UI (mirrors QuickplayUIState)
+	std::shared_ptr<TextFormat> m_searchingTextFormat;
 	std::shared_ptr<Text> m_searching_text;
+	const float m_searchingTextFont = 22.0f;
 	float m_searchAnimtimer = 0.f;
 	bool m_inMatchmaking = false;
 	bool m_buttonsShifted = false;

@@ -7,8 +7,8 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	UINode::addChild(m_root);
 
 	m_buttonFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_nameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_nameFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_statusFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_statusFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_nameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_nameFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+	m_statusFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_statusFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 
 	m_background = std::make_shared<UIRectangle>();
 	m_background->setSolidFillColor(UIPalette::Group::FriendBackground);
@@ -142,10 +142,10 @@ void FriendListItem::refreshUI()
 	m_icon->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y, 0.0f) * scale, float2(m_blockSize.y, m_blockSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
 
 	m_name->setFormat(m_nameFormat);
-	m_name->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_blockSize.y + m_textPadding) * scale, float2(m_blockSize.x, (m_blockSize.y - (m_textPadding * 2.0f)) * 0.5f) * scale, HorAlign::Left, VerAlign::Top));
+	m_name->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_blockSize.y + m_textPadding) * scale, float2(m_blockSize.x, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale, HorAlign::Left, VerAlign::Top));
 
 	m_status->setFormat(m_statusFormat);
-	m_status->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_textPadding) * scale, float2(m_blockSize.x, (m_blockSize.y - (m_textPadding * 2.0f)) * 0.5f) * scale, HorAlign::Left, VerAlign::Bottom));
+	m_status->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_textPadding) * scale, float2(m_blockSize.x, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale, HorAlign::Left, VerAlign::Bottom));
 
 	m_invite->setEdgeRoundess(m_buttonRoundness * scale);
 	m_invite->setShadowOffset(m_buttonShadow * scale);

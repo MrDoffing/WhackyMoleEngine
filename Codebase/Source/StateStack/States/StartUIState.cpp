@@ -140,6 +140,7 @@ float StartUI::findLargestButtonWidth()
 
 void StartUI::updateQuickplaySearching(float dt)
 {
+	float scale = getGlobalScale();
 	// Update searching UI when in matchmaking
 	{
 		I_Matchmaking& matchmaker = Network::getInstance()->getLobbyManager().getMatchmaker();
@@ -204,7 +205,7 @@ void StartUI::updateQuickplaySearching(float dt)
 
 		// Animate arcade button row towards target Y every frame for smooth movement
 		{
-			float desired = m_targetAnimationY;
+			float desired = m_targetAnimationY * scale;
 			m_currentAnimationY = SmoothInterpolate(m_currentAnimationY, desired, 8.f, dt);
 			m_animatedButtonGroup->setTranslation(float2(0.0f, m_currentAnimationY));
 		}
@@ -259,9 +260,9 @@ void StartUI::refreshUI()
 {
 	float scale = getGlobalScale();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-	//m_root->setTranslation(float2(screenSize.x * 0.5f, (screenSize.y * 0.5f + (m_buttonHeight + m_buttonPadding) * scale)));
 	m_root->setTranslation(float2(screenSize.x * 0.5f, (screenSize.y * 0.5f)));
 	m_buttonTextFormat->setFontSize(m_buttonFontSize * scale);
+	m_searchingTextFormat->setFontSize(m_searchingTextFont * scale);
 	
 	//Find biggest button and set all buttons to that size
 	float2 buttonSize = float2(findLargestButtonWidth() + (m_buttonTextPadding * 2.0f * scale), m_buttonHeight * scale);
@@ -273,10 +274,12 @@ void StartUI::refreshUI()
 	m_playButton->init();
 
 	// initialize animated Y position/state for arcade row
-	m_currentAnimationY = m_buttonHeight + m_buttonPadding;
-	m_targetAnimationY = m_buttonHeight + m_buttonPadding;
-	m_searching_animGroup->setTranslation(float2(0.0f, m_currentAnimationY));
 	m_searchingSection->setTranslation(float2(0.0f, position + (m_buttonHeight + m_buttonPadding) * scale));
+	m_searching_animGroup->setTranslation(float2(0.0f, m_buttonPadding + m_buttonPadding * 0.5f) * scale);
+	m_searching_animGroup->setScale(scale);
+
+	m_searching_text->setFormat(m_searchingTextFormat);
+	m_searching_text->setUIPosition(UIPosition(float2(0.0f, m_buttonHeight + m_buttonPadding + (m_buttonPadding * 0.5f)) * scale, float2(buttonSize.x, (m_buttonHeight + m_buttonPadding) * scale), HorAlign::Center, VerAlign::Top));
 
 	m_arcadeButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
 	m_arcadeButton->setTranslation(float2(0.0f, position));
@@ -327,6 +330,7 @@ StartUI::StartUI() noexcept
 	m_searchingSection->setVisibility(false);
 
 	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_searchingTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_searchingTextFont, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 
 	m_playButton = std::make_shared<UIButton>();
 	m_playButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.quickplay.title"));
@@ -361,10 +365,11 @@ StartUI::StartUI() noexcept
 	m_discordButton->setColor(UIPalette::Button::Discord::Base, UIPalette::Button::Discord::Shadow, UIPalette::Button::Discord::Text);
 	m_animatedButtonGroup->addChild(m_discordButton);
 
+	m_currentAnimationY = m_buttonHeight + m_buttonPadding;
+	m_targetAnimationY = m_buttonHeight + m_buttonPadding;
+
 	createShards();
-	float2 size(600, 30);
-	float2 pos(0, 50 + 20);
-	m_searching_text = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), UITextFormats::CreateFormat(UIFonts::GameUI::General, 22.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR), L"");
+	m_searching_text = std::make_shared<Text>(UIPosition(), m_searchingTextFormat, L"");
 	m_searchingSection->addChild(m_searching_text);
 
 	//set Hirachiry for controller navigation
