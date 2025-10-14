@@ -8,6 +8,9 @@ void GroupMatchmakingWidget::refreshUI()
 	float2 position = m_UIPosition.getPosition();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
+	//Test
+	m_testFriendListItem->refreshUI();
+
 	m_root->setTranslation(screenSize);
 	m_strip->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x, m_stripHeight * scale), HorAlign::Right, VerAlign::Bottom));
 
@@ -248,6 +251,8 @@ bool GroupMatchmakingWidget::settingsButtonPressed()
 
 void GroupMatchmakingWidget::update(float dt)
 {
+	m_testFriendListItem->update(dt);
+
 	if (m_backButton->isVisible()) {
 		m_backButton->updateInteraction(dt);
 	}

@@ -3,6 +3,7 @@
 
 FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position)
 {
+	//m_steamId = friendInfo->getSteamId();
 	m_root = std::make_shared<UIGroup>();
 	UINode::addChild(m_root);
 
@@ -33,54 +34,17 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_invite->setVisibility(false);
 	m_background->addChild(m_invite);
 
-	//m_inviteSent = std::make_shared<SVGLoader>(UIPosition(), L"");
-	//m_background->addChild(m_inviteSent);
-	//m_inviteSent->setVisibility(false);
+	m_inviteSent = std::make_shared<SVGLoader>(UIPosition(), L"Invite_Sent.svg");
+	m_background->addChild(m_inviteSent);
+	m_inviteSent->setVisibility(false);
 
 	m_kick = std::make_shared<UIButton>();
 	m_kick->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_kick->setText(m_buttonFormat, L"-");
-	m_kick->setVisibility(true);
+	m_kick->setVisibility(false);
 	m_background->addChild(m_kick);
 
 	refreshUI();
-
-	// - - - - - - - - - 
-
-	//m_steamId = friendInfo->getSteamId();
-	/*
-	setUIPosition(position);
-
-	UIPosition inviteButtonPosition = UIPosition(
-		float2(position.getWidth() - m_buttonSize.x, 0.0f),
-		m_buttonSize,
-		HorAlign::Left, VerAlign::Top
-	);
-	m_inviteButton = std::make_shared<UIButton>(inviteButtonPosition);
-	m_inviteButton->setText(
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		L"+"
-	);
-	m_inviteButton->setEdgeRoundess(8.0f);
-	m_inviteButton->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
-	m_inviteButton->setShadowOffset(5.0f);
-	m_inviteButton->init();
-
-	m_friendName = std::make_shared<Text>(
-		UIPosition(
-			float2(),
-			float2(position.getWidth() - m_buttonSize.x, position.getHeight()),
-			HorAlign::Left, VerAlign::Top
-		),
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, 32.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-		friendInfo->getName()
-	);
-	m_friendName->setColor(m_textOnlineColor);
-	m_friendName->setLineBreakFormat(LineBreakFormat::Truncating);
-
-	m_root->addChild(m_friendName);
-	m_root->addChild(m_inviteButton);
-	*/
 }
 
 void FriendListItem::setStatus(Status status)
@@ -160,6 +124,8 @@ void FriendListItem::refreshUI()
 	m_invite->setUIPosition(UIPosition(float2(-m_buttonPadding, -m_buttonPadding - m_buttonShadow) * scale, float2(m_buttonSize, m_buttonSize) * scale, HorAlign::Right, VerAlign::Bottom));
 	m_invite->init();
 
+	m_inviteSent->setUIPosition(UIPosition(float2(-m_buttonPadding - m_buttonSize * 0.5f, -m_buttonPadding - (m_buttonSize + m_buttonShadow) * 0.5f) * scale, m_inviteSVGSize * scale, HorAlign::Center, VerAlign::Center));
+
 	m_kick->setEdgeRoundess(m_buttonRoundness * scale);
 	m_kick->setShadowOffset(m_buttonShadow * scale);
 	m_kick->setText(m_buttonFormat, L"-");
@@ -171,44 +137,58 @@ void FriendListItem::refreshUI()
 
 void FriendListItem::update(float dt) {
 
+	//Invite button
 	if (m_invite->isVisible()) {
 		m_invite->updateInteraction(dt);
+		if (m_invite->isPressed() && m_invite->checkPlayingAnimation() == false) {
+			// Invite player to group here
+			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+			if (!groupInfo.isInGroup) {
+				Network::getInstance()->getLobbyManager().createGroupLobby();
+				m_invited = true;
+				m_inviteSent->setVisibility(true);
+				m_invite->setVisibility(false);
+			}
+			m_invite->setPressed(false);
+		}
+		else if (m_invite->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_invite->setPressed(true);
+		}
 	}
 
-	if (m_kick->isVisible()) {
-		m_kick->updateInteraction(dt);
-	}
+	//Player is invited, waiting response
+	if (m_invited && m_inviteSent->isVisible()) {
+		//Logic for resending invite if player doesn't respond(?)
+		if (m_inviteSent->checkMouseIntersection()) {
+			m_invite->setVisibility(true);
+		}
+		else {
+			m_invite->setVisibility(false);
+		}
 
-	/*
-	m_inviteButton->updateInteraction(dt);
-
-	if (m_inviteButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT))
-	{
-		m_inviteButton->setPressed(true);
-	}
-	else
-	{
-		m_inviteButton->setPressed(false);
-	}
-
-	if (m_inviteButton->isPressed())
-	{
-		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-		if (!groupInfo.isInGroup)
-			Network::getInstance()->getLobbyManager().createGroupLobby();
-		m_invited = true;
-	}
-
-	if (m_invited)
-	{
 		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
 		if (groupInfo.isInGroup)
 		{
 			Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_steamId);
+			m_inGroup = true;
 			m_invited = false;
 		}
 	}
-	*/
+
+	//Player is in group, if host show kick button
+	if (m_kick->isVisible()) {
+		m_kick->updateInteraction(dt);
+		if (m_kick->isPressed() && m_kick->checkPlayingAnimation() == false) {
+			// Kick player from group here
+			m_inGroup = false;
+			m_invite->setVisibility(true);
+			m_kick->setVisibility(false);
+			m_kick->setPressed(false);
+		}
+		else if (m_kick->isHovered() && Controls::controlReleased(Controls::CONFIRM) && m_inGroup) {
+			m_kick->setPressed(true);
+		}
+	}
 }
 
 void FriendListItem::toggleKickButton(bool visible)
