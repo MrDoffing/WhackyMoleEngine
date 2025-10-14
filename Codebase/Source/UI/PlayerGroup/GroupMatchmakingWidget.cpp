@@ -172,7 +172,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_window->addChild(m_friendList);
 
 	//Create a test friend list item
-	m_testFriendListItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Testy"), UIPosition(float2(0.0f, 0.0f), m_windowSize, HorAlign::Right, VerAlign::Bottom));
+	m_testFriendListItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Testy"), UIPosition());
 	m_root->addChild(m_testFriendListItem);
 
 
@@ -187,9 +187,9 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 
 	for (size_t i = 0; i < 10; i++)
 	{
-		std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Steve"), UIPosition(float2(-200.0f, -100.0f), float2(200.0f, 100.0f), HorAlign::Right, VerAlign::Top));
-		m_friendListGroup->addChild(friendItem);
-		m_friendList->addItem(friendItem);
+		//std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Steve"), UIPosition(float2(-200.0f, -100.0f), float2(200.0f, 100.0f), HorAlign::Right, VerAlign::Top));
+		//m_friendListGroup->addChild(friendItem);
+		//m_friendList->addItem(friendItem);
 	}
 
 	//getFriends();
@@ -199,6 +199,10 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	//Localization::getWString(L"ui.group.create_group")
 	//Localization::getWString(L"ui.group.leave")
 	//Set positions and sizes on the screen
+
+	this->setNeighbour(Neighbour::left, m_settingsButton);
+	this->setNeighbour(Neighbour::down, m_createGroup);
+	this->setNeighbour(Neighbour::right, m_createGroup);
 	setUIPosition(position);
 }
 
@@ -299,7 +303,7 @@ void GroupMatchmakingWidget::update(float dt)
 
 
 
-
+	/*
 	if (m_friendListGroup->isVisible()) {
 		m_friendList->clearItems();
 		for (int i = 0; i < m_friends.size(); i++)
@@ -312,6 +316,7 @@ void GroupMatchmakingWidget::update(float dt)
 		}
 		m_currentTimeFriendList = 0.0f;
 	}
+	*/
 
 	if (m_friendListGroup->isVisible())
 	{
@@ -462,6 +467,19 @@ void GroupMatchmakingWidget::update(float dt)
 void GroupMatchmakingWidget::setInviteButtonVisibility(bool visible)
 {
 	m_createGroup->setVisibility(visible);
+	if (!visible)
+	{
+		this->setNeighbour(Neighbour::right, nullptr);
+		if (!m_settingsButton->isVisible()) {
+			this->setNeighbour(Neighbour::left, m_backButton);
+			this->setNeighbour(Neighbour::down, m_backButton);
+		}
+		else
+		{
+			this->setNeighbour(Neighbour::left, m_settingsButton);
+			this->setNeighbour(Neighbour::down, m_settingsButton);
+		}
+	}
 }
 
 bool GroupMatchmakingWidget::checkMouseIntersection()

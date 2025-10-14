@@ -260,6 +260,9 @@ void Text::draw(const D2D1::Matrix3x2F& transform)
 		this->m_textBrush.getBrush()
 	);
 
+	//DEBUG
+	Graphics2D::DrawRectangle(m_position, this->m_textBrush.getBrush());
+
 	if (this->m_renderTextBox)
 	{
 		Graphics2D::DrawRectangle(m_position, this->m_textBrush.getBrush());

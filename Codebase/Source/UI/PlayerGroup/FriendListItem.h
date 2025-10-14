@@ -5,30 +5,57 @@
 class FriendListItem : public UIComponent
 {
 private:
-	const float2 m_buttonSize = float2(50.0f, 40.0f);
-	const Color m_textOnlineColor = Color(1.0f, 1.0f, 1.0f);
+	//const float2 m_buttonSize = float2(50.0f, 40.0f);
+	//const Color m_textOnlineColor = Color(1.0f, 1.0f, 1.0f);
 	//const Color m_textOfflineColor = Color(0.7f, 0.7f, 0.7f);
 	const float m_updateOnlineStatusInterval = 2.0f;
 
-	std::shared_ptr<UIGroup> m_group;
-	std::shared_ptr<Text> m_friendName;
-	std::shared_ptr<UIButton> m_inviteButton;
+	//std::shared_ptr<UIGroup> m_group;
+	//std::shared_ptr<Text> m_friendName;
+	//std::shared_ptr<UIButton> m_inviteButton;
 	// - - - -  - - - - - - -
-	std::shared_ptr<UIGroup> m_root;
+	enum Status
+	{
+		Online,
+		Invited,
+		Offline,
+		InGroup,
+		InGame, //Not used yet
+	};
 
+	std::shared_ptr<UIGroup> m_root;
+	std::shared_ptr<TextFormat> m_buttonFormat;
+	std::shared_ptr<TextFormat> m_nameFormat;
+	std::shared_ptr<TextFormat> m_statusFormat;
+	const float m_buttonFontSize = 36.0f;
+	const float m_nameFontSize = 24.0f;
+	const float m_statusFontSize = 20.0f;
+
+
+	const float2 m_blockSize = float2(375.0f, 60.0f);
+	const float m_roundness = 15.0f;
+	const float m_textPadding = 7.5f;
 	std::shared_ptr<UIRectangle> m_background;
 	std::shared_ptr<UIRectangle> m_icon;
 	std::shared_ptr<Text> m_name;
 	std::shared_ptr<Text> m_status;
+	std::shared_ptr<SVGLoader> m_inviteSent;
 	std::shared_ptr<UIButton> m_invite;
 	std::shared_ptr<UIButton> m_kick;
+
+	const float m_buttonSize = 35.0f;
+	const float m_buttonPadding = 10.0f;
+	const float m_buttonRoundness = 10.0f;
+	const float m_buttonShadow = 5.0f;
 
 	CSteamID m_steamId;
 	bool m_invited = false;
 public:
 	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position);
+	void setStatus(Status status);
 	void refreshUI() override;
 	void update(float dt);
+	void toggleKickButton(bool visible);
 	CSteamID getSteamId() const;
 };
 
