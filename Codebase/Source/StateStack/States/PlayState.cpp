@@ -78,6 +78,16 @@ void PlayState::onEvent(const Event* e)
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
 
+		if (m_playerDead)
+		{
+			m_respawnTimerTick.play(true);
+		}
+		else
+		{
+			m_respawnTimerTick.stop();
+			m_respawnAlarm.play();
+		}
+
 		m_healingFlash->setOpactiy(0.0f);
 	}
 	else if (GameTimeEvent::getEventID() == id)
@@ -218,6 +228,8 @@ void PlayState::onEvent(const Event* e)
 	{
 		m_gameWon = true;
 		m_postMatchDelayTimer = 10.f;
+
+		m_respawnTimerTick.stop();
 
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
@@ -672,6 +684,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	// Music
 	m_loadingMusic.setSound("LoadingScreenMusic", SoundType::Music);
 	m_loadingMusic.setEffects(false);
+
+	// Sound
+	m_respawnTimerTick.setSound("respawn_timer_ticking");
+	m_respawnTimerTick.setEffects(false);
+	m_respawnAlarm.setSound("respawn_bell");
+	m_respawnAlarm.setEffects(false);
 
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();

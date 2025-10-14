@@ -168,6 +168,8 @@ private:
 	bool m_playerDead = false;
 	float m_respawnCooldown = 0;
 	std::unique_ptr<Text> m_dead;
+	Sound m_respawnTimerTick;
+	Sound m_respawnAlarm;
 
 	// Server information
 	float m_fps;
