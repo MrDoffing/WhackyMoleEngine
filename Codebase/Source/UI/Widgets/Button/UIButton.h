@@ -8,6 +8,11 @@
 class UIButton : public UIComponent
 {
 private:
+	float m_textIndentLeft = 0.f;
+	float m_textIndentTop = 0.f;
+	float m_textIndentRight = 0.f;
+	float m_textIndentBottom = 0.f;
+
 	float m_indentTopLeft = 0.f;
 	float m_indentTopRight = 0.f;
 	float m_indentBottomLeft = 0.f;
@@ -53,6 +58,7 @@ public:
 	bool checkMouseIntersection() override;
 	bool checkPlayingAnimation();
 
+	void setTextIndentation(float indentLeft, float indentTop, float indentRight, float indentBottom);
 	void setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight);
 	void setEdgeRoundess(float radius = 5.f, size_t quality = 8);
 	void setShadowOffset(float shadowOffset);

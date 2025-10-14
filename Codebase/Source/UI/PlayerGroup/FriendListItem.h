@@ -27,7 +27,7 @@ private:
 	std::shared_ptr<TextFormat> m_buttonFormat;
 	std::shared_ptr<TextFormat> m_nameFormat;
 	std::shared_ptr<TextFormat> m_statusFormat;
-	const float m_buttonFontSize = 36.0f;
+	const float m_buttonFontSize = 26.0f;
 	const float m_nameFontSize = 22.0f;
 	const float m_statusFontSize = 18.0f;
 
@@ -43,6 +43,7 @@ private:
 	std::shared_ptr<UIButton> m_invite;
 	std::shared_ptr<UIButton> m_kick;
 
+	const float m_buttonIndent = 5.0f;
 	const float m_buttonSize = 35.0f;
 	const float m_buttonPadding = 10.0f;
 	const float m_buttonRoundness = 10.0f;

@@ -30,6 +30,7 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_invite = std::make_shared<UIButton>();
 	m_invite->setColor(UIPalette::Button::Invite::Base, UIPalette::Button::Invite::Shadow, UIPalette::Button::Invite::Text);
 	m_invite->setText(m_buttonFormat, L"+");
+	m_invite->setVisibility(false);
 	m_background->addChild(m_invite);
 
 	//m_inviteSent = std::make_shared<SVGLoader>(UIPosition(), L"");
@@ -39,7 +40,7 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_kick = std::make_shared<UIButton>();
 	m_kick->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_kick->setText(m_buttonFormat, L"-");
-	m_kick->setVisibility(false);
+	m_kick->setVisibility(true);
 	m_background->addChild(m_kick);
 
 	refreshUI();
@@ -142,16 +143,29 @@ void FriendListItem::refreshUI()
 	m_icon->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y, 0.0f) * scale, float2(m_blockSize.y, m_blockSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
 
 	m_name->setFormat(m_nameFormat);
-	m_name->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_blockSize.y + m_textPadding) * scale, float2(m_blockSize.x, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale, HorAlign::Left, VerAlign::Top));
+	m_name->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_blockSize.y + m_textPadding) * scale, 
+		float2(m_blockSize.x - m_blockSize.y - m_buttonPadding - m_buttonSize - m_buttonPadding - m_textPadding, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale,
+		HorAlign::Left, VerAlign::Top));
+	m_name->setLineBreakFormat(LineBreakFormat::Truncating);
 
 	m_status->setFormat(m_statusFormat);
-	m_status->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_textPadding) * scale, float2(m_blockSize.x, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale, HorAlign::Left, VerAlign::Bottom));
+	m_status->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_textPadding) * scale, 
+		float2(m_blockSize.x - m_blockSize.y - m_buttonPadding - m_buttonSize - m_buttonPadding - m_textPadding, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale,
+		HorAlign::Left, VerAlign::Bottom));
 
 	m_invite->setEdgeRoundess(m_buttonRoundness * scale);
 	m_invite->setShadowOffset(m_buttonShadow * scale);
 	m_invite->setText(m_buttonFormat, L"+");
-	m_invite->setUIPosition(UIPosition(float2(-m_buttonPadding, -m_buttonPadding - (m_buttonShadow * 0.5f)) * scale, float2(m_buttonSize, m_buttonSize) * scale, HorAlign::Right, VerAlign::Bottom));
+	m_invite->setTextIndentation(m_buttonIndent * scale, m_buttonIndent * scale, m_buttonIndent * scale, m_buttonIndent * scale);
+	m_invite->setUIPosition(UIPosition(float2(-m_buttonPadding, -m_buttonPadding - m_buttonShadow) * scale, float2(m_buttonSize, m_buttonSize) * scale, HorAlign::Right, VerAlign::Bottom));
 	m_invite->init();
+
+	m_kick->setEdgeRoundess(m_buttonRoundness * scale);
+	m_kick->setShadowOffset(m_buttonShadow * scale);
+	m_kick->setText(m_buttonFormat, L"-");
+	m_kick->setTextIndentation(m_buttonIndent * scale, m_buttonIndent * scale, m_buttonIndent * scale, m_buttonIndent * scale);
+	m_kick->setUIPosition(UIPosition(float2(-m_buttonPadding, -m_buttonPadding - m_buttonShadow) * scale, float2(m_buttonSize, m_buttonSize) * scale, HorAlign::Right, VerAlign::Bottom));
+	m_kick->init();
 
 }
 

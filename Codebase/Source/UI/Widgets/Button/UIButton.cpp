@@ -37,7 +37,11 @@ void UIButton::refreshUI()
 			m_front = node;
 		}
 		if (m_text != L"" && m_textFormat) { // text
-			m_textUI->setUIPosition(rect);
+			m_textUI->setUIPosition(UIPosition(
+				m_UIPosition.getLeftEdge() + m_textIndentLeft,
+				m_UIPosition.getTopEdge() + m_textIndentTop,
+				m_UIPosition.getRightEdge() - m_textIndentRight,
+				m_UIPosition.getBottomEdge() - m_textIndentBottom));
 			m_textUI->setFormat(m_textFormat);
 			m_textUI->setText(m_text);
 			m_textUI->setColor(m_textColor);
@@ -60,6 +64,14 @@ bool UIButton::checkMouseIntersection()
 bool UIButton::checkPlayingAnimation()
 {
 	return m_playingPressAnimation;
+}
+
+void UIButton::setTextIndentation(float indentLeft, float indentTop, float indentRight, float indentBottom)
+{
+	m_textIndentLeft = indentLeft;
+	m_textIndentTop = indentTop;
+	m_textIndentRight = indentRight;
+	m_textIndentBottom = indentBottom;
 }
 
 void UIButton::setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight)
