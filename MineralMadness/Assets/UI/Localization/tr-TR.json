@@ -116,17 +116,27 @@
       "creation_title": "Lobi oluştur",
       "custom": "Özel",
       "default": "Varsayılan",
-      "ffa_8p": "Herkes için ücretsiz (8 oyuncu)",
+      "ffa_4p": "Herkes herkese karşı (4 oyuncu)",
+      "ffa_8p": "Herkes herkese karşı (8 oyuncu)",
       "filter_title": "Lobi filtresi",
       "full": "Tam",
+      "game_time": "Oyun zamanı",
+      "hotspots": "Sıcak Noktalar",
       "in_match": "Maçta",
       "invite": "Davet et",
       "join": "Katıl",
       "kick": "At",
+      "larry_count": "Larry sayısı",
       "list_title": "Lobi listesi",
+      "map_size": "Harita Boyutu",
+      "minerals": "Mineraller",
       "name_prefix": "Köstebek",
+      "number_of_carts": "Depozito İstasyonu Sayısı",
       "open": "Açık",
       "players": "Oyuncular",
+      "points_per_cart": "İstasyon başına kapasite",
+      "points_to_win": "Kazanmak İçin Puanlar",
+      "powerups": "Güçlendirmeler",
       "private": "Özel",
       "ready": "Hazır",
       "search_name": "Ada göre ara",
@@ -134,6 +144,7 @@
       "show_open": "Yalnızca açık olanları göster",
       "status": "Durum",
       "teams_2v2v2v2": "Takımlar (2v2v2v2)",
+      "teams_4v4": "Takımlar (4v4)",
       "unready": "Hazır değil"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Aranıyor...",
       "stop_searching": "Aramayı durdur",
-      "time": "Zaman:",
+      "time": "Kuyrukta geçen süre:",
       "title": "Hızlı oyun"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Nasıl oynanır",
       "multiplayer_ununavailable": "Çoklu oyuncu kullanılamıyor.",
       "play": "Oyun",
+      "play_modes": "Oyun modları",
       "steam_not_connected_title": "Buhar bağlı değil",
       "tutorial_prompt": "Tutorial oynamak ister misiniz?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Kısa menzilli yakın dövüş silahı.",
           "throw": "At",
           "throw_desc": "Uzak hedefleri vurmak için kazmayı bumerang gibi fırlat."
+        },
+        "rocket": {
+          "fire": "Ateş edin.",
+          "fire_desc": "Çarpma anında patlayan bir güdümlü havai fişek roketi ateşleyin."
+        },
+        "shovel": {
+          "dig": "Kazmak",
+          "dig_desc": "Ağır vuruşlu yakın dövüş darbesi"
         }
       },
       "descriptions": {

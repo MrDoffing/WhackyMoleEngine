@@ -116,17 +116,27 @@
       "creation_title": "Vytvořit lobby",
       "custom": "Vlastní",
       "default": "Výchozí",
-      "ffa_8p": "Zdarma pro všechny (8 hráčů)",
+      "ffa_4p": "Každý proti každému (4 hráči)",
+      "ffa_8p": "Každý proti každému (8 hráčů)",
       "filter_title": "Filtr lobby",
       "full": "Plné",
+      "game_time": "Čas hry",
+      "hotspots": "Hotspoty",
       "in_match": "V zápase",
       "invite": "Pozvat",
       "join": "Připojit se",
       "kick": "Vyhodit",
+      "larry_count": "Počet Larry",
       "list_title": "Seznam lobby",
+      "map_size": "Velikost mapy",
+      "minerals": "Minerály",
       "name_prefix": "Krtek",
+      "number_of_carts": "Počet vkladních míst",
       "open": "Otevřené",
       "players": "Hráči",
+      "points_per_cart": "Kapacita na stanici",
+      "points_to_win": "Body k vítězství",
+      "powerups": "Doplňky napájení",
       "private": "Soukromé",
       "ready": "Připraveno",
       "search_name": "Hledat název",
@@ -134,6 +144,7 @@
       "show_open": "Zobrazit pouze otevřené",
       "status": "Stav",
       "teams_2v2v2v2": "Týmy (2v2v2v2)",
+      "teams_4v4": "Týmy (4v4)",
       "unready": "Nepřipraven"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Hledání...",
       "stop_searching": "Přestat hledat",
-      "time": "Čas:",
+      "time": "Čas ve frontě:",
       "title": "Rychlá hra"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Jak hrát",
       "multiplayer_ununavailable": "Hra pro více hráčů není k dispozici.",
       "play": "Hrát",
+      "play_modes": "Režimy přehrávání",
       "steam_not_connected_title": "Pára není připojena",
       "tutorial_prompt": "Chcete si zahrát tutorial?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Zbraň pro boj zblízka.",
           "throw": "Hodit",
           "throw_desc": "Házejte krumpáčem jako bumerangem a zasáhněte vzdálené cíle."
+        },
+        "rocket": {
+          "fire": "Střílejte dál",
+          "fire_desc": "Vystřelte naváděcí raketu, která při nárazu exploduje."
+        },
+        "shovel": {
+          "dig": "Vykopejte",
+          "dig_desc": "Těžký úder při boji zblízka"
         }
       },
       "descriptions": {

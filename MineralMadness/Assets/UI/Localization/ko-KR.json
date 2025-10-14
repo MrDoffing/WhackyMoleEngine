@@ -116,17 +116,27 @@
       "creation_title": "로비 만들기",
       "custom": "사용자 지정",
       "default": "기본값",
-      "ffa_8p": "자유 난투(8인)",
+      "ffa_4p": "자유 난투 (4인)",
+      "ffa_8p": "자유 난투 (8인)",
       "filter_title": "로비 필터",
       "full": "가득 참",
+      "game_time": "게임 시간",
+      "hotspots": "핫스팟",
       "in_match": "경기 중",
       "invite": "초대",
       "join": "참가",
       "kick": "추방",
+      "larry_count": "지렁이 수",
       "list_title": "로비 목록",
+      "map_size": "지도 크기",
+      "minerals": "미네랄",
       "name_prefix": "두더지",
+      "number_of_carts": "납품소 개수",
       "open": "열림",
       "players": "플레이어",
+      "points_per_cart": "소별 용량",
+      "points_to_win": "획득 포인트",
+      "powerups": "파워업",
       "private": "비공개",
       "ready": "준비",
       "search_name": "이름 검색",
@@ -134,6 +144,7 @@
       "show_open": "열린 방만 표시",
       "status": "상태",
       "teams_2v2v2v2": "팀(2v2v2v2)",
+      "teams_4v4": "팀(4대4)",
       "unready": "준비되지 않음"
     },
     "main_menu": {
@@ -172,7 +183,7 @@
       },
       "quickplay": {
         "description": "빠르게 경기에 참가하고 기본 경기 설정으로 플레이하세요.",
-        "title": "퀵플레이"
+        "title": "빠른 경기"
       },
       "sandbox": {
         "description": "혼자서 샌드박스 모드로 들어가서 원하는 속도로 탐색하세요.",
@@ -214,8 +225,8 @@
       },
       "searching": "검색 중...",
       "stop_searching": "검색 중지하기",
-      "time": "시간:",
-      "title": "퀵플레이"
+      "time": "대기열에 있는 시간:",
+      "title": "빠른 경기"
     },
     "settings": {
       "audio": "오디오",
@@ -244,6 +255,7 @@
       "how_to_play": "플레이 방법",
       "multiplayer_ununavailable": "멀티플레이어를 사용할 수 없습니다.",
       "play": "플레이",
+      "play_modes": "플레이 모드",
       "steam_not_connected_title": "스팀이 연결되지 않음",
       "tutorial_prompt": "튜토리얼을 플레이해 보시겠어요?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "근접 무기입니다.",
           "throw": "던지기",
           "throw_desc": "곡괭이를 부메랑처럼 던져 멀리 있는 목표물을 타격하세요."
+        },
+        "rocket": {
+          "fire": "발사",
+          "fire_desc": "충돌 시 폭발하는 귀환 불꽃 로켓을 발사하세요."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "강력한 타격의 근접 스윙"
         }
       },
       "descriptions": {

@@ -244,7 +244,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	// Arcade button (server browser / custom games)
 	m_arcadeButton = std::make_shared<UIButton>(GridPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_arcadeButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.arcade"));
+	m_arcadeButton->setText(buttonTextFormat, Localization::getWString(L"ui.start.play_modes"));
 	m_arcadeButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_arcadeButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_arcadeButton->setEdgeRoundess(buttonRoundness);
@@ -725,7 +725,7 @@ void StartUIState::update(float dt)
 			std::wstring text = matchmaker.getMatchmakingFeedback();
 			text += L"\n";
 			int duration = (int)floor(matchmaker.getMatchmakingDuration());
-			text += L"Time in Matchmaking: " + toReadableTimeW(duration);
+			text += Localization::getWString(L"ui.quickplay.time") + L" " + toReadableTimeW(duration);
 			m_searching_text->setText(text);
 
 			m_searchAnimtimer += dt;

@@ -116,17 +116,27 @@
       "creation_title": "Utwórz lobby",
       "custom": "Niestandardowe",
       "default": "Domyślny",
-      "ffa_8p": "Bezpłatnie dla wszystkich (8 graczy)",
+      "ffa_4p": "Każdy na każdego (4 graczy)",
+      "ffa_8p": "Każdy na każdego (8 graczy)",
       "filter_title": "Filtr lobby",
       "full": "Pełny",
+      "game_time": "Czas gry",
+      "hotspots": "Hotspoty",
       "in_match": "W meczu",
       "invite": "Zaproś",
       "join": "Dołącz",
       "kick": "Wyrzuć",
+      "larry_count": "Liczba dżdżownic",
       "list_title": "Lista lobby",
+      "map_size": "Rozmiar mapy",
+      "minerals": "Minerały",
       "name_prefix": "Kret",
+      "number_of_carts": "Liczba stacji depozytowych",
       "open": "Otwarte",
       "players": "Gracze",
+      "points_per_cart": "Pojemność na stację",
+      "points_to_win": "Punkty do zdobycia",
+      "powerups": "Wzmocnienia",
       "private": "Prywatny",
       "ready": "Gotowy",
       "search_name": "Szukaj nazwy",
@@ -134,6 +144,7 @@
       "show_open": "Pokaż tylko otwarte",
       "status": "Status",
       "teams_2v2v2v2": "Drużyny (2v2v2v2)",
+      "teams_4v4": "Drużyny (4v4)",
       "unready": "Nie gotowy"
     },
     "main_menu": {
@@ -172,7 +183,7 @@
       },
       "quickplay": {
         "description": "Szybko dołącz do meczu i graj z domyślnymi ustawieniami",
-        "title": "Quickplay"
+        "title": "Szybka gra"
       },
       "sandbox": {
         "description": "Wejdź sam do trybu piaskownicy i eksploruj we własnym tempie.",
@@ -214,8 +225,8 @@
       },
       "searching": "Wyszukiwanie...",
       "stop_searching": "Przestań szukać",
-      "time": "Czas:",
-      "title": "Quickplay"
+      "time": "Czas w kolejce:",
+      "title": "Szybka gra"
     },
     "settings": {
       "audio": "Audio",
@@ -244,6 +255,7 @@
       "how_to_play": "Jak grać",
       "multiplayer_ununavailable": "Tryb wieloosobowy jest niedostępny.",
       "play": "Grać",
+      "play_modes": "Tryby gry",
       "steam_not_connected_title": "Para nie jest podłączona",
       "tutorial_prompt": "Chcesz zagrać w samouczek?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Broń do walki wręcz na krótki dystans.",
           "throw": "Rzut",
           "throw_desc": "Rzucaj kilofem jak bumerangiem, aby trafiać w odległe cele."
+        },
+        "rocket": {
+          "fire": "Ogień",
+          "fire_desc": "Wystrzel rakietę samonaprowadzającą, która eksploduje przy uderzeniu."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Mocne uderzenie w walce wręcz"
         }
       },
       "descriptions": {

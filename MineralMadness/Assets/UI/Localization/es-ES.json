@@ -116,17 +116,27 @@
       "creation_title": "Crear lobby",
       "custom": "Personalizado",
       "default": "Por defecto",
-      "ffa_8p": "Gratis para todos (8 jugadores)",
+      "ffa_4p": "Todos contra todos (4 jugadores)",
+      "ffa_8p": "Todos contra todos (8 jugadores)",
       "filter_title": "Filtro de lobby",
       "full": "Completo",
+      "game_time": "Hora del partido",
+      "hotspots": "Puntos de acceso",
       "in_match": "En partida",
       "invite": "Invitar",
       "join": "Unirse",
       "kick": "Expulsar",
+      "larry_count": "Número de gusanos",
       "list_title": "Lista de lobbies",
+      "map_size": "Tamaño del mapa",
+      "minerals": "Minerales",
       "name_prefix": "Topo",
+      "number_of_carts": "Número de estaciones de depósito",
       "open": "Abierto",
       "players": "Jugadores",
+      "points_per_cart": "Capacidad mineral de depósito",
+      "points_to_win": "Puntos para ganar",
+      "powerups": "Potenciadores",
       "private": "Privado",
       "ready": "Listo",
       "search_name": "Buscar nombre",
@@ -134,6 +144,7 @@
       "show_open": "Mostrar solo abiertos",
       "status": "Estado",
       "teams_2v2v2v2": "Equipos (2v2v2v2)",
+      "teams_4v4": "Equipos (4v4)",
       "unready": "No listo"
     },
     "main_menu": {
@@ -172,7 +183,7 @@
       },
       "quickplay": {
         "description": "Únete a un partido rápidamente y juega con los ajustes predeterminados del partido",
-        "title": "Quickplay"
+        "title": "Partida rápida"
       },
       "sandbox": {
         "description": "Entra solo en el modo sandbox y explora a tu ritmo",
@@ -214,8 +225,8 @@
       },
       "searching": "Buscando...",
       "stop_searching": "Detener búsqueda",
-      "time": "Hora:",
-      "title": "Juego rápido"
+      "time": "Tiempo en cola:",
+      "title": "Partida rápida"
     },
     "settings": {
       "audio": "Audio",
@@ -244,6 +255,7 @@
       "how_to_play": "Cómo jugar",
       "multiplayer_ununavailable": "El modo multijugador no está disponible.",
       "play": "Jugar",
+      "play_modes": "Modos de juego",
       "steam_not_connected_title": "Vapor no conectado",
       "tutorial_prompt": "¿Quieres jugar al tutorial?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Arma de melee de corto alcance.",
           "throw": "Lanzar",
           "throw_desc": "Lanza el pico como un bumerán para alcanzar objetivos lejanos."
+        },
+        "rocket": {
+          "fire": "Dispara",
+          "fire_desc": "Dispara un cohete teledirigido que explota al impactar."
+        },
+        "shovel": {
+          "dig": "Cavar",
+          "dig_desc": "Golpe fuerte cuerpo a cuerpo"
         }
       },
       "descriptions": {

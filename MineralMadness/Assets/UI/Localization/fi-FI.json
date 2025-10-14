@@ -116,17 +116,27 @@
       "creation_title": "Luo lobby",
       "custom": "Mukautettu",
       "default": "Oletusarvo",
-      "ffa_8p": "Ilmainen kaikille (8 pelaajaa)",
+      "ffa_4p": "Jokainen kaikkia vastaan (4 pelaajaa)",
+      "ffa_8p": "Jokainen kaikkia vastaan (8 pelaajaa)",
       "filter_title": "Lobbyn suodatin",
       "full": "Täysi",
+      "game_time": "Peliaika",
+      "hotspots": "Hotspotit",
       "in_match": "Ottelussa",
       "invite": "Kutsu",
       "join": "Liity",
       "kick": "Potkaise",
+      "larry_count": "Larry-määrä",
       "list_title": "Lobbyluettelo",
+      "map_size": "Kartan koko",
+      "minerals": "Mineraalit",
       "name_prefix": "Myyrä",
+      "number_of_carts": "Talletusasemien lukumäärä",
       "open": "Avoin",
       "players": "Pelaajat",
+      "points_per_cart": "Aseman kapasiteetti",
+      "points_to_win": "Pisteitä voittoon",
+      "powerups": "Powerups",
       "private": "Yksityinen",
       "ready": "Valmis",
       "search_name": "Etsi nimi",
@@ -134,6 +144,7 @@
       "show_open": "Näytä vain avoimet",
       "status": "Tila",
       "teams_2v2v2v2": "Joukkueet (2v2v2v2)",
+      "teams_4v4": "Joukkueet (4v4)",
       "unready": "Ei valmis"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Etsitään...",
       "stop_searching": "Lopeta etsiminen",
-      "time": "Aika:",
+      "time": "Aika jonossa:",
       "title": "Pikapeli"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Kuinka pelata",
       "multiplayer_ununavailable": "Moninpeli ei ole käytettävissä.",
       "play": "Pelaa",
+      "play_modes": "Toistotilat",
       "steam_not_connected_title": "Höyryä ei ole kytketty",
       "tutorial_prompt": "Haluaisitko pelata tutorialia?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Lähitaisteluase.",
           "throw": "Heitä",
           "throw_desc": "Heitä hakkua kuin bumerangia osuaksesi kaukaisiin kohteisiin."
+        },
+        "rocket": {
+          "fire": "Tulta!",
+          "fire_desc": "Laukaise tähtäävä ilotulitusraketti, joka räjähtää törmäyksessä."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Raskas lähitaisteluisku"
         }
       },
       "descriptions": {
