@@ -727,6 +727,17 @@ DirectX::BoundingBox Worm::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
+bool Worm::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) const
+{
+	if (m_playDeathAnimation)
+		return false;
+
+	bool hit = false;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		hit |= m_wormPieces[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return hit;
+}
+
 void Worm::_update(float dt)
 {
 	if (!m_playDeathAnimation)
