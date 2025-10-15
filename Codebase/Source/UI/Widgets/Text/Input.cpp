@@ -153,18 +153,32 @@ void Input::refreshUI()
 		this->m_inputField->getUIPosition().getBottomEdge() + this->m_textPadding
 	));
 
+	/*
+	this->m_input.setUIPosition(UIPosition(
+		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getUIPosition().getRightEdge() - this->m_textPadding,
+		this->m_inputField->getUIPosition().getBottomEdge() - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_textPadding
+	));
+	*/
+
+	m_input.setUIPosition(UIPosition(m_inputField->getUIPosition()));
+
 	this->m_labelBackground = D2D1::RectF(
 		this->m_inputField->getUIPosition().getLeftEdge(),
 		this->m_inputField->getUIPosition().getTopEdge(),
 		this->m_inputField->getUIPosition().getRightEdge(),
 		this->m_inputField->getUIPosition().getTopEdge() + this->m_labelBarHeight);
 
+	/*
 	this->m_label.setUIPosition(UIPosition(
 		this->m_labelBackground.left + this->m_textPadding,
 		this->m_labelBackground.right,
 		this->m_labelBackground.top + this->m_textPadding,
 		this->m_labelBackground.bottom
-	));
+	));*/
+
+	m_label.setUIPosition(UIPosition(m_labelBackground));
 
 	this->m_bottomBackground = D2D1::RectF(
 		this->m_inputField->getUIPosition().getLeftEdge(),
@@ -172,12 +186,15 @@ void Input::refreshUI()
 		this->m_inputField->getUIPosition().getRightEdge(),
 		this->m_inputField->getUIPosition().getBottomEdge() + this->m_labelBarHeight);
 
+	/*
 	this->m_message.setUIPosition(UIPosition(
 		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
 		this->m_inputField->getUIPosition().getRightEdge(),
 		this->m_inputField->getUIPosition().getBottomEdge() + this->m_bottomBarHeight,
 		this->m_inputField->getUIPosition().getBottomEdge() + this->m_bottomBarHeight + this->m_labelBarHeight
-	));
+	));*/
+
+	m_message.setUIPosition(UIPosition(m_bottomBackground));
 }
 
 void Input::updateInputFeedback(bool remove)
@@ -314,12 +331,15 @@ Input::Input(UIPosition position, std::wstring label, float textScale) noexcept
 	this->m_inputField = std::make_shared<PlainSquare>(this->m_UIPosition);
 	UINode::addChild(m_inputField);
 
+	/*
 	this->m_input.setUIPosition(UIPosition(
 		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
 		this->m_inputField->getUIPosition().getRightEdge() - this->m_textPadding,
 		this->m_inputField->getUIPosition().getBottomEdge() - this->m_textPadding - this->m_textInputHeight,
 		this->m_inputField->getUIPosition().getBottomEdge() + this->m_textPadding
-	));
+	));*/
+
+	m_input.setUIPosition(UIPosition(m_inputField->getUIPosition()));
 
 	this->m_labelBackground = D2D1::RectF(
 		this->m_inputField->getUIPosition().getLeftEdge(),
@@ -374,6 +394,8 @@ Input::Input(UIPosition position, std::wstring label, float textScale) noexcept
 	this->m_typingColor = Color(0x905ea9, 1.0f);
 	this->m_feedbackColor = WidgetColor(Color(0x625565, 1.0f), Color(0x7f708a, 1.0f), Color(0xffffff, 1.0f));
 	this->m_input.setColor(this->m_emptyInputColor);
+
+	refreshUI();
 }
 
 std::wstring Input::getInput()
