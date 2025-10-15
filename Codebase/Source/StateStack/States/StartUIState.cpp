@@ -339,7 +339,7 @@ StartUI::StartUI() noexcept
 	m_root->addChild(m_playButton);
 
 	m_arcadeButton = std::make_shared<UIButton>();
-	m_arcadeButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.arcade"));
+	m_arcadeButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.play_modes"));
 	m_arcadeButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_animatedButtonGroup->addChild(m_arcadeButton);
 
@@ -624,8 +624,8 @@ void StartUIState::update(float dt)
 
 		//How to play button
 		if (m_startUI->howToPlayButtonPressed()) {
-			push<TutorialUIState>();
-			//Network::getInstance()->getLobbyManager().createLobby_Tutorial();
+			//push<TutorialUIState>();
+			Network::getInstance()->getLobbyManager().createLobby_Tutorial();
 		}
 
 		//Settings button

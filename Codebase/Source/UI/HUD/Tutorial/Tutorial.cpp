@@ -6,14 +6,14 @@
 
 void Tutorial::markCompletedObjective(int objective, int nextObjective)
 {
-	//m_checkbox.at(objective)->setSolidFillColor(UIPalette::Tutorial::CheckboxCheck);
-	//m_checkbox.at(objective)->setSolidOutline(UIPalette::Tutorial::CompletedText, m_checkboxOutline * this->getGlobalScale());
+	m_checkbox.at(objective)->setSolidFillColor(UIPalette::Tutorial::TutorialText);
+	m_checkbox.at(objective)->setSolidOutline(UIPalette::Tutorial::TutorialText, m_checkboxOutline * this->getGlobalScale());
 	//m_objective.at(objective)->setstrikeThrough(m_strikeThroughThickness * this->getGlobalScale(), 0.0f);
-	//m_objective.at(objective)->setTextFillColor(UIPalette::Tutorial::CompletedText);
+	m_objectives.at(objective)->setColor(UIPalette::Tutorial::TutorialText);
 	if (nextObjective < NR_OF_OBJECTIVES)
 	{
-		//m_checkbox.at(nextObjective)->setVisibility(true);
-		//m_objective.at(nextObjective)->setVisibility(true);
+		m_checkbox.at(nextObjective)->setVisibility(true);
+		m_objectives.at(nextObjective)->setVisibility(true);
 	}
 }
 
@@ -87,8 +87,9 @@ void Tutorial::refreshUI()
 	float width = m_tutorialText->getTextMetrics().x + (((m_tutorialPadding * 2.0f) + m_tutorialInput->getIconSize().y + m_tutorialPadding) * scale);
 	float height = m_tutorialText->getTextMetrics().y + (m_tutorialPadding * scale * 2.0f);
 
-	if (!m_tutorialInput->isVisible())
+	if (m_objective == Objective::botKill || m_objective == Objective::deposit || m_objective == Objective::done)
 	{
+		m_tutorialInput->setVisibility(false);
 		width = m_tutorialText->getTextMetrics().x + (m_tutorialPadding * 2.0f * scale);
 	}
 
@@ -103,13 +104,13 @@ void Tutorial::refreshUI()
 
 	for (size_t i = 0; i < NR_OF_OBJECTIVES; i++)
 	{
-		//m_checkbox.at(i)->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_checkboxSize, m_checkboxSize) * scale, HorAlign::Left, VerAlign::Top));
-		//m_checkbox.at(i)->setTranslation(float2(0.0f, (m_objectiveSpacing + m_checkboxSize) * (float)i * scale));
+		m_checkbox.at(i)->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_checkboxSize, m_checkboxSize) * scale, HorAlign::Left, VerAlign::Top));
+		m_checkbox.at(i)->setOutlineThickness(m_checkboxOutline * scale);
+		m_checkbox.at(i)->setTranslation(float2(0.0f, (m_objectiveSpacing + m_checkboxSize) * (float)i * scale));
 
-		//m_objective.at(i)->setTextFormat(m_objectiveFormat);
-		//m_objective.at(i)->setUIPosition(UIPosition(float2(0.0f, m_checkboxSize + m_checkboxSpacing) * scale, float2(500.0f, m_checkboxSize) * scale, HorAlign::Left, VerAlign::Top));
-		//m_objective.at(i)->setTranslation(float2(0.0f, (m_objectiveSpacing + m_checkboxSize) * (float)i * scale));
-		//m_objective.at(i)->init();
+		m_objectives.at(i)->setFormat(m_objectiveFormat);
+		m_objectives.at(i)->setUIPosition(UIPosition(float2(m_checkboxSize + m_checkboxSpacing, 0.0f) * scale, float2(500.0f, m_checkboxSize) * scale, HorAlign::Left, VerAlign::Top));
+		m_objectives.at(i)->setTranslation(float2(0.0f, (m_objectiveSpacing + m_checkboxSize) * (float)i * scale));
 	}
 }
 
@@ -155,26 +156,28 @@ Tutorial::Tutorial()
 
 	for (size_t i = 0; i < NR_OF_OBJECTIVES; i++)
 	{
-		//std::shared_ptr<UIRectangle> checkBox = std::make_shared<UIRectangle>();
-		//checkBox->setSolidOutline(UIPalette::Tutorial::TutorialText, m_checkboxOutline);
-		//checkBox->setSolidFillColor(UIPalette::Tutorial::Checkbox);
-		//checkBox->setVisibility(false);
-		//m_objectives->addChild(checkBox);
-		//m_checkbox.push_back(checkBox);
+		std::shared_ptr<UIRectangle> checkBox = std::make_shared<UIRectangle>();
+		checkBox->setSolidOutline(UIPalette::Tutorial::TutorialText, m_checkboxOutline);
+		checkBox->setSolidFillColor(UIPalette::Tutorial::Checkbox);
+		checkBox->setVisibility(false);
+		m_objectiveGroup->addChild(checkBox);
+		m_checkbox.push_back(checkBox);
 
-		//std::shared_ptr<CustomText> objective = std::make_shared<CustomText>(UIPosition(), m_objectiveFormat, L"");
-		//objective->setTextFillColor(UIPalette::Tutorial::TutorialText);
-		//objective->setVisibility(false);
-		//m_objectives->addChild(objective);
-		//m_objective.push_back(objective);
+		std::shared_ptr<Text> objective = std::make_shared<Text>(UIPosition(), m_objectiveFormat, L"");
+		objective->setColor(UIPalette::Tutorial::TutorialText);
+		objective->setVisibility(false);
+		m_objectiveGroup->addChild(objective);
+		m_objectives.push_back(objective);
 	}
 
-	//m_objective.at(0)->setText(Localization::getWString(L"ui.tutorial.task.mine_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.minedMinerals) + L"/" + std::to_wstring(m_tutorialObjective.minedMinerals) + L")");
-	//m_objective.at(1)->setText(Localization::getWString(L"ui.tutorial.task.pick_up_shards") + L" (" + std::to_wstring(m_tutorialCurrent.shardPickups) + L"/" + std::to_wstring(m_tutorialObjective.shardPickups) + L")");
-	//m_objective.at(2)->setText(Localization::getWString(L"ui.tutorial.task.use_grappling_hook") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.grappleTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.grappleTime) + L"s)");
-	//m_objective.at(3)->setText(Localization::getWString(L"ui.tutorial.task.use_scanner") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.scannerTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.scannerTime) + L"s)");
-	//m_objective.at(4)->setText(Localization::getWString(L"ui.tutorial.task.kill_bots") + L" (" + std::to_wstring(m_tutorialCurrent.botKills) + L"/" + std::to_wstring(m_tutorialObjective.botKills) + L")");
-	//m_objective.at(5)->setText(Localization::getWString(L"ui.tutorial.task.deposit_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.depositMinerals) + L"/" + std::to_wstring(m_tutorialObjective.depositMinerals) + L")");
+	m_checkbox.at(0)->setVisibility(true);
+	m_objectives.at(0)->setVisibility(true);
+	m_objectives.at(0)->setText(Localization::getWString(L"ui.tutorial.task.mine_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.minedMinerals) + L"/" + std::to_wstring(m_tutorialObjective.minedMinerals) + L")");
+	m_objectives.at(1)->setText(Localization::getWString(L"ui.tutorial.task.pick_up_shards") + L" (" + std::to_wstring(m_tutorialCurrent.shardPickups) + L"/" + std::to_wstring(m_tutorialObjective.shardPickups) + L")");
+	m_objectives.at(2)->setText(Localization::getWString(L"ui.tutorial.task.use_grappling_hook") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.grappleTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.grappleTime) + L"s)");
+	m_objectives.at(3)->setText(Localization::getWString(L"ui.tutorial.task.use_scanner") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.scannerTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.scannerTime) + L"s)");
+	m_objectives.at(4)->setText(Localization::getWString(L"ui.tutorial.task.kill_bots") + L" (" + std::to_wstring(m_tutorialCurrent.botKills) + L"/" + std::to_wstring(m_tutorialObjective.botKills) + L")");
+	m_objectives.at(5)->setText(Localization::getWString(L"ui.tutorial.task.deposit_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.depositMinerals) + L"/" + std::to_wstring(m_tutorialObjective.depositMinerals) + L")");
 	//Localization::getWString(L"ui.tutorial.title")
 	//Localization::getWString(L"ui.tutorial.objective.mine_minerals")
 	refreshUI();
@@ -191,7 +194,13 @@ void Tutorial::update(float dt)
 		if (m_tutorialTimer > m_tutorialFadeTime) {
 			m_tutorialTimer = 0;
 			m_tutorialState = Tutorial_Visible;
-			m_tutorialInput->setVisibility(true);
+			if (m_objective == Objective::botKill || m_objective == Objective::deposit || m_objective == Objective::done)
+			{
+				m_tutorialInput->setVisibility(false);
+			}
+			else {
+				m_tutorialInput->setVisibility(true);
+			}
 		}
 		break;
 	}
@@ -347,22 +356,22 @@ void Tutorial::update(float dt)
 	switch (m_objective)
 	{
 	case Tutorial::mining:
-		//m_objectives.at(0)->setText(Localization::getWString(L"ui.tutorial.task.mine_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.minedMinerals) + L"/" + std::to_wstring(m_tutorialObjective.minedMinerals) + L")");
+		m_objectives.at(0)->setText(Localization::getWString(L"ui.tutorial.task.mine_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.minedMinerals) + L"/" + std::to_wstring(m_tutorialObjective.minedMinerals) + L")");
 		break;
 	case Tutorial::shards:
-		//m_objectives.at(1)->setText(Localization::getWString(L"ui.tutorial.task.pick_up_shards") + L" (" + std::to_wstring(m_tutorialCurrent.shardPickups) + L"/" + std::to_wstring(m_tutorialObjective.shardPickups) + L")");
+		m_objectives.at(1)->setText(Localization::getWString(L"ui.tutorial.task.pick_up_shards") + L" (" + std::to_wstring(m_tutorialCurrent.shardPickups) + L"/" + std::to_wstring(m_tutorialObjective.shardPickups) + L")");
 		break;
 	case Tutorial::grapple:
-		//m_objectives.at(2)->setText(Localization::getWString(L"ui.tutorial.task.use_grappling_hook") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.grappleTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.grappleTime) + L"s)");
+		m_objectives.at(2)->setText(Localization::getWString(L"ui.tutorial.task.use_grappling_hook") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.grappleTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.grappleTime) + L"s)");
 		break;
 	case Tutorial::scanner:
-		//m_objectives.at(3)->setText(Localization::getWString(L"ui.tutorial.task.use_scanner") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.scannerTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.scannerTime) + L"s)");
+		m_objectives.at(3)->setText(Localization::getWString(L"ui.tutorial.task.use_scanner") + L" (" + std::format(L"{0:.1f}", m_tutorialCurrent.scannerTime) + L"/" + std::format(L"{0:.1f}", m_tutorialObjective.scannerTime) + L"s)");
 		break;
 	case Tutorial::botKill:
-		//m_objectives.at(4)->setText(Localization::getWString(L"ui.tutorial.task.kill_bots") + L" (" + std::to_wstring(m_tutorialCurrent.botKills) + L"/" + std::to_wstring(m_tutorialObjective.botKills) + L")");
+		m_objectives.at(4)->setText(Localization::getWString(L"ui.tutorial.task.kill_bots") + L" (" + std::to_wstring(m_tutorialCurrent.botKills) + L"/" + std::to_wstring(m_tutorialObjective.botKills) + L")");
 		break;
 	case Tutorial::deposit:
-		//m_objectives.at(5)->setText(Localization::getWString(L"ui.tutorial.task.deposit_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.depositMinerals) + L"/" + std::to_wstring(m_tutorialObjective.depositMinerals) + L")");
+		m_objectives.at(5)->setText(Localization::getWString(L"ui.tutorial.task.deposit_minerals") + L" (" + std::to_wstring(m_tutorialCurrent.depositMinerals) + L"/" + std::to_wstring(m_tutorialObjective.depositMinerals) + L")");
 		break;
 	case Tutorial::done:
 		break;

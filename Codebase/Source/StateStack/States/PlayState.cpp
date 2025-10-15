@@ -813,8 +813,16 @@ void PlayState::update(float dt)
 		m_loadoutQuickViewUI->update(dt);
 
 		// Tutorial update
-		if (m_isTutorial)
+		if (m_isTutorial) {
 			m_tutorial->update(dt);
+			m_UIPowerupSlots->setVisibility(false);
+			m_fpsText->setVisibility(false);
+			m_protocolText->setVisibility(false);
+		}
+		else {
+			m_UIPowerupSlots->setVisibility(true);
+			m_fpsText->setVisibility(true);
+		}
 
 		if (m_gameWon)
 		{

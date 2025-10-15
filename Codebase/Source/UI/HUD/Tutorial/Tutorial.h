@@ -47,7 +47,7 @@ private:
 	std::shared_ptr<TextFormat> m_objectiveFormat;
 	std::shared_ptr<TextFormat> m_tutorialFormat;
 
-	const float m_objectiveFontSize = 18.0f;
+	const float m_objectiveFontSize = 22.0f;
 	const float m_tutorialFontSize = 56.0f;
 
 	enum TutorialState {
@@ -79,12 +79,12 @@ private:
 
 	const float m_strikeThroughThickness = 2.5f;
 	const float m_objectiveOffset = 30.0f;
-	const float m_objectiveSpacing = 15.0f;
-	const float m_checkboxSpacing = 10.0f;
-	const float m_checkboxSize = 20.0f;
-	const float m_checkboxOutline = 2.5f;
+	const float m_objectiveSpacing = 30.0f;
+	const float m_checkboxSpacing = 25.0f;
+	const float m_checkboxSize = 30.0f;
+	const float m_checkboxOutline = 5.0f;
 	std::vector<std::shared_ptr<UIRectangle>> m_checkbox;
-	std::vector<std::shared_ptr<CustomText>> m_objectives;
+	std::vector<std::shared_ptr<Text>> m_objectives;
 
 	void markCompletedObjective(int objective, int nextObjective);
 	void onEvent(const Event* e) override;

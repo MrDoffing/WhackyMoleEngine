@@ -87,8 +87,8 @@ void TutorialUIState::drawUI()
 
 void TutorialUIState::play()
 {
-	//if (!Settings::getShowTutorialPrompt())
-		//pop_one(false);
+	if (!Settings::getShowTutorialPrompt())
+		pop_one(false);
 }
 
 void TutorialUIState::pause()
