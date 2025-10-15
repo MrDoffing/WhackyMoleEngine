@@ -34,6 +34,10 @@ private:
 	DrawableMesh m_drillHead;
 	DrawableMesh m_drillBody;
 
+	SoundEntity m_rockHit;
+	Sound m_drillSound;
+	const float m_rockHitSoundThreshold = 0.1f;
+
 	const std::string m_particleTrailName = "jetpackThruster";
 	std::shared_ptr<ParticleSystem> m_trailParticles;
 
