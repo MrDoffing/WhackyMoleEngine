@@ -230,6 +230,7 @@ void PlayState::onEvent(const Event* e)
 		m_postMatchDelayTimer = 10.f;
 
 		m_respawnTimerTick.stop();
+		AudioController::getInstance()->quickPlay("match_end_signal");
 
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
@@ -731,9 +732,6 @@ void PlayState::init()
 void PlayState::destruct()
 {
 	Network::getInstance()->networkShutdown();
-
-	GameOverEvent ev;
-	ev.dispatch();
 }
 
 void PlayState::update(float dt)
