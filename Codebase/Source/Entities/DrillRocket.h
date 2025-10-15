@@ -37,8 +37,13 @@ private:
 	const std::string m_particleTrailName = "jetpackThruster";
 	std::shared_ptr<ParticleSystem> m_trailParticles;
 
+	float3 m_syncPosition; // position received from network (will interpolate)
+	DirectX::SimpleMath::Quaternion m_syncRotation; // rotation received from network (will interpolate)
+	float3 m_syncScale; // scale received from network (will interpolate)
+	bool m_syncMessageReceived = false; // true if any transform messages has been received.
 	const float m_syncInterval = 1.f / 15.f;
 	CountdownTimer m_syncTimer{ m_syncInterval, true, true };
+
 	const float m_damageTickRate = 0.1f;
 	CountdownTimer m_damageTimer{ m_damageTickRate, true, true };
 	//float m_lifeTime = 10.0f;

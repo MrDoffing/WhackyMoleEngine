@@ -36,13 +36,8 @@ void DrillRocket::onInternalMessage(int type, DataStream& message)
 		break;
 	}
 	case InternalMessage::Transform: {
-		float3 position;
-		Quaternion rotation;
-		float3 scale;
-		message >> position >> rotation >> scale;
-		setPosition(position);
-		setRotation(rotation);
-		setScale(scale);
+		message >> m_syncPosition >> m_syncRotation >> m_syncScale;
+		m_syncMessageReceived = true;
 		break;
 	}
 	}
@@ -265,6 +260,21 @@ void DrillRocket::update(float dt)
 
 			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, NetworkMessageDestination::Clients);
 			msg.send();
+		}
+	}
+	else
+	{
+		if (m_syncMessageReceived) {
+			// interpolate position
+			float3 desiredPosition = m_syncPosition;
+			float3 currentPosition = getPosition();
+			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
+
+			// interpolate rotation
+			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - (float)pow(0.000001f, dt)));
+
+			// interpolate scale
+			setScale(Lerp<float3>(getScale(), m_syncScale, 1.f - (float)pow(0.000001f, dt)));
 		}
 	}
 
