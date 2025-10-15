@@ -6,11 +6,6 @@
 
 void ShovelTool::_draw(const float4x4& matrix)
 {
-	//if (ImGui::Begin("Tool Mole Placement")) {
-	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
-	//}
-	//ImGui::End();
-
 	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	Graphics::getInstance()->debugDraw_model("shovel.fbx", toolMatrix, float3::One);
 }
@@ -28,11 +23,11 @@ float4x4 ShovelTool::getDrawTransform(DrawableAnimation& player)
 
 void ShovelTool::_update(float dt)
 {
-	//bool canReachTerrain = this->canReachTerrain();
+	bool canReachTerrain = this->canReachTerrain();
 
 	// update animation
 	float preAnimationTime = m_hitAnim_timer;
-	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt, 0, m_hitAnim_fullDuration);
+	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt * m_hitAnim_speed, 0, m_hitAnim_fullDuration);
 
 	// update state
 	switch (m_state)
@@ -40,8 +35,8 @@ void ShovelTool::_update(float dt)
 	case State::Idle:
 		if (m_digActionPressed) {
 			setState(State::Digging);
-			//setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Spade_Mining, 1.f / (50.f / 60));
+			const PlayerStateMachine::Animation::Enum playerAnim = canReachTerrain ? PlayerStateMachine::Animation::Spade_Mining : PlayerStateMachine::Animation::Spade_Hit;
+			getScene()->getPlayer().triggerDigAnim(playerAnim, m_hitAnim_speed);
 			m_hitAnim_timer = 0.f; // reset
 		}
 		break;
@@ -49,12 +44,11 @@ void ShovelTool::_update(float dt)
 		if (m_hitAnim_timer >= m_hitAnim_fullDuration) {
 			if (m_digActionPressed) {
 				m_hitAnim_timer = 0.f; // reset
-				//setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Spade_Mining, 1.f / (50.f / 60));
+				const PlayerStateMachine::Animation::Enum playerAnim = canReachTerrain ? PlayerStateMachine::Animation::Spade_Mining : PlayerStateMachine::Animation::Spade_Hit;
+				getScene()->getPlayer().triggerDigAnim(playerAnim, m_hitAnim_speed);
 			}
 			else {
 				setState(State::Idle);
-				//setAnimation(AnimationId::Idle);
 			}
 		}
 		break;
@@ -107,7 +101,6 @@ void ShovelTool::setState(State state)
 void ShovelTool::onUnequipped()
 {
 	setState(State::Idle);
-	//setAnimation(AnimationId::Idle);
 	m_digActionPressed = false;
 }
 
@@ -154,7 +147,6 @@ ShovelTool::ShovelTool()
 	toolSettings.sweepRange = 0.6f; // sweep distance
 	toolSettings.damage = 60.f; // damage per hit
 	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
-	toolSettings.speed = 1.f; // animation speed
 	toolSettings.digRadius = 0.6f; // terrain destruction radius
 	toolSettings.knockbackStrength = 4.f;
 	MeleeTool::setStats(toolSettings);

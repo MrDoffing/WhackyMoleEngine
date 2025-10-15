@@ -26,7 +26,7 @@ void PickaxeTool::_update(float dt)
 {
 	// update animation
 	float preAnimationTime = m_hitAnim_timer;
-	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt, 0, m_hitAnim_fullDuration);
+	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt * m_hitAnim_speed, 0, m_hitAnim_fullDuration);
 
 	// Update throw cooldown
 	m_throwedCooldownTimer = max(m_throwedCooldownTimer - dt, 0.f);
@@ -37,7 +37,7 @@ void PickaxeTool::_update(float dt)
 	case State::Idle: {
 		if (m_digActionPressed) {
 			setState(State::Digging);
-			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f / (25.f / 60));
+			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, m_hitAnim_speed);
 			m_hitAnim_timer = 0.f; // reset
 		}
 		break;
@@ -51,7 +51,7 @@ void PickaxeTool::_update(float dt)
 		if (m_hitAnim_timer >= m_hitAnim_fullDuration) {
 			if (m_digActionPressed) {
 				m_hitAnim_timer = 0.f; // reset
-				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 1.f / (25.f / 60));
+				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, m_hitAnim_speed);
 			}
 			else {
 				setState(State::Idle);
@@ -159,7 +159,6 @@ PickaxeTool::PickaxeTool()
 	toolSettings.sweepRange = 0.6f; // sweep distance
 	toolSettings.damage = 30.f; // damage per hit
 	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
-	toolSettings.speed = 1.f; // animation speed
 	toolSettings.digRadius = 0.4f; // terrain destruction radius
 	toolSettings.knockbackStrength = 2.f;
 	MeleeTool::setStats(toolSettings);

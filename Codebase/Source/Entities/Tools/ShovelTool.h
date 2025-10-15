@@ -14,9 +14,10 @@ private:
 
 	bool m_digActionPressed = false;
 	float m_hitAnim_timer = 0.f;
-	const float m_hitAnim_hitThreshold = 10.f / 60.f; // time when tool destroys world (hit on 11:th frame, 60hz)
-	const float m_hitAnim_fullDuration = 50.f / 60.f; // time until tool animation is done (duration 20 frames, 60hz)
-
+	const float m_hitAnim_hitThreshold = 11.f / 30.f; // time when tool destroys world (frame/hz, 30hz animation)
+	const float m_hitAnim_fullDuration = 25.f / 30.f; // time until tool animation is done (frame/hz, 30hz animation)
+	const float m_hitAnim_hitsPerSecond = 1.2f;
+	const float m_hitAnim_speed = (m_hitAnim_fullDuration * m_hitAnim_hitsPerSecond); // Animation speed required to hit at specific rate
 
 	SoundEntity m_sound_swing;
 	SoundEntity m_sound_hit;

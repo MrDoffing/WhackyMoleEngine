@@ -6,17 +6,17 @@
 
 void DrillTool::_draw(const float4x4& matrix)
 {
-	//m_animation.draw(matrix);
+	const bool canReach = this->hitWorld(true); // check if hit
+	const float shakeIntensity = (canReach ? 0.3f : 0.1f);
+	const float shakeSpeed = 100.f;
+	const float3 localShake = float3(
+		cos(m_shakeTimer * shakeSpeed) * shakeIntensity,
+		sin(m_shakeTimer * shakeSpeed) * shakeIntensity,
+		0.f);
+	const float4x4 shakeTranslationMatrix = float4x4::CreateTranslation(localShake);
 
-	// DEBUG drill placement
-	//static float3 toolOffset = float3(0.f, 0.21f, -0.01f);
-	//static float rotX = -1.66f;
-	//if (ImGui::Begin("Drill Tool")) {
-	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
-	//	ImGui::DragFloat("RotX", &rotX, 0.01f);
-	//}
-	//ImGui::End();
-	auto toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
+	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
+	toolMatrix = shakeTranslationMatrix * toolMatrix; // apply shake
 	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
 }
 
@@ -32,34 +32,29 @@ float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
 
 void DrillTool::_update(float dt)
 {
-	bool canReach = this->hitWorld(true); // check if hit
-
-	float3 localShake = float3::Zero;
 
 	// Update sound positions
 	m_drillActive.setPosition(m_linkedScene->getPlayer().getPosition());
 	m_drillWindUp.setPosition(m_linkedScene->getPlayer().getPosition());
 	m_drillWindDown.setPosition(m_linkedScene->getPlayer().getPosition());
 
+	// Update drill timer
+	m_drillTimer += dt;
+
 	// update state
 	switch (m_state)
 	{
 	case State::Idle:
-
 		if (m_digActionPressed) {
+			m_drillTimer = 0.f;
 			setState(State::DrillBegin);
-			setAnimation(AnimationId::DigBegin);
 			//m_drillIdle.stop();
 			m_drillWindUp.play();
 		}
-		else if (!m_animation.isOngoing()) {
-			setAnimation(AnimationId::Idle);
-		}
 		break;
 	case State::DrillBegin:
-
-		if (!m_animation.isOngoing()) { // if animation done
-
+		if (m_drillTimer >= m_drillAnim_beginDuration) { // if animation done
+			m_drillTimer -= m_drillAnim_beginDuration;
 			setState(State::Digging);
 			m_drillWindDown.stop();
 			m_drillActive.play();
@@ -67,10 +62,9 @@ void DrillTool::_update(float dt)
 		}
 		break;
 	case State::DrillEnd:
-
-		if (!m_animation.isOngoing()) { // if animation done
+		if (m_drillTimer >= m_drillAnim_endDuration) { // if animation done
+			m_drillTimer -= m_drillAnim_endDuration;
 			setState(State::Idle);
-			setAnimation(AnimationId::Idle);
 			//m_drillIdle.play();
 			getScene()->getPlayer().resetDigAnim();
 		}
@@ -79,23 +73,18 @@ void DrillTool::_update(float dt)
 		if (m_digActionPressed) {
 
 			// destruction logic
-			m_drillTimer += dt;
-			if (m_drillTimer > m_drillDestructionDuration) {
-				m_drillTimer -= m_drillDestructionDuration;
+			const float drillCycleDuration = 1.f / m_drillAnim_hitsPerSecond;
+			if (m_drillTimer >= drillCycleDuration) {
+				m_drillTimer -= drillCycleDuration;
 				bool hit = hitWorld();
 			}
 			// shake
-			const float shakeIntensity = (canReach ? 0.0025f : 0.0005f);
-			const float shakeSpeed = 100.f;
 			m_shakeTimer += dt;
-			localShake.x = cos(m_shakeTimer * shakeSpeed) * shakeIntensity;
-			localShake.y = sin(m_shakeTimer * shakeSpeed) * shakeIntensity;
 		}
 		else {
 			m_drillTimer = 0.f; // reset
 			m_shakeTimer = 0.f;
 			setState(State::DrillEnd);
-			setAnimation(AnimationId::DigEnd);
 
 			m_drillActive.stop();
 			m_drillWindUp.stop();
@@ -103,15 +92,6 @@ void DrillTool::_update(float dt)
 		}
 		break;
 	}
-
-
-	// update animation
-	float preAnimationTime = m_animation.getAnimationTime();
-	m_animation.setAnimationSpeed(getStats().speed);
-	m_animation.update(dt);
-	float3 worldShake = float3::Transform(localShake, getRotationMatrix());
-	m_animation.setPosition(worldShake);
-
 
 	//// update strike state
 	//if (m_state == State::Digging && preAnimationTime < m_hitThresholdForAnimation && m_animation.getAnimationTime() >= m_hitThresholdForAnimation) {
@@ -127,12 +107,6 @@ void DrillTool::_update(float dt)
 	//}
 }
 
-void DrillTool::setAnimation(AnimationId id)
-{
-	m_animId = id;
-	m_animation.setAnimation((int)id, 1.f);
-}
-
 void DrillTool::setState(State state)
 {
 	m_state = state;
@@ -146,7 +120,6 @@ void DrillTool::onUnequipped()
 {
 	m_digActionPressed = false;
 	setState(State::Idle);
-	setAnimation(AnimationId::Idle);
 	m_drillTimer = 0.f;
 	m_shakeTimer = 0.f;
 
@@ -179,13 +152,6 @@ void DrillTool::onInitilization()
 	m_drillWindUp.setSound("drillWindUp");
 	m_drillWindDown.setSound("drillWindDown");
 
-	m_animation.load("drill.fbx");
-	m_animation.setAnimation(0);
-	m_animation.setRenderingSpace(
-		DrawableAnimation::RenderingSpace::WorldSpace |
-		DrawableAnimation::RenderingSpace::ViewSpace);
-	m_animation.setScale(0.02f);
-
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
@@ -208,7 +174,6 @@ DrillTool::DrillTool()
 	toolSettings.sweepRange = 0.6f; // sweep distance
 	toolSettings.damage = 10.f; // damage per hit
 	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
-	toolSettings.speed = 1.f; // animation speed
 	toolSettings.digRadius = 0.4f; // terrain destruction radius
 	toolSettings.knockbackStrength = 1.f;
 	MeleeTool::setStats(toolSettings);
