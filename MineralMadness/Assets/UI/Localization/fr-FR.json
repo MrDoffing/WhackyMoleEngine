@@ -116,17 +116,27 @@
       "creation_title": "Créer un lobby",
       "custom": "Personnalisé",
       "default": "Défaut",
-      "ffa_8p": "Gratuit pour tous (8 joueurs)",
+      "ffa_4p": "Chacun pour soi (4 joueurs)",
+      "ffa_8p": "Chacun pour soi (8 joueurs)",
       "filter_title": "Filtre de lobby",
       "full": "Complet",
+      "game_time": "L'heure du match",
+      "hotspots": "Points chauds",
       "in_match": "En match",
       "invite": "Inviter",
       "join": "Rejoindre",
       "kick": "Expulser",
+      "larry_count": "Nombre de vers",
       "list_title": "Liste des lobbies",
+      "map_size": "Taille de la carte",
+      "minerals": "Minéraux",
       "name_prefix": "Taupe",
+      "number_of_carts": "Nombre de stations de dépôt",
       "open": "Ouvert",
       "players": "Joueurs",
+      "points_per_cart": "Capacité par station",
+      "points_to_win": "Points pour gagner",
+      "powerups": "Les bonus",
       "private": "Privé",
       "ready": "Prêt",
       "search_name": "Rechercher un nom",
@@ -134,6 +144,7 @@
       "show_open": "Afficher uniquement les ouverts",
       "status": "Statut",
       "teams_2v2v2v2": "Équipes (2v2v2v2)",
+      "teams_4v4": "Équipes (4v4)",
       "unready": "Pas prêt"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Recherche...",
       "stop_searching": "Arrêter la recherche",
-      "time": "Temps :",
+      "time": "Temps d'attente :",
       "title": "Jeu rapide"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Comment jouer",
       "multiplayer_ununavailable": "Le mode multijoueur n'est pas disponible.",
       "play": "Jouer",
+      "play_modes": "Modes de jeu",
       "steam_not_connected_title": "La vapeur n'est pas connectée",
       "tutorial_prompt": "Voulez-vous jouer au tutorial ?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Arme de mêlée à courte portée.",
           "throw": "Lancer",
           "throw_desc": "Lancez la pioche comme un boomerang pour atteindre des cibles éloignées."
+        },
+        "rocket": {
+          "fire": "Feu à volonté",
+          "fire_desc": "Tirez une fusée à tête chercheuse qui explose à l'impact."
+        },
+        "shovel": {
+          "dig": "Creuser",
+          "dig_desc": "Coup de mêlée puissant"
         }
       },
       "descriptions": {

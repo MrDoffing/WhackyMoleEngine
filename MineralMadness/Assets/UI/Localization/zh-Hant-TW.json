@@ -116,17 +116,27 @@
       "creation_title": "建立房間",
       "custom": "自訂",
       "default": "預設",
-      "ffa_8p": "大亂鬥（8 人）",
+      "ffa_4p": "人人混戰（4 人）",
+      "ffa_8p": "人人混戰（8 人）",
       "filter_title": "大廳篩選",
       "full": "已滿",
+      "game_time": "游戏时间",
+      "hotspots": "热点",
       "in_match": "對局中",
       "invite": "邀请",
       "join": "加入",
       "kick": "踢出",
+      "larry_count": "蚯蚓數量",
       "list_title": "房間列表",
+      "map_size": "地图尺寸",
+      "minerals": "矿物",
       "name_prefix": "鼹鼠",
+      "number_of_carts": "存储站数量",
       "open": "開放",
       "players": "玩家",
+      "points_per_cart": "每站容量",
+      "points_to_win": "积分制胜",
+      "powerups": "电源",
       "private": "私密",
       "ready": "准备就绪",
       "search_name": "按名稱搜尋",
@@ -134,6 +144,7 @@
       "show_open": "只看開放",
       "status": "狀態",
       "teams_2v2v2v2": "團隊（2v2v2v2）",
+      "teams_4v4": "团队（4V4）",
       "unready": "未準備"
     },
     "main_menu": {
@@ -172,7 +183,7 @@
       },
       "quickplay": {
         "description": "快速加入比賽並以預設規則進行遊玩",
-        "title": "快速遊玩"
+        "title": "快速對戰"
       },
       "sandbox": {
         "description": "独自进入沙盒模式，按自己的节奏进行探索",
@@ -214,8 +225,8 @@
       },
       "searching": "搜索...",
       "stop_searching": "停止搜索",
-      "time": "時間：",
-      "title": "快速遊玩"
+      "time": "排队时间：",
+      "title": "快速對戰"
     },
     "settings": {
       "audio": "音訊",
@@ -244,6 +255,7 @@
       "how_to_play": "玩法說明",
       "multiplayer_ununavailable": "多人游戏不可用。",
       "play": "開始",
+      "play_modes": "播放模式",
       "steam_not_connected_title": "蒸汽未连接",
       "tutorial_prompt": "您想遊玩教學嗎？"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "近距离近战武器。",
           "throw": "投掷",
           "throw_desc": "将镐像回旋镖一样扔出去，击中远处的目标。"
+        },
+        "rocket": {
+          "fire": "开火",
+          "fire_desc": "发射一枚在撞击时爆炸的自导焰火火箭。"
+        },
+        "shovel": {
+          "dig": "挖掘",
+          "dig_desc": "重击近战挥杆"
         }
       },
       "descriptions": {
