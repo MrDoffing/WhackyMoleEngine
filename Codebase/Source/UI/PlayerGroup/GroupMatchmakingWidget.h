@@ -46,9 +46,10 @@ private:
 	std::shared_ptr<UIShape> m_frame;
 	std::shared_ptr<UIRectangle> m_window;
 	std::shared_ptr<ScrollableContentList> m_friendList;
-	std::vector<std::shared_ptr<FriendInfo>> m_friends;
+	std::vector<std::shared_ptr<FriendListItem>> m_friends;
 	std::vector<std::shared_ptr<UIRectangle>> m_groupMembers;	//picture and frame
 	std::vector<std::shared_ptr<UIButton>> m_kickMember;
+	const float2 m_blockSize = float2(375.0f, 60.0f);
 
 	struct GroupMember
 	{

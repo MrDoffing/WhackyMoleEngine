@@ -3,7 +3,7 @@
 
 FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position)
 {
-	//m_steamId = friendInfo->getSteamId();
+	m_steamId = friendInfo->getSteamId();
 	m_root = std::make_shared<UIGroup>();
 	UINode::addChild(m_root);
 
@@ -20,7 +20,7 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_icon->setSolidFillColor(UIPalette::Group::Strip);
 	m_background->addChild(m_icon);
 
-	m_name = std::make_shared<Text>(UIPosition(), m_nameFormat, L"Pumpkinsteph");
+	m_name = std::make_shared<Text>(UIPosition(), m_nameFormat, friendInfo->getName());
 	m_name->setColor(UIPalette::Group::InGroup);
 	m_background->addChild(m_name);
 
@@ -44,7 +44,7 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_kick->setVisibility(false);
 	m_background->addChild(m_kick);
 
-	refreshUI();
+	setUIPosition(position);
 }
 
 void FriendListItem::setStatus(Status status)
@@ -53,6 +53,7 @@ void FriendListItem::setStatus(Status status)
 	{
 	case Online:
 		m_status->setText(L"ONLINE");
+		m_name->setColor(UIPalette::Group::InGroup);
 		m_status->setColor(UIPalette::Group::Online);
 		m_invite->setVisibility(true);
 		m_inviteSent->setVisibility(false);
@@ -60,6 +61,7 @@ void FriendListItem::setStatus(Status status)
 		break;
 	case Invited:
 		m_status->setText(L"INVITED");
+		m_name->setColor(UIPalette::Group::InGroup);
 		m_status->setColor(UIPalette::Group::Invited);
 		m_invite->setVisibility(false);
 		m_inviteSent->setVisibility(true);
@@ -67,6 +69,7 @@ void FriendListItem::setStatus(Status status)
 		break;
 	case Offline:
 		m_status->setText(L"OFFLINE");
+		m_name->setColor(UIPalette::Group::Offline);
 		m_status->setColor(UIPalette::Group::Offline);
 		m_invite->setVisibility(false);
 		m_inviteSent->setVisibility(false);
@@ -74,6 +77,7 @@ void FriendListItem::setStatus(Status status)
 		break;
 	case InGroup:
 		m_status->setText(L"IN GROUP");
+		m_name->setColor(UIPalette::Group::InGroup);
 		m_status->setColor(UIPalette::Group::InGroup);
 		m_invite->setVisibility(false);
 		m_inviteSent->setVisibility(false);
@@ -102,7 +106,8 @@ void FriendListItem::refreshUI()
 
 	m_background->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_blockSize * scale, HorAlign::Right, VerAlign::Bottom));
 	m_background->setRoundness(m_roundness * scale);
-	m_background->setTranslation(float2(-50.0f, -500.0f));
+	//m_background->setTranslation(float2(-50.0f, -500.0f));
+	m_background->setTranslation(position);
 
 	m_icon->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y, 0.0f) * scale, float2(m_blockSize.y, m_blockSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
 

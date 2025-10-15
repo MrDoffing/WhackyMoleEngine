@@ -6,14 +6,6 @@ class FriendListItem : public UIComponent
 {
 private:
 	const float m_updateOnlineStatusInterval = 2.0f;
-	enum Status
-	{
-		Online,
-		Invited,
-		Offline,
-		InGroup,
-		InGame, //Not used yet
-	};
 
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<TextFormat> m_buttonFormat;
@@ -24,6 +16,7 @@ private:
 	const float m_statusFontSize = 18.0f;
 
 	const float2 m_blockSize = float2(375.0f, 60.0f);
+	//float2 m_blockSize;
 	const float m_roundness = 15.0f;
 	const float m_textPadding = 7.5f;
 	std::shared_ptr<UIRectangle> m_background;
@@ -45,6 +38,15 @@ private:
 	bool m_invited = false;
 	bool m_inGroup = false;
 public:
+	enum Status
+	{
+		Online,
+		Invited,
+		Offline,
+		InGroup,
+		InGame, //Not used yet
+	};
+
 	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position);
 	void setStatus(Status status);
 	void refreshUI() override;
