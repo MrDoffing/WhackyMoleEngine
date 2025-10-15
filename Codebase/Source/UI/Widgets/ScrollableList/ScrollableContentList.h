@@ -32,7 +32,6 @@ private:
 	float m_mouseClickScrollOffset = 0;
 
 private:
-	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	bool checkMouseHover();
 
@@ -41,7 +40,7 @@ private:
 	void onListUpdate();
 
 public:
-
+	void refreshUI() override;
 	void setContentHeight(float height);
 	float getContentHeight() const;
 

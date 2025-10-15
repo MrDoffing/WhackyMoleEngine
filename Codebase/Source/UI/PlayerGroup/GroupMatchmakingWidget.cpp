@@ -4,12 +4,15 @@
 
 void GroupMatchmakingWidget::refreshUI()
 {
+	if (m_createGroup->isVisible())
+	{
+		m_createGroup->setPressed(false);
+		m_windowGroup->setVisibility(false);
+	}
+
 	float scale = getGlobalScale();
 	float2 position = m_UIPosition.getPosition();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-
-	//Test
-	m_testFriendListItem->refreshUI();
 
 	m_root->setTranslation(screenSize);
 	m_strip->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x, m_stripHeight * scale), HorAlign::Right, VerAlign::Bottom));
@@ -39,10 +42,6 @@ void GroupMatchmakingWidget::refreshUI()
 	m_windowGroup->setTranslation(float2(0.0f, -m_stripHeight) * scale);
 	m_window->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_windowSize * scale, HorAlign::Right, VerAlign::Bottom));
 
-	m_friendList->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_windowSize.x - m_windowOffset, m_windowSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
-	m_friendList->setTranslation(float2(-m_windowOffset, 0.0f) * scale);
-	m_friendList->setContentHeight(1000.0f);
-
 	m_frame->createShape({
 	float2(screenSize.x - m_windowSize.x + m_frameHeight,  -m_windowSize.y -m_frameHeight) * scale,	//top left
 	float2(screenSize.x - m_windowSize.x,  -m_windowSize.y) * scale,								//bottom left
@@ -59,6 +58,9 @@ void GroupMatchmakingWidget::refreshUI()
 
 	for (size_t i = 0; i < m_friends.size(); i++)
 	{
+		//m_friends.at(i)->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_blockSize * scale, HorAlign::Right, VerAlign::Bottom));
+		//m_friends.at(i)->setTranslation(float2(-5.0f, -525.0f + ((60.0f + 12.5f) * i)));
+		//m_friends.at(i)->refreshUI();
 		//m_friends.at(i)->setUIPosition(UIPosition(float2(-50.0f, -500.0f), float2(100.0f, 50.0f), HorAlign::Left, VerAlign::Top));
 		//m_friends.at(i)->setUIPosition(UIPosition(float2(-50.0f, -500.0f), float2(375.0f, 60.0f), HorAlign::Right, VerAlign::Bottom));
 		//m_friends.at(i)->setUIPosition(UIPosition(float2(-50.0f, -500.0f), float2(375.0f, 60.0f), HorAlign::Right, VerAlign::Bottom));
@@ -69,7 +71,10 @@ void GroupMatchmakingWidget::refreshUI()
 			toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 			*/
 	}
-	//m_friendList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
+
+	m_friendList->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_windowSize.x - m_windowOffset, m_windowSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
+	m_friendList->setTranslation(float2(-m_windowOffset, 0.0f) * scale);
+	getFriends();
 
 	for (size_t i = 0; i < m_groupMembers.size(); i++)
 	{
@@ -156,9 +161,10 @@ void GroupMatchmakingWidget::refreshUI()
 
 void GroupMatchmakingWidget::getFriends()
 {
+	float scale = getGlobalScale();
 	m_friendList->clearItems();
 	m_friends.clear();
-
+	m_friendListGroup->setVisibility(false);
 	if (Network::getInstance()->m_steamConnected)
 	{
 		const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
@@ -168,7 +174,8 @@ void GroupMatchmakingWidget::getFriends()
 		{
 			const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex((int)iFriend, friendFlags);
 			std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(steamIdForFriend);
-			std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(friendInfo, UIPosition(float2(-5.0f, -525.0f + ((60.0f + 12.5f) * iFriend)) * getGlobalScale(), float2(375.0f, 60.0f), HorAlign::Right, VerAlign::Bottom));
+			std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(friendInfo, UIPosition(float2(0.0f, 0.0f), m_blockSize * scale, HorAlign::Right, VerAlign::Bottom));
+			friendItem->setTranslation(float2(-5.0f, -525.0f + ((m_blockSize.y + m_blockPadding) * iFriend)) * scale);
 			if (friendInfo->isOnline()) {
 				friendItem->setStatus(FriendListItem::Status::Online);
 			}
@@ -189,7 +196,8 @@ void GroupMatchmakingWidget::getFriends()
 			m_friends.push_back(friendItem);
 		}
 	}
-	m_friendList->setContentHeight((m_blockSize.y + 12.5f) * m_friends.size());
+	m_friendListGroup->setVisibility(true);
+	m_friendList->setContentHeight((((m_blockSize.y + m_blockPadding) * m_friends.size()) + m_blockPadding) * scale);
 }
 
 std::wstring GroupMatchmakingWidget::convertGroupStateToString(GroupState state)
@@ -279,11 +287,6 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_friendList = std::make_shared<ScrollableContentList>();
 	m_window->addChild(m_friendList);
 
-	//Create a test friend list item
-	m_testFriendListItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Testy"), UIPosition());
-	//m_root->addChild(m_testFriendListItem);
-
-
 	//Create a temp group
 	for (int i = 0; i < 8; i++)
 	{
@@ -292,16 +295,6 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 		m_root->addChild(groupMember);
 		m_groupMembers.push_back(groupMember);
 	}
-
-	/*
-	for (size_t i = 0; i < 10; i++)
-	{
-		std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(std::make_shared<FriendInfo>(L"Steve"), UIPosition());
-		friendItem->setIsRootParent();
-		m_friendListGroup->addChild(friendItem);
-		m_friendList->addItem(friendItem);
-	}
-	*/
 
 	getFriends();
 
@@ -371,8 +364,6 @@ bool GroupMatchmakingWidget::settingsButtonPressed()
 
 void GroupMatchmakingWidget::update(float dt)
 {
-	m_testFriendListItem->update(dt);
-
 	if (m_backButton->isVisible()) {
 		m_backButton->updateInteraction(dt);
 	}
@@ -402,6 +393,7 @@ void GroupMatchmakingWidget::update(float dt)
 		if (m_currentTimeFriendList >= m_updateFriendListInterval)
 		{
 			m_currentTimeFriendList = 0.0f;
+			getFriends();
 		}
 
 	}
@@ -449,12 +441,6 @@ void GroupMatchmakingWidget::update(float dt)
 		m_currentTimeFriendList = 0.0f;
 	}
 	*/
-
-	if (m_friendListGroup->isVisible())
-	{
-		m_currentTimeFriendList += (float)dt;
-
-	}
 	// - - - - - - - - - - - - - - -
 
 	/*
