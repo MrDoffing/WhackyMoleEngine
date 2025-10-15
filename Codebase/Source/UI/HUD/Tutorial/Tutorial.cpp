@@ -37,6 +37,36 @@ void Tutorial::onEvent(const Event* e)
 		if (v->killerId == Network::getInstance()->getClientId())
 			m_tutorialCurrent.botKills++;
 	}
+	if (DelegateResolutionEvent::getEventID() == id)
+	{
+		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
+		if ((float)v->clientHeight <= 720.f) {
+			m_globalScale = 0.5f;
+		}
+		else if ((float)v->clientHeight <= 1080.f) {
+			m_globalScale = 0.75f;
+		}
+		else if ((float)v->clientHeight <= 1600.f) {
+			m_globalScale = 1.0f;
+		}
+		else if ((float)v->clientHeight <= 2160.f) {
+			m_globalScale = 1.5f;
+		}
+		else {
+			m_globalScale = 2.0f;
+		}
+
+		refreshUI();
+		createHitBox();
+	}
+	else if (DelegateUIScaleEvent::getEventID() == id)
+	{
+		// Scale all widgets
+		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
+		m_customScale = v->percentage;
+		refreshUI();
+		createHitBox();
+	}
 }
 
 void Tutorial::refreshUI()
@@ -48,17 +78,28 @@ void Tutorial::refreshUI()
 	m_objectiveGroup->setTranslation(float2(m_objectiveOffset, m_objectiveOffset) * scale);
 	m_tutorialGroup->setTranslation(float2(screenSize.x * 0.5f, m_tutorialOffset * scale));
 
-	m_tutorialFormat->setFontSize(m_tutorialFontSize * scale);
 	m_objectiveFormat->setFontSize(m_objectiveFontSize * scale);
 
+	m_tutorialFormat->setFontSize(m_tutorialFontSize * scale);
 	m_tutorialText->setFormat(m_tutorialFormat);
-	m_tutorialLength = m_tutorialText->getTextMetrics().x;
-	float width = m_tutorialText->getTextMetrics().x + ((m_tutorialPadding * 2.0f) + m_inputWidth + m_tutorialPadding);
-	float height = m_tutorialText->getTextMetrics().y + ((m_tutorialPadding * 2.0f));
+	m_tutorialText->refreshUI();
 
-	m_textBackground->setUIPosition(UIPosition(float2(-width * 0.5f, 0.0f), float2(width, height), HorAlign::Left, VerAlign::Top));
-	m_tutorialText->setUIPosition(UIPosition(float2((-width * 0.5f) + (m_tutorialPadding), height * 0.5f), m_tutorialText->getTextMetrics(), HorAlign::Left, VerAlign::Top));
-	m_tutorialInput->setTranslation(float2((width * 0.5f) - (((m_inputWidth * 0.5f) + m_tutorialPadding)), height));
+	float width = m_tutorialText->getTextMetrics().x + (((m_tutorialPadding * 2.0f) + m_tutorialInput->getIconSize().y + m_tutorialPadding) * scale);
+	float height = m_tutorialText->getTextMetrics().y + (m_tutorialPadding * scale * 2.0f);
+
+	if (!m_tutorialInput->isVisible())
+	{
+		width = m_tutorialText->getTextMetrics().x + (m_tutorialPadding * 2.0f * scale);
+	}
+
+	m_textBackground->setUIPosition(UIPosition(float2((-width * 0.5f) - m_tutorialPadding, height * 0.5f), float2(width, height), HorAlign::Left, VerAlign::Center));
+	m_tutorialText->setUIPosition(UIPosition(float2((-width * 0.5f), height * 0.5f), m_tutorialText->getTextMetrics(), HorAlign::Left, VerAlign::Center));
+
+	//icons will always be HorAlign::Center, VerAlign::Bottom
+	float inputX = (width * 0.5f) - ((width - m_tutorialText->getTextMetrics().x) * 0.5f);
+	float inputY = (height * 0.5f) + (m_tutorialInput->getIconSize().y * scale * 0.5f);
+	m_tutorialInput->setTranslation(float2(inputX, inputY));
+	m_tutorialInput->setScale(scale);
 
 	for (size_t i = 0; i < NR_OF_OBJECTIVES; i++)
 	{
@@ -166,6 +207,7 @@ void Tutorial::update(float dt)
 			{
 				markCompletedObjective(0, 1);
 				m_objective = Tutorial::shards;
+				m_tutorialInput->setVisibility(true);
 				activated = true;
 			}
 			break;
@@ -174,6 +216,7 @@ void Tutorial::update(float dt)
 			{
 				markCompletedObjective(1, 2);
 				m_objective = Tutorial::grapple;
+				m_tutorialInput->setVisibility(true);
 				activated = true;
 			}
 			break;
@@ -182,6 +225,7 @@ void Tutorial::update(float dt)
 			{
 				markCompletedObjective(2, 3);
 				m_objective = Tutorial::scanner;
+				m_tutorialInput->setVisibility(true);
 				activated = true;
 			}
 			break;
@@ -190,6 +234,7 @@ void Tutorial::update(float dt)
 			{
 				markCompletedObjective(3, 4);
 				m_objective = Tutorial::botKill;
+				m_tutorialInput->setVisibility(false);
 				activated = true;
 			}
 			break;
@@ -198,6 +243,7 @@ void Tutorial::update(float dt)
 			{
 				markCompletedObjective(4, 5);
 				m_objective = Tutorial::deposit;
+				m_tutorialInput->setVisibility(false);
 				activated = true;
 			}
 			break;
@@ -205,6 +251,7 @@ void Tutorial::update(float dt)
 			if (m_depositDone)
 			{
 				markCompletedObjective(5, 6);
+				m_tutorialInput->setVisibility(false);
 				activated = true;
 			}
 			break;

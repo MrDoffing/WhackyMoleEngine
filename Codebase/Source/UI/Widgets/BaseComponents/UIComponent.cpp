@@ -96,7 +96,7 @@ void UIComponent::onEvent(const Event* e)
 	{
 		// Scale all widgets
 		const DelegateUIScaleEvent* v = static_cast<const DelegateUIScaleEvent*>(e);
-		m_globalScale = v->percentage;
+		m_customScale = v->percentage;
 		refreshUI();
 		createHitBox();
 	}

@@ -584,7 +584,7 @@ void PlayState::init()
 	{
 		m_isTutorial = true;
 		m_tutorial = std::make_unique<Tutorial>();
-		m_tutorial->setIsRootParent();
+		m_tutorial->setIsRootParent(true);
 	}
 }
 
