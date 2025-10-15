@@ -339,6 +339,9 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	EventListener::attach<LobbyCountdownStartedEvent>();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
+	m_UIRoot= std::make_shared<UIGroup>();
+	m_UIRoot->setIsRootParent();
+
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
 	m_groupMatchmakingWidget->setSettingsButtonVisibility(false);
 	m_groupMatchmakingWidget->setIsRootParent();
@@ -354,69 +357,70 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	dropDownBodyFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_buttonBackground = std::make_unique<PlainSquare>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
+	m_title = std::make_shared<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.3f), float2(1000.0f, 150.0f), HorAlign::Center, VerAlign::Center), mainTitleTextFormat, Localization::getWString(L"ui.common.settings"));
+	m_resetButton = std::make_shared<Button>(UIPosition(float2(250.0f, screenSize.y - 150.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.reset"), 10.0f);
+	m_benchmarkButton = std::make_shared<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(200.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.settings.benchmark"), 10.0f);
+
+
+	//Tab buttons
+	m_videoButton = std::make_shared<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.4f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.video"), 10.0f);
+	m_audioButton = std::make_shared<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.5f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.audio"), 10.0f);
+	m_controlsButton = std::make_shared<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.6f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.controls"), 10.0f);
+
+	m_buttonBackground = std::make_shared<PlainSquare>(m_videoButton->getUIPosition());
 	m_buttonBackground->setRoundness(4.0f);
 	m_buttonBackground->setOpacity(0.0f);
 	m_buttonBackground->setOutlineRender(true);
-
-	m_title = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.3f), float2(1000.0f, 150.0f), HorAlign::Center, VerAlign::Center), mainTitleTextFormat, Localization::getWString(L"ui.common.settings"));
-	m_resetButton = std::make_unique<Button>(UIPosition(float2(250.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.reset"), 10.0f);
-	m_benchmarkButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(200.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.settings.benchmark"), 10.0f);
-
-	//Tab buttons
-	m_videoButton = std::make_unique<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.4f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.video"), 10.0f);
-	m_audioButton = std::make_unique<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.5f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.audio"), 10.0f);
-	m_controlsButton = std::make_unique<Button>(UIPosition(float2(screenSize.x * 0.3f, screenSize.y * 0.6f), float2(200.0f, 45.0f), HorAlign::Center, VerAlign::Center), buttonTextFormat, Localization::getWString(L"ui.settings.controls"), 10.0f);
 
 	/* ------ AUDIO TAB ------ */
 	//Get current volumes and create audio sliders
 	float currentMasterVolume = AudioController::getInstance()->getMasterVolume() * 100.0f;
 	float currentMusicVolume = AudioController::getInstance()->getMusicVolume() * 100.0f;
 	float currentEffectVolume = AudioController::getInstance()->getEffectsVolume() * 100.0f;
-	m_masterVolumeSlider = std::make_unique<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.master_volume"), 0.0f, 100.0f, currentMasterVolume, 200.0f);
-	m_musicVolumeSlider = std::make_unique<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.music_volume"), 0.0f, 100.0f, currentMusicVolume, 200.0f);
-	m_effectVolumeSlider = std::make_unique<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.6f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.effects_volume"), 0.0f, 100.0f, currentEffectVolume, 200.0f);
+	m_masterVolumeSlider = std::make_shared<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.master_volume"), 0.0f, 100.0f, currentMasterVolume, 200.0f);
+	m_musicVolumeSlider = std::make_shared<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.music_volume"), 0.0f, 100.0f, currentMusicVolume, 200.0f);
+	m_effectVolumeSlider = std::make_shared<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.6f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.effects_volume"), 0.0f, 100.0f, currentEffectVolume, 200.0f);
 
 	/* ------ CONTROLS TAB ------ */
 	//Get current values and create controls sliders
 	float currentMouseSensitivity = IO::get()->getMouseSensitivity() * 100.0f;
 	float currentControllerSensitivity = GP::getInstance()->getControllerSensitivity() * 100.0f;
 	float currentVibrationIntensity = GP::getInstance()->getVibrationIntensity() * 100.0f;
-	m_mouseSensitivitySlider = std::make_unique<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.mouse_sensitivity"), 20.0f, 200.0f, currentMouseSensitivity, 220.0f);
-	m_controllerSensitivitySlider = std::make_unique<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.controller_sensitivity"), 20.0f, 200.0f, currentControllerSensitivity, 220.0f);
-	m_vibrationSlider = std::make_unique<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.6f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.vibration"), 0.0f, 100.0f, currentVibrationIntensity, 220.0f);
-	m_mapButton = std::make_unique<Button>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.7f), float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Center), mapButtonFormat, Localization::getWString(L"ui.settings.customize_controls"), 10.0f);
+	m_mouseSensitivitySlider = std::make_shared<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.mouse_sensitivity"), 20.0f, 200.0f, currentMouseSensitivity, 220.0f);
+	m_controllerSensitivitySlider = std::make_shared<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.controller_sensitivity"), 20.0f, 200.0f, currentControllerSensitivity, 220.0f);
+	m_vibrationSlider = std::make_shared<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.6f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, Localization::getWString(L"ui.settings.vibration"), 0.0f, 100.0f, currentVibrationIntensity, 220.0f);
+	m_mapButton = std::make_shared<Button>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.7f), float2(300.0f, 45.0f), HorAlign::Center, VerAlign::Center), mapButtonFormat, Localization::getWString(L"ui.settings.customize_controls"), 10.0f);
 
 	/* ------ VIDEO TAB ------ */
 	//Get current value and create FOV slider
 	float currentFov = Graphics::getInstance()->getCamera(2).projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
-	m_fovSlider = std::make_unique<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, L"FOV", 60.0f, 90.0f, currentFov, 200.0f);
+	m_fovSlider = std::make_shared<Slider>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, sliderBodyFormat, L"FOV", 60.0f, 90.0f, currentFov, 200.0f);
 
 	//Get current FXAA state and create checkbox
-	m_fxaaBox = std::make_unique<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.45f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"FXAA", 200.0f);
+	m_fxaaBox = std::make_shared<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.45f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"FXAA", 200.0f);
 	m_fxaaBox->setCheckedStatus(Graphics::getInstance()->getFxaaEnabled());
 
 	//Get current v-sync state and create checkbox
-	m_vsyncBox = std::make_unique<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"V-Sync", 200.0f);
+	m_vsyncBox = std::make_shared<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"V-Sync", 200.0f);
 	m_vsyncBox->setCheckedStatus(Graphics::getInstance()->getVsyncEnabled());
 
 	//Get current bloom state and create checkbox
-	m_bloomBox = std::make_unique<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.55f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"Bloom", 200.0f);
+	m_bloomBox = std::make_shared<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.55f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"Bloom", 200.0f);
 	m_bloomBox->setCheckedStatus(Graphics::getInstance()->getBloomEnabled());
 
 	//Get current volumetric light state and create checkbox
-	m_volLightBox = std::make_unique<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.6f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"Volumetric light", 200.0f);
+	m_volLightBox = std::make_shared<Checkbox>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.6f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center), titleTextFormat, L"Volumetric light", 200.0f);
 	m_volLightBox->setCheckedStatus(Graphics::getInstance()->getVolymetricLight());
 
 	constexpr float listHeight = 37.f;
 	//Create list of SSAO options and set current option
-	m_ssaoList = std::make_unique<DropDownSelection>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.65f), float2(150.0f, listHeight), HorAlign::Center, VerAlign::Center), titleTextFormat, dropDownBodyFormat, L"SSAO", Localization::getWString(L"ui.common.off"), 130.0f);
+	m_ssaoList = std::make_shared<DropDownSelection>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.65f), float2(150.0f, listHeight), HorAlign::Center, VerAlign::Center), titleTextFormat, dropDownBodyFormat, L"SSAO", Localization::getWString(L"ui.common.off"), 130.0f);
 	m_ssaoList->addDropDownOption(Localization::getWString(L"ui.common.low"), dropDownBodyFormat);
 	m_ssaoList->addDropDownOption(Localization::getWString(L"ui.common.high"), dropDownBodyFormat);
 	m_ssaoList->setSelectedOption(Graphics::getInstance()->getSSAOquality());
 
 	//Create list of display modes
-	m_screenModeList = std::make_unique<DropDownSelection>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.7f), float2(150.0f, listHeight), HorAlign::Center, VerAlign::Center), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.display_mode"), Localization::getWString(L"ui.settings.windowed"), 130.0f);
+	m_screenModeList = std::make_shared<DropDownSelection>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.7f), float2(150.0f, listHeight), HorAlign::Center, VerAlign::Center), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.display_mode"), Localization::getWString(L"ui.settings.windowed"), 130.0f);
 	m_screenModeList->addDropDownOption(Localization::getWString(L"ui.settings.borderless_fullscreen"), dropDownBodyFormat);
 	m_screenModeList->addDropDownOption(Localization::getWString(L"ui.settings.fullscreen"), dropDownBodyFormat);
 
@@ -429,7 +433,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 		m_screenModeList->setSelectedOption(Localization::getWString(L"ui.settings.fullscreen"));
 
 	//Create list of common resolutions
-	m_resolutionList = std::make_unique<DropDownSelection>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.75f), float2(150.0f, listHeight), HorAlign::Center, VerAlign::Center), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.resolution"), L"1280x720", 130.0f);
+	m_resolutionList = std::make_shared<DropDownSelection>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.75f), float2(150.0f, listHeight), HorAlign::Center, VerAlign::Center), titleTextFormat, dropDownBodyFormat, Localization::getWString(L"ui.settings.resolution"), L"1280x720", 130.0f);
 	m_resolutionList->addDropDownOption(L"1920x1080", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"2560x1440", dropDownBodyFormat);
 	m_resolutionList->addDropDownOption(L"3840x2160", dropDownBodyFormat);
@@ -459,23 +463,27 @@ void SettingsUIState::destruct()
 void SettingsUIState::update(float dt)
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
 	m_groupMatchmakingWidget->update(dt);
 	CommonMenuFoundation::update(dt);
 
 	if (m_videoButton->checkMouseClick())
 	{
 		m_currentTab = VIDEO;
-		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.4f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
+		m_buttonBackground->setUIPosition(m_videoButton->getUIPosition());
+		//m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.4f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
 	}
 	else if (m_audioButton->checkMouseClick())
 	{
 		m_currentTab = AUDIO;
-		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.5f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
+		m_buttonBackground->setUIPosition(m_audioButton->getUIPosition());
+		//m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.5f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
 	}
 	else if (m_controlsButton->checkMouseClick())
 	{
 		m_currentTab = CONTROLS;
-		m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.6f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
+		m_buttonBackground->setUIPosition(m_controlsButton->getUIPosition());
+		//m_buttonBackground->setUIPosition(UIPosition(float2(screenSize.x * 0.4f, screenSize.y * 0.6f), float2(202.0f, 47.0f), HorAlign::Center, VerAlign::Center));
 	}
 
 	switch (m_currentTab)

@@ -48,21 +48,36 @@ void Slider::updateSliderText()
 
 	this->m_currentText->setUIPosition(UIPosition(
 		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
+		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)
+	));
+
+	/*
+	this->m_currentText->setUIPosition(UIPosition(
+		this->m_filledBox.rect.right - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.right + (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.15f),
 		this->m_filledBox.rect.top - (this->m_sliderWidth * 0.05f)
 	));
+	*/
 }
 
 // For updating the position of the button
 void Slider::updateButton()
 {
+	this->m_sliderButton->setUIPosition(UIPosition(
+		this->m_filledBox.rect.right + this->m_buttonWidth,
+		this->m_filledBox.rect.top,
+		this->m_filledBox.rect.right - this->m_buttonWidth,
+		this->m_filledBox.rect.bottom));
+	/*
 	this->m_sliderButton->setAbsolutePosition(
 		this->m_filledBox.rect.right - this->m_buttonWidth,
 		this->m_filledBox.rect.right + this->m_buttonWidth,
 		this->m_filledBox.rect.top,
 		this->m_filledBox.rect.bottom
-	);
+	);*/
 }
 
 Slider::Slider(UIPosition position, std::shared_ptr<TextFormat> descriptiveFormat, std::shared_ptr<TextFormat> sliderFormat, std::wstring text, float minValue, float maxValue, float currentValue, float textDistanceToSlider) noexcept

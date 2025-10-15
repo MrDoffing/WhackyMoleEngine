@@ -143,8 +143,24 @@ void Button::setAbsolutePosition(float left, float right, float top, float botto
 {
 	this->m_UIPosition = UIPosition(left, right, top, bottom);
 	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
+
+	this->m_text.setUIPosition(UIPosition(
+		m_position.rect.left + m_textPadding,
+		m_position.rect.top + m_textPadding,
+		m_position.rect.right - m_textPadding,
+		m_position.rect.bottom - m_textPadding
+	));
+
+	this->m_textShadow.setUIPosition(UIPosition(
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
+	));
+
 	this->createHitBox();
 
+	/*
 	this->m_text.setUIPosition(UIPosition(
 		left + this->m_currentTextPadding,
 		right - this->m_currentTextPadding,
@@ -158,6 +174,7 @@ void Button::setAbsolutePosition(float left, float right, float top, float botto
 		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
 		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
 	));
+	*/
 }
 
 void Button::setTextFormat(std::shared_ptr<TextFormat> format)
@@ -234,18 +251,38 @@ void Button::refreshUI()
 
 	m_position = D2D1::RoundedRect(m_UIPosition.getRect(), m_roundness * scale, m_roundness * scale);
 	//m_background->setUIPosition(UIPosition(position, m_notificationSize * scale, HorAlign::Left, VerAlign::Top));
+
+	this->m_text.setUIPosition(UIPosition(
+		m_position.rect.left + m_textPadding,
+		m_position.rect.top + m_textPadding,
+		m_position.rect.right - m_textPadding,
+		m_position.rect.bottom - m_textPadding
+	));
+
+	this->m_textShadow.setUIPosition(UIPosition(
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
+	));
+
+	/*
 	m_text.setUIPosition(UIPosition(
 		m_position.rect.left + m_currentTextPadding,
 		m_position.rect.right - m_currentTextPadding,
 		m_position.rect.top + m_currentTextPadding,
 		m_position.rect.bottom - m_currentTextPadding
 	));
+
+	m_text.setUIPosition(m_UIPosition);
+
 	m_textShadow.setUIPosition(UIPosition(
 		m_position.rect.left + m_currentTextPadding + this->m_dropShadow,
 		m_position.rect.right - m_currentTextPadding + this->m_dropShadow,
 		m_position.rect.top + m_currentTextPadding + this->m_dropShadow,
 		m_position.rect.bottom - m_currentTextPadding + this->m_dropShadow
 	));
+	*/
 }
 
 // Here is where we render the button. 
