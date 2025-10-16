@@ -447,16 +447,17 @@ struct LobbyBasic {
 		removeBotsIfOverflowing();
 	}
 	bool addMember(CSteamID steamId) {
-		if (!isLobbyFull() && getMember(steamId) != nullptr) {
-			PlayerInfo playerInfo(steamId);
-			playerInfo.m_readyState = false;
-			playerInfo.m_teamIndex = getTeamForNewPlayer();
-			playerInfo.m_name = L""; // Name will be set later
-			playerInfo.m_loadout = PlayerLoadoutInfo();
-			addMember(playerInfo);
-			return true;
-		}
-		return false;
+		if (isLobbyFull())
+			return false; // lobby full
+		if (getMember(steamId) != nullptr)
+			return false; // player already exist
+		PlayerInfo playerInfo(steamId);
+		playerInfo.m_readyState = false;
+		playerInfo.m_teamIndex = getTeamForNewPlayer();
+		playerInfo.m_name = L""; // Name will be set later
+		playerInfo.m_loadout = PlayerLoadoutInfo();
+		addMember(playerInfo);
+		return true;
 	}
 	void setMembers(const std::vector<SyncMembersData>& members) {
 		m_lobbyMembers.clear();
@@ -573,6 +574,8 @@ struct LobbyBasic {
 	bool addBot(std::wstring name, int teamIndex, PlayerLoadoutInfo loadout = PlayerLoadoutInfo()) {
 		if (!validTeamIdx(teamIndex))
 			return false;
+		if (getBot(name) != nullptr)
+			return false; // bot already exist with name
 		PlayerInfo newBot = PlayerInfo(k_steamIDNil);
 		newBot.m_readyState = true;
 		newBot.m_name = name;

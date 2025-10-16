@@ -128,7 +128,7 @@ void Lobby_Online::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 
 void Lobby_Online::onLobbyDataUpdate()
 {
-	if (!m_isOwner) {
+	if (!isLobbyOwner()) {
 		const DataDictionary dictData = ExtractLobbyData(m_lobbyId);
 		const LobbySettings settings = readSettingsFromLobbyData(dictData);
 		bool gamemodeChanged_unused;
@@ -142,7 +142,7 @@ void Lobby_Online::onMemberUpdate(CSteamID steamId)
 
 void Lobby_Online::onMemberJoined(CSteamID steamId)
 {
-	if (m_isOwner) {
+	if (isLobbyOwner()) {
 		if (m_lobbyBasic.isLobbyFull()) {
 			// remove bot
 			if (!m_lobbyBasic.m_lobbyBots.empty()) {
@@ -297,7 +297,7 @@ CSteamID Lobby_Online::getLobbyOwner() const
 
 bool Lobby_Online::isLobbyOwner() const
 {
-	return m_isOwner;
+	return getSteamId() == getLobbyOwner();
 }
 
 void Lobby_Online::initLobbyBasic(const LobbySettings& settings)

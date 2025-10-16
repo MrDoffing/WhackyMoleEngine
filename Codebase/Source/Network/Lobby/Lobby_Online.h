@@ -47,7 +47,7 @@ private:
 	bool m_isCustom = true;
 	bool m_isLockedSettings = false;
 	bool m_enableTimeLimit = false;
-	bool m_isOwner = false;
+	bool m_isOwner = false; // used to handle owner migration
 
 	bool m_sentMessage_startCountdown = false; // ensures only one message is sent until received.
 	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.

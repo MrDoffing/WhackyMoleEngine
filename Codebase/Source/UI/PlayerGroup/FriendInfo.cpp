@@ -54,7 +54,7 @@ std::shared_ptr<Image> FriendInfo::getFriendAvatar()
     }
     return avatar;
 	*/
-
+	return avatar;
 }
 
 std::wstring FriendInfo::getName() {
