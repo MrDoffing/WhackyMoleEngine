@@ -65,6 +65,9 @@ PlayerInfo::PlayerInfo(
 	m_ping.background->setSolidFillColor(UIPalette::GameInformation::ItemBackground);
 	m_ping.text = std::make_shared<Text>(UIPosition(), pingFormat, L"ping");
 	m_ping.text->setColor(UIPalette::GameInformation::Text);
+	//Because we do not fetch it atm
+	m_ping.background->setVisibility(false);
+	m_ping.text->setVisibility(false);
 
 	m_deposit.background = std::make_shared<UIRectangle>();
 	m_deposit.background->setSolidFillColor(UIPalette::GameInformation::ItemBackground);
@@ -272,9 +275,12 @@ GameInformation::GameInformation() noexcept
 
 	m_bagIcon = std::make_shared<SVGLoader>(UIPosition(), L"LeaderboardBag.svg");
 	m_depositIcon = std::make_shared<SVGLoader>(UIPosition(), L"LeaderboardDeposit.svg");
+
+	m_leaderboardInput = std::make_shared<keyIcon>(float2(0.0f, 0.0f), keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::SCOREBOARD, ConsoleType::DYNAMIC);
+
 	m_root->addChild(m_bagIcon);
 	m_root->addChild(m_depositIcon);
-
+	m_root->addChild(m_leaderboardInput);
 	refreshUI();
 }
 
@@ -283,6 +289,8 @@ void GameInformation::update(float dt) {
 	float depositIconX = m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x;
 	float bagIconX = depositIconX - m_localPlayer->getItemPaddingInternal() - m_localPlayer->getItemSize().x;
 	float iconY = calculateTranslation((float)m_leaderboard.size()) - m_localPlayer->getBackgroundSize().y - (m_localPlayer->getOutlineSize() * 0.5f);
+
+	m_leaderboardInput->updateKey();
 
 	if (Controls::controlDown(Controls::SCOREBOARD)) {
 		m_leaderboardRoot->setVisibility(true);
@@ -302,6 +310,18 @@ void GameInformation::update(float dt) {
 		m_localPlayer->setTranslation(float2(0.0f, calculateTranslation((float)m_leaderboard.size())) * scale);
 		m_bagIcon->setTranslation(float2(bagIconX, iconY) * scale);
 		m_depositIcon->setTranslation(float2(depositIconX, iconY) * scale);
+	}
+
+	if (m_leaderboard.size() > 1) {
+		m_leaderboardInput->setVisibility(true);
+	}
+	else {
+		m_leaderboardInput->setVisibility(false);
+	}
+
+	if (m_localPlayer) {
+		m_leaderboardInput->setTranslation(float2(m_localPlayer->getBackgroundSize().x + 20.0f + (m_leaderboardInput->getIconSize().x * 0.5f), -(m_localPlayer->getBackgroundSize().y * 0.5f) + (m_leaderboardInput->getIconSize().y * 0.5f)) * scale);
+		m_leaderboardInput->setScale(scale);
 	}
 }
 
@@ -343,6 +363,7 @@ void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, st
 void GameInformation::clearEntries()
 {
 	m_leaderboard.clear();
+	m_localPlayer.reset();
 }
 
 void GameInformation::bagChange(int change, float timer)

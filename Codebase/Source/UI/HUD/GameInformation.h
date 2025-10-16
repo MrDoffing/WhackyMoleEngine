@@ -69,6 +69,7 @@ class GameInformation : public UIComponent
 private:
 	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIGroup> m_leaderboardRoot;
+	std::shared_ptr<keyIcon> m_leaderboardInput;
 
 	const float m_iconPadding = 10.0f;
 	const float2 m_iconSize = float2(75.0f, 50.0f);
