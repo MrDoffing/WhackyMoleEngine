@@ -31,7 +31,6 @@ private:
 	std::shared_ptr<UIGroup> m_barGroup;
 	std::shared_ptr<UIGroup> m_windowGroup;
 	std::shared_ptr<UIGroup> m_friendListGroup;
-	std::shared_ptr<UIGroup> m_groupMembersGroup;
 
 	std::shared_ptr<UIRectangle> m_strip;
 	std::shared_ptr<UIRectangle> m_playerBorder;
@@ -61,6 +60,7 @@ private:
 		std::shared_ptr<Text> name;
 		std::shared_ptr<UIButton> kickButton;
 	};
+	const float m_namePadding = 5.0f;
 	const float m_nameFontSize = 18.0f;
 	std::vector<GroupMember> m_groupMembers;
 

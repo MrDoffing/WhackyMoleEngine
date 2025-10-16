@@ -237,6 +237,7 @@ LobbyGroupInfo Lobby_Group::getGroupInfo() const
 		groupInfo.members.reserve(m_members.size());
 		for (const auto& member : m_members) {
 			groupInfo.members.push_back(member.name);
+			groupInfo.steamId.push_back(member.steamId);
 		}
 		groupInfo.m_groupState = m_groupState;
 		return groupInfo;

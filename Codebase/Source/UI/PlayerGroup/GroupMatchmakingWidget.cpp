@@ -75,64 +75,72 @@ void GroupMatchmakingWidget::getGroupMembers()
 	//Clear old members
 	for (size_t i = 0; i < m_groupMembers.size(); i++)
 	{
-		m_groupMembersGroup->removeChild(m_groupMembers.at(i).picture);
-		m_groupMembersGroup->removeChild(m_groupMembers.at(i).background);
-		m_groupMembersGroup->removeChild(m_groupMembers.at(i).name);
-		m_groupMembersGroup->removeChild(m_groupMembers.at(i).kickButton);
+		m_barGroup->removeChild(m_groupMembers.at(i).picture);
+		m_barGroup->removeChild(m_groupMembers.at(i).background);
+		m_barGroup->removeChild(m_groupMembers.at(i).name);
+		m_barGroup->removeChild(m_groupMembers.at(i).kickButton);
 	}
 	m_groupMembers.clear();
 
 	if (Network::getInstance()->m_steamConnected)
 	{
-		CSteamID lobbyId = SteamMatchmaking()->GetLobbyByIndex(0);
-		if (lobbyId.IsValid())
+		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+		//groupInfo.members.size()
+		for (int iMember = 0; iMember < groupInfo.members.size(); iMember++)
 		{
-			int memberCount = SteamMatchmaking()->GetNumLobbyMembers(lobbyId);
-			for (int iMember = 0; iMember < memberCount; iMember++)
+			GroupMember newMember;
+
+			std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(groupInfo.steamId.at(iMember));
+			//std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(L"Steve");
+			newMember.friendInfo = friendInfo;
+
+			float2 position = float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)iMember), -m_stripHeight * 0.5f);
+			if (m_createGroup->isVisible())
 			{
-				CSteamID steamIdForMember = SteamMatchmaking()->GetLobbyMemberByIndex(lobbyId, iMember);
-				GroupMember newMember;
-
-				std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(steamIdForMember);
-				newMember.friendInfo = friendInfo;
-
-				float2 position = float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)iMember), -m_stripHeight * 0.5f);
-				std::shared_ptr<SVGLoader> tempIcon = std::make_shared<SVGLoader>(UIPosition(position * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center), L"Group_TempProfileIcon.svg");
-
-				std::shared_ptr<Text> tempName = std::make_shared<Text>(
-					UIPosition(),  
-					UITextFormats::CreateFormat(
-						UIFonts::GameUI::General, 
-						m_nameFontSize * scale, 
-						DWRITE_TEXT_ALIGNMENT_CENTER, 
-						DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-					friendInfo->getName()
-				);
-
-				tempName->setUIPosition(UIPosition(float2(position.x, position.y - (m_stripHeight * 0.5f) - m_utilityPadding) * scale, tempName->getTextMetrics(), HorAlign::Right, VerAlign::Bottom));
-				std::shared_ptr<UIRectangle> tempBackground = std::make_shared<UIRectangle>(tempName->getUIPosition());
-				tempBackground->setSolidFillColor(UIPalette::Group::PlayerBorder);
-
-				std::shared_ptr<UIButton> tempButton = std::make_shared<UIButton>();
-				tempButton->setUIPosition(UIPosition(float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)iMember), -m_stripHeight * 0.5f), float2(30.0f, 30.0f), HorAlign::Right, VerAlign::Bottom));
-				tempButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
-				tempButton->setEdgeRoundess((m_stripHeight - m_buttonSizeOffset) * 0.5f * scale);
-				tempButton->setShadowOffset(m_buttonOffset * scale);
-				tempButton->setText(m_buttonTextFormat, L"-");
-				tempButton->init();
-
-				newMember.background = tempBackground;
-				newMember.picture = tempIcon;
-				newMember.name = tempName;
-				newMember.kickButton = tempButton;
-
-				m_groupMembersGroup->addChild(newMember.picture);
-				m_groupMembersGroup->addChild(newMember.background);
-				m_groupMembersGroup->addChild(newMember.name);
-				m_groupMembersGroup->addChild(newMember.kickButton);
-				m_groupMembers.push_back(newMember);
+				position = float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)iMember), -m_stripHeight * 0.5f);
 			}
+			else {
+				position = float2(-(m_stripHeight * 0.5f) - (m_stripHeight)-2.5f - (m_stripHeight * (float)iMember), -m_stripHeight * 0.5f);
+			}
+			std::shared_ptr<SVGLoader> tempIcon = std::make_shared<SVGLoader>(UIPosition(position * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center), L"Group_TempGroupIcon.svg");
+			std::shared_ptr<Text> tempName = std::make_shared<Text>(
+				UIPosition(),
+				UITextFormats::CreateFormat(
+					UIFonts::GameUI::General,
+					m_nameFontSize * scale,
+					DWRITE_TEXT_ALIGNMENT_CENTER,
+					DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				friendInfo->getName()
+			);
 
+			//tempName->setUIPosition(UIPosition(float2(position.x + (m_stripHeight * 0.5f), position.y - (m_stripHeight * 0.5f) - m_utilityPadding) * scale, tempName->getTextMetrics(), HorAlign::Right, VerAlign::Bottom));
+			tempName->setUIPosition(UIPosition(float2(position.x + (m_stripHeight * 0.5f) - m_namePadding, position.y - (m_stripHeight * 0.5f) - (m_namePadding * 2.0f)) * scale, tempName->getTextMetrics(), HorAlign::Right, VerAlign::Bottom));
+			std::shared_ptr<UIRectangle> tempBackground = std::make_shared<UIRectangle>(UIPosition(
+				float2(position.x + (m_stripHeight * 0.5f), position.y - (m_stripHeight * 0.5f) - m_namePadding) * scale, 
+				tempName->getTextMetrics() + float2(m_namePadding * 2.0f, m_namePadding * 2.0f),
+				HorAlign::Right, 
+				VerAlign::Bottom));
+			tempBackground->setSolidFillColor(UIPalette::Group::Icon);
+
+			std::shared_ptr<UIButton> tempButton = std::make_shared<UIButton>();
+			tempButton->setUIPosition(UIPosition(position * scale, float2(m_buttonSize, m_buttonSize) * scale, HorAlign::Center, VerAlign::Center));
+			tempButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
+			tempButton->setEdgeRoundess(m_buttonRoundness * scale);
+			tempButton->setShadowOffset(m_buttonOffset * scale);
+			tempButton->setText(m_buttonTextFormat, L"-");
+			tempButton->init();
+			tempButton->setVisibility(false);
+
+			newMember.background = tempBackground;
+			newMember.picture = tempIcon;
+			newMember.name = tempName;
+			newMember.kickButton = tempButton;
+
+			m_barGroup->addChild(newMember.picture);
+			m_barGroup->addChild(newMember.background);
+			m_barGroup->addChild(newMember.name);
+			m_barGroup->addChild(newMember.kickButton);
+			m_groupMembers.push_back(newMember);
 		}
 	}
 }
@@ -195,9 +203,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_barGroup = std::make_shared<UIGroup>();
 	m_windowGroup = std::make_shared<UIGroup>();
 	m_friendListGroup = std::make_shared<UIGroup>();
-	m_groupMembersGroup = std::make_shared<UIGroup>();
 	m_root->addChild(m_barGroup);
-	m_barGroup->addChild(m_groupMembersGroup);
 
 	m_root->addChild(m_windowGroup);
 	m_windowGroup->addChild(m_friendListGroup);
@@ -391,7 +397,7 @@ void GroupMatchmakingWidget::update(float dt)
 	}
 
 
-	if (m_groupMembersGroup->isVisible() && !m_groupMembers.empty())
+	if (m_barGroup->isVisible())
 	{
 		m_currentTimeGroup += (float)dt;
 		for (int i = 0; i < m_groupMembers.size(); i++)
@@ -400,7 +406,8 @@ void GroupMatchmakingWidget::update(float dt)
 				m_groupMembers.at(i).background->setVisibility(true);
 				m_groupMembers.at(i).name->setVisibility(true);
 				//if host, show kick button
-				//m_newGroupMembers.at(i).kickButton->setVisibility(true);
+				//m_groupMembers.at(i).kickButton->setVisibility(true);
+				//m_groupMembers.at(i).kickButton->updateInteraction(dt);
 				/*
 				if (localPlayerIsLobbyOwner) // only lobby owner can kick
 				{
@@ -418,6 +425,7 @@ void GroupMatchmakingWidget::update(float dt)
 			else {
 				m_groupMembers.at(i).background->setVisibility(false);
 				m_groupMembers.at(i).name->setVisibility(false);
+				//m_groupMembers.at(i).kickButton->setVisibility(false);
 			}
 		}
 
@@ -429,20 +437,7 @@ void GroupMatchmakingWidget::update(float dt)
 		}
 	}
 
-	/*
-	if (m_friendListGroup->isVisible()) {
-		m_friendList->clearItems();
-		for (int i = 0; i < m_friends.size(); i++)
-		{
-			if (m_friends[i]->isOnline())
-			{
-				std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(m_friends[i], UIPosition(float2(0.0f, 0), float2(m_windowSize.x - 50.0f, 50.0f), HorAlign::Right, VerAlign::Top));
-				m_friendList->addItem(friendItem);
-			}
-		}
-		m_currentTimeFriendList = 0.0f;
-	}
-	*/
+
 	// - - - - - - - - - - - - - - -
 
 	/*

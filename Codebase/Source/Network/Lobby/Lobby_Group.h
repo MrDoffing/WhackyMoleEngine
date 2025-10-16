@@ -20,6 +20,7 @@ static std::string GroupStateAsString(GroupState state) {
 struct LobbyGroupInfo {
 	bool isInGroup = false;
 	std::vector<std::string> members;
+	std::vector<CSteamID> steamId;
 	GroupState m_groupState = GroupState::Idle;
 };
 
