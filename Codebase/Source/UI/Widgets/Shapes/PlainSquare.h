@@ -21,11 +21,10 @@ private:
 	WidgetColor m_color;
 	WidgetColor m_outlineColor;
 
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	PlainSquare(GridPosition position = GridPosition()) noexcept;
+	PlainSquare(UIPosition position = UIPosition()) noexcept;
 	virtual ~PlainSquare() = default;
 
 	bool checkMouseHover();

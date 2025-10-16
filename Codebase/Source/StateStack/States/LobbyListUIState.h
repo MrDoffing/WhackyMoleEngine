@@ -21,7 +21,6 @@ private:
 
 	// Drawables
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
 
 	LobbyListManager m_lobbyListManager;
 	const float m_lobbyListAutoRefreshTime = 2; // time between refreshes
@@ -73,8 +72,7 @@ private:
 	std::shared_ptr<Input> m_lobbyFilter_nameSearch;
 	std::shared_ptr<Checkbox> m_lobbyFilter_showOpen;
 	std::shared_ptr<DropDownSelection> m_lobbyFilter_gamemodes;
-	
-	//std::shared_ptr<PlayerGroupWidget> m_groupManager;
+
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Returns true if main string contains sub string.

@@ -33,6 +33,7 @@ private:
 	float m_animTimer = 0.f;
 
 private:
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 
 	void setupUI_ability(std::stack<UIGroup*>& groupQueue, float2 position, std::wstring svgIcon, std::wstring abilityName, Controls::ControlFunction function, std::wstring description);
@@ -46,5 +47,5 @@ public:
 
 	void update(float dt);
 
-	LoadoutQuickViewUI(GridPosition gridPosition);
+	LoadoutQuickViewUI(UIPosition UIPosition);
 };

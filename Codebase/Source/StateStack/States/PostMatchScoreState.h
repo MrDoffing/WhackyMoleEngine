@@ -3,6 +3,7 @@
 #include "_UIWidgets.h"
 #include "Network.h"
 #include "ObjectRoot.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 #include "ScoreboardUI.h"
 #include "AnimationObject.h"
@@ -32,7 +33,7 @@ private:
 
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Menu
 	std::shared_ptr<UIGroup> m_group;

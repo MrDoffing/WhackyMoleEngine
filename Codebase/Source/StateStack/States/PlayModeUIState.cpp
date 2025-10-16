@@ -29,6 +29,8 @@ void PlayModeUIState::updateHover()
 
 PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 {
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -45,11 +47,12 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
+	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
+	m_title->setDynamicScaling(true);
 	m_title->setIsRootParent();
 
 	float2 sectionSize(300, 450);
@@ -71,11 +74,8 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	m_sandboxCard->setSkew(0, 10);
 	m_sandboxCard->setTranslation(sectionSize.x + 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
-	m_groupMatchmakingWidget->setTranslation(screenSize.x - 300.f, screenSize.y - 50.f);
-	m_groupMatchmakingWidget->setIsRootParent();
-
 	m_group = std::make_shared<UIGroup>();
+	m_group->setDynamicScaling(true);
 	m_group->setIsRootParent();
 	m_group->setTranslation(screenSize / 2);
 	m_group->addChild(m_lobbyListCard);
@@ -105,12 +105,14 @@ void PlayModeUIState::update(float dt)
     }
 
 	// Back button
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		pop_multi<StartUIState>(false);
+	}
+
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
 	}
 
 	if (Controls::usingGamePad())
@@ -177,6 +179,8 @@ void PlayModeUIState::update(float dt)
 		// Setup sandbox lobby
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
 	}
+
+	m_groupMatchmakingWidget->update(dt);
 }
 
 void PlayModeUIState::draw()
@@ -189,8 +193,6 @@ void PlayModeUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	m_backButton->render();
-
 	m_group->render();
 
 	m_groupMatchmakingWidget->render();

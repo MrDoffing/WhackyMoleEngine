@@ -1,19 +1,11 @@
 #include "pch.h"
 #include "SVGLoader.h"
+#include "Graphics2D.h"
 
-HRESULT SVGLoader::createBitMapFactory()
-{
-	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_bitMapFactory.ReleaseAndGetAddressOf()));
-	if (FAILED(hr))
-	{
-		ErrorLogger::logError("(SVGLoader::createBitMapFactory) Failed creating the bitMapFactory!", hr);
-	}
-	return hr;
-}
 
 HRESULT SVGLoader::createStream(std::wstring filePath)
 {
-	HRESULT hr = m_bitMapFactory->CreateStream(m_stream.ReleaseAndGetAddressOf());
+	HRESULT hr = Graphics2D::CreateStream(m_stream.ReleaseAndGetAddressOf());
 	if (FAILED(hr))
 	{
 		ErrorLogger::logError("(SVGLoader::createStream) Failed creating a Stream!", hr);
@@ -31,8 +23,9 @@ HRESULT SVGLoader::createStream(std::wstring filePath)
 
 HRESULT SVGLoader::createSVGdocument()
 {
-	float width = this->m_gridPosition.getAbsolutePosition().m_width;
-	float height = this->m_gridPosition.getAbsolutePosition().m_height;
+	float scale = getGlobalScale();
+	float width = m_UIPosition.getWidth() * scale;
+	float height = m_UIPosition.getHeight() * scale;
 	// If width and height was not specified, set default viewport value (pixelsize of svg)
 	if (width <= 0 || height <= 0)
 	{
@@ -45,7 +38,7 @@ HRESULT SVGLoader::createSVGdocument()
 		D2D1::SizeF(width, height),
 		m_svgDocument.ReleaseAndGetAddressOf()
 	);
-	D2D1_SIZE_F viewport = m_svgDocument->GetViewportSize();
+	//D2D1_SIZE_F viewport = m_svgDocument->GetViewportSize();
 
 	if (FAILED(check))
 	{
@@ -71,25 +64,20 @@ std::wstring SVGLoader::getSVGFilePath(std::wstring svgFile)
 	return FilePath;
 }
 
-void SVGLoader::scale()
+void SVGLoader::refreshUI()
 {
-	// Will be done later
-}
-
-void SVGLoader::update()
-{
-
+	load(m_file);
 }
 
 void SVGLoader::draw(const D2D1::Matrix3x2F& transform)
 {
 	if (m_opacity == 0)
 		return;
-	if (this->m_svgDocument)
+	if (m_svgDocument)
 	{
 		// Svg doesn't use Rect when rendering.
 		// Manually offset transform to compensate.
-		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_gridPosition.getAbsolutePosition().m_left, this->m_gridPosition.getAbsolutePosition().m_top) * transform);
+		Graphics2D::SetTransform(D2D1::Matrix3x2F::Translation(this->m_UIPosition.getLeftEdge(), this->m_UIPosition.getTopEdge()) * transform);
 		Graphics2D::DrawSvgDocument(this->m_svgDocument.Get());
 	}
 }
@@ -109,40 +97,42 @@ void SVGLoader::setOpacity(float alpha)
 
 void SVGLoader::load(std::wstring imageFile)
 {
+	float scale = getGlobalScale();
 	std::wstring filePath = getSVGFilePath(imageFile);
-	
 	if (m_svgDocument)
 	{
 		float2 currentSize = float2(m_svgDocument->GetViewportSize().height, m_svgDocument->GetViewportSize().width);
-		float2 newSize = float2(m_gridPosition.getAbsolutePosition().m_height, m_gridPosition.getAbsolutePosition().m_width);
+		float2 newSize = float2(m_UIPosition.getHeight() * scale, m_UIPosition.getWidth() * scale);
 		if (m_file == imageFile && newSize == currentSize)
 			return; // already loaded and size has not changed
 	}
-	//if (m_file == imageFile)
-	//	return; // already loaded
 	if (imageFile == L"")
 		return; // invalid file
 
-	if (SUCCEEDED(createBitMapFactory()))
+
+	if (SUCCEEDED(createStream(filePath)))
 	{
-		if (SUCCEEDED(createStream(filePath)))
+		if (SUCCEEDED(createSVGdocument()))
 		{
-			if (SUCCEEDED(createSVGdocument()))
-			{
-				this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
-				this->m_file = imageFile;
+			this->m_svgDocument->GetRoot(this->m_SvgRoot.GetAddressOf());
+			this->m_file = imageFile;
+			if (m_SvgRoot) {
+				this->m_SvgRoot->SetAttributeValue(L"fill-opacity", m_opacity);
+				this->m_SvgRoot->SetAttributeValue(L"stroke-opacity", m_opacity);
+				this->m_SvgRoot->SetAttributeValue(L"opacity", m_opacity);
 			}
 		}
 	}
 }
+
 
 std::wstring SVGLoader::getFile()
 {
 	return m_file;
 }
 
-SVGLoader::SVGLoader(GridPosition position, std::wstring imageFile) noexcept
+SVGLoader::SVGLoader(UIPosition position, std::wstring imageFile) noexcept
 {
-	this->m_gridPosition = position;
+	m_UIPosition = position;
 	load(imageFile);
 }

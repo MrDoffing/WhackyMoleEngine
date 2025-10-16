@@ -5,7 +5,13 @@
 
 CommonMenuFoundation::CommonMenuFoundation()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Cave.png");
+	//m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Blur.png");
+}
+
+void CommonMenuFoundation::loadBackgroundImage(std::wstring imageFile)
+{
+	m_background->load(imageFile);
 }
 
 void CommonMenuFoundation::update(float dt)
@@ -26,7 +32,7 @@ void CommonMenuFoundation::update(float dt)
 	float2 normMouseOffsetToCenter = float2(0.5f, 0.5f) - (mousePos / clientSize);
 
 	const float backgroundPanningScale = 0.01f;
-	m_background->setGridPosition(GridPosition(float2(0, 0), float2(x, y)));
+	m_background->setUIPosition(UIPosition(float2(0, 0), float2(x, y)));
 	m_background->setScale(float2(1.f) * (1.f + backgroundPanningScale));
 	m_background->setTranslation(clientSize / 2);
 	m_background->move(normMouseOffsetToCenter * clientSize * backgroundPanningScale);

@@ -62,7 +62,7 @@ void PlayerUI::setColor(ShapeLib::Mineral::ColorType colorType) {
 	Color col1 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Right);
 	Color col2 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Left);
 	Color col3 = ShapeLib::Mineral::getPartColor(colorType, ShapeLib::Mineral::PartType::Top);
-	D2D1_RECT_F rect = colorRectangle->getLocalRect();
+	D2D1_RECT_F rect = colorRectangle->getUIPosition().getRect();
 	colorRectangle->getFillBrush().createLinearGradient(float2(rect.left, rect.top), float2(rect.left, rect.bottom), {
 		D2D1::GradientStop(0.0f, D2D1::ColorF(col1.m_color, col1.m_opacity)),
 		D2D1::GradientStop(0.5f, D2D1::ColorF(col2.m_color, col2.m_opacity)),
@@ -75,41 +75,40 @@ void PlayerUI::setHostIcon(bool isHost)
 	if (isHost) {
 		hostSymbol->setVisibility(true);
 		const float offset = 15.0f;
-		AbsolutePosition hostAbsPos = hostSymbol->getAbsolutePositon();
-		D2D1_RECT_F nameRect = D2D1::RectF(nameStartRect.left + hostAbsPos.m_width + offset, nameStartRect.top, nameStartRect.right - hostAbsPos.m_width - offset, nameStartRect.bottom);
-		nameText->setAbsolutePosition(nameRect);
+		float hostWidth = hostSymbol->getUIPosition().getWidth();
+		nameText->setUIPosition(UIPosition(nameStartRect.left + hostWidth + offset, nameStartRect.top, nameStartRect.right - hostWidth - offset, nameStartRect.bottom));
 	}
 	else {
 		hostSymbol->setVisibility(false);
-		nameText->setAbsolutePosition(nameStartRect);
+		nameText->setUIPosition(UIPosition(nameStartRect));
 	}
 }
 
-PlayerUI::PlayerUI(GridPosition position) {
-	setGridPosition(position);
+PlayerUI::PlayerUI(UIPosition position) {
+	setUIPosition(position);
 	std::shared_ptr<UIGroup> cellGroup = std::make_shared<UIGroup>();
 	UIComponent::addChild(cellGroup);
 	this->group = cellGroup;
-	const UIRect cellRect = UIRect(UIComponent::getLocalRect());
+	const UIRect cellRect = UIRect(m_UIPosition.getRect());
 	const float2 cellSize = cellRect.size();
 	const float2 checkboxSize(27, 27);
 	const UIRect checkboxRect = UIRect(cellRect.left, (cellRect.top + cellRect.bottom) / 2 - checkboxSize.y / 2, cellRect.left + checkboxSize.x, (cellRect.top + cellRect.bottom) / 2 + checkboxSize.y / 2).move(float2(12.f + (cellSize.y - checkboxSize.y) / 2, 0.f));
 	{ // bounding area
-		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(cellRect));
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(cellRect));
 		cellGroup->addChild(node);
 		node->setSolidFillColor(UIPalette::V2::Transparent);
 		this->cellBoundingArea = node;
 	}
 	{ // team color box
 		D2D1_RECT_F rect = D2D1::RectF(cellRect.left, cellRect.top, cellRect.left + 12.f, cellRect.bottom);
-		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 		cellGroup->addChild(node);
 		node->setSolidFillColor(Color(0x3d3445, 1.f));
 		this->colorRectangle = node;
 	}
 	{ // checkbox
 		D2D1_RECT_F rect = checkboxRect;
-		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 		cellGroup->addChild(node);
 		this->checkboxRectangle = node;
 		node->setSolidFillColor(UIPalette::DarkPurple);
@@ -118,14 +117,14 @@ PlayerUI::PlayerUI(GridPosition position) {
 	}
 	{ // icon
 		D2D1_RECT_F rect = checkboxRect.inset(5.f);
-		std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(rect), L"");
+		std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(rect), L"");
 		cellGroup->addChild(node);
 		this->checkboxIcon = node;
 	}
 	{ // host symbol
 		float2 offset(40.0f, 0.0f);
 		UIRect rect = D2D1::RectF(checkboxRect.left + offset.x, checkboxRect.top + offset.y, checkboxRect.right + offset.x, checkboxRect.bottom + offset.y);
-		std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(rect), L"Host_Crown.svg");
+		std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(rect), L"Host_Crown.svg");
 		cellGroup->addChild(node);
 		this->hostSymbol = node;
 		node->setVisibility(false);
@@ -135,7 +134,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 		float2 size = cellSize;
 		this->nameStartRect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(nameStartRect),
+			UIPosition(nameStartRect),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"NAME");
 		node->setLineBreakFormat(LineBreakFormat::Truncating);
@@ -148,7 +147,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 		float2 buttonSize(90, 27 - 4);
 		UIRect buttonRect = UIRect(cellRect.right - buttonSize.x, (cellRect.top + cellRect.bottom) / 2 - buttonSize.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + buttonSize.y / 2).move(float2(-15.f, -shadowOffset / 2));
 		{ // button
-			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(buttonRect));
+			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(buttonRect));
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
 			node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
@@ -161,7 +160,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 		{ // Symbol
 			float2 size(23, 23);
 			UIRect rect = UIRect(float2(), size, HorAlign::Right, VerAlign::Center).move(buttonRect.left - 10.f, buttonRect.center().y + shadowOffset / 2);
-			std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(rect), L"Xbox_X.svg");
+			std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(rect), L"Xbox_X.svg");
 			cellGroup->addChild(node);
 			this->addBotButtonSymbol = node;
 		}
@@ -170,7 +169,7 @@ PlayerUI::PlayerUI(GridPosition position) {
 		float shadowOffset = 5.f;
 		float2 size(70, 27 - 4);
 		D2D1_RECT_F rect = UIRect(cellRect.right - size.x, (cellRect.top + cellRect.bottom) / 2 - size.y / 2, cellRect.right, (cellRect.top + cellRect.bottom) / 2 + size.y / 2).move(float2(-15.f, -shadowOffset / 2));
-		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(rect));
+		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(rect));
 		node->setEdgeRoundess(5.f);
 		node->setShadowOffset(shadowOffset);
 		node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
@@ -189,14 +188,14 @@ PlayerUI::PlayerUI(GridPosition position) {
 		{ // Damage tool
 			UIRect itemRect = loadoutItemRect.move(float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 3, 0));
 			{ // Background
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 				loadoutGroup->addChild(node);
 				node->setSolidFillColor(UIPalette::V2::DarkPurple);
 				node->setSolidOutline(UIPalette::V2::White, 3.f);
 				node->setRoundness(2.f);
 			}
 			{ // Icon
-				std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(itemRect.inset(5.f)));
+				std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(itemRect.inset(5.f)));
 				loadoutGroup->addChild(node);
 				this->loadoutDamageIcon = node;
 				node->load(L"lobby_player_state_undecided.png");
@@ -205,14 +204,14 @@ PlayerUI::PlayerUI(GridPosition position) {
 		{ // Movement tool
 			UIRect itemRect = loadoutItemRect.move(float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 2, 0));
 			{ // Background
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 				loadoutGroup->addChild(node);
 				node->setSolidFillColor(UIPalette::V2::DarkPurple);
 				node->setSolidOutline(UIPalette::V2::White, 3.f);
 				node->setRoundness(2.f);
 			}
 			{ // Icon
-				std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(itemRect.inset(5.f)));
+				std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(itemRect.inset(5.f)));
 				loadoutGroup->addChild(node);
 				this->loadoutMovementIcon = node;
 				node->load(L"lobby_player_state_undecided.png");
@@ -221,14 +220,14 @@ PlayerUI::PlayerUI(GridPosition position) {
 		{ // Melee tool
 			UIRect itemRect = loadoutItemRect.move(float2(checkboxSize.x / 2 + (-checkboxSize.x - itemStepOffset) * 1, 0));
 			{ // Background
-				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+				std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 				loadoutGroup->addChild(node);
 				node->setSolidFillColor(UIPalette::V2::DarkPurple);
 				node->setSolidOutline(UIPalette::V2::White, 3.f);
 				node->setRoundness(2.f);
 			}
 			{ // Icon
-				std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(itemRect.inset(5.f)));
+				std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(itemRect.inset(5.f)));
 				loadoutGroup->addChild(node);
 				this->loadoutMeleeIcon = node;
 				node->load(L"lobby_player_state_undecided.png");
@@ -414,18 +413,18 @@ void LobbyV2UIState::setupLobbyStateUI()
 
 	const float outlineSize = 3.f;
 	const int cellColumnCount = 2;
-	const int cellRowCount = lobbySettings.isTeams() ?
+	const int cellRowCount = (int)lobbySettings.isTeams() ?
 		(playerCapacity + teamCapacity) / cellColumnCount :
 		playerCapacity / cellColumnCount;
 	const float2 cellSize(500, 50);
-	const float2 bodySize = cellSize * float2(cellColumnCount, cellRowCount) + float2(outlineSize) * float2(cellColumnCount + 1, cellRowCount + 1);
+	const float2 bodySize = cellSize * float2(cellColumnCount, (float)cellRowCount) + float2(outlineSize) * float2(cellColumnCount + 1, (float)cellRowCount + 1);
 	const UIRect bodyRect = D2D1::RectF(-bodySize.x / 2, 0.f, bodySize.x / 2, bodySize.y);
 
 	for (size_t i = 0; i < m_playerUIs.size(); i++)
 		m_playerUIs[i].reset();
 	m_lobbyStateContentGroup->clearChildren();
 
-	m_lobbyStateUI->setGridPosition(GridPosition(bodyRect));
+	m_lobbyStateUI->setUIPosition(UIPosition(bodyRect));
 
 	{ // Body
 		std::shared_ptr<UIGroup> bodyGroup = UIGroup::Create(m_lobbyStateContentGroup);
@@ -433,14 +432,14 @@ void LobbyV2UIState::setupLobbyStateUI()
 		for (size_t i = 0; i < cellRowCount + 1; i++)
 		{
 			D2D1_RECT_F rect = UIRect(bodyRect.left, bodyRect.top, bodyRect.right, bodyRect.top + outlineSize).move(float2(0, (outlineSize + cellSize.y) * i));
-			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 			bodyGroup->addChild(node);
 			node->setSolidFillColor(Color(0x7f708a, 1.f));
 		}
 		for (size_t i = 0; i < cellColumnCount + 1; i++)
 		{
 			D2D1_RECT_F rect = UIRect(bodyRect.left, bodyRect.top, bodyRect.left + outlineSize, bodyRect.bottom).move(float2((outlineSize + cellSize.x) * i, 0));
-			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+			std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 			bodyGroup->addChild(node);
 			node->setSolidFillColor(Color(0x7f708a, 1.f));
 		}
@@ -449,7 +448,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 			float shadowOffset = 5.f;
 			float2 pos = bodyRect.edge(HorAlign::Center, VerAlign::Bottom) + float2(-125.f, 25.f - shadowOffset / 2);
 			float2 size(100, 28);
-			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 			node->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
@@ -471,7 +470,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 					int rowI = i / cellColumnCount;
 					const UIRect rect = cellRect.move(float2(outlineSize) + float2((float)columnI, (float)rowI) * (cellSize + float2(outlineSize)));
 
-					std::shared_ptr<PlayerUI> node = std::make_shared<PlayerUI>(GridPosition(rect));
+					std::shared_ptr<PlayerUI> node = std::make_shared<PlayerUI>(UIPosition(rect));
 					bodyGroup->addChild(node);
 					m_playerUIs[i] = node;
 					if (i >= playerCapacity)
@@ -485,18 +484,18 @@ void LobbyV2UIState::setupLobbyStateUI()
 				{
 					const LobbyTeamInfo& teamInfo = teamInfos[iTeam];
 					int teamColumnI = (int)iTeam % cellColumnCount;
-					int teamRowI = ((int)iTeam / cellColumnCount) * (playerPerTeam + 1);
+					int teamRowI = ((int)iTeam / cellColumnCount) * ((int)playerPerTeam + 1);
 					{ // team header
 						const UIRect rect = cellRect.move(float2(outlineSize) + float2((float)teamColumnI, (float)teamRowI) * (cellSize + float2(outlineSize)));
 						{ // background
-							std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+							std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 							node->setSolidFillColor(TeamVariables::getTeamColor(teamInfo.m_teamColor));
 							bodyGroup->addChild(node);
 						}
 						{ // team name
 							{ // shadow
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(rect.move(10.f, 4.f)),
+									UIPosition(rect.move(10.f, 4.f)),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								Color col = TeamVariables::getTeamColor(teamInfo.m_teamColor);
@@ -508,7 +507,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 							}
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(rect.move(10.f, 0)),
+									UIPosition(rect.move(10.f, 0)),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								bodyGroup->addChild(node);
@@ -517,7 +516,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 						{ // refresh button
 							const UIRect btnRect = UIRect(float2(rect.right, rect.center().y), float2(rect.height()), HorAlign::Right, VerAlign::Center).inset(rect.height() * 0.15f);
 							{ // background
-								std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(btnRect));
+								std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(UIPosition(btnRect));
 								Color col = TeamVariables::getTeamColor(teamInfo.m_teamColor);
 								float3 hsv = rgb2hsv(col.getRGB());
 								hsv.z *= 0.5f;
@@ -526,7 +525,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 								bodyGroup->addChild(node);
 							}
 							{ // icon
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(btnRect.inset(5.f)));
+								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(btnRect.inset(5.f)));
 								node->load(L"lobby_refresh.png");
 								bodyGroup->addChild(node);
 							}
@@ -538,7 +537,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 						int rowI = teamRowI + (int)iPlayer + 1;
 						const UIRect rect = cellRect.move(float2(outlineSize) + float2((float)columnI, (float)rowI) * (cellSize + float2(outlineSize)));
 
-						std::shared_ptr<PlayerUI> node = std::make_shared<PlayerUI>(GridPosition(rect));
+						std::shared_ptr<PlayerUI> node = std::make_shared<PlayerUI>(UIPosition(rect));
 						bodyGroup->addChild(node);
 						m_playerUIs[playerIdx] = node;
 						playerIdx++;
@@ -1150,14 +1149,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 {
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
-	m_backgroundTexture = TextureRepository::getInstance()->get("mine.png", false);
+	m_backgroundTexture = TextureRepository::getInstance()->get("Background_Empty.jpg", false);
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
-	m_groupMatchmakingWidget->setTranslation(float2(screenSize.x - 500.f, screenSize.y - 50.f));
+
+
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
 	m_groupMatchmakingWidget->setIsRootParent();
+
 	if (Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Sandbox)
 	{
-		m_groupMatchmakingWidget->setVisibility(false);
+		m_groupMatchmakingWidget->setInviteButtonVisibility(false);
 	}
 
 	// Setup tool descriptions
@@ -1255,16 +1256,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_UIRoot = std::make_shared<UIGroup>();
 
-	// Back Button
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
-	m_UIRoot->addChild(m_backButton);
-
-	// Settings Button
-	m_settingsButton = std::make_shared<Button>(GridPosition(GRID_X::X10, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), UITextFormats::GetFormat(UITextFormats::Button), Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
-	m_UIRoot->addChild(m_settingsButton);
-
 	//Exit-pop-up
 	m_exitPopup = std::make_unique<ConfirmationPopup>(Localization::getWString(L"ui.common.exit_prompt"), float2(500.f, 200.f));
+	m_exitPopup->setIsRootParent(true);
 	m_exitPopup->setVisibility(false);
 
 	{ // Cam orbit hitbox
@@ -1276,51 +1270,43 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		float2 size(100.f, 100.f);
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
-				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
-			);
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+			background->setTranslation(float2((screenSize.x * 0.75) - m_playerLoadoutIconSize.x - m_playerLoadoutIconPadding, screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+			background->setDynamicScaling(true);
+			background->setIsRootParent(true);
 
-			m_playerLoadoutDamageIcon = std::make_shared<Image>(
-				GridPosition(GRID_X::X2, GRID_Y::Y8, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
-				L"icon_dynamite.png"
-			);
-
+			m_playerLoadoutDamageIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding), L"icon_dynamite.png");
 			m_UIRoot->addChild(background);
-			m_UIRoot->addChild(m_playerLoadoutDamageIcon);
+			background->addChild(m_playerLoadoutDamageIcon);
 		}
 		
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
-				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
-			);
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+			background->setTranslation(float2((screenSize.x * 0.75), screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+			background->setDynamicScaling(true);
+			background->setIsRootParent(true);
 
-			m_playerLoadoutMovementIcon = std::make_shared<Image>(
-				GridPosition(GRID_X::X2, GRID_Y::Y13, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
-				L"icon_grappling.png"
-			);
-
+			m_playerLoadoutMovementIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding),L"icon_grappling.png");
 			m_UIRoot->addChild(background);
-			m_UIRoot->addChild(m_playerLoadoutMovementIcon);
+			background->addChild(m_playerLoadoutMovementIcon);
 		}
 
 		{
-			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(
-				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT)
-			);
+			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
+			background->setTranslation(float2((screenSize.x * 0.75) + m_playerLoadoutIconSize.x + m_playerLoadoutIconPadding, screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+			background->setDynamicScaling(true);
+			background->setIsRootParent(true);
 
-			m_playerLoadoutMeleeIcon = std::make_shared<Image>(
-				GridPosition(GRID_X::X2, GRID_Y::Y18, size.x, size.y, GRID_POSITION_TYPE::BOTTOM_RIGHT),
-				L"icon_pickaxe.png"
-			);
+			m_playerLoadoutMeleeIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding), L"icon_pickaxe.png");
 
 			m_UIRoot->addChild(background);
-			m_UIRoot->addChild(m_playerLoadoutMeleeIcon);
+			background->addChild(m_playerLoadoutMeleeIcon);
 		}
 	}
 
@@ -1333,7 +1319,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	// Debug: Quick and dirty way of rendering a rect
 	auto visualizeRect = [](std::shared_ptr<UIComponent> parent, D2D1_RECT_F rect, Color color) {
-		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 		parent->addChild(node);
 		node->setSolidFillColor(color);
 		};
@@ -1341,12 +1327,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	// Ready button
 	{
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
+		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		parent->setTranslation(screenSize * float2(1920.f * 0.75f, 75.f) / float2(1920.f, 1080.f));
 		{ // button
 			float2 pos(0, 0);
 			float2 size(170.f, 48.f);
-			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+			std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 			node->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 			node->setEdgeRoundess(10.f);
 			node->setShadowOffset(8.f);
@@ -1361,7 +1348,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // Symbol
 			float2 pos(-170.f / 2 - 15.f, 4);
 			float2 size(40, 40);
-			std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Right, VerAlign::Center), L"Xbox_A.svg");
+			std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Right, VerAlign::Center), L"Xbox_A.svg");
 			parent->addChild(node);
 			m_UIReadyButtonSymbol = node;
 		}
@@ -1369,7 +1356,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			float2 pos(0, 48.f / 2 + 15.f);
 			float2 size(100, 50);
 			std::shared_ptr<Text> node = std::make_shared<Text>(
-				GridPosition(pos, size, HorAlign::Center, VerAlign::Top),
+				UIPosition(pos, size, HorAlign::Center, VerAlign::Top),
 				UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"X"
 			);
@@ -1381,13 +1368,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	// Color Picker
 	{
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
+		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		parent->setTranslation(screenSize * float2(1920.f - 129.f - 60.f, 129.f + 60.f) / float2(1920.f, 1080.f));
 		{ // Bounding Area
 			float radius = 300.f;
 			float2 pos(0, 0);
 			float2 size(radius * 2, radius * 2);
-			std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+			std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 			parent->addChild(node);
 			node->setSolidFillColor(UIPalette::Transparent);
 			//node->setSolidFillColor(Color(float3(1.f), 0.25f)); // DEBUG show hitbox
@@ -1430,7 +1418,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // highlight
 						float2 size = float2(250.f);
 						D2D1_RECT_F rect = moveRect(D2D1::RectF(-size.x / 2, -size.y / 2, size.x / 2, size.y / 2), float2(0, 30.f));
-						std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(rect));
+						std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(UIPosition(rect));
 						partGroup->addChild(node);
 						float3 mixColor;
 						mixColor += ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Top).getRGB();
@@ -1477,7 +1465,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			float radius = 54.f;
 			float2 pos(0, 0);
 			float2 size(radius * 2, radius * 2);
-			std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+			std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 			parent->addChild(node);
 			node->setSolidFillColor(Color(0x2b212a, 1.0f));
 		}
@@ -1485,7 +1473,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{
 			float2 pos(0, 0);
 			float2 size(72, 68);
-			std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"color_picker_palette.png");
+			std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"color_picker_palette.png");
 			parent->addChild(node);
 		}
 		// sound
@@ -1498,6 +1486,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	{ // lobby state
 		std::shared_ptr<LobbyStateUI> lobbyStateUI = std::make_shared<LobbyStateUI>();
+		lobbyStateUI->setDynamicScaling(true);
 		lobbyStateUI->setIsRootParent(true);
 		lobbyStateUI->setTranslation(screenSize* float2(600, 100) / float2(1920.f, 1080.f));
 		m_UIRoot->addChild(lobbyStateUI);
@@ -1510,9 +1499,11 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	}
 	{ // setup tabs
 		std::shared_ptr<UIGroup> parent = fNewParentScope(m_UIRoot);
+		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		const float2 bodySize(1088, 520);
-		parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));
+		parent->setTranslation(screenSize* float2(600, 1080 - bodySize.y - 150) / float2(1920.f, 1080.f));
+		//parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));
 		const float indent = 25.f;
 		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
 		{ // background
@@ -1564,7 +1555,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				UIRect contentRect = insetRect(bodyRect, indent);
 				{ // scrollable content
 					UIRect contentListRect = D2D1::RectF(contentRect.left, contentRect.top, contentRect.right - 37, contentRect.bottom);
-					std::shared_ptr<ScrollableContentList> contentList = std::make_shared<ScrollableContentList>(GridPosition(contentListRect));
+					std::shared_ptr<ScrollableContentList> contentList = std::make_shared<ScrollableContentList>(UIPosition(contentListRect));
 					contentGroup->addChild(contentList);
 					const float itemHeight = 75.f;
 					const float itemVerOffset = 10.f;
@@ -1577,21 +1568,21 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"Lock Settings");
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
-								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"Locked");
 								node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue);
 								node->setEdgeRoundess(10.f);
@@ -1600,7 +1591,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.lockSettings = node;
 							}
 							{ // Greyout
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.5f));
 								itemGroup->addChild(node);
@@ -1612,14 +1603,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.common.game_mode"));
 								itemGroup->addChild(node);
@@ -1629,7 +1620,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								Localization::getWString(L"ui.lobby.ffa_4p"), Localization::getWString(L"ui.lobby.ffa_8p"), Localization::getWString(L"ui.lobby.teams_4v4"), Localization::getWString(L"ui.lobby.teams_2v2v2v2")
 								};
 								const float2 size(500.f, 50.f);
-								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(gamemodesStr);
 								itemGroup->addChild(node);
 								m_settingsTab.gamemode = node;
@@ -1640,14 +1631,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.game_time"));
 								itemGroup->addChild(node);
@@ -1655,7 +1646,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								const float textPadding = 50.f;
 								const float2 size(500.f - textPadding - 100.f, 50.f);
-								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(UIPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setRange(1, 100);
 								itemGroup->addChild(node);
 								m_settingsTab.gameTime = node;
@@ -1666,14 +1657,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.points_to_win"));
 								itemGroup->addChild(node);
@@ -1681,7 +1672,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								const float textPadding = 50.f;
 								const float2 size(500.f - textPadding - 100.f, 50.f);
-								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(UIPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setRange(1, 500);
 								itemGroup->addChild(node);
 								m_settingsTab.pointToWin = node;
@@ -1692,14 +1683,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.number_of_carts"));
 								itemGroup->addChild(node);
@@ -1707,7 +1698,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								const float textPadding = 50.f;
 								const float2 size(500.f - textPadding - 100.f, 50.f);
-								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(UIPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setRange(1, 8);
 								itemGroup->addChild(node);
 								m_settingsTab.numberOfCarts = node;
@@ -1718,14 +1709,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.points_per_cart"));
 								itemGroup->addChild(node);
@@ -1733,7 +1724,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								const float textPadding = 50.f;
 								const float2 size(500.f - textPadding - 100.f, 50.f);
-								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(UIPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setRange(1, 100);
 								itemGroup->addChild(node);
 								m_settingsTab.pointsPerCart = node;
@@ -1744,14 +1735,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.larry_count"));
 								itemGroup->addChild(node);
@@ -1759,7 +1750,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								const float textPadding = 50.f;
 								const float2 size(500.f - textPadding - 100.f, 50.f);
-								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(GridPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(UIPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setRange(0, 10);
 								itemGroup->addChild(node);
 								m_settingsTab.larryCount = node;
@@ -1770,14 +1761,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.minerals"));
 								itemGroup->addChild(node);
@@ -1788,7 +1779,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									options.push_back(option.text);
 								}
 								const float2 size(500.f, 50.f);
-								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
 								itemGroup->addChild(node);
 								m_settingsTab.minerals = node;
@@ -1799,14 +1790,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.map_size"));
 								itemGroup->addChild(node);
@@ -1817,7 +1808,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									options.push_back(option.text);
 								}
 								const float2 size(500.f, 50.f);
-								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
 								itemGroup->addChild(node);
 								m_settingsTab.mapSize = node;
@@ -1828,14 +1819,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.hotspots"));
 								itemGroup->addChild(node);
@@ -1846,7 +1837,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									options.push_back(option.text);
 								}
 								const float2 size(500.f, 50.f);
-								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
 								itemGroup->addChild(node);
 								m_settingsTab.hotspots = node;
@@ -1857,14 +1848,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.lobby.powerups"));
 								itemGroup->addChild(node);
@@ -1875,7 +1866,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									options.push_back(option.text);
 								}
 								const float2 size(500.f, 50.f);
-								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
 								node->setSelections(options);
 								itemGroup->addChild(node);
 								m_settingsTab.powerups = node;
@@ -1886,22 +1877,22 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
 							{ // Background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								node->setRoundness(10.f);
 								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 								itemGroup->addChild(node);
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 								Localization::getWString(L"ui.common.reset"));
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
-							std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-							node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.reset"));
+								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.reset"));
 								node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed);
 								node->setEdgeRoundess(10.f);
 								node->init();
@@ -1918,7 +1909,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					UIRect lockedScreenRect = UIRect(contentRect.left, contentRect.top, contentRect.right - 37.f, contentRect.bottom);
 					{ // background
 						UIRect rect = lockedScreenRect;
-						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 						node->setSolidFillColor(Color(UIPalette::Black.getRGB(), 0.5f));
 						lockedScreenGroup->addChild(node);
 					}
@@ -1932,7 +1923,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						float2 size(200.f, 35.f);
 						float2 pos = float2((i % itemsPerWidth) * stepX, (i / itemsPerWidth) * stepY) + lockedScreenRect.edge(HorAlign::Left, VerAlign::Top) + float2(0.f, 20.f);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(float2::Zero, size),
+							UIPosition(float2::Zero, size),
 							UITextFormats::CreateFormat(UIFonts::GameUI::General, 35.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"LOCKED");
 						node->setTranslation(pos + size / 2);
@@ -1954,21 +1945,21 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
 				{ // tool info
 					{ // DEBUG rect
-						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolInfoRect));
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
 						//contentGroup->addChild(node);
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
 					UIRect iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
 					{ // background for icon
-						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
 						node->setSolidFillColor(Color(0x2b212a, 1.f));
 						node->setSolidOutline(UIPalette::V2::LightPurple, 15.f);
 						node->setRoundness(15.f);
 					}
 					{ // icon
-						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(iconRect.inset(30)));
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(iconRect.inset(30)));
 						contentGroup->addChild(node);
 						descComponents.icon = node;
 					}
@@ -1981,7 +1972,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						{ // damage stat
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(damageStatRect),
+									UIPosition(damageStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.damage"));
 								contentGroup->addChild(node);
@@ -2014,7 +2005,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						{ // stat type
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(typeStatRect),
+									UIPosition(typeStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.type"));
 								contentGroup->addChild(node);
@@ -2022,7 +2013,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(typeStatRect),
+									UIPosition(typeStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
@@ -2033,7 +2024,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						{ // stat movement
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(movementStatRect),
+									UIPosition(movementStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.movement"));
 								contentGroup->addChild(node);
@@ -2041,7 +2032,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(movementStatRect),
+									UIPosition(movementStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
@@ -2052,7 +2043,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						{ // stat detonation
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(detonationStatRect),
+									UIPosition(detonationStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.detonation"));
 								contentGroup->addChild(node);
@@ -2060,7 +2051,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(detonationStatRect),
+									UIPosition(detonationStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								contentGroup->addChild(node);
@@ -2079,7 +2070,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					D2D1_RECT_F rectToolDesc = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, toolDescRect.bottom);
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(rectToolHeader),
+							UIPosition(rectToolHeader),
 							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
@@ -2088,7 +2079,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					}
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(rectToolDesc),
+							UIPosition(rectToolDesc),
 							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
@@ -2098,12 +2089,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				}
 				{ // tool picker
 					{ // DEBUG rect
-						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolListRect));
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
 						//contentGroup->addChild(node);
-						//node->setSolidFillColor(UIPalette::Black);
+						//node->setSolidFillColor(Color(0xF79617, 0.5));
 					}
 
-					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(GridPosition(toolListRect));
+					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(UIPosition(toolListRect));
 					contentGroup->addChild(toolList);
 					m_damageToolList = toolList;
 					const size_t itemCap = 10;
@@ -2122,20 +2113,20 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							if (i < itemCount)
 								desc = m_damageToolDescriptions[i];
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-							itemGroup->setGridPosition(GridPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
 							itemGroup->setTranslation(
 								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 							toolList->addItem(itemGroup);
 							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, -itemPadding / 2)));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(UIPalette::Transparent);
 								if (i < itemCount)
 									listComponents[i].boundingArea = node;
 							}
 							{ // background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(Color(0x2b212a, 1.f));
 								node->setSolidOutline(Color(0x3e3546, 1.f), 15.f);
@@ -2145,7 +2136,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // icon
 								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								node->load(str2wstr(desc.iconName));
@@ -2155,14 +2146,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // lock icon
 								const float padding = 7.5f;
 								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
-								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutSize));
 								itemGroup->addChild(greyout);
 								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
 								if (i < itemCount)
 									listComponents[i].greyout = greyout;
 
 								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								if (i < itemCount)
@@ -2187,21 +2178,21 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
 				{ // tool info
 					{ // DEBUG rect
-						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolInfoRect));
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
 						//contentGroup->addChild(node);
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
 					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
 					{ // background for icon
-						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
 						node->setSolidFillColor(Color(0x2b212a, 1.f));
 						node->setSolidOutline(UIPalette::V2::LightPurple, 15.f);
 						node->setRoundness(15.f);
 					}
 					{ // icon
-						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(iconRect, 30.f)));
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
 						contentGroup->addChild(node);
 						m_movementTools_descComponents.icon = node;
 					}
@@ -2216,7 +2207,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					D2D1_RECT_F rectToolDesc = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, toolDescRect.bottom);
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(rectToolHeader),
+							UIPosition(rectToolHeader),
 							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
@@ -2225,7 +2216,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					}
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(rectToolDesc),
+							UIPosition(rectToolDesc),
 							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
@@ -2235,12 +2226,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				}
 				{ // tool picker
 					{ // DEBUG rect
-						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolListRect));
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
 						//contentGroup->addChild(node);
 						//node->setSolidFillColor(UIPalette::Black);
 					}
 
-					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(GridPosition(toolListRect));
+					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(UIPosition(toolListRect));
 					contentGroup->addChild(toolList);
 					m_movementToolList = toolList;
 					const size_t itemCap = 10;
@@ -2259,20 +2250,20 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							if (i < itemCount)
 								desc = m_movementToolDescriptions[i];
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-							itemGroup->setGridPosition(GridPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
 							itemGroup->setTranslation(
 								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 							toolList->addItem(itemGroup);
 							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, -itemPadding / 2)));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(UIPalette::Transparent);
 								if (i < itemCount)
 									m_movementTools_listComponents[i].boundingArea = node;
 							}
 							{ // background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(Color(0x2b212a, 1.f));
 								node->setSolidOutline(Color(0x3e3546, 1.f), 15.f);
@@ -2282,7 +2273,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // icon
 								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								node->load(str2wstr(desc.iconName));
@@ -2292,14 +2283,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // lock icon
 								const float padding = 7.5f;
 								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
-								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutSize));
 								itemGroup->addChild(greyout);
 								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
 								if (i < itemCount)
 									listComponents[i].greyout = greyout;
 
 								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								if (i < itemCount)
@@ -2324,21 +2315,21 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
 				{ // tool info
 					{ // DEBUG rect
-						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolInfoRect));
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
 						//contentGroup->addChild(node);
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
 					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
 					{ // background for icon
-						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(iconRect));
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
 						node->setSolidFillColor(Color(0x2b212a, 1.f));
 						node->setSolidOutline(UIPalette::V2::LightPurple, 15.f);
 						node->setRoundness(15.f);
 					}
 					{ // icon
-						std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(insetRect(iconRect, 30.f)));
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
 						contentGroup->addChild(node);
 						m_meleeTools_descComponents.icon = node;
 					}
@@ -2349,7 +2340,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						{ // damage stat
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(damageStatRect),
+									UIPosition(damageStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.damage"));
 								contentGroup->addChild(node);
@@ -2382,7 +2373,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						{ // speed stat
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									GridPosition(speedStatRect),
+									UIPosition(speedStatRect),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.movement"));
 								contentGroup->addChild(node);
@@ -2423,7 +2414,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					D2D1_RECT_F rectToolDesc = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, toolDescRect.bottom);
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(rectToolHeader),
+							UIPosition(rectToolHeader),
 							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						contentGroup->addChild(node);
@@ -2432,7 +2423,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					}
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
-							GridPosition(rectToolDesc),
+							UIPosition(rectToolDesc),
 							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						contentGroup->addChild(node);
@@ -2442,12 +2433,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				}
 				{ // tool picker
 					{ // DEBUG rect
-						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(toolListRect));
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
 						//contentGroup->addChild(node);
 						//node->setSolidFillColor(UIPalette::Black);
 					}
 
-					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(GridPosition(toolListRect));
+					std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(UIPosition(toolListRect));
 					contentGroup->addChild(toolList);
 					m_meleeToolList = toolList;
 					const size_t itemCap = 10;
@@ -2466,20 +2457,20 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							if (i < itemCount)
 								desc = m_meleeToolDescriptions[i];
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-							itemGroup->setGridPosition(GridPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
 							itemGroup->setTranslation(
 								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 							toolList->addItem(itemGroup);
 							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(insetRect(itemRect, -itemPadding / 2)));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(UIPalette::Transparent);
 								if (i < itemCount)
 									m_meleeTools_listComponents[i].boundingArea = node;
 							}
 							{ // background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(itemRect));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(Color(0x2b212a, 1.f));
 								node->setSolidOutline(Color(0x3e3546, 1.f), 15.f);
@@ -2489,7 +2480,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // icon
 								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<Image> node = std::make_shared<Image>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								node->load(str2wstr(desc.iconName));
@@ -2499,14 +2490,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // lock icon
 								const float padding = 7.5f;
 								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
-								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(GridPosition(greyoutSize));
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutSize));
 								itemGroup->addChild(greyout);
 								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
 								if (i < itemCount)
 									listComponents[i].greyout = greyout;
 
 								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(GridPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
 								if (i < itemCount)
@@ -2545,7 +2536,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(54.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
 
-				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				m_lbButtonReference = button;
 				buttonGroup->addChild(button);
 				button->setTranslation(pos);
@@ -2562,7 +2553,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(131.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Settings] = button;
 				button->setTranslation(pos);
@@ -2579,7 +2570,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(157.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Damage] = button;
 				button->setTranslation(pos);
@@ -2596,7 +2587,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(157.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Movement] = button;
 				button->setTranslation(pos);
@@ -2613,7 +2604,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(97.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
 
-				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				buttonGroup->addChild(button);
 				m_setupTabButtons[(int)SetupTabs::Melee] = button;
 				button->setTranslation(pos);
@@ -2630,7 +2621,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				float2 size(54.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
 
-				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
 				m_rbButtonReference = button;
 				buttonGroup->addChild(button);
 				button->setTranslation(pos);
@@ -2684,17 +2675,8 @@ void LobbyV2UIState::update(float dt)
 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		//m_backButton->setGamepadDown(false);
-		//// Request to leave lobby
-		//lobbyManager.leaveMatchLobby();
-		//pop_one(false);
-
-		//this only works once for some reason
 		m_exitPopup->setVisibility(true);
 	}
 	else if (!lobbyManager.isConnectedToMatchLobby()) {
@@ -2702,20 +2684,18 @@ void LobbyV2UIState::update(float dt)
 		pop_one(false);
 	}
 
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
+	}
+
 	// Controller Button Logic
 	if (GP::getInstance()->gamePadPressed(GamePadButton::X)) {
 		Network::getInstance()->getLobbyManager().getLobby().requestBot();
 	}
 
-	// Settings state
-	if (m_settingsButton->checkMouseClick())
-		push<SettingsUIState>();
-
-	
-
 	if (m_exitPopup->isYesButtonPressed())
 	{
-		m_backButton->setGamepadDown(false);
 		// Request to leave lobby
 		lobbyManager.leaveMatchLobby();
 		pop_one(false);
@@ -2784,13 +2764,8 @@ void LobbyV2UIState::drawUI()
 	*/
 
 	// Stuff to draw
-	m_backButton->render();
-	m_settingsButton->render();
-
 	m_UIRoot->render();
-
 	m_groupMatchmakingWidget->render();
-
 	m_exitPopup->render();
 
 	CommonMenuFoundation::drawUI_cursor();
@@ -2815,12 +2790,12 @@ void LobbyV2UIState::restart()
 {
 }
 
-void LobbyStateUI::onRectChange(const D2D1_RECT_F& _rect)
+void LobbyStateUI::refreshUI()
 {
 	m_group->clearChildren();
 
 	const float edgeIndent = 25.f;
-	UIRect bodyRect = UIRect(UIComponent::getLocalRect()).inset(-edgeIndent);
+	UIRect bodyRect = UIRect(m_UIPosition.getRect()).inset(-edgeIndent);
 	float2 bodySize = bodyRect.size();
 
 	const float2 headerSize(bodySize.x / 2, edgeIndent * 2);
@@ -2851,7 +2826,7 @@ void LobbyStateUI::onRectChange(const D2D1_RECT_F& _rect)
 			});
 	}
 	{ // background fade
-		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(bodyRect.inset(edgeIndent)));
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(bodyRect.inset(edgeIndent)));
 		m_group->addChild(node);
 		node->setSolidFillColor(UIPalette::V2::FadedDarkPurple);
 	}
@@ -2879,7 +2854,7 @@ void LobbyStateUI::onRectChange(const D2D1_RECT_F& _rect)
 	}
 	{ // title text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(headerRect),
+			UIPosition(headerRect),
 			UITextFormats::CreateFormat(UIFonts::GameUI::General, headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			m_title);
 		node->setColor(UIPalette::White);
@@ -2895,10 +2870,10 @@ void LobbyStateUI::setTitle(std::wstring text)
 		m_titleTextUI->setText(m_title);
 }
 
-LobbyStateUI::LobbyStateUI(GridPosition position)
+LobbyStateUI::LobbyStateUI(UIPosition position)
 {
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);
 
-	setGridPosition(position);
+	setUIPosition(position);
 }

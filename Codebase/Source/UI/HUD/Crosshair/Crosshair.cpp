@@ -197,8 +197,8 @@ Crosshair::Crosshair() noexcept
 	this->m_linePadding = this->m_maxCircleSize * 0.5f;
 
 	this->m_currentCircleSize = this->m_maxCircleSize;
-	this->m_screenCenter.x = getAbsolutePositon().m_center.x;
-	this->m_screenCenter.y = getAbsolutePositon().m_center.y;
+	this->m_screenCenter.x = m_UIPosition.getCenter().x;
+	this->m_screenCenter.y = m_UIPosition.getCenter().y;
 
 	this->m_crosshairDot = D2D1::Ellipse(
 		this->m_screenCenter,
@@ -296,12 +296,7 @@ void Crosshair::setGrappleCharges(int charges)
 	m_remainingCharges = charges;
 }
 
-void Crosshair::scale()
-{
-	// We don't want the crosshair to scale so this function doesn't do anything
-}
-
-void Crosshair::update()
+void Crosshair::refreshUI()
 {
 	//this->m_screenCenter.x = static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f;
 	//this->m_screenCenter.y = static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f;
@@ -425,8 +420,8 @@ void Crosshair::applyStyleForActiveTool()
 	}
 
 	m_currentCircleSize = m_maxCircleSize;
-	m_screenCenter.x = getAbsolutePositon().m_center.x;
-	m_screenCenter.y = getAbsolutePositon().m_center.y;
+	m_screenCenter.x = getUIPosition().getCenter().x;
+	m_screenCenter.y = getUIPosition().getCenter().y;
 
 	m_crosshairDot = D2D1::Ellipse(
 		m_screenCenter,

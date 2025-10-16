@@ -6,8 +6,9 @@ void DigitInput::draw(const D2D1::Matrix3x2F& transform)
 {
 }
 
-void DigitInput::onRectChange(const D2D1_RECT_F& rect)
+void DigitInput::refreshUI()
 {
+
 }
 
 void DigitInput::setSelection(int selection)
@@ -94,7 +95,7 @@ DigitInput::DigitInput(size_t digitCount, float height) :
 	// center bounding region
 	float2 fullSize(digitSize.x * m_digitCount + digitPadding * (m_digitCount - 1), digitSize.y);
 	D2D1_RECT_F fullRect = D2D1::RectF(0, 0, fullSize.x, fullSize.y);
-	setGridPosition(GridPosition(fullRect));
+	setUIPosition(UIPosition(fullRect));
 
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Blogger Sans", m_height * TEXT_SIZE_FACTOR);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -104,7 +105,7 @@ DigitInput::DigitInput(size_t digitCount, float height) :
 	m_digits.resize(m_digitCount);
 	for (size_t i = 0; i < m_digits.size(); i++)
 	{
-		m_digits[i] = std::make_shared<Digit>(GridPosition(m_digitRect), descriptiveTextFormat);
+		m_digits[i] = std::make_shared<Digit>(UIPosition(m_digitRect), descriptiveTextFormat);
 		m_digits[i]->getBackground()->setRoundness(roundess);
 		m_digits[i]->getBackground()->getFillBrush().setSolidColor(UIPalette::DarkPurple);
 		m_digits[i]->getBackground()->getOutlineBrush().setSolidColor(UIPalette::Purple);

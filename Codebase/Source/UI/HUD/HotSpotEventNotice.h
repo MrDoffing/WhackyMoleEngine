@@ -12,8 +12,9 @@ private:
 	SoundEntity m_hotspotSound;
 	bool m_played = false;
 
+	void refreshUI() override;
 public:
-	HotspotEventNotice(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text);
+	HotspotEventNotice(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text);
 	~HotspotEventNotice();
 
 	void update(float dt);

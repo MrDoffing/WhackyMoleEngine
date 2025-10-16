@@ -51,11 +51,16 @@ private:
 	keyInfo findPlaystationIcon(keyInfo& key, std::wstring binding);		//We do not have any icons for this yet
 	keyInfo findSwitchIcon(keyInfo& key, std::wstring binding);			//We do not have any icons for this yet
 
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	float calcuateSize(keyIcon::ButtonSize size, float current);
 public:
 	keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~keyIcon() = default;
+
+	void setOpacity(float alpha);
+	float2 getIconSize() const;
+	void setControlFunction(Controls::ControlFunction function);
 	void setKey();
 	void updateKey();
 };

@@ -244,7 +244,7 @@ void Mineral::setColorBySimilarity(float3 color)
 		if (similarity < mostSimilarValue)
 		{
 			mostSimilarValue = similarity;
-			mostSimilarIndex = i;
+			mostSimilarIndex = (float)i;
 		}
 	}
 

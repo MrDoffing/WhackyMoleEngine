@@ -30,7 +30,7 @@ private:
 	void checkStationId(int id);
 
 	void draw(const D2D1::Matrix3x2F& transform) override;
-
+	void refreshUI() override;
 public:
 	DepositInfo();
 	~DepositInfo();

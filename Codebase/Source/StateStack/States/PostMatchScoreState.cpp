@@ -118,7 +118,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 	float edgePadding = 5.f;
 	float itemStep = 5.f;
 	float2 sectionSize(size.x + edgePadding * 2, size.y + edgePadding * 2);
-	std::shared_ptr<WindowPanel> panel = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), L"");
+	std::shared_ptr<WindowPanel> panel = std::make_shared<WindowPanel>(UIPosition(float2(), sectionSize), L"");
 	m_scoreboardPanel = panel;
 	m_group->addChild(panel);
 	std::shared_ptr<UIGroup> panelHeader = std::make_shared<UIGroup>();
@@ -142,7 +142,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 		{
 			float2 pos(headerXOffset, 0);
 			float2 size(headers[i].width, 50);
-			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_descriptiveTextFormat, L"");
+			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_descriptiveTextFormat, L"");
 			shape->setText(headers[i].text);
 			panelHeader->addChild(shape);
 			headerXOffset += headers[i].width;
@@ -170,7 +170,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToCl
 	{ // background (color)
 		float2 pos(0, 0);
 		float2 size = widgetSize;
-		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 		shape->setSolidFillColor(Color(0xffffff, 0.15f));
 		if (isPlayer)
 			shape->setSolidFillColor(Color(getTeamColor(scoreEntry.teamIndex).m_color, 0.5f));
@@ -190,7 +190,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToCl
 	{
 		float2 pos(headerXOffset, 0);
 		float2 size(elementWidths[i], widgetSize.y);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_descriptiveTextFormat, L"---");
+		std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_descriptiveTextFormat, L"---");
 		if (isPlayer)
 			shape->setText(texts[i]);
 		else
@@ -228,7 +228,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 		float2 pos(0, 0);
 		//float2 size(widgetSize.x, (1+(int)teamEntry.entries.size()) * (50.f + itemStep));
 		float2 size(widgetSize.x, 50.f);
-		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top));
+		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
 		shape->setSolidFillColor(Color(teamColor.getRGB() * 0.5f, 1.f));
 		shape->setRoundness(5.f);
 		group->addChild(shape);
@@ -237,7 +237,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 	{ // line
 		float2 pos(0, 50.f);
 		float2 size(widgetSize.x, 5.f);
-		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Bottom));
+		std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Bottom));
 		shape->setSolidFillColor(Color(Lerp<float3>(teamColor.getRGB(), float3(1.f), 0.75f), 1.0f));
 		shape->setRoundness(2.5f);
 		group->addChild(shape);
@@ -255,7 +255,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 	{
 		float2 pos(headerXOffset, 0);
 		float2 size(elementWidths[i], widgetSize.y);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), m_headerTextFormat, L"---");
+		std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_headerTextFormat, L"---");
 		shape->setText(texts[i]);
 		group->addChild(shape);
 		headerXOffset += elementWidths[i];
@@ -302,6 +302,7 @@ void PostMatchScoreState::onEvent(const Event* e)
 PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 {
 	EventListener::attach<ForceLeaveScoreboardStateEvent>();
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
 
@@ -330,10 +331,11 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	m_headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setSettingsButtonVisibility(false);
+	m_groupMatchmakingWidget->setIsRootParent();
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.post_match.title"));
+	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.post_match.title"));
 	m_title->setTranslation(screenSize.x / 4, 50.f);
 
 	m_group = std::make_shared<UIGroup>();
@@ -364,13 +366,11 @@ void PostMatchScoreState::destruct()
 
 void PostMatchScoreState::update(float dt)
 {
+	m_groupMatchmakingWidget->update(dt);
 	CommonMenuFoundation::update(dt);
 	// Back button
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		pop_multi<MenuState>(false);
 	}
 
@@ -430,10 +430,9 @@ void PostMatchScoreState::drawUI()
 	m_scoreboard->render();
 
 	//m_title->render();
-	m_backButton->render();
 
 	m_group->render();
-
+	m_groupMatchmakingWidget->render();
 	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();

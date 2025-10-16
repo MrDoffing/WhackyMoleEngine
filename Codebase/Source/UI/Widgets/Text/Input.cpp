@@ -22,8 +22,8 @@ void Input::drawCaret()
 	SystemParametersInfo(SPI_GETCARETWIDTH, 0, OUT & caretWidth, 0);
 	DWORD halfCaretWidth = caretWidth / 2u;
 
-	float layoutOriginX = this->m_input.getAbsolutePositon().m_left;
-	float layoutOriginY = this->m_input.getAbsolutePositon().m_top;
+	float layoutOriginX = this->m_input.getUIPosition().getLeftEdge();
+	float layoutOriginY = this->m_input.getUIPosition().getTopEdge();
 
 	// Draw a thin rectangle.
 	D2D1_RECT_F caretRect = D2D1::RectF(
@@ -53,11 +53,6 @@ void Input::drawCaret()
 		}
 		Graphics2D::FillRectangle(&caretRect, this->m_brush.Get());
 	}
-}
-
-void Input::scale()
-{
-	// Will be done later
 }
 
 void Input::draw(const D2D1::Matrix3x2F& transform)
@@ -147,39 +142,59 @@ void Input::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
-void Input::update()
+void Input::refreshUI()
 {
-	this->m_inputField->setGridPosition(this->m_gridPosition);
+	this->m_inputField->setUIPosition(this->m_UIPosition);
 
-	this->m_input.setAbsolutePosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right - this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding);
+	this->m_input.setUIPosition(UIPosition(
+		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getUIPosition().getRightEdge() - this->m_textPadding,
+		this->m_inputField->getUIPosition().getBottomEdge() - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_textPadding
+	));
+
+	/*
+	this->m_input.setUIPosition(UIPosition(
+		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getUIPosition().getRightEdge() - this->m_textPadding,
+		this->m_inputField->getUIPosition().getBottomEdge() - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_textPadding
+	));
+	*/
+
+	m_input.setUIPosition(UIPosition(m_inputField->getUIPosition()));
 
 	this->m_labelBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_top,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_top + this->m_labelBarHeight);
+		this->m_inputField->getUIPosition().getLeftEdge(),
+		this->m_inputField->getUIPosition().getTopEdge(),
+		this->m_inputField->getUIPosition().getRightEdge(),
+		this->m_inputField->getUIPosition().getTopEdge() + this->m_labelBarHeight);
 
-	this->m_label.setAbsolutePosition(
+	/*
+	this->m_label.setUIPosition(UIPosition(
 		this->m_labelBackground.left + this->m_textPadding,
 		this->m_labelBackground.right,
 		this->m_labelBackground.top + this->m_textPadding,
-		this->m_labelBackground.bottom);
+		this->m_labelBackground.bottom
+	));*/
+
+	m_label.setUIPosition(UIPosition(m_labelBackground));
 
 	this->m_bottomBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_bottom,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_labelBarHeight);
+		this->m_inputField->getUIPosition().getLeftEdge(),
+		this->m_inputField->getUIPosition().getBottomEdge(),
+		this->m_inputField->getUIPosition().getRightEdge(),
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_labelBarHeight);
 
-	this->m_message.setAbsolutePosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
+	/*
+	this->m_message.setUIPosition(UIPosition(
+		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getUIPosition().getRightEdge(),
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_bottomBarHeight,
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_bottomBarHeight + this->m_labelBarHeight
+	));*/
+
+	m_message.setUIPosition(UIPosition(m_bottomBackground));
 }
 
 void Input::updateInputFeedback(bool remove)
@@ -232,8 +247,8 @@ void Input::processMouseInput()
 	{
 		// player is already allowed to type and they clicked somewhere, process the new cadet position
 		float2 relativeMousePos = UIComponent::getRelativeMousePosition();
-		float pointX = relativeMousePos.x - this->m_input.getAbsolutePositon().m_left;
-		float pointY = relativeMousePos.y - this->m_input.getAbsolutePositon().m_top;
+		float pointX = relativeMousePos.x - this->m_input.getUIPosition().getLeftEdge();
+		float pointY = relativeMousePos.y - this->m_input.getUIPosition().getTopEdge();
 		BOOL isTrailingHit = false;
 		BOOL isInside = false;
 		DWRITE_HIT_TEST_METRICS hitTestMetrics;
@@ -309,42 +324,48 @@ void Input::processInput()
 	this->m_input.setText(this->m_displayedInput);
 }
 
-Input::Input(GridPosition position, std::wstring label, float textScale) noexcept
+Input::Input(UIPosition position, std::wstring label, float textScale) noexcept
 {
 	// Set position of the objects
-	this->m_gridPosition = position;
-	this->m_inputField = std::make_shared<PlainSquare>(this->m_gridPosition);
+	this->m_UIPosition = position;
+	this->m_inputField = std::make_shared<PlainSquare>(this->m_UIPosition);
 	UINode::addChild(m_inputField);
 
-	this->m_input.setAbsolutePosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right - this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_bottom - this->m_textPadding - this->m_textInputHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_textPadding);
+	/*
+	this->m_input.setUIPosition(UIPosition(
+		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getUIPosition().getRightEdge() - this->m_textPadding,
+		this->m_inputField->getUIPosition().getBottomEdge() - this->m_textPadding - this->m_textInputHeight,
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_textPadding
+	));*/
+
+	m_input.setUIPosition(UIPosition(m_inputField->getUIPosition()));
 
 	this->m_labelBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_top,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_top + this->m_labelBarHeight);
+		this->m_inputField->getUIPosition().getLeftEdge(),
+		this->m_inputField->getUIPosition().getTopEdge(),
+		this->m_inputField->getUIPosition().getRightEdge(),
+		this->m_inputField->getUIPosition().getTopEdge() + this->m_labelBarHeight);
 
-	this->m_label.setAbsolutePosition(
+	this->m_label.setUIPosition(UIPosition(
 		this->m_labelBackground.left + this->m_textPadding,
 		this->m_labelBackground.right,
 		this->m_labelBackground.top + this->m_textPadding,
-		this->m_labelBackground.bottom);
+		this->m_labelBackground.bottom
+	));
 
 	this->m_bottomBackground = D2D1::RectF(
-		this->m_inputField->getAbsolutePositon().m_left,
-		this->m_inputField->getAbsolutePositon().m_bottom,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_labelBarHeight);
+		this->m_inputField->getUIPosition().getLeftEdge(),
+		this->m_inputField->getUIPosition().getBottomEdge(),
+		this->m_inputField->getUIPosition().getRightEdge(),
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_labelBarHeight);
 
-	this->m_message.setAbsolutePosition(
-		this->m_inputField->getAbsolutePositon().m_left + this->m_textPadding,
-		this->m_inputField->getAbsolutePositon().m_right,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight,
-		this->m_inputField->getAbsolutePositon().m_bottom + this->m_bottomBarHeight + this->m_labelBarHeight);
+	this->m_message.setUIPosition(UIPosition(
+		this->m_inputField->getUIPosition().getLeftEdge() + this->m_textPadding,
+		this->m_inputField->getUIPosition().getRightEdge(),
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_bottomBarHeight,
+		this->m_inputField->getUIPosition().getBottomEdge() + this->m_bottomBarHeight + this->m_labelBarHeight
+	));
 
 	// Create and set formats
 	std::shared_ptr<TextFormat> labelFormat = std::make_shared<TextFormat>(L"Blogger Sans", 15.0f * textScale);
@@ -373,6 +394,8 @@ Input::Input(GridPosition position, std::wstring label, float textScale) noexcep
 	this->m_typingColor = Color(0x905ea9, 1.0f);
 	this->m_feedbackColor = WidgetColor(Color(0x625565, 1.0f), Color(0x7f708a, 1.0f), Color(0xffffff, 1.0f));
 	this->m_input.setColor(this->m_emptyInputColor);
+
+	refreshUI();
 }
 
 std::wstring Input::getInput()

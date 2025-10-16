@@ -1,9 +1,14 @@
 #include "pch.h"
 #include "UIEllipse.h"
 
+void UIEllipse::refreshUI()
+{
+
+}
+
 void UIEllipse::draw(const D2D1::Matrix3x2F& transform)
 {
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 pos((rect.right + rect.left) / 2, (rect.bottom + rect.top) / 2);
 	float2 radiusXY((rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2);
 	// Fill Rectangle
@@ -21,7 +26,7 @@ bool UIEllipse::checkMouseIntersection()
 {
 	if (!isVisible())
 		return false;
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	float2 radius((rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2);
 	float2 pos((rect.right + rect.left) / 2, (rect.bottom + rect.top) / 2);
@@ -41,19 +46,19 @@ DynamicBrush& UIEllipse::getOutlineBrush()
 
 void UIEllipse::setVerticalFillGradient(Color colorTopEdge, Color colorBottomEdge)
 {
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	m_brush_fill.createLinearGradient(float2(rect.left, rect.top), float2(rect.left, rect.bottom), colorTopEdge, colorBottomEdge);
 }
 
 void UIEllipse::setHorizontalFillGradient(Color colorLeftEdge, Color colorRightEdge)
 {
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	m_brush_fill.createLinearGradient(float2(rect.left, rect.top), float2(rect.right, rect.top), colorLeftEdge, colorRightEdge);
 }
 
 void UIEllipse::setCenterFillGradient(Color colorCenter, Color colorEdge)
 {
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 p1(rect.left, rect.top);
 	float2 p2(rect.right, rect.bottom);
 	m_brush_fill.createRadialGradient(
@@ -80,9 +85,9 @@ void UIEllipse::setSolidFillColor(Color color)
 	m_brush_fill.setSolidColor(color);
 }
 
-UIEllipse::UIEllipse(GridPosition position)
+UIEllipse::UIEllipse(UIPosition position)
 {
-	setGridPosition(position);
+	setUIPosition(position);
 
 	m_brush_fill.setSolidColor(Color(0xffffff, 1.f)); // default color
 }

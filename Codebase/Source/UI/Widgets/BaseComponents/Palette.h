@@ -143,12 +143,44 @@ namespace UIPalette
 	const Color DarkPurple = Color(0x341E39);
 	const Color BlackPurple = Color(0x120A14);
 
+	namespace Tutorial {
+		//const Color Background = Color(0x3E3546, 1.0f);
+		const Color Background = Color(0x2e222f, 1.0f);
+		const Color CompletedText = Color(0x7f708a, 1.0f);
+		const Color TutorialText = Color(0xffffff, 1.0f);
+		const Color Checkbox = Color(0x2e222f, 1.0f);
+		const Color CheckboxCheck = Color(0x4DA24A, 1.0f);
+	}
+
 	namespace GameUI {
 		const Color SectionOutline = White;
 		const Color SectionBackground = Color(BlackPurple.m_color, 0.25f);
 		const Color SectionHeaderText = White;
 		const Color SectionHeaderFadeBegin = Purple;
 		const Color SectionHeaderFadeEnd = DarkPurple;
+	}
+
+	namespace GameInformation {
+		const Color Background = Color(0x251F25, 0.5f);
+		const Color Outline = Color(0x2E222F, 1.0f);
+		const Color ItemBackground = Color(0x3E3546, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
+		const Color PickupTextPositive = Color(0x91DB69, 1.0f);
+		const Color PickupTextNegative = Color(0xE83B3B, 1.0f);
+	}
+
+	namespace Group {
+		const Color Strip = Color(0x3E3546, 1.0f);
+		const Color Icon = Color(0x251F25, 1.0f);
+		const Color FriendBackground = Color(0x251F25, 1.0f);
+		const Color PlayerBorder = Color(0xF79617, 1.0f);
+		const Color Window = Color(0x2E222F, 0.7f);
+		const Color Frame = Color(0x3D3445, 1.0f);
+		const Color Offline = Color(0x625465, 1.0f);
+		const Color Online = Color(0x4DA24A, 1.0f);
+		const Color Invited = Color(0xF79617, 1.0f);
+		const Color InGroup = Color(0xffffff, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
 	}
 
 	namespace PopUp {
@@ -162,9 +194,9 @@ namespace UIPalette
 		const Color Background = Color(0x3E3546, 1.f);
 		const Color Border = Color(0x2E222F, 1.0f);
 		const Color Text = Color(0xffffff, 1.0f);
-		const Color Infomation = Color(0xffffff, 1.0f);
-		const Color Warning = Color(0xffffff, 1.0f);
-		const Color Error = Color(0xffffff, 1.0f);
+		const Color Infomation = Color(0x2D71B7, 1.0f);
+		const Color Warning = Color(0xF79617, 1.0f);
+		const Color Error = Color(0xE83B3B, 1.0f);
 	}
 
 	namespace Button {
@@ -187,6 +219,16 @@ namespace UIPalette
 			const Color Text = Color(0xffffff, 1.0f);
 			const Color Base = Color(0xE83B3B, 1.0f);
 			const Color Shadow = Color(0xAE2334, 1.0f);
+		}
+		namespace Invite { //Green for [INVITE] and [+]
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x4DA24A, 1.0f);
+			const Color Shadow = Color(0x265C42, 1.0f);
+		}
+		namespace Discord { //For discord only
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x7289da, 1.0f);
+			const Color Shadow = Color(0x4f5f98, 1.0f);
 		}
 	}
 

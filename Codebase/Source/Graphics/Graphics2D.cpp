@@ -247,3 +247,27 @@ void Graphics2D::PopAxisAlignedClip()
 	Graphics::getInstance()->get2DdeviceContext()->PopAxisAlignedClip();
 	Graphics::unlockDC();
 }
+
+HRESULT Graphics2D::CreateStream(IWICStream** ppIWICStream)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->getWICImagingFactory()->CreateStream(ppIWICStream);
+	Graphics::unlockDC();
+	return ret;
+}
+
+HRESULT Graphics2D::CreateFormatConverter(IWICFormatConverter** ppIFormatConverter)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->getWICImagingFactory()->CreateFormatConverter(ppIFormatConverter);
+	Graphics::unlockDC();
+	return ret;
+}
+
+HRESULT Graphics2D::CreateDecoderFromFilename(LPCWSTR wzFilename, const GUID* pguidVendor, DWORD dwDesiredAccess, WICDecodeOptions metadataOptions, IWICBitmapDecoder** ppIDecoder)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->getWICImagingFactory()->CreateDecoderFromFilename(wzFilename, pguidVendor, dwDesiredAccess, metadataOptions, ppIDecoder);
+	Graphics::unlockDC();
+	return ret;
+}
