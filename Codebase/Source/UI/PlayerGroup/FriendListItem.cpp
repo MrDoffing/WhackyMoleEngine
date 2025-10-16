@@ -7,6 +7,8 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_root = std::make_shared<UIGroup>();
 	UINode::addChild(m_root);
 
+	m_friendInfo = friendInfo;
+
 	m_buttonFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_nameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_nameFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 	m_statusFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_statusFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
@@ -16,8 +18,8 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_root->addChild(m_background);
 
 	// Friend Icon
-	m_icon = std::make_shared<UIRectangle>();
-	m_icon->setSolidFillColor(UIPalette::Group::Strip);
+	m_icon = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempFriendIcon.svg");
+	//m_icon->setSolidFillColor(UIPalette::Group::Strip);
 	m_background->addChild(m_icon);
 
 	m_name = std::make_shared<Text>(UIPosition(), m_nameFormat, friendInfo->getName());
@@ -52,6 +54,7 @@ void FriendListItem::setStatus(Status status)
 	switch (status)
 	{
 	case Online:
+		m_state = Online;
 		m_status->setText(L"ONLINE");
 		m_name->setColor(UIPalette::Group::InGroup);
 		m_status->setColor(UIPalette::Group::Online);
@@ -60,6 +63,7 @@ void FriendListItem::setStatus(Status status)
 		m_kick->setVisibility(false);
 		break;
 	case Invited:
+		m_state = Invited;
 		m_status->setText(L"INVITED");
 		m_name->setColor(UIPalette::Group::InGroup);
 		m_status->setColor(UIPalette::Group::Invited);
@@ -68,6 +72,7 @@ void FriendListItem::setStatus(Status status)
 		m_kick->setVisibility(false);
 		break;
 	case Offline:
+		m_state = Offline;
 		m_status->setText(L"OFFLINE");
 		m_name->setColor(UIPalette::Group::Offline);
 		m_status->setColor(UIPalette::Group::Offline);
@@ -76,6 +81,7 @@ void FriendListItem::setStatus(Status status)
 		m_kick->setVisibility(false);
 		break;
 	case InGroup:
+		m_state = InGroup;
 		m_status->setText(L"IN GROUP");
 		m_name->setColor(UIPalette::Group::InGroup);
 		m_status->setColor(UIPalette::Group::InGroup);
@@ -84,6 +90,7 @@ void FriendListItem::setStatus(Status status)
 		m_kick->setVisibility(true);
 		break;
 	case InGame:
+		m_state = InGame;
 		//m_status->setText(Localization::getInstance().getWString(L"ui.group.in_game"));
 		//m_status->setColor(UIPalette::Group::InGame);
 		//m_invite->setVisibility(false);
@@ -92,6 +99,11 @@ void FriendListItem::setStatus(Status status)
 	default:
 		break;
 	}
+}
+
+FriendListItem::Status FriendListItem::getStatus() const
+{
+	return m_state;
 }
 
 void FriendListItem::refreshUI()
@@ -142,56 +154,68 @@ void FriendListItem::refreshUI()
 
 void FriendListItem::update(float dt) {
 
-	//Invite button
-	if (m_invite->isVisible()) {
-		m_invite->updateInteraction(dt);
-		if (m_invite->isPressed() && m_invite->checkPlayingAnimation() == false) {
-			// Invite player to group here
-			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-			if (!groupInfo.isInGroup) {
-				Network::getInstance()->getLobbyManager().createGroupLobby();
-				m_invited = true;
-				m_inviteSent->setVisibility(true);
+	if (!m_friendInfo->isOnline()) {
+		setStatus(Offline);
+	}
+	else {
+		//So we do not overwrite other states
+		if (getStatus() == Offline)
+		{
+			setStatus(Online);
+		}
+
+		//Invite button
+		if (m_invite->isVisible()) {
+			m_invite->updateInteraction(dt);
+			if (m_invite->isPressed() && m_invite->checkPlayingAnimation() == false) {
+				// Invite player to group here
+				LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+				if (!groupInfo.isInGroup) {
+					Network::getInstance()->getLobbyManager().createGroupLobby();
+					setStatus(Invited);
+					m_invited = true;
+				}
+				m_invite->setPressed(false);
+			}
+			else if (m_invite->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+				m_invite->setPressed(true);
+			}
+		}
+
+		//Player is invited, waiting response
+		if (m_invited && m_inviteSent->isVisible()) {
+			//Logic for resending invite if player doesn't respond(?)
+			if (m_inviteSent->checkMouseIntersection()) {
+				m_invite->setVisibility(true);
+			}
+			else {
 				m_invite->setVisibility(false);
 			}
-			m_invite->setPressed(false);
-		}
-		else if (m_invite->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_invite->setPressed(true);
-		}
-	}
 
-	//Player is invited, waiting response
-	if (m_invited && m_inviteSent->isVisible()) {
-		//Logic for resending invite if player doesn't respond(?)
-		if (m_inviteSent->checkMouseIntersection()) {
-			m_invite->setVisibility(true);
-		}
-		else {
-			m_invite->setVisibility(false);
+			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
+			if (groupInfo.isInGroup)
+			{
+				Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_steamId);
+				setStatus(InGroup);
+				m_inGroup = true;
+				m_invited = false;
+			}
 		}
 
-		LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-		if (groupInfo.isInGroup)
-		{
-			Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_steamId);
-			m_inGroup = true;
-			m_invited = false;
-		}
-	}
-
-	//Player is in group, if host show kick button
-	if (m_kick->isVisible()) {
-		m_kick->updateInteraction(dt);
-		if (m_kick->isPressed() && m_kick->checkPlayingAnimation() == false) {
-			// Kick player from group here
-			m_inGroup = false;
-			m_invite->setVisibility(true);
-			m_kick->setVisibility(false);
-			m_kick->setPressed(false);
-		}
-		else if (m_kick->isHovered() && Controls::controlReleased(Controls::CONFIRM) && m_inGroup) {
-			m_kick->setPressed(true);
+		//Player is in group, if host show kick button
+		if (m_kick->isVisible()) {
+			m_kick->updateInteraction(dt);
+			if (m_kick->isPressed() && m_kick->checkPlayingAnimation() == false) {
+				// Kick player from group here
+				//Network::getInstance()->getLobbyManager().kickFromGroupLobby(m_steamId);
+				setStatus(Online);
+				m_kicked = false;
+				m_inGroup = false;
+			}
+			else if (m_kick->isHovered() && Controls::controlReleased(Controls::CONFIRM) && m_inGroup) {
+				m_kicked = true;
+				m_kick->setPressed(true);
+			}
 		}
 	}
 }
@@ -199,6 +223,21 @@ void FriendListItem::update(float dt) {
 void FriendListItem::toggleKickButton(bool visible)
 {
 	m_kick->setVisibility(visible);
+}
+
+bool FriendListItem::kickButtonPressed() const
+{
+	return m_kicked;
+}
+
+bool FriendListItem::inviteButtonPressed() const
+{
+	return m_invited;
+}
+
+bool FriendListItem::inGroup() const
+{
+	return m_inGroup;
 }
 
 CSteamID FriendListItem::getSteamId() const {

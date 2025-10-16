@@ -176,20 +176,6 @@ void GroupMatchmakingWidget::getFriends()
 			std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(steamIdForFriend);
 			std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(friendInfo, UIPosition(float2(0.0f, 0.0f), m_blockSize * scale, HorAlign::Right, VerAlign::Bottom));
 			friendItem->setTranslation(float2(-5.0f, -525.0f + ((m_blockSize.y + m_blockPadding) * iFriend)) * scale);
-			if (friendInfo->isOnline()) {
-				friendItem->setStatus(FriendListItem::Status::Online);
-			}
-			else if (!friendInfo->isOnline()) {
-				friendItem->setStatus(FriendListItem::Status::Offline);
-			}
-			//Invited
-			else if (true){
-
-			}
-			//InGroup
-			else if (false){
-
-			}
 			friendItem->setIsRootParent();
 			m_friendListGroup->addChild(friendItem);
 			m_friendList->addItem(friendItem);
@@ -248,8 +234,8 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_playerBorder->setSolidFillColor(UIPalette::Group::PlayerBorder);
 	m_strip->addChild(m_playerBorder);
 
-	m_playerIcon = std::make_shared<UIRectangle>();
-	m_playerIcon->setSolidFillColor(UIPalette::Group::Icon);
+	m_playerIcon = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempGroupIcon.svg");
+	//m_playerIcon->setSolidFillColor(UIPalette::Group::Icon);
 	m_playerBorder->addChild(m_playerIcon);
 
 	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_utilityButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -290,8 +276,8 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	//Create a temp group
 	for (int i = 0; i < 8; i++)
 	{
-		std::shared_ptr<UIRectangle> groupMember = std::make_shared<UIRectangle>();
-		groupMember->setSolidFillColor(UIPalette::Group::Icon);
+		std::shared_ptr<SVGLoader> groupMember = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempGroupIcon.svg");
+		//groupMember->setSolidFillColor(UIPalette::Group::Icon);
 		m_root->addChild(groupMember);
 		m_groupMembers.push_back(groupMember);
 	}
@@ -390,6 +376,28 @@ void GroupMatchmakingWidget::update(float dt)
 		m_friendList->updateInteraction(dt);
 		//m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Base);
 
+		for (size_t i = 0; i < m_friends.size(); i++)
+		{
+			m_friends.at(i)->update(dt);
+			FriendListItem::Status status = m_friends.at(i)->getStatus();
+			switch (status)
+			{
+			case FriendListItem::Online:
+				break;
+			case FriendListItem::Invited:
+				break;
+			case FriendListItem::Offline:
+				break;
+			case FriendListItem::InGroup:
+				//if in group, but not in group UI.
+				break;
+			case FriendListItem::InGame:
+				break;
+			default:
+				break;
+			}
+		}
+
 		if (m_currentTimeFriendList >= m_updateFriendListInterval)
 		{
 			m_currentTimeFriendList = 0.0f;
@@ -403,11 +411,11 @@ void GroupMatchmakingWidget::update(float dt)
 	{
 		//if player is group host, display kick button
 		if (m_groupMembers.at(i)->checkMouseIntersection()) {
-			m_groupMembers.at(i)->setSolidFillColor(UIPalette::Button::Back::Base);
+			//m_groupMembers.at(i)->setSolidFillColor(UIPalette::Button::Back::Base);
 			//if host then presses button, kick player from group
 		}
 		else {
-			m_groupMembers.at(i)->setSolidFillColor(UIPalette::Group::Icon);
+			//m_groupMembers.at(i)->setSolidFillColor(UIPalette::Group::Icon);
 		}
 		if (i < groupInfo.members.size())
 		{

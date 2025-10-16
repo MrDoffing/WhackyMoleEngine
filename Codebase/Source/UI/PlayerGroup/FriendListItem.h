@@ -20,10 +20,11 @@ private:
 	const float m_roundness = 15.0f;
 	const float m_textPadding = 7.5f;
 	std::shared_ptr<UIRectangle> m_background;
-	std::shared_ptr<UIRectangle> m_icon;
+	std::shared_ptr<SVGLoader> m_icon;
 	std::shared_ptr<Text> m_name;
 	std::shared_ptr<Text> m_status;
 	std::shared_ptr<SVGLoader> m_inviteSent;
+	std::shared_ptr<FriendInfo> m_friendInfo;
 	std::shared_ptr<UIButton> m_invite;
 	std::shared_ptr<UIButton> m_kick;
 	const float2 m_inviteSVGSize = float2(50.0f, 27.5f);
@@ -35,6 +36,7 @@ private:
 	const float m_buttonShadow = 5.0f;
 
 	CSteamID m_steamId;
+	bool m_kicked = false;
 	bool m_invited = false;
 	bool m_inGroup = false;
 public:
@@ -47,11 +49,17 @@ public:
 		InGame, //Not used yet
 	};
 
+	Status m_state = Offline;
+
 	FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPosition position);
 	void setStatus(Status status);
+	Status getStatus() const;
 	void refreshUI() override;
 	void update(float dt);
 	void toggleKickButton(bool visible);
+	bool kickButtonPressed() const;
+	bool inviteButtonPressed() const;
+	bool inGroup() const;
 	CSteamID getSteamId() const;
 };
 

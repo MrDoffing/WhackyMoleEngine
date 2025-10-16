@@ -35,7 +35,7 @@ private:
 
 	std::shared_ptr<UIRectangle> m_strip;
 	std::shared_ptr<UIRectangle> m_playerBorder;
-	std::shared_ptr<UIRectangle> m_playerIcon;
+	std::shared_ptr<SVGLoader> m_playerIcon;
 	std::shared_ptr<UIButton> m_createGroup;
 	std::shared_ptr<SVGLoader> m_inviteIcon;
 	std::shared_ptr<SVGLoader> m_hostIcon;
@@ -44,14 +44,15 @@ private:
 	std::shared_ptr<UIRectangle> m_window;
 	std::shared_ptr<ScrollableContentList> m_friendList;
 	std::vector<std::shared_ptr<FriendListItem>> m_friends;
-	std::vector<std::shared_ptr<UIRectangle>> m_groupMembers;	//picture and frame
+	std::vector<std::shared_ptr<SVGLoader>> m_groupMembers;	//picture and frame
 	std::vector<std::shared_ptr<UIButton>> m_kickMember;
 	const float2 m_blockSize = float2(375.0f, 60.0f);
 	const float m_blockPadding = 12.5f;
 
 	struct GroupMember
 	{
-		std::shared_ptr<UIRectangle> picture;
+		std::shared_ptr<FriendInfo> friendInfo;
+		std::shared_ptr<SVGLoader> picture;
 		std::shared_ptr<UIRectangle> background;
 		std::shared_ptr<Text> name;
 		std::shared_ptr<UIButton> kickButton;

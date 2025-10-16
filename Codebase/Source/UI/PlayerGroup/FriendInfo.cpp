@@ -12,10 +12,9 @@ FriendInfo::FriendInfo(CSteamID steamId) {
 }
 
 bool FriendInfo::isOnline() {
-	//FriendGameInfo_t gameInfo;
-	//SteamFriends()->GetFriendGamePlayed(m_steamId, &gameInfo);
-	//bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
-	bool isPlayingSameGame = false;
+	FriendGameInfo_t gameInfo;
+	SteamFriends()->GetFriendGamePlayed(m_steamId, &gameInfo);
+	bool isPlayingSameGame = (gameInfo.m_gameID == CGameID(SteamUtils()->GetAppID()));
 	return isPlayingSameGame;
 }
 
