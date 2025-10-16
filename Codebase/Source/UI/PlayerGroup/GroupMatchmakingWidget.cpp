@@ -326,19 +326,30 @@ bool GroupMatchmakingWidget::settingsButtonPressed()
 void GroupMatchmakingWidget::update(float dt)
 {
 	//if player is in a group, show leave button
+	if (Network::getInstance()->m_steamConnected)
+	{
+		const bool IsPlayerLobbyOwner = Network::getInstance()->getLobbyManager().getLobby().isLobbyOwner();
+		const auto localId = Network::getInstance()->getSteamId();
 
+		if (Network::getInstance()->getLobbyManager().getGroupInfo().isInGroup) {
+			m_leaveGroup->setVisibility(true);
+			m_leaveGroup->updateInteraction(dt);
+			if (m_leaveGroup->isPressed() && m_leaveGroup->checkPlayingAnimation() == false) {
+				Network::getInstance()->getLobbyManager().leaveGroupLobby();
+				getFriends();
+				getGroupMembers();
+				m_leaveGroup->setPressed(false);
+			}
 
-	if (m_leaveGroup->isVisible()) {
-		m_leaveGroup->updateInteraction(dt);
-		if (m_leaveGroup->isPressed() && m_leaveGroup->checkPlayingAnimation() == false) {
-			Network::getInstance()->getLobbyManager().leaveGroupLobby();
-			m_leaveGroup->setPressed(false);
+			if (m_leaveGroup->isVisible() && m_leaveGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+				m_leaveGroup->setPressed(true);
+			}
 		}
-
-		if (m_leaveGroup->isVisible() && m_leaveGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-			m_leaveGroup->setPressed(true);
+		else {
+			m_leaveGroup->setVisibility(false);
 		}
 	}
+
 
 	if (m_backButton->isVisible()) {
 		m_backButton->updateInteraction(dt);
@@ -390,6 +401,19 @@ void GroupMatchmakingWidget::update(float dt)
 				m_groupMembers.at(i).name->setVisibility(true);
 				//if host, show kick button
 				//m_newGroupMembers.at(i).kickButton->setVisibility(true);
+				/*
+				if (localPlayerIsLobbyOwner) // only lobby owner can kick
+				{
+					m_groupMembers.at(i).kickButton->setVisibility(true);
+					m_groupMembers.at(i).kickButton->updateInteraction(dt);
+
+					if (m_groupMembers.at(i).kickButton->isPressed() && m_groupMembers.at(i).kickButton->checkPlayingAnimation() == false) {
+						lobbyCom.requestKickPlayer(m_groupMembers.at(i).friendInfo->getSteamId());
+					}
+					else if (m_groupMembers.at(i).kickButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+						m_groupMembers.at(i).kickButton->setPressed(true);
+					}
+				}*/
 			}
 			else {
 				m_groupMembers.at(i).background->setVisibility(false);

@@ -94,7 +94,7 @@ void FriendListItem::setStatus(Status status)
 		m_status->setColor(UIPalette::Group::InGroup);
 		m_invite->setVisibility(false);
 		m_inviteSent->setVisibility(false);
-		m_kick->setVisibility(true);
+		m_kick->setVisibility(false);
 		break;
 	case InGame:
 		m_state = InGame;
