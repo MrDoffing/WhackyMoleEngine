@@ -243,9 +243,9 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	bool isLocalPlayerReady = false;
-	LobbyPlayerInfo* localPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (localPlayerInfo)
-		isLocalPlayerReady = localPlayerInfo->m_readyState;
+	LobbyPlayerInfo localPlayerInfo;
+	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
+		isLocalPlayerReady = localPlayerInfo.m_readyState;
 	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
 	m_UIReadyButton->updateText(isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
 
@@ -352,9 +352,9 @@ void LobbyV2UIState::updateColorPicker(float dt)
 		}
 	}
 	// update mole color
-	LobbyPlayerInfo* localLobbyPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (localLobbyPlayerInfo) {
-		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
+	LobbyPlayerInfo localLobbyPlayerInfo;
+	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localLobbyPlayerInfo)) {
+		int lobbyPlayerColor = (int)localLobbyPlayerInfo.m_playerColor;
 		if (lobbyPlayerColor != m_colorPicker_selected) {
 			m_colorSelectSound.play();
 			m_colorPicker_selected = lobbyPlayerColor;

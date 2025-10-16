@@ -194,17 +194,14 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::onInitilization()
 {
-	LobbyPlayerInfo* playerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (playerInfo == nullptr) {
-		LOG_ERROR("PlayerClient didnt find lobby player info.");
-	}
-	else {
+	LobbyPlayerInfo playerInfo;
+	if(Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId(), playerInfo)) {
 		PlayerState::PlayerData data;
 		data.clientId = Network::getInstance()->getClientId();
-		data.steamId = playerInfo->m_steamId;
-		data.name = playerInfo->m_name;
-		data.teamIndex = playerInfo->m_teamIndex;
-		data.teamColor = TeamVariables::getTeamColor(playerInfo->m_playerColor).getRGB();
+		data.steamId = playerInfo.m_steamId;
+		data.name = playerInfo.m_name;
+		data.teamIndex = playerInfo.m_teamIndex;
+		data.teamColor = TeamVariables::getTeamColor(playerInfo.m_playerColor).getRGB();
 		data.maxHealth = 100.f;
 		data.health = 100.f;
 		data.scoreBank = 0;
@@ -217,6 +214,9 @@ void PlayerClient::onInitilization()
 		I_PlayerForwarder::setPlayerInterface(m_playerState);
 
 		m_animated_character.setColor(data.teamColor);
+	}
+	else {
+		LOG_ERROR("PlayerClient didnt find lobby player info.");
 	}
 
 	Graphics::getInstance()->setActiveCameraIndex(2);

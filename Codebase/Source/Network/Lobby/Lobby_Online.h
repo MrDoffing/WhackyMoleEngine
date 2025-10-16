@@ -14,9 +14,6 @@ class Lobby_Online : public I_LobbyMatch, public I_LobbyCallback, EventListener
 {
 public:
 	enum ChatMessageType {
-		SetPlayerTeam,
-		SetTeamColor,
-		SetTeamName,
 		RequestTimeLimit,
 		RequestPlayerTeam,
 		RequestPlayerColor,
@@ -24,13 +21,9 @@ public:
 		RequestSettings,
 		RequestKickPlayer,
 		RequestKickBot,
-		ClearBots,
-		AddBot,
-		RemoveBot,
-		SyncBots, // Keep
-		SyncTeamInfo, // Keep
-		SyncMembers, // Keep
-		SetReadyState,
+		SyncBots,
+		SyncTeamInfo,
+		SyncMembers,
 		RequestReadyState,
 		StartCountdown,
 		AbortCountdown,
@@ -79,6 +72,8 @@ private:
 	void onMemberChangeName(CSteamID steamId);
 	void onOwnerMigration(bool isNewOwner);
 
+	void requestMemberName(CSteamID steamId);
+
 	//void syncLobbyMemberInfo();
 	void initLobbyBasic(const LobbySettings& settings);
 
@@ -89,18 +84,9 @@ private:
 	LobbySettings readSettingsFromLobbyData(const DataDictionary& dict) const;
 
 	/* Private Lobby Messages */
-
-	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
-	void message_setTeamColor(int teamIndex, int teamColor);
-	void message_setTeamName(int teamIndex, std::wstring teamName);
-	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
-	void message_addBot(std::wstring name, int teamIndex, TeamVariables::ColorType teamColor);
-	void message_removeBot(std::wstring name);
-	void message_clearBots();
-	void message_syncBots();
-	void message_syncTeamInfo();
-	void message_syncMembers();
-	void message_syncLobbySettings(const LobbySettings& settings);
+	void message_syncBots(); // host method
+	void message_syncTeamInfo(); // host method
+	void message_syncMembers(); // host method
 	void message_startCountdown();
 	void message_abortCountdown();
 	void message_connect();
@@ -124,7 +110,7 @@ public:
 	CSteamID getLobbyOwner() const override;
 	bool isLobbyOwner() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
-	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
+	bool getLobbyPlayer(CSteamID steamId, LobbyPlayerInfo& player) const override;
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
 
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;

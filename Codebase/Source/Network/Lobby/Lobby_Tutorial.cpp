@@ -29,15 +29,14 @@ void Lobby_Tutorial::createLobby(const LobbyCreationInfo& lobbyCreationInfo)
 	m_lobby.m_lobbySettings = settings;
 
 	// Setup lobby teams
-	m_lobby.setupLobbyTeams();
+	m_lobby.initLobbyTeams();
 
 	// Add local player
-	LobbyPlayerInfo localPlayer = LobbyPlayerInfo(this->getSteamId());
+	LobbyBasic::PlayerInfo localPlayer = LobbyBasic::PlayerInfo(this->getSteamId());
 	localPlayer.m_name = str2wstr(Network::getInstance()->getName());
-	localPlayer.m_isBot = false;
 	localPlayer.m_readyState = false;
-	m_lobby.getTeamForNewPlayer(localPlayer.m_teamIndex, localPlayer.m_playerColor);
-	m_lobby.addPlayer(localPlayer);
+	localPlayer.m_teamIndex = m_lobby.getTeamForNewPlayer();
+	m_lobby.addMember(localPlayer);
 }
 
 void Lobby_Tutorial::leaveLobby()
@@ -76,9 +75,9 @@ void Lobby_Tutorial::requestColor(TeamVariables::ColorType color)
 {
 	bool isTeams = m_lobby.m_lobbySettings.isTeams(); // may only request colors if free for all
 	if (!isTeams) {
-		LobbyPlayerInfo* player = m_lobby.getLobbyPlayer(getSteamId());
+		LobbyBasic::PlayerInfo* player = m_lobby.getMember(getSteamId());
 		if (player) {
-			m_lobby.giveColorToTeam(player->m_teamIndex, color);
+			m_lobby.swapColorToTeam(player->m_teamIndex, color);
 		}
 	}
 }
@@ -175,12 +174,12 @@ bool Lobby_Tutorial::isInLobby() const
 
 std::vector<LobbyPlayerInfo> Lobby_Tutorial::getLobbyPlayers() const
 {
-	return m_lobby.getAllPlayers();
+	return m_lobby.getLobbyPlayers();
 }
 
-LobbyPlayerInfo* Lobby_Tutorial::getLobbyPlayer(CSteamID steamId)
+bool Lobby_Tutorial::getLobbyPlayer(CSteamID steamId, LobbyPlayerInfo& player) const
 {
-	return m_lobby.getLobbyPlayer(steamId);
+	return m_lobby.getLobbyMember(steamId, player);
 }
 
 std::vector<LobbyTeamInfo> Lobby_Tutorial::getLobbyTeams() const
