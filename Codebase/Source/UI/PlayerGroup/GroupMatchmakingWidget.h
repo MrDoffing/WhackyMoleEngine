@@ -36,16 +36,20 @@ private:
 	std::shared_ptr<UIRectangle> m_strip;
 	std::shared_ptr<UIRectangle> m_playerBorder;
 	std::shared_ptr<SVGLoader> m_playerIcon;
+	std::shared_ptr<UIButton> m_leaveGroup;
 	std::shared_ptr<UIButton> m_createGroup;
 	std::shared_ptr<SVGLoader> m_inviteIcon;
 	std::shared_ptr<SVGLoader> m_hostIcon;
+	const float m_buttonIndent = 5.0f;
+	const float m_buttonSize = 35.0f;
+	const float m_buttonPadding = 10.0f;
+	const float m_buttonRoundness = 10.0f;
+	const float m_buttonShadow = 5.0f;
 
 	std::shared_ptr<UIShape> m_frame;
 	std::shared_ptr<UIRectangle> m_window;
 	std::shared_ptr<ScrollableContentList> m_friendList;
 	std::vector<std::shared_ptr<FriendListItem>> m_friends;
-	std::vector<std::shared_ptr<SVGLoader>> m_groupMembers;	//picture and frame
-	std::vector<std::shared_ptr<UIButton>> m_kickMember;
 	const float2 m_blockSize = float2(375.0f, 60.0f);
 	const float m_blockPadding = 12.5f;
 
@@ -57,8 +61,8 @@ private:
 		std::shared_ptr<Text> name;
 		std::shared_ptr<UIButton> kickButton;
 	};
-
-	std::vector<GroupMember> m_newGroupMembers;
+	const float m_nameFontSize = 18.0f;
+	std::vector<GroupMember> m_groupMembers;
 
 	const float m_updateGroupMembersInterval = 5.0f;
 	const float m_updateFriendListInterval = 5.0f;
@@ -95,6 +99,7 @@ private:
 	float m_currentTimeGroup = 0.0f;
 
 	void refreshUI() override;
+	void getGroupMembers();
 	void getFriends();
 	std::wstring convertGroupStateToString(GroupState state);
 

@@ -22,6 +22,11 @@ void GroupMatchmakingWidget::refreshUI()
 
 	m_buttonTextFormat->setFontSize(m_utilityButtonFontSize * scale);
 
+	m_leaveGroup->setEdgeRoundess(m_buttonRoundness * scale);
+	m_leaveGroup->setShadowOffset(m_buttonShadow * scale);
+	m_leaveGroup->setUIPosition(UIPosition(float2(-m_stripHeight * 0.5f, (-m_stripHeight - m_buttonIndent) * 0.5f) * scale, float2(m_buttonSize, m_buttonSize) * scale, HorAlign::Center, VerAlign::Center));
+	m_leaveGroup->init();
+
 	m_createGroup->setEdgeRoundess(m_buttonOffset * 0.5f * scale);
 	m_createGroup->setShadowOffset(m_buttonOffset * scale);
 	m_createGroup->setUIPosition(UIPosition(float2(-m_stripHeight, -m_buttonOffset * 0.5f) * scale, float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
@@ -56,107 +61,80 @@ void GroupMatchmakingWidget::refreshUI()
 	float2(0.0f, -m_windowSize.y - m_frameHeight) * scale
 		});
 
-	for (size_t i = 0; i < m_friends.size(); i++)
-	{
-		//m_friends.at(i)->setUIPosition(UIPosition(float2(0.0f, 0.0f), m_blockSize * scale, HorAlign::Right, VerAlign::Bottom));
-		//m_friends.at(i)->setTranslation(float2(-5.0f, -525.0f + ((60.0f + 12.5f) * i)));
-		//m_friends.at(i)->refreshUI();
-		//m_friends.at(i)->setUIPosition(UIPosition(float2(-50.0f, -500.0f), float2(100.0f, 50.0f), HorAlign::Left, VerAlign::Top));
-		//m_friends.at(i)->setUIPosition(UIPosition(float2(-50.0f, -500.0f), float2(375.0f, 60.0f), HorAlign::Right, VerAlign::Bottom));
-		//m_friends.at(i)->setUIPosition(UIPosition(float2(-50.0f, -500.0f), float2(375.0f, 60.0f), HorAlign::Right, VerAlign::Bottom));
-		//m_friends.at(i)->setTranslation(float2(-50.0f, -m_windowSize.y + (80.0f * i)));
-		/*
-		itemGroup->setTranslation(
-			toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
-			toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
-			*/
-	}
-
 	m_friendList->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_windowSize.x - m_windowOffset, m_windowSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
 	m_friendList->setTranslation(float2(-m_windowOffset, 0.0f) * scale);
 	getFriends();
 
+	getGroupMembers();
+}
+
+void GroupMatchmakingWidget::getGroupMembers()
+{
+	float scale = getGlobalScale();
+
+	//Clear old members
 	for (size_t i = 0; i < m_groupMembers.size(); i++)
 	{
-		float2 position = float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)i), -m_stripHeight * 0.5f);
-		float2 posTest = float2(-100.0f * i, -m_stripHeight * 0.5f);
-		m_groupMembers.at(i)->setUIPosition(UIPosition(position * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
+		m_groupMembersGroup->removeChild(m_groupMembers.at(i).picture);
+		m_groupMembersGroup->removeChild(m_groupMembers.at(i).background);
+		m_groupMembersGroup->removeChild(m_groupMembers.at(i).name);
+		m_groupMembersGroup->removeChild(m_groupMembers.at(i).kickButton);
 	}
+	m_groupMembers.clear();
 
-	/*
-	std::shared_ptr<ScrollableContentList> toolList = std::make_shared<ScrollableContentList>(UIPosition(toolListRect));
-					contentGroup->addChild(toolList);
-					m_damageToolList = toolList;
+	if (Network::getInstance()->m_steamConnected)
+	{
+		CSteamID lobbyId = SteamMatchmaking()->GetLobbyByIndex(0);
+		if (lobbyId.IsValid())
+		{
+			int memberCount = SteamMatchmaking()->GetNumLobbyMembers(lobbyId);
+			for (int iMember = 0; iMember < memberCount; iMember++)
+			{
+				CSteamID steamIdForMember = SteamMatchmaking()->GetLobbyMemberByIndex(lobbyId, iMember);
+				GroupMember newMember;
 
-					const size_t itemCap = 10;
-					const size_t itemCount = m_damageToolDescriptions.size();
-					const int itemsPerRow = 4;
-					const float edgePadding = 20.f;
-					const float itemPadding = 30.f;
-					const float itemSize = ((toolListRect.right - toolListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
-					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
-					toolList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
-					{ // items
-						listComponents.resize(itemCount);
-						for (size_t i = 0; i < itemCap; i++)
-						{
-							DamageToolDescription desc;
-							if (i < itemCount)
-								desc = m_damageToolDescriptions[i];
-							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
-							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
-							itemGroup->setTranslation(
-								toolListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
-								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
-							toolList->addItem(itemGroup);
-							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
-								itemGroup->addChild(node);
-								node->setSolidFillColor(UIPalette::Transparent);
-								if (i < itemCount)
-									listComponents[i].boundingArea = node;
-							}
-							{ // background
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
-								itemGroup->addChild(node);
-								node->setSolidFillColor(Color(0x2b212a, 1.f));
-								node->setSolidOutline(Color(0x3e3546, 1.f), 15.f);
-								node->setRoundness(10.f);
-								if (i < itemCount)
-									listComponents[i].highlight = node;
-							}
-							{ // icon
-								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
-								node->setTranslation(iconRect.center());
-								itemGroup->addChild(node);
-								node->load(str2wstr(desc.iconName));
-								if (i < itemCount)
-									listComponents[i].icon = node;
-							}
-							{ // lock icon
-								const float padding = 7.5f;
-								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
-								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutSize));
-								itemGroup->addChild(greyout);
-								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
-								if (i < itemCount)
-									listComponents[i].greyout = greyout;
+				std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(steamIdForMember);
+				newMember.friendInfo = friendInfo;
 
-								UIRect iconRect = insetRect(itemRect, 20.f);
-								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
-								node->setTranslation(iconRect.center());
-								itemGroup->addChild(node);
-								if (i < itemCount)
-									listComponents[i].lockIcon = node;
+				float2 position = float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)iMember), -m_stripHeight * 0.5f);
+				std::shared_ptr<SVGLoader> tempIcon = std::make_shared<SVGLoader>(UIPosition(position * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center), L"Group_TempProfileIcon.svg");
 
-								greyout->setVisibility(desc.isLocked);
-								node->setVisibility(desc.isLocked);
-							}
-						}
-					}
-				}
-	*/
+				std::shared_ptr<Text> tempName = std::make_shared<Text>(
+					UIPosition(),  
+					UITextFormats::CreateFormat(
+						UIFonts::GameUI::General, 
+						m_nameFontSize * scale, 
+						DWRITE_TEXT_ALIGNMENT_CENTER, 
+						DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+					friendInfo->getName()
+				);
+
+				tempName->setUIPosition(UIPosition(float2(position.x, position.y - (m_stripHeight * 0.5f) - m_utilityPadding) * scale, tempName->getTextMetrics(), HorAlign::Right, VerAlign::Bottom));
+				std::shared_ptr<UIRectangle> tempBackground = std::make_shared<UIRectangle>(tempName->getUIPosition());
+				tempBackground->setSolidFillColor(UIPalette::Group::PlayerBorder);
+
+				std::shared_ptr<UIButton> tempButton = std::make_shared<UIButton>();
+				tempButton->setUIPosition(UIPosition(float2(-(m_stripHeight * 0.5f) - (m_stripHeight * 2.0f) - 2.5f - (m_stripHeight * (float)iMember), -m_stripHeight * 0.5f), float2(30.0f, 30.0f), HorAlign::Right, VerAlign::Bottom));
+				tempButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
+				tempButton->setEdgeRoundess((m_stripHeight - m_buttonSizeOffset) * 0.5f * scale);
+				tempButton->setShadowOffset(m_buttonOffset * scale);
+				tempButton->setText(m_buttonTextFormat, L"-");
+				tempButton->init();
+
+				newMember.background = tempBackground;
+				newMember.picture = tempIcon;
+				newMember.name = tempName;
+				newMember.kickButton = tempButton;
+
+				m_groupMembersGroup->addChild(newMember.picture);
+				m_groupMembersGroup->addChild(newMember.background);
+				m_groupMembersGroup->addChild(newMember.name);
+				m_groupMembersGroup->addChild(newMember.kickButton);
+				m_groupMembers.push_back(newMember);
+			}
+
+		}
+	}
 }
 
 void GroupMatchmakingWidget::getFriends()
@@ -235,7 +213,6 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_strip->addChild(m_playerBorder);
 
 	m_playerIcon = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempGroupIcon.svg");
-	//m_playerIcon->setSolidFillColor(UIPalette::Group::Icon);
 	m_playerBorder->addChild(m_playerIcon);
 
 	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_utilityButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -245,6 +222,12 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
 	m_createGroup->setText(m_buttonTextFormat, L"+");
 	m_playerBorder->addChild(m_createGroup);
+
+	m_leaveGroup = std::make_shared<UIButton>();
+	m_leaveGroup->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
+	m_leaveGroup->setText(m_buttonTextFormat, L"-");
+	m_leaveGroup->setVisibility(false);
+	m_playerIcon->addChild(m_leaveGroup);
 
 	// Create back button
 	m_backButton = std::make_shared<UIButton>();
@@ -273,16 +256,8 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_friendList = std::make_shared<ScrollableContentList>();
 	m_window->addChild(m_friendList);
 
-	//Create a temp group
-	for (int i = 0; i < 8; i++)
-	{
-		std::shared_ptr<SVGLoader> groupMember = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempGroupIcon.svg");
-		//groupMember->setSolidFillColor(UIPalette::Group::Icon);
-		m_root->addChild(groupMember);
-		m_groupMembers.push_back(groupMember);
-	}
-
 	getFriends();
+	getGroupMembers();
 
 	//Localization::getWString(L"ui.group.toggle")
 	//Localization::getWString(L"ui.group.no_friends_online")
@@ -350,6 +325,21 @@ bool GroupMatchmakingWidget::settingsButtonPressed()
 
 void GroupMatchmakingWidget::update(float dt)
 {
+	//if player is in a group, show leave button
+
+
+	if (m_leaveGroup->isVisible()) {
+		m_leaveGroup->updateInteraction(dt);
+		if (m_leaveGroup->isPressed() && m_leaveGroup->checkPlayingAnimation() == false) {
+			Network::getInstance()->getLobbyManager().leaveGroupLobby();
+			m_leaveGroup->setPressed(false);
+		}
+
+		if (m_leaveGroup->isVisible() && m_leaveGroup->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_leaveGroup->setPressed(true);
+		}
+	}
+
 	if (m_backButton->isVisible()) {
 		m_backButton->updateInteraction(dt);
 	}
@@ -379,23 +369,6 @@ void GroupMatchmakingWidget::update(float dt)
 		for (size_t i = 0; i < m_friends.size(); i++)
 		{
 			m_friends.at(i)->update(dt);
-			FriendListItem::Status status = m_friends.at(i)->getStatus();
-			switch (status)
-			{
-			case FriendListItem::Online:
-				break;
-			case FriendListItem::Invited:
-				break;
-			case FriendListItem::Offline:
-				break;
-			case FriendListItem::InGroup:
-				//if in group, but not in group UI.
-				break;
-			case FriendListItem::InGame:
-				break;
-			default:
-				break;
-			}
 		}
 
 		if (m_currentTimeFriendList >= m_updateFriendListInterval)
@@ -406,34 +379,31 @@ void GroupMatchmakingWidget::update(float dt)
 
 	}
 
-	LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-	for (int i = 0; i < m_groupMembers.size(); i++)
+
+	if (m_groupMembersGroup->isVisible() && !m_groupMembers.empty())
 	{
-		//if player is group host, display kick button
-		if (m_groupMembers.at(i)->checkMouseIntersection()) {
-			//m_groupMembers.at(i)->setSolidFillColor(UIPalette::Button::Back::Base);
-			//if host then presses button, kick player from group
-		}
-		else {
-			//m_groupMembers.at(i)->setSolidFillColor(UIPalette::Group::Icon);
-		}
-		if (i < groupInfo.members.size())
+		m_currentTimeGroup += (float)dt;
+		for (int i = 0; i < m_groupMembers.size(); i++)
 		{
-			// Convert UTF-8 -> UTF-16 (wstring)
-			int sizeNeeded = MultiByteToWideChar(CP_UTF8, 0, groupInfo.members[i].c_str(), -1, nullptr, 0);
-			std::wstring wstr(sizeNeeded - 1, 0);
-			MultiByteToWideChar(CP_UTF8, 0, groupInfo.members[i].c_str(), -1, &wstr[0], sizeNeeded);
-			//m_groupMembers[i]->setText(wstr);
+			if (m_groupMembers.at(i).picture->checkMouseIntersection()) {
+				m_groupMembers.at(i).background->setVisibility(true);
+				m_groupMembers.at(i).name->setVisibility(true);
+				//if host, show kick button
+				//m_newGroupMembers.at(i).kickButton->setVisibility(true);
+			}
+			else {
+				m_groupMembers.at(i).background->setVisibility(false);
+				m_groupMembers.at(i).name->setVisibility(false);
+			}
+		}
+
+		//Update group members every 5 seconds
+		if (m_currentTimeGroup >= m_updateGroupMembersInterval)
+		{
+			m_currentTimeGroup = 0.0f;
+			getGroupMembers();
 		}
 	}
-
-	if (m_groupMembers.size() > groupInfo.members.size()) {
-		//m_groupMembers.clear();
-		//recreate group
-	}
-	m_currentTimeGroup = 0.0f;
-
-
 
 	/*
 	if (m_friendListGroup->isVisible()) {
@@ -562,30 +532,6 @@ void GroupMatchmakingWidget::update(float dt)
 			m_currentTimeGroup += m_updateGroupMembersInterval;
 		}
 		
-		m_currentTimeGroup += (float)dt;
-		if (m_currentTimeGroup >= m_updateGroupMembersInterval)
-		{
-			m_currentTimeGroup = 0.0f;
-			LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
-			std::wstring groupStateText = convertGroupStateToString(groupInfo.m_groupState);
-
-			m_groupMembersGroup->setVisibility(groupInfo.isInGroup);
-			m_createGroupButton->setVisibility(!groupInfo.isInGroup);
-
-			m_groupState->setText(groupStateText);
-
-			for (int i = 0; i < m_groupMembers.size(); i++)
-			{
-				if (i < groupInfo.members.size())
-					m_groupMembers[i]->setText(groupInfo.members[i]);
-				else
-					m_groupMembers[i]->setText(L"");
-			}
-
-			int numberOfMembers = (int)groupInfo.members.size();
-			std::wstring numberOfGroupMembersText = Localization::getWString(L"ui.group.group") + L": " + std::to_wstring(numberOfMembers) + L"/8";
-			m_numberOfGroupMembers->setText(numberOfGroupMembersText);
-		}
 	}
 	*/
 }

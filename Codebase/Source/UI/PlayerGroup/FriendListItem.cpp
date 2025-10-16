@@ -19,7 +19,6 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 
 	// Friend Icon
 	m_icon = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempFriendIcon.svg");
-	//m_icon->setSolidFillColor(UIPalette::Group::Strip);
 	m_background->addChild(m_icon);
 
 	m_name = std::make_shared<Text>(UIPosition(), m_nameFormat, friendInfo->getName());
@@ -45,6 +44,14 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_kick->setText(m_buttonFormat, L"-");
 	m_kick->setVisibility(false);
 	m_background->addChild(m_kick);
+
+	if (!m_friendInfo->isOnline()) {
+		setStatus(Offline);
+	}
+	else
+	{
+		setStatus(Online);
+	}
 
 	setUIPosition(position);
 }
@@ -196,6 +203,7 @@ void FriendListItem::update(float dt) {
 			if (groupInfo.isInGroup)
 			{
 				Network::getInstance()->getLobbyManager().inviteToGroupLobby(m_steamId);
+				//if accepted and in group
 				setStatus(InGroup);
 				m_inGroup = true;
 				m_invited = false;
