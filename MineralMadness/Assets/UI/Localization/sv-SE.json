@@ -116,17 +116,27 @@
       "creation_title": "Skapa lobby",
       "custom": "Anpassad",
       "default": "Standard",
+      "ffa_4p": "Alla mot alla (4 spelare)",
       "ffa_8p": "Alla mot alla (8 spelare)",
       "filter_title": "Lobbyfilter",
       "full": "Full",
+      "game_time": "Speltid",
+      "hotspots": "Hotspots",
       "in_match": "I matchen",
       "invite": "Inbjudan",
       "join": "Gå med",
       "kick": "Sparka",
+      "larry_count": "Larver (antal)",
       "list_title": "Lobbylista",
+      "map_size": "Kartstorlek",
+      "minerals": "Mineraler",
       "name_prefix": "Mullvad",
+      "number_of_carts": "Antal insättningsstationer",
       "open": "Öppen",
       "players": "Spelare",
+      "points_per_cart": "Depositstation Mineral Capacity",
+      "points_to_win": "Poäng för att vinna",
+      "powerups": "Powerups",
       "private": "Privat",
       "ready": "Redo",
       "search_name": "Sök namn",
@@ -134,6 +144,7 @@
       "show_open": "Visa endast öppna",
       "status": "Status",
       "teams_2v2v2v2": "Lag (2v2v2v2)",
+      "teams_4v4": "Lag (4v4)",
       "unready": "Inte redo"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Söker ...",
       "stop_searching": "Sluta söka",
-      "time": "Tid:",
+      "time": "Tid i kö:",
       "title": "Snabbspel"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Hur man spelar",
       "multiplayer_ununavailable": "Multiplayer är inte tillgängligt.",
       "play": "Spela",
+      "play_modes": "Spellägen",
       "steam_not_connected_title": "Ånga inte ansluten",
       "tutorial_prompt": "Skulle du vilja spela tutorialen?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Närstridsvapen på nära håll.",
           "throw": "Kasta",
           "throw_desc": "Kasta hackan som en bumerang för att träffa avlägsna mål."
+        },
+        "rocket": {
+          "fire": "Skjut iväg",
+          "fire_desc": "Avfyra en målsökande fyrverkeriraket som exploderar vid nedslaget."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Tungt slående närstridssving"
         }
       },
       "descriptions": {

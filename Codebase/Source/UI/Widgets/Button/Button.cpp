@@ -6,7 +6,7 @@
 std::unique_ptr<Sound> Button::m_hover;
 std::unique_ptr<Sound> Button::m_click;
 
-Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
+Button::Button(UIPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textPadding, float roundness) noexcept
 {
 	this->m_clicked = false;
 	this->m_scalable = true;
@@ -29,15 +29,15 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	}
 
 	this->m_roundness = roundness;
-	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_UIPosition = position;
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 	this->m_hitbox = this->m_position.rect;
 	this->m_buttonOutlineThickness = 1.f;
 
 	this->m_textPadding = textPadding;
 	this->m_currentTextPadding = textPadding;
 
-	this->m_text = Text(GridPosition(
+	this->m_text = Text(UIPosition(
 		m_position.rect.left + m_textPadding,
 		m_position.rect.top + m_textPadding,
 		m_position.rect.right - m_textPadding,
@@ -47,11 +47,11 @@ Button::Button(GridPosition position, std::shared_ptr<TextFormat> format, std::w
 	);
 
 	this->m_dropShadow = 2.0f;
-	this->m_textShadow = Text(GridPosition(
-		this->m_text.getPosition().left + this->m_dropShadow,
-		this->m_text.getPosition().top + this->m_dropShadow,
-		this->m_text.getPosition().right + this->m_dropShadow,
-		this->m_text.getPosition().bottom + this->m_dropShadow),
+	this->m_textShadow = Text(UIPosition(
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow),
 		format,
 		text
 	);
@@ -66,7 +66,7 @@ bool Button::checkMouseHover()
 {
 	if (!isVisible())
 		return false;
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
 		&& relativeMP.x < rect.right
@@ -141,22 +141,40 @@ void Button::setTextShadowColor(Color baseColor, Color hoverColor, Color clickCo
 
 void Button::setAbsolutePosition(float left, float right, float top, float bottom)
 {
-	this->m_gridPosition.setAboslutePosition(left, right, top, bottom);
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_UIPosition = UIPosition(left, right, top, bottom);
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
+
+	this->m_text.setUIPosition(UIPosition(
+		m_position.rect.left + m_textPadding,
+		m_position.rect.top + m_textPadding,
+		m_position.rect.right - m_textPadding,
+		m_position.rect.bottom - m_textPadding
+	));
+
+	this->m_textShadow.setUIPosition(UIPosition(
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
+	));
+
 	this->createHitBox();
 
-	this->m_text.setAbsolutePosition(
+	/*
+	this->m_text.setUIPosition(UIPosition(
 		left + this->m_currentTextPadding,
 		right - this->m_currentTextPadding,
 		top + this->m_currentTextPadding,
-		bottom - this->m_currentTextPadding);
+		bottom - this->m_currentTextPadding
+	));
 
-	this->m_textShadow.setAbsolutePosition(
-		this->m_text.getPosition().left + this->m_dropShadow,
-		this->m_text.getPosition().right + this->m_dropShadow,
-		this->m_text.getPosition().top + this->m_dropShadow,
-		this->m_text.getPosition().bottom + this->m_dropShadow
-	);
+	this->m_textShadow.setUIPosition(UIPosition(
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
+	));
+	*/
 }
 
 void Button::setTextFormat(std::shared_ptr<TextFormat> format)
@@ -224,40 +242,47 @@ void Button::setHover(bool gpHover)
 	}
 }
 
-AbsolutePosition Button::getPosition()
-{
-	return this->m_gridPosition.getAbsolutePosition();
-}
-
-void Button::scale()
-{
-	if (this->m_scalable)
-	{
-		this->m_gridPosition.scaleWidget(this->m_currentScale);
-		this->m_currentTextPadding = this->m_textPadding * this->m_currentScale;
-		this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), 5.0f * this->m_currentScale, 5.0f * this->m_currentScale);
-		this->update();
-	}
-}
-
 // For now we currently do not have readjustable UI,
 // This will be fixed at a later stage and will happen in this function.
-void Button::update()
+void Button::refreshUI()
 {
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
 
-	this->m_text.setAbsolutePosition(
+	m_position = D2D1::RoundedRect(m_UIPosition.getRect(), m_roundness * scale, m_roundness * scale);
+	//m_background->setUIPosition(UIPosition(position, m_notificationSize * scale, HorAlign::Left, VerAlign::Top));
+
+	this->m_text.setUIPosition(UIPosition(
+		m_position.rect.left + m_textPadding,
+		m_position.rect.top + m_textPadding,
+		m_position.rect.right - m_textPadding,
+		m_position.rect.bottom - m_textPadding
+	));
+
+	this->m_textShadow.setUIPosition(UIPosition(
+		this->m_text.getUIPosition().getLeftEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getTopEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getRightEdge() + this->m_dropShadow,
+		this->m_text.getUIPosition().getBottomEdge() + this->m_dropShadow
+	));
+
+	/*
+	m_text.setUIPosition(UIPosition(
 		m_position.rect.left + m_currentTextPadding,
 		m_position.rect.right - m_currentTextPadding,
 		m_position.rect.top + m_currentTextPadding,
 		m_position.rect.bottom - m_currentTextPadding
-	);
-	this->m_textShadow.setAbsolutePosition(
-		this->m_text.getPosition().left + this->m_dropShadow,
-		this->m_text.getPosition().right + this->m_dropShadow,
-		this->m_text.getPosition().top + this->m_dropShadow,
-		this->m_text.getPosition().bottom + this->m_dropShadow
-	);
+	));
+
+	m_text.setUIPosition(m_UIPosition);
+
+	m_textShadow.setUIPosition(UIPosition(
+		m_position.rect.left + m_currentTextPadding + this->m_dropShadow,
+		m_position.rect.right - m_currentTextPadding + this->m_dropShadow,
+		m_position.rect.top + m_currentTextPadding + this->m_dropShadow,
+		m_position.rect.bottom - m_currentTextPadding + this->m_dropShadow
+	));
+	*/
 }
 
 // Here is where we render the button. 

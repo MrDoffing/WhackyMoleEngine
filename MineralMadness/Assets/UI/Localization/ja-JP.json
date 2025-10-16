@@ -116,17 +116,27 @@
       "creation_title": "ロビーを作成",
       "custom": "カスタム",
       "default": "デフォルト",
-      "ffa_8p": "フリーフォーオール（8人）",
+      "ffa_4p": "FFA（4人）",
+      "ffa_8p": "FFA（8人）",
       "filter_title": "ロビーフィルター",
       "full": "満員",
+      "game_time": "試合時間",
+      "hotspots": "ホットスポット",
       "in_match": "試合中",
       "invite": "招待",
       "join": "参加",
       "kick": "キック",
+      "larry_count": "ミミズ数",
       "list_title": "ロビーリスト",
+      "map_size": "地図サイズ",
+      "minerals": "鉱物",
       "name_prefix": "モグラ",
+      "number_of_carts": "預金ステーション数",
       "open": "公開",
       "players": "プレイヤー",
+      "points_per_cart": "ステーションごとの容量",
+      "points_to_win": "勝利へのポイント",
+      "powerups": "パワーアップ",
       "private": "プライベート",
       "ready": "準備完了",
       "search_name": "名前で検索",
@@ -134,6 +144,7 @@
       "show_open": "空きのみ表示",
       "status": "ステータス",
       "teams_2v2v2v2": "チーム (2v2v2v2)",
+      "teams_4v4": "チーム（4対4）",
       "unready": "未準備"
     },
     "main_menu": {
@@ -172,7 +183,7 @@
       },
       "quickplay": {
         "description": "素早く試合に参加し、デフォルトの試合設定でプレーする",
-        "title": "クイックプレー"
+        "title": "クイックプレイ"
       },
       "sandbox": {
         "description": "サンドボックス・モードに一人で入り、自分のペースで探検する。",
@@ -214,8 +225,8 @@
       },
       "searching": "検索中...",
       "stop_searching": "検索を停止する",
-      "time": "時間：",
-      "title": "クイックプレー"
+      "time": "待ち時間：",
+      "title": "クイックプレイ"
     },
     "settings": {
       "audio": "オーディオ",
@@ -244,6 +255,7 @@
       "how_to_play": "遊び方",
       "multiplayer_ununavailable": "マルチプレイはできません。",
       "play": "プレイ",
+      "play_modes": "プレイモード",
       "steam_not_connected_title": "スチームが接続されていない",
       "tutorial_prompt": "チュートリアルをプレイしますか？"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "近距離用の近接武器。",
           "throw": "投げる",
           "throw_desc": "ツルハシをブーメランのように投げて遠くの目標に当てる。"
+        },
+        "rocket": {
+          "fire": "撃ちまくる",
+          "fire_desc": "衝撃で爆発する打ち上げ花火ロケットを発射する。"
+        },
+        "shovel": {
+          "dig": "ディグ",
+          "dig_desc": "強打の近接スイング"
         }
       },
       "descriptions": {

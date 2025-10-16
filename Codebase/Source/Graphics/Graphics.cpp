@@ -98,6 +98,8 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createDepthStencilStates();
 
 	// create resources for 2D rendering
+	createIWICImagingFactory();
+
 	if (!FAILED(createDirect2DContext()))
 	{
 		create2DRenderTarget(m_swapChain.Get());
@@ -884,6 +886,13 @@ ID2D1Factory* Graphics::get2Dfactory()
 	if (getInstance()->m_DCLocked == false)
 		ErrorLogger::logWarning("(Graphics::get2Dfactory) 2D Factory isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2Dfactory.Get();
+}
+
+IWICImagingFactory* Graphics::getWICImagingFactory()
+{
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::getWICImagingFactory)  IWICImaginFactory isn't mutex locked! (Not thread safe)");
+	return getInstance()->m_WICImagingFactory.Get();
 }
 
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
@@ -2172,8 +2181,8 @@ void Graphics::setFogColor(float3 color)
 	{
 		m_fogCbuffer.color = color;
 		m_fogCbuffer.updateBuffer();
-		//m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
-		//m_cbuffer_volymetricLightSettings.updateBuffer();
+		m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
+		m_cbuffer_volymetricLightSettings.updateBuffer();
 	}
 }
 
@@ -2184,12 +2193,6 @@ ConstantBuffer<ScanningProperties>& Graphics::getScanningPropertiesBuffer()
 
 Graphics::~Graphics()
 {
-	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
-	removeFont(L"blogger-sans.regular.ttf");
-	removeFont(L"blok.heavy.ttf");
-	removeFont(L"luckiest-guy.regular.ttf");
-	removeFont(L"sofija.regular.ttf");*/
-
 	freeImGui();
 }
 
@@ -3750,7 +3753,7 @@ void Graphics::createResources()
 	// light
 	m_cbuffer_lightBatch.updateBuffer();
 	// ambient
-	float4 ambient = float4(1, 1, 1, 0.02f);
+	float4 ambient = float4(0.30f, 0.39f, 0.70f, 0.04f);
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
 	// gamma
@@ -4690,6 +4693,17 @@ HRESULT Graphics::createDirectWriteContext()
 		ErrorLogger::logError("(Graphics::createDirectWriteContext) Failed creating the DirectWrite factory!", hr);
 	}
 
+	return hr;
+}
+
+HRESULT Graphics::createIWICImagingFactory()
+{
+	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_WICImagingFactory.ReleaseAndGetAddressOf()));
+	if (FAILED(hr))
+	{
+		ErrorLogger::logError("(Graphics::createIWICImagingFactory) Failed creating the createIWICImagingFactory!", hr);
+	}
 	return hr;
 }
 

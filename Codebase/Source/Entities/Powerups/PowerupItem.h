@@ -20,8 +20,7 @@ protected:
 	ClientID m_owner = CLIENT_ID_NULL;
 	bool m_finished = false;
 	bool m_activated = false;
-	bool m_blockRightTool = false;
-	bool m_blockLeftTool = false;
+	bool m_blockTools = false;
 	bool m_blockMovement = false;
 
 	virtual void _draw(const float4x4& matrix) override = 0;
@@ -42,10 +41,8 @@ public:
 	bool isFinished() const;
 	// Returns true when the powerups gets acrivated until the effect is over.
 	bool isActivated() const;
-	// Block input and control of the rigth hand tool.
-	bool isBlockingRightTool() const;
-	// Block input and control of the left hand tool.
-	bool isBlockingLeftTool() const;
+	// Block input and control of tools.
+	bool isBlockingTools() const;
 	// Block input and control of the characters movement.
 	bool isBlockingMovement() const;
 

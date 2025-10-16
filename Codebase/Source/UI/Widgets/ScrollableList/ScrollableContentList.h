@@ -32,11 +32,7 @@ private:
 	float m_mouseClickScrollOffset = 0;
 
 private:
-	void scale() override {}
-	void update() override {}
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	void onRectChange(const D2D1_RECT_F& rect) override;
-
 	bool checkMouseHover();
 
 	D2D1_RECT_F getItemContentRect();
@@ -44,7 +40,7 @@ private:
 	void onListUpdate();
 
 public:
-
+	void refreshUI() override;
 	void setContentHeight(float height);
 	float getContentHeight() const;
 
@@ -55,5 +51,5 @@ public:
 	std::shared_ptr<UIComponent> getItem(size_t index) const;
 	void clearItems();
 
-	ScrollableContentList(GridPosition position = GridPosition());
+	ScrollableContentList(UIPosition position = UIPosition());
 };

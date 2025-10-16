@@ -71,54 +71,64 @@ namespace GamePalette
 
 	namespace Player {
 		namespace Purple {
-			const Color Highlight = Color(0xDA7AC8, 1.f);
-			const Color Base = Color(0x867AC9, 1.f);
-			const Color Shadow = Color(0x9352B3, 1.f);
+			const Color Belly = Color(0xEAADED, 1.f);
+			const Color Body = Color(0x6B3E75, 1.f);
+			const Color Nose = Color(0xED8099, 1.f);
+			const Color Bone = Color(0xEAD4AA, 1.f);
 		}
 		namespace Pink {
-			const Color Highlight = Color(0xFFA1BA, 1.f);
-			const Color Base = Color(0xFFA1EB, 1.f);
-			const Color Shadow = Color(0xFF4E8A, 1.f);
+			const Color Belly = Color(0xF696A3, 1.f);
+			const Color Body = Color(0xCE4D76, 1.f);
+			const Color Nose = Color(0xFC7580, 1.f);
+			const Color Bone = Color(0xFDB49E, 1.f);
 		}
 		namespace Red {
-			const Color Highlight = Color(0xE94931, 1.f);
-			const Color Base = Color(0xEF335B, 1.f);
-			const Color Shadow = Color(0xB22334, 1.f);
+			const Color Belly = Color(0xF27E59, 1.f);
+			const Color Body = Color(0xB22C32, 1.f);
+			const Color Nose = Color(0xFE6963, 1.f);
+			const Color Bone = Color(0xF6AA79, 1.f);
 		}
 		namespace Orange {
-			const Color Highlight = Color(0xF2AD26, 1.f);
-			const Color Base = Color(0xFB821D, 1.f);
-			const Color Shadow = Color(0xF24C26, 1.f);
+			const Color Belly = Color(0xFFAF5E, 1.f);
+			const Color Body = Color(0xE2602A, 1.f);
+			const Color Nose = Color(0xFF7564, 1.f);
+			const Color Bone = Color(0xF9CA91, 1.f);
 		}
 		namespace Yellow {
-			const Color Highlight = Color(0xF0E775, 1.f);
-			const Color Base = Color(0xF9C22B, 1.f);
-			const Color Shadow = Color(0xF9882B, 1.f);
+			const Color Belly = Color(0xFFD157, 1.f);
+			const Color Body = Color(0xF99A31, 1.f);
+			const Color Nose = Color(0xE96B59, 1.f);
+			const Color Bone = Color(0xFBDB9A, 1.f);
 		}
 		namespace LightGreen {
-			const Color Highlight = Color(0xC5E045, 1.f);
-			const Color Base = Color(0x81D661, 1.f);
-			const Color Shadow = Color(0x71B234, 1.f);
+			const Color Belly = Color(0xC4CE6C, 1.f);
+			const Color Body = Color(0x759E3A, 1.f);
+			const Color Nose = Color(0xD87169, 1.f);
+			const Color Bone = Color(0xFFD19C, 1.f);
 		}
 		namespace DarkGreen {
-			const Color Highlight = Color(0x39CF8B, 1.f);
-			const Color Base = Color(0x6CBB4E, 1.f);
-			const Color Shadow = Color(0x296A38, 1.f);
+			const Color Belly = Color(0x5DAC6D, 1.f);
+			const Color Body = Color(0x2F6136, 1.f);
+			const Color Nose = Color(0xD87666, 1.f);
+			const Color Bone = Color(0xEADC8D, 1.f);
 		}
 		namespace LightBlue {
-			const Color Highlight = Color(0x9AEBFA, 1.f);
-			const Color Base = Color(0x57F0BB, 1.f);
-			const Color Shadow = Color(0x44BFD1, 1.f);
+			const Color Belly = Color(0x7FDADF, 1.f);
+			const Color Body = Color(0x48A5B9, 1.f);
+			const Color Nose = Color(0xFF81A2, 1.f);
+			const Color Bone = Color(0xF8D0AF, 1.f);
 		}
 		namespace DarkBlue {
-			const Color Highlight = Color(0x67A8F9, 1.f);
-			const Color Base = Color(0x21ADD9, 1.f);
-			const Color Shadow = Color(0x124E89, 1.f);
+			const Color Belly = Color(0x8A84DF, 1.f);
+			const Color Body = Color(0x234177, 1.f);
+			const Color Nose = Color(0xD1686F, 1.f);
+			const Color Bone = Color(0xECC59F, 1.f);
 		}
 		namespace Grey {
-			const Color Highlight = Color(0xBDAFC0, 1.f);
-			const Color Base = Color(0x888B9B, 1.f);
-			const Color Shadow = Color(0x6B6478, 1.f);
+			const Color Belly = Color(0xACACC0, 1.f);
+			const Color Body = Color(0x736E80, 1.f);
+			const Color Nose = Color(0xDF93A7, 1.f);
+			const Color Bone = Color(0xEAD9E4, 1.f);
 		}
 	}
 }
@@ -133,12 +143,44 @@ namespace UIPalette
 	const Color DarkPurple = Color(0x341E39);
 	const Color BlackPurple = Color(0x120A14);
 
+	namespace Tutorial {
+		//const Color Background = Color(0x3E3546, 1.0f);
+		const Color Background = Color(0x2e222f, 1.0f);
+		const Color CompletedText = Color(0x7f708a, 1.0f);
+		const Color TutorialText = Color(0xffffff, 1.0f);
+		const Color Checkbox = Color(0x2e222f, 1.0f);
+		const Color CheckboxCheck = Color(0x4DA24A, 1.0f);
+	}
+
 	namespace GameUI {
 		const Color SectionOutline = White;
 		const Color SectionBackground = Color(BlackPurple.m_color, 0.25f);
 		const Color SectionHeaderText = White;
 		const Color SectionHeaderFadeBegin = Purple;
 		const Color SectionHeaderFadeEnd = DarkPurple;
+	}
+
+	namespace GameInformation {
+		const Color Background = Color(0x251F25, 0.5f);
+		const Color Outline = Color(0x2E222F, 1.0f);
+		const Color ItemBackground = Color(0x3E3546, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
+		const Color PickupTextPositive = Color(0x91DB69, 1.0f);
+		const Color PickupTextNegative = Color(0xE83B3B, 1.0f);
+	}
+
+	namespace Group {
+		const Color Strip = Color(0x3E3546, 1.0f);
+		const Color Icon = Color(0x251F25, 1.0f);
+		const Color FriendBackground = Color(0x251F25, 1.0f);
+		const Color PlayerBorder = Color(0xF79617, 1.0f);
+		const Color Window = Color(0x2E222F, 0.7f);
+		const Color Frame = Color(0x3D3445, 1.0f);
+		const Color Offline = Color(0x625465, 1.0f);
+		const Color Online = Color(0x4DA24A, 1.0f);
+		const Color Invited = Color(0xF79617, 1.0f);
+		const Color InGroup = Color(0xffffff, 1.0f);
+		const Color Text = Color(0xffffff, 1.0f);
 	}
 
 	namespace PopUp {
@@ -152,9 +194,9 @@ namespace UIPalette
 		const Color Background = Color(0x3E3546, 1.f);
 		const Color Border = Color(0x2E222F, 1.0f);
 		const Color Text = Color(0xffffff, 1.0f);
-		const Color Infomation = Color(0xffffff, 1.0f);
-		const Color Warning = Color(0xffffff, 1.0f);
-		const Color Error = Color(0xffffff, 1.0f);
+		const Color Infomation = Color(0x2D71B7, 1.0f);
+		const Color Warning = Color(0xF79617, 1.0f);
+		const Color Error = Color(0xE83B3B, 1.0f);
 	}
 
 	namespace Button {
@@ -177,6 +219,16 @@ namespace UIPalette
 			const Color Text = Color(0xffffff, 1.0f);
 			const Color Base = Color(0xE83B3B, 1.0f);
 			const Color Shadow = Color(0xAE2334, 1.0f);
+		}
+		namespace Invite { //Green for [INVITE] and [+]
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x4DA24A, 1.0f);
+			const Color Shadow = Color(0x265C42, 1.0f);
+		}
+		namespace Discord { //For discord only
+			const Color Text = Color(0xffffff, 1.0f);
+			const Color Base = Color(0x7289da, 1.0f);
+			const Color Shadow = Color(0x4f5f98, 1.0f);
 		}
 	}
 

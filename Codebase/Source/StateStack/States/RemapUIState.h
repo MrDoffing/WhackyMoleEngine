@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Controls.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 
 class ControlEntry : public UIComponent
@@ -14,7 +15,7 @@ private:
 	std::shared_ptr<keyIcon> m_buttonIcon;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
+	ControlEntry(float2 pos, UIPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~ControlEntry() = default;
 	bool newKeyBind(float dt);
 	Controls::ControlFunction getFunction();
@@ -44,7 +45,7 @@ private:
 	std::vector<std::shared_ptr<ControlEntry>> m_playstationButtons;
 	std::vector<std::shared_ptr<ControlEntry>> m_switchButtons;
 
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 	std::shared_ptr<Button> m_resetButton;
 
 	//std::vector<ControlEntry> m_remapButtons;

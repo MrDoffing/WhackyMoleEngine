@@ -2,23 +2,18 @@
 #include "Cursor.h"
 #include "IOHandler.h"
 
-void Cursor::scale()
-{
-	// Mouse will not scale
-}
-
-void Cursor::update()
+void Cursor::refreshUI()
 {
 	this->m_position.x = static_cast<float>(IO::getMouseCoordinates().x);
 	this->m_position.y = static_cast<float>(IO::getMouseCoordinates().y);
 
-	m_mouseDefault->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
-	m_mouseClick->setGridPosition(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
+	m_mouseDefault->setUIPosition(UIPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
+	m_mouseClick->setUIPosition(UIPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top));
 }
 
 void Cursor::draw(const D2D1::Matrix3x2F& transform)
 {
-	this->update();
+	this->refreshUI();
 
 	if(IO::get()->mouseDown(IO::get()->LEFT) || IO::get()->mouseDown(IO::get()->RIGHT) || IO::get()->mouseDown(IO::get()->MIDDLE))
 	{
@@ -34,6 +29,6 @@ void Cursor::draw(const D2D1::Matrix3x2F& transform)
 Cursor::Cursor() noexcept
 {
 	m_position = float2(static_cast<float>(IO::getMouseCoordinates().x), static_cast<float>(IO::getMouseCoordinates().y));
-	m_mouseDefault = std::make_shared<SVGLoader>(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top), L"Cursor_Default.svg");
-	m_mouseClick = std::make_shared<SVGLoader>(GridPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top), L"Cursor_Click.svg");
+	m_mouseDefault = std::make_shared<SVGLoader>(UIPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top), L"Cursor_Default.svg");
+	m_mouseClick = std::make_shared<SVGLoader>(UIPosition(m_position, m_cursorSize, HorAlign::Left, VerAlign::Top), L"Cursor_Click.svg");
 }

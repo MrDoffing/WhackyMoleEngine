@@ -116,17 +116,27 @@
       "creation_title": "Criar lobby",
       "custom": "Personalizado",
       "default": "Predefinição",
+      "ffa_4p": "Livre para todos (4 jogadores)",
       "ffa_8p": "Livre para todos (8 jogadores)",
       "filter_title": "Filtro do lobby",
       "full": "Completo",
+      "game_time": "Hora do jogo",
+      "hotspots": "Pontos de acesso",
       "in_match": "Em jogo",
       "invite": "Convidar",
       "join": "Entrar",
       "kick": "Expulsar",
+      "larry_count": "Quantidade de minhocas",
       "list_title": "Lista de lobbies",
+      "map_size": "Tamanho do mapa",
+      "minerals": "Minerais",
       "name_prefix": "Toupeira",
+      "number_of_carts": "Número de estações de depósito",
       "open": "Aberto",
       "players": "Jogadores",
+      "points_per_cart": "Capacidade mineral da estação de depósito",
+      "points_to_win": "Pontos para ganhar",
+      "powerups": "Powerups",
       "private": "Privado",
       "ready": "Pronto",
       "search_name": "Pesquisar nome",
@@ -134,6 +144,7 @@
       "show_open": "Mostrar apenas abertos",
       "status": "Estado",
       "teams_2v2v2v2": "Equipes (2v2v2v2)",
+      "teams_4v4": "Equipas (4v4)",
       "unready": "Não pronto"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Procurando...",
       "stop_searching": "Parar de buscar",
-      "time": "Tempo:",
+      "time": "Tempo em fila de espera:",
       "title": "Jogo rápido"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Como jogar",
       "multiplayer_ununavailable": "O modo multijogador não está disponível.",
       "play": "Jogar",
+      "play_modes": "Modos de reprodução",
       "steam_not_connected_title": "Vapor não ligado",
       "tutorial_prompt": "Gostaria de jogar o tutorial?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Arma corpo a corpo de curto alcance.",
           "throw": "Arremessar",
           "throw_desc": "Atira a picareta como um boomerang para atingir alvos distantes."
+        },
+        "rocket": {
+          "fire": "Disparar",
+          "fire_desc": "Dispara um foguete de fogo de artifício que explode com o impacto."
+        },
+        "shovel": {
+          "dig": "Escavação",
+          "dig_desc": "Golpe corpo a corpo de grande impacto"
         }
       },
       "descriptions": {

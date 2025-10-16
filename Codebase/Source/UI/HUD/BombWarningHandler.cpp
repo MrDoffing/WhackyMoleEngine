@@ -88,6 +88,6 @@ void BombWarningHandler::drawUI()
 
 BombWarningHandler::BombWarningHandler()
 {
-	m_bombIcon = std::make_unique<SVGLoader>(GridPosition(float2(), m_bombSize), L"bombEx2.svg");
-	m_nukeIcon = std::make_unique<SVGLoader>(GridPosition(float2(), m_nukeSize), L"NuclearWarning.svg");
+	m_bombIcon = std::make_unique<SVGLoader>(UIPosition(float2(), m_bombSize), L"bombEx2.svg");
+	m_nukeIcon = std::make_unique<SVGLoader>(UIPosition(float2(), m_nukeSize), L"NuclearWarning.svg");
 }

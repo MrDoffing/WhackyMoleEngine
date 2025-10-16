@@ -116,17 +116,27 @@
       "creation_title": "Crea una lobby",
       "custom": "Personalizzato",
       "default": "Predefinito",
+      "ffa_4p": "Libero per tutti (4 giocatori)",
       "ffa_8p": "Libero per tutti (8 giocatori)",
       "filter_title": "Filtro lobby",
       "full": "Pieno",
+      "game_time": "Tempo di gioco",
+      "hotspots": "Hotspot",
       "in_match": "In partita",
       "invite": "Invita",
       "join": "Unisciti",
       "kick": "Espelli",
+      "larry_count": "Numero di lombrichi",
       "list_title": "Elenco lobby",
+      "map_size": "Dimensione della mappa",
+      "minerals": "Minerali",
       "name_prefix": "Talpa",
+      "number_of_carts": "Numero di stazioni di deposito",
       "open": "Aperte",
       "players": "Giocatori",
+      "points_per_cart": "Capacità per stazione",
+      "points_to_win": "Punti per vincere",
+      "powerups": "Potenziamenti",
       "private": "Privato",
       "ready": "Pronto",
       "search_name": "Cerca nome",
@@ -134,6 +144,7 @@
       "show_open": "Mostra solo aperte",
       "status": "Stato",
       "teams_2v2v2v2": "Squadre (2v2v2v2)",
+      "teams_4v4": "Squadre (4v4)",
       "unready": "Non pronto"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Ricerca...",
       "stop_searching": "Interrompi la ricerca",
-      "time": "Tempo:",
+      "time": "Tempo in coda:",
       "title": "Gioco rapido"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Come giocare",
       "multiplayer_ununavailable": "Il multiplayer non è disponibile.",
       "play": "Gioco",
+      "play_modes": "Modalità di gioco",
       "steam_not_connected_title": "Vapore non collegato",
       "tutorial_prompt": "Volete giocare con il tutorial?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Arma da mischia a distanza ravvicinata.",
           "throw": "Lancia",
           "throw_desc": "Lancia il piccone come un boomerang per colpire bersagli lontani."
+        },
+        "rocket": {
+          "fire": "Spegnere il fuoco",
+          "fire_desc": "Lanciate un razzo pirotecnico che esplode all'impatto."
+        },
+        "shovel": {
+          "dig": "Scavare",
+          "dig_desc": "Colpo pesante in mischia"
         }
       },
       "descriptions": {

@@ -116,17 +116,27 @@
       "creation_title": "Lobby létrehozása",
       "custom": "Egyéni",
       "default": "Alapértelmezett",
+      "ffa_4p": "Mindenki mindenki ellen (4 játékos)",
       "ffa_8p": "Mindenki mindenki ellen (8 játékos)",
       "filter_title": "Lobby szűrő",
       "full": "Tele",
+      "game_time": "Játékidő",
+      "hotspots": "Hotspotok",
       "in_match": "Mérkőzésben",
       "invite": "Meghívás",
       "join": "Csatlakozás",
       "kick": "Kirúgás",
+      "larry_count": "Larry-k száma",
       "list_title": "Lobby lista",
+      "map_size": "Térkép mérete",
+      "minerals": "Ásványok",
       "name_prefix": "Vakond",
+      "number_of_carts": "Betétállomások száma",
       "open": "Nyitott",
       "players": "Játékosok",
+      "points_per_cart": "Állomásonkénti kapacitás",
+      "points_to_win": "Pontok a győzelemhez",
+      "powerups": "Powerups",
       "private": "Privát",
       "ready": "Kész",
       "search_name": "Név keresése",
@@ -134,6 +144,7 @@
       "show_open": "Csak a nyitottak mutatása",
       "status": "Állapot",
       "teams_2v2v2v2": "Csapatok (2v2v2v2)",
+      "teams_4v4": "Csapatok (4v4)",
       "unready": "Nem kész"
     },
     "main_menu": {
@@ -172,7 +183,7 @@
       },
       "quickplay": {
         "description": "Gyorsan csatlakozz egy mérkőzéshez, és játssz az alapértelmezett beállításokkal.",
-        "title": "Gyors játék"
+        "title": "Gyorsjáték"
       },
       "sandbox": {
         "description": "Lépj be egyedül a sandbox módba, és fedezd fel a saját tempódban.",
@@ -214,8 +225,8 @@
       },
       "searching": "Keresés...",
       "stop_searching": "Keresés leállítása",
-      "time": "Idő:",
-      "title": "Gyors játék"
+      "time": "Idő a sorban:",
+      "title": "Gyorsjáték"
     },
     "settings": {
       "audio": "Hang",
@@ -244,6 +255,7 @@
       "how_to_play": "Hogyan kell játszani",
       "multiplayer_ununavailable": "A többjátékos mód nem érhető el.",
       "play": "Játszás",
+      "play_modes": "Játszási módok",
       "steam_not_connected_title": "Gőz nincs csatlakoztatva",
       "tutorial_prompt": "Szeretnéd lejátszani a tutorialt?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Rövid hatótávú közelharci fegyver.",
           "throw": "Dobás",
           "throw_desc": "Dobd a csákányt, mint egy bumerángot, hogy eltaláld a távoli célpontokat."
+        },
+        "rocket": {
+          "fire": "Tüzeljen!",
+          "fire_desc": "Lőj ki egy célba lövő tűzijáték rakétát, amely becsapódáskor felrobban."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Nehéz közelharci lendítés"
         }
       },
       "descriptions": {

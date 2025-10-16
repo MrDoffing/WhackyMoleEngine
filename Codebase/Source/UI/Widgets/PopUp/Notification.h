@@ -4,22 +4,38 @@
 
 class Notification : public UIComponent
 {
+public:
+	enum NotificationType
+	{
+		Information,
+		Warning,
+		Error
+	};
 private:
-	// Constants
-	const float m_heightPadding = 10.0f;
-	const float m_widthPadding = 10.0f;
-	const float m_titleTextPadding = 5.0f;
-	const float2 m_iconSize = float2(50.0f, 50.0f);
-	const float m_maxTextWidth = 400.0f;
+	const float2 m_iconCircleSize = float2(150.0f, 150.0f);
+	const float2 m_iconTriangleSize = float2(175.0f, 155.0f);
+	const float m_colorStripHeight = 50.0f;
+	const float m_notificationHeight = 250.0f;
+	const float2 m_iconGeneric = float2(200.0f, 200.0f);
+	const float m_maxWidth = 600.0f;
+	const float m_fontSize = 42.0f;
+
+	float m_padding;
+	float2 m_notificationSize;
+	float2 m_titleBackgroundSize;
+	float2 m_iconPadding;
 
 	// UI components
 	std::shared_ptr<UIGroup> m_UIRoot;
 	std::shared_ptr<UIRectangle> m_background;
+	std::shared_ptr<UIRectangle> m_colorStrip;
 	std::shared_ptr<Text> m_title;
 	std::shared_ptr<Text> m_text;
 	float2 m_titleSize;
 	float2 m_textSize;
 	std::shared_ptr<SVGLoader> m_icon;
+
+	NotificationType m_notificationType;
 
 	// Logic
 	float m_timeVisiable = 20.0f;
@@ -28,19 +44,16 @@ private:
 
 	// Color
 	Color m_backgroundColor = UIPalette::Notification::Background;
+	Color m_colorStripColor = UIPalette::Notification::Infomation;	//Will change in constructor
 
-	void scale() override;
-	void updatePosition();
+	void refreshUI() override;
 	void updateTimeVisiable(float dt);
-	GridPosition calculateGridPosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat);
-
+	float2 calculateNotificationSize(std::wstring text, std::shared_ptr<TextFormat> format);
 public:
 	Notification(float2 position, std::wstring title = L"", std::wstring text = L"", std::wstring icon = L"Info_icon.svg", float secondsVisiable = 20.0f)  noexcept;
 	virtual ~Notification() = default;
 
 	void setPosition(float2 position);
-	void setText(std::wstring text);
-	void setTitle(std::wstring title);
 	void setOpacity(float alpha);
 	void setTimeVisiable(float seconds);
 

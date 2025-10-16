@@ -18,13 +18,12 @@ private:
 	Color m_cooldownColor;
 	Color m_chargeColor;
 	Color m_outlineColor;
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void drawFeedback(const D2D1::Matrix3x2F& transform);
 	//void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type);
 public:
-	Cooldown(GridPosition position = GridPosition(), std::wstring svgFile = L"bomb.svg") noexcept;
+	Cooldown(UIPosition position = UIPosition(), std::wstring svgFile = L"bomb.svg") noexcept;
 	virtual ~Cooldown() = default;
 
 	void setChargeAmount(int amount);

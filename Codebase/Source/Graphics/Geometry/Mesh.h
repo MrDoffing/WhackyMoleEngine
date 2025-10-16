@@ -38,6 +38,7 @@ private:
 
 	VertexBuffer<Vertex> m_vertexBuffer;
 	VertexBuffer<Material> m_materialsVertexBuffer;
+	std::vector<Material> m_materials; // material data
 	DirectX::BoundingBox m_boundingBox;
 
 	std::vector<std::vector<int>> m_bufferIndexToControllPointIndex;
@@ -65,11 +66,15 @@ public:
 	bool getRandomPointOnMesh(float3& position, float3& normal) const;
 	VertexBuffer<Mesh::Material>& getMaterialVertexBuffer();
 	VertexBuffer<Mesh::Vertex>& getVertexBuffer();
+	std::vector<Material>& getMeshMaterials();
 
 	/* Appends vertex data point to vertex list */
 	void addVertex(const Vertex& vert);
 	void setVertices(const std::vector<Vertex>& vertices);
 	/* Appends material data point to material vertex list */
+	void addVertexMatertial(const Mesh::Material& material);
+	void setVertexMaterials(const std::vector<Mesh::Material>& materials);
+	/* Appends material data */
 	void addMatertial(const Mesh::Material& material);
 	void setMaterials(const std::vector<Mesh::Material>& materials);
 	/* Initilizes mesh structure from vertex data */

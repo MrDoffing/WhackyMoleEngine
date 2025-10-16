@@ -17,9 +17,10 @@
 #include "PlayerState.h"
 #include "LobbyManager.h"
 #include "ClientID.h"
+#include "PlayerAnimationStateMachine.h"
 #include "Palette.h"
 
-class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
+class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, PlayerStateMachine::AnimationStateMachine, EventListener
 {
 private:
 	enum class BotState {
@@ -43,9 +44,9 @@ private:
 	PlayerState* m_playerState = nullptr;
 
 	DrawableAnimation m_animated_character;
-	bool m_waitForAnimation = false;
-	NetShared::AnimationEvent m_syncAnimation;
-	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	DrawableMesh m_hat;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
@@ -215,6 +216,9 @@ private:
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), 6.f, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
 
+	// Animation State Machine
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
+
 private:
 
 	void _draw(const float4x4& matrix) override;
@@ -249,8 +253,6 @@ private:
 	bool discardHeldBomb();
 	void digArea(float3 position);
 	void jump();
-	void setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
-	void forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
 
 	// Physics
 	void onShapeHit(const physx::PxControllerShapeHit& hit) override;

@@ -6,7 +6,6 @@ class PauseMenu
 private:
 	std::shared_ptr<UIGroup> m_mainGroup;
 	std::shared_ptr<Button> m_settingsButton;
-	std::shared_ptr<Button> m_controlsButton;
 	std::shared_ptr<Button> m_exitButton;
 
 	int m_selectedButton = -1;
@@ -18,6 +17,5 @@ public:
 	void drawUI();
 
 	bool settingsButtonPressed();
-	bool controlsButtonPressed();
 	bool backButtonPressed();
 };

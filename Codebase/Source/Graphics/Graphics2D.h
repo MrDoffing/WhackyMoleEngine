@@ -178,5 +178,18 @@ public:
 
 	static void PopAxisAlignedClip();
 
+
+	static HRESULT CreateStream(IWICStream** ppIWICStream);
+
+	static HRESULT CreateFormatConverter(IWICFormatConverter** ppIFormatConverter);
+
+	static HRESULT CreateDecoderFromFilename(
+		LPCWSTR wzFilename,
+		const GUID* pguidVendor,
+		DWORD dwDesiredAccess,
+		WICDecodeOptions metadataOptions,
+		IWICBitmapDecoder** ppIDecoder
+	);
+
 };
 

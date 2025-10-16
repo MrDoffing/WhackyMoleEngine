@@ -5,12 +5,12 @@
 #include "Scene.h"
 #include "Localization.h"
 
-static constexpr float c_rocketModelScale{ 0.035f };
+//static constexpr float c_rocketModelScale{ 0.035f };
 float4x4 RocketThrower::calcThrowPosOffset() const
 {
 	static Transformation transform;
 
-	transform.setScale(c_rocketModelScale);
+	//transform.setScale(c_rocketModelScale);
 	transform.setPosition(float3(0.17f, -0.2f, 0.15f));
 	transform.setRotation(Quaternion(0.54f, 0.f, 0.f, 0.843f));
 
@@ -20,9 +20,9 @@ float4x4 RocketThrower::calcThrowPosOffset() const
 float4x4 RocketThrower::calcHandMatrix() const
 {
 	float3 toolOffset{};
-	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
-
-	float4x4 toolMatrix = float4x4::CreateScale(c_rocketModelScale)* float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix  ;
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(49);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
+	//float4x4 toolMatrix = float4x4::CreateScale(c_rocketModelScale)* float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix  ;
 	return toolMatrix;
 }
 
@@ -69,7 +69,7 @@ void RocketThrower::updateInteraction(float dt)
 		Rocket* rocketPtr = static_cast<Rocket*>(objectPtr.get());
 		rocketPtr->init(Network::getInstance()->getClientId());
 
-		getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
+		getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Firework_Throwing, 2.f, RightArmAnimMode::Single);
 	}
 }
 

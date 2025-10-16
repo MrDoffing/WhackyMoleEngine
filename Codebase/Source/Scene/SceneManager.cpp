@@ -12,6 +12,11 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "DepositStation.h"
+#include "MineralShard.h"
+#include "MineralDrop.h"
 #include "MatchState.h"
 #include "PowerupDebugger.h"
 
@@ -706,7 +711,7 @@ void SceneManager::createCave()
 
 	// Get spawn index
 	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
-	int spawnIndex = std::distance(players.begin(), playerIter);
+	int spawnIndex = (int)std::distance(players.begin(), playerIter);
 	// Setup cave
 	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
@@ -769,7 +774,7 @@ SceneManager::SceneManager()
 
 	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
+	m_UI_hoveringPlayerName = std::make_shared<Text>(UIPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<PlayerDeadEvent>();
 	attach<PlayerDisconnectedEvent>();
 	attach<Event_ClaimedPowerupShard>();

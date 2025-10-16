@@ -51,8 +51,6 @@ private:
 	const float m_deathsBlockWidth = 150.0f;
 	const float m_InventoryBlockWidth = 125.0f;
 	const float m_scoreBlockWidth = 100.0f;
-
-	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	playerScoreBlock() noexcept;
 	~playerScoreBlock() = default;
@@ -84,6 +82,8 @@ public:
 	void setPlayerDeaths(int deaths);
 	void setBagAmount(int amount);
 	void setDepositAmount(int amount);
+
+	void refreshUI() override;
 };
 
 
@@ -132,6 +132,7 @@ private:
 	std::vector<std::shared_ptr<playerScoreBlock>> m_scoreboard;
 
 	float getInteralScoreboardHeight();
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	ScoreboardUI(int nrOfPlayers);

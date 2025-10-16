@@ -119,15 +119,26 @@ void Mesh::setVertices(const std::vector<Vertex>& vertices)
 	memcpy(m_vertexBuffer.data(), vertices.data(), sizeof(Vertex) * vertices.size());
 }
 
-void Mesh::addMatertial(const Mesh::Material& newMaterial)
+void Mesh::addVertexMatertial(const Mesh::Material& newMaterial)
 {
 	m_materialsVertexBuffer.push_back(newMaterial);
 }
 
-void Mesh::setMaterials(const std::vector<Mesh::Material>& materials)
+void Mesh::setVertexMaterials(const std::vector<Mesh::Material>& materials)
 {
 	m_materialsVertexBuffer.resize(materials.size());
 	memcpy(m_materialsVertexBuffer.data(), materials.data(), sizeof(Mesh::Material) * materials.size());
+}
+
+void Mesh::addMatertial(const Mesh::Material& material)
+{
+	m_materials.push_back(material);
+}
+
+void Mesh::setMaterials(const std::vector<Mesh::Material>& materials)
+{
+	m_materials.resize(materials.size());
+	memcpy(m_materials.data(), materials.data(), sizeof(Mesh::Material) * materials.size());
 }
 
 void Mesh::setupFromData()
@@ -135,6 +146,7 @@ void Mesh::setupFromData()
 	// shrink capacity to be equal list size
 	m_vertexBuffer.shrink_to_fit();
 	m_materialsVertexBuffer.shrink_to_fit();
+	m_materials.shrink_to_fit();
 	updateBuffers();
 
 	// create bounding box
@@ -243,4 +255,9 @@ VertexBuffer<Mesh::Material>& Mesh::getMaterialVertexBuffer()
 VertexBuffer<Mesh::Vertex>& Mesh::getVertexBuffer()
 {
 	return m_vertexBuffer;
+}
+
+std::vector<Mesh::Material>& Mesh::getMeshMaterials()
+{
+	return m_materials;
 }

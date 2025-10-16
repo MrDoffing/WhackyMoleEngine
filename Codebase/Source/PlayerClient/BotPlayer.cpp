@@ -5,6 +5,10 @@
 #include "PickaxeTool.h"
 #include "ToolVisual.h"
 #include "UIEvents.h"
+#include "DepositStation.h"
+#include "Mineral.h"
+#include "MineralShard.h"
+#include "MineralDrop.h"
 
 void BotPlayer::setBombThrowLocation(float3 position)
 {
@@ -42,6 +46,16 @@ void BotPlayer::evaluateOption(const GoalOption& option, std::list<GoalOption>& 
 	}
 }
 
+void BotPlayer::onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event)
+{
+	const PlayerStateMachine::AnimationData& nextMode = StateMachine::getModeData(to);
+	// Set animation
+	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
+
+    // Sync animation transition event to clients
+    m_playerState->syncAnimation((UINT64)event);
+}
+
 void BotPlayer::_draw(const float4x4& matrix)
 {
 	ToolVisual::drawStatic(MeleeToolType::Pickaxe, m_animated_character, m_playerState->getData().teamColor);
@@ -51,6 +65,11 @@ void BotPlayer::_draw(const float4x4& matrix)
 	m_animated_character.setRenderingSpace(renderingSpace);
 
 	m_animated_character.draw();
+	//See PlayerAnimationsStateMachine.h for bone index reference
+	m_eyeR.draw(m_animated_character.getBoneMatrix(24));
+	m_eyeL.draw(m_animated_character.getBoneMatrix(21));
+	m_hat.draw(m_animated_character.getBoneMatrix(13));
+
 	static bool drawHeadlamp = true;
 #if DEV_MODE
 	if (IO::get()->keyPressed(DirectX::Keyboard::D8))
@@ -59,7 +78,7 @@ void BotPlayer::_draw(const float4x4& matrix)
 	if (drawHeadlamp)
 		m_headlamp.draw();
 	if (isAlive()) {
-		m_meshMineralBag.draw(m_animated_character.getMatrix());
+		m_meshMineralBag.draw(m_animated_character.getBoneMatrix(75));
 	}
 
 	if (m_showDebugInfo) {
@@ -876,8 +895,21 @@ bool BotPlayer::mayUseBomb() const
 void BotPlayer::usePickaxe()
 {
 	m_pickaxeTimer = m_pickaxeInterval;
-	setAnimation(NetShared::AnimationEvent::AnimationType::Dig, false, 3.2f);
-	m_waitForAnimation = true;
+
+	{ // handle animation
+		const PlayerStateMachine::Animation::Enum anim = PlayerStateMachine::Animation::Pickaxe_Mining;
+		const float speed = 1.f / (25.f / 60);
+		const RightArmAnimMode mode = RightArmAnimMode::Single;
+
+		m_animated_character.setRightArmMode(mode);
+		m_animated_character.setRightArmAnimation(anim, speed);
+		// sync
+		m_playerState->syncRightArmAnim(anim, speed, mode);
+
+		// also drive state machine event for pickaxe mining
+		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnPickaxeMining);
+		m_playerState->syncAnimation((UINT64)PlayerStateMachine::EventId::OnPickaxeMining);
+	}
 }
 
 void BotPlayer::cookBomb()
@@ -906,6 +938,10 @@ void BotPlayer::throwHeldBomb(float3 throwVelocity)
 	m_heldBombInstanceId = INSTANCE_ID_NULL;
 
 	clearBombThrowLocation();
+
+	// drive state machine event for bomb throw
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnBombThrowing);
+	m_playerState->syncAnimation((UINT64)PlayerStateMachine::EventId::OnBombThrowing);
 }
 
 bool BotPlayer::discardHeldBomb()
@@ -952,38 +988,7 @@ void BotPlayer::jump()
 	setVelocity(velocity);
 	m_movementState = MovementState::Air;
 
-	setAnimation(NetShared::AnimationEvent::AnimationType::Jump, false);
-	m_waitForAnimation = true;
-}
-
-void BotPlayer::setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed)
-{
-	if (m_waitForAnimation)
-		return;
-	if (m_animation != anim) {
-		m_animation = anim;
-		m_animated_character.setNextAnimation((int)anim, speed);
-
-		m_syncAnimation.animationSpeed = speed;
-		m_syncAnimation.type = anim;
-		m_syncAnimation.playerId = m_clientId;
-	}
-	m_animated_character.setAnimationSpeed(speed);
-	m_animated_character.setLooping(looping);
-}
-
-void BotPlayer::forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed)
-{
-	if (m_animation != anim) {
-		m_animation = anim;
-		m_animated_character.setNextAnimation((int)anim, speed);
-
-		m_syncAnimation.animationSpeed = speed;
-		m_syncAnimation.type = anim;
-		m_syncAnimation.playerId = m_clientId;
-	}
-	m_animated_character.setAnimationSpeed(speed);
-	m_animated_character.setLooping(looping);
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJumping);
 }
 
 void BotPlayer::onShapeHit(const physx::PxControllerShapeHit& hit)
@@ -1033,6 +1038,7 @@ void BotPlayer::move(float3 dir, float dt, physx::PxControllerFilters filter)
 
 	if (collidedWithGround && m_knockbackFrictionTimer <= 0.0f)
 	{
+		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnLanding); // spam to not get stuck in falling animation
 		m_timeInAir = 0.f;
 		if (flatGround) {
 			m_movementState = MovementState::Ground;
@@ -1256,6 +1262,14 @@ void BotPlayer::setTeammate(bool state)
 	m_animated_character.getOutline()->setThickness(0.005f);
 	m_animated_character.getOutline()->hideBehindDepth(!state);
 	m_animated_character.getOutline()->setFilledState(false);
+	m_hat.getOutline()->setColor(m_playerState->getData().teamColor);
+	m_hat.getOutline()->setThickness(0.005f);
+	m_hat.getOutline()->hideBehindDepth(!state);
+	m_hat.getOutline()->setFilledState(false);
+	m_meshMineralBag.getOutline()->setColor(m_playerState->getData().teamColor);
+	m_meshMineralBag.getOutline()->setThickness(0.005f);
+	m_meshMineralBag.getOutline()->hideBehindDepth(!state);
+	m_meshMineralBag.getOutline()->setFilledState(false);
 }
 
 bool BotPlayer::isTeammate() const
@@ -1272,7 +1286,7 @@ void BotPlayer::onInitilization()
 {
 	{
 		// Setup Player State
-		PlayerState::PlayerData data;
+		PlayerData data;
 		data.clientId = m_clientId;
 		data.name = m_playerInfo.m_name;
 		data.teamIndex = m_playerInfo.m_teamIndex;
@@ -1307,8 +1321,12 @@ void BotPlayer::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_animated_character.setPlayerSpecificImplementation(false);
+	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
+	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
+	m_hat.load("Mole_Hat_Mining.fbx");
 	m_animated_character.renderOutline(true);
+	m_hat.renderOutline(true);
+	m_meshMineralBag.renderOutline(true);
 
 	// Teammate
 	bool isTeammate = false;
@@ -1378,24 +1396,22 @@ void BotPlayer::_update(float dt)
 			Transformation::lookTo(interpolatedDir);
 		}
 
-		// handle animation
-		if (m_waitForAnimation && !m_animated_character.isOngoing())
-			m_waitForAnimation = false; // done with animation
-		if (!m_waitForAnimation) {
+		{ // handle animation
+			PlayerStateMachine::AnimationStateMachine::updatePlayerAnimationStateMachine(m_animated_character.isOngoing());
 			bool isMoving = (getVelocity().Length() > 0);
 			bool isPathfinding = (m_pathfinding_index != -1);
 			bool isFalling = (m_movementState == MovementState::Air && m_timeInAir > 0.2f);
 			if (isFalling) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Falling, true);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnFalling);
 			}
 			else if (m_state == BotState::Idle && m_timeInState > 1.f) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Dance, true);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnEmote0); // dance emote
 			}
 			else if (isPathfinding) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Sprint, true);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::FullMovement);
 			}
 			else if (!isMoving) {
-				setAnimation(NetShared::AnimationEvent::AnimationType::Idle, true);
+				StateMachine::triggerEvent(PlayerStateMachine::EventId::NoMovement);
 			}
 		}
 
@@ -1456,7 +1472,7 @@ void BotPlayer::_update(float dt)
 	}
 
 	{ // Headlamp
-		float4x4 headMatrix = m_animated_character.getBoneMatrix(4);
+		float4x4 headMatrix = m_animated_character.getBoneMatrix(13);
 		float3 headPos = headMatrix.Translation();
 		float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);
 		m_headlamp.setPosition(headPos + (float3(dir) * 0.1f) + (this->getUp() * 0.04f));
@@ -1496,7 +1512,8 @@ void BotPlayer::_update(float dt)
 		// load correct mesh if need updating
 		if (desiredMineralBagIndex != m_activeMineralBag)
 		{
-			m_meshMineralBag.load(m_mineralBagMeshNames[desiredMineralBagIndex]);
+			//m_meshMineralBag.load(m_mineralBagMeshNames[desiredMineralBagIndex]);
+			m_meshMineralBag.load("bag.fbx");
 			m_activeMineralBag = desiredMineralBagIndex;
 		}
 	}
@@ -1523,7 +1540,7 @@ void BotPlayer::_update(float dt)
 		data.position = getFeetPosition();
 		data.rotation = getRotation();
 		data.direction = float3(0, 0, 1);
-		data.animation = m_syncAnimation;
+		data.activeTool = NetShared::ActiveWeaponTool::MeleeTool;
 		m_playerState->updateEnemy(data);
 	}
 
@@ -1538,7 +1555,7 @@ void BotPlayer::_update(float dt)
 
 void BotPlayer::imgui_properties()
 {
-	const PlayerState::PlayerData& playerData = m_playerState->getData();
+	const PlayerData& playerData = m_playerState->getData();
 	ImGui::Text(("Name: " + wstr2str(playerData.name)).c_str());
 	ImGui::Text("ClientId: %i", playerData.clientId);
 	ImGui::Text("State: %i", m_state);
@@ -1603,8 +1620,7 @@ void BotPlayer::onHealthChanged(float previousHealth)
 			m_takeDamageSound.play();
 			m_hitSound.setPosition(getPosition());
 			m_hitSound.play();
-			setAnimation(NetShared::AnimationEvent::AnimationType::TakeDamage, false);
-			m_waitForAnimation = true;
+			StateMachine::triggerEvent(PlayerStateMachine::EventId::OnDamage);
 
 			triggerFlightOrFight();
 		}
@@ -1631,8 +1647,7 @@ void BotPlayer::onDeath()
 	m_deathSound.setPosition(getBodyPosition());
 	m_deathSound.play();
 	// play animation
-	forceAnimation(NetShared::AnimationEvent::AnimationType::Die, false);
-	m_waitForAnimation = true;
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnDeath);
 
 	// Spawn shards
 	const size_t shardsOnDeath = 5;
@@ -1660,6 +1675,8 @@ void BotPlayer::onRespawn(float3 position)
 	physicsActive(true);
 
 	setPosition(position);
+
+	StateMachine::triggerEvent(PlayerStateMachine::EventId::OnRespawn);
 }
 
 void BotPlayer::onKnockback(float3 knockback)

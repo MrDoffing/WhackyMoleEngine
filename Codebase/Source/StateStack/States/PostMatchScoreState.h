@@ -3,8 +3,11 @@
 #include "_UIWidgets.h"
 #include "Network.h"
 #include "ObjectRoot.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 #include "ScoreboardUI.h"
+#include "AnimationObject.h"
+#include "DrawableMesh.h"
 
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation, EventListener
 {
@@ -30,7 +33,7 @@ private:
 
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Menu
 	std::shared_ptr<UIGroup> m_group;
@@ -41,6 +44,12 @@ private:
 	std::shared_ptr<UIGroup> m_scoreboardPanelHeader;
 	std::shared_ptr<UIGroup> m_scoreboardPanelContent;
 	bool m_hasInitScore = false;
+
+	std::shared_ptr<AnimationObject> m_character;
+	DrawableMesh m_eye_L;
+	DrawableMesh m_eye_R;
+	DrawableMesh m_hat;
+	DrawableMesh m_pickaxe;
 
 	std::shared_ptr<TextFormat> m_descriptiveTextFormat;
 	std::shared_ptr<TextFormat> m_headerTextFormat;

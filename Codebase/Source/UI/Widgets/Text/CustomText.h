@@ -69,6 +69,8 @@ private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void setDefeatStyle();
 	void setVictoryStyle();
+
+	void refreshUI() override;
 public:
 	enum textStyle
 	{
@@ -77,7 +79,7 @@ public:
 		Custom
 	};
 
-	CustomText(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
+	CustomText(UIPosition position = UIPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder", textStyle style = textStyle::Custom) noexcept;
 	virtual ~CustomText() = default;
 
 	DynamicBrush& getFillBrush();
@@ -87,13 +89,14 @@ public:
 
 	float2 getTextMesurement();
 
+	void setTextFormat(std::shared_ptr<TextFormat> format);
 	void setTextFillColor(Color color);
 	void setOutlineColor(Color color);
 	void setOutlineWidth(float size);
 	void setOutline(Color color, float size);
 	void setText(std::wstring text);
 	void setUnderline(float width);
-	void setstrikeThrough(float width, float offset);
+	void setstrikeThrough(float width = 2.5f, float offset = 0.0f);
 	void setShadowHeight(float hight);
 	void renderUnderline(bool render);
 	void renderStrikeThrough(bool render);
