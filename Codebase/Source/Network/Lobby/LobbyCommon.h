@@ -657,11 +657,12 @@ struct LobbyBasic {
 			const TeamVariables::ColorType newTeamColor = m_lobbyTeams[player.m_teamIndex].m_teamColor; // check new team color
 			if (desiredColor != newTeamColor)
 				swapColorToTeam(player.m_teamIndex, desiredColor); // try to switch color
+			addMember(player);
 		}
-		for (PlayerInfo& player : bots)
+		for (PlayerInfo& player : bots) {
 			player.m_teamIndex = getTeamForNewPlayer();
-		m_lobbyMembers = members;
-		m_lobbyBots = bots;
+			addBot(player);
+		}
 		// fix overflowing
 		removeBotsIfOverflowing();
 	}
