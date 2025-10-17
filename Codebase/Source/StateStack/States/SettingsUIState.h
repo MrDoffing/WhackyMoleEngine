@@ -17,6 +17,8 @@ private:
 	std::shared_ptr<Image> SettingsTest;
 	//TEST
 
+	std::shared_ptr<SettingsUI> m_settings;
+
 
 	std::shared_ptr<Text> m_title;
 
