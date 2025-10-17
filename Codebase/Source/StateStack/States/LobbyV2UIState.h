@@ -107,7 +107,9 @@ private:
 	std::shared_ptr<LobbyStateUI> m_lobbyStateUI;
 	std::shared_ptr<UIGroup> m_lobbyStateContentGroup;
 	std::shared_ptr<UIButton> m_lobbyState_inviteButton;
+	std::vector<LobbyTeamInfo> m_previousTeamsInfo;
 	void setupLobbyStateUI();
+	void updateLobbyStateUI();
 	void updateLobbyPlayers(float dt);
 
 	enum class SetupTabs {

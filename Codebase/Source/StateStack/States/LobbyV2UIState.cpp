@@ -548,6 +548,18 @@ void LobbyV2UIState::setupLobbyStateUI()
 	}
 }
 
+void LobbyV2UIState::updateLobbyStateUI()
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	const std::vector<LobbyTeamInfo>& teamInfos = lobbyCom.getLobbyTeams();
+	const bool infoChanged = !(m_previousTeamsInfo == teamInfos);
+	if (infoChanged) {
+		m_previousTeamsInfo = teamInfos;
+		setupLobbyStateUI();
+	}
+}
+
 void LobbyV2UIState::updateLobbyPlayers(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -2723,6 +2735,9 @@ void LobbyV2UIState::update(float dt)
 
 	// update lobby players
 	updateLobbyPlayers(dt);
+
+	// update Lobby State UI if changed
+	updateLobbyStateUI();
 
 	// update lobby settings
 	updateLobbySettings(dt);

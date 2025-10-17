@@ -114,6 +114,8 @@ struct LobbyPlayerInfo {
 struct LobbyTeamInfo {
 	TeamVariables::ColorType m_teamColor = TeamVariables::ColorType::Grey;
 	std::wstring m_teamName;
+
+	bool operator==(const LobbyTeamInfo& other) const { return m_teamColor == other.m_teamColor && m_teamName == other.m_teamName; }
 };
 
 struct SyncTeamsData {
