@@ -154,9 +154,11 @@ void Lobby_Online::onMemberJoined(CSteamID steamId)
 		if (m_lobbyBasic.addMember(steamId)) {
 			// Fetch name
 			requestMemberName(steamId);
-			// sync 
-			message_syncMembers();
 		}
+		// Sync data to all members (new member need all data)
+		message_syncTeamInfo();
+		message_syncMembers();
+		message_syncBots();
 	}
 }
 
@@ -717,6 +719,7 @@ LobbySettings Lobby_Online::readSettingsFromLobbyData(const DataDictionary& dict
 	settings.hotSpotFrequency = dict.getValueFromKey_asInt("settings.hotSpotFrequency", settings.hotSpotFrequency);
 	settings.powerUpFrequency = dict.getValueFromKey_asInt("settings.powerUpFrequency", settings.powerUpFrequency);
 	settings.seed = (uint32_t)dict.getValueFromKey_asInt("settings.seed", (int)settings.seed);
+	settings.gamemode = (GameModeType)dict.getValueFromKey_asInt("settings.gamemode", (int)settings.gamemode);
 	return settings;
 }
 
