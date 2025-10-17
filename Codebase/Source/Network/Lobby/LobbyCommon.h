@@ -435,9 +435,9 @@ struct LobbyBasic {
 		if (nrOfPlayers >= gamemodeInfo.playerCapacity) {
 			// too many players
 			// remove bots
-			int nrOfBotsToRemove = (int)nrOfPlayers - (int)gamemodeInfo.playerCapacity;
-			while (nrOfBotsToRemove > 0 && !m_lobbyBots.empty())
-				removeBot(m_lobbyBots[0].m_name);
+			const int nrOfBotsToRemove = (int)nrOfPlayers - (int)gamemodeInfo.playerCapacity;
+			for (int i = 0; i < nrOfBotsToRemove && !m_lobbyBots.empty(); i++)
+				removeBot(m_lobbyBots.back().m_name);
 		}
 		return nrOfPlayers != m_lobbyMembers.size() + m_lobbyBots.size();
 	}

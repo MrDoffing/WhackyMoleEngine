@@ -565,6 +565,7 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 	const size_t teamCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].teamCapacity;
 	const size_t playerPerTeam = playerCapacity / teamCapacity;
 
+	std::array<bool, MAX_PLAYERS_LOBBY> playerUIUpdated = { 0 };
 	std::vector<size_t> headCount;
 	for (size_t i = 0; i < teamCapacity; i++)
 		headCount.push_back(0);
@@ -583,6 +584,7 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 			if (playerUIIdx >= MAX_PLAYERS_LOBBY)
 				continue; // invalid index. Team is probably overflowing.
 			headCount[playerInfo.m_teamIndex]++;
+			playerUIUpdated[playerUIIdx] = true; // is updated
 			PlayerUI& playerUI = *m_playerUIs[playerUIIdx];
 			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
 			if (playerInfo.m_isBot)
@@ -643,34 +645,31 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 	}
 	// reset empty player slots
 	bool firstEmpty = true;
-	for (size_t iTeam = 0; iTeam < teamCapacity; iTeam++)
-	{
-		size_t remaining = playerPerTeam - headCount[iTeam];
-		for (size_t iPlayer = 0; iPlayer < remaining; iPlayer++)
-		{
-			PlayerUI& playerUI = *m_playerUIs[iTeam * playerPerTeam + headCount[iTeam] + iPlayer];
-			playerUI.setState(PlayerUI::State::Empty);
+	for (size_t i = 0; i < playerUIUpdated.size(); i++) {
+		if (playerUIUpdated[i])
+			continue; // has player in slot
+		PlayerUI& playerUI = *m_playerUIs[i];
+		playerUI.setState(PlayerUI::State::Empty);
 
-			if (firstEmpty) {
-				firstEmpty = false;
-				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
-				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
-				playerUI.kickButton->setVisibility(false);
-				playerUI.loadoutSetGroup->setVisibility(false);
-				playerUI.setHostIcon(false);
+		if (firstEmpty) {
+			firstEmpty = false;
+			playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
+			playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
+			playerUI.kickButton->setVisibility(false);
+			playerUI.loadoutSetGroup->setVisibility(false);
+			playerUI.setHostIcon(false);
 
-				if (!m_groupMatchmakingWidget->checkMouseIntersection())
-				{
-					playerUI.addBotButton->updateInteraction(dt);
-					if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-						lobbyCom.requestBot();
-					}
+			if (!m_groupMatchmakingWidget->checkMouseIntersection())
+			{
+				playerUI.addBotButton->updateInteraction(dt);
+				if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+					lobbyCom.requestBot();
 				}
 			}
-			else {
-				playerUI.addBotButton->setVisibility(false);
-				playerUI.addBotButtonSymbol->setVisibility(false);
-			}
+		}
+		else {
+			playerUI.addBotButton->setVisibility(false);
+			playerUI.addBotButtonSymbol->setVisibility(false);
 		}
 	}
 
