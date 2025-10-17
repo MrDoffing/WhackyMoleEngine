@@ -2733,11 +2733,11 @@ void LobbyV2UIState::update(float dt)
 	// color picker shards interaction
 	updateColorPicker(dt);
 
-	// update lobby players
-	updateLobbyPlayers(dt);
-
 	// update Lobby State UI if changed
 	updateLobbyStateUI();
+
+	// update lobby players
+	updateLobbyPlayers(dt);
 
 	// update lobby settings
 	updateLobbySettings(dt);
