@@ -719,21 +719,22 @@ struct LobbyBasic {
 			m_lobbyTeams.push_back(teamInfo);
 		}
 
-		// Fix player teams (and try to keep their colors)
+		// Fix player teams
 		std::vector<PlayerInfo> members = m_lobbyMembers;
 		std::vector<PlayerInfo> bots = m_lobbyBots;
 		m_lobbyMembers.clear();
 		m_lobbyBots.clear();
 		for (PlayerInfo& player : members)
 		{
-			const TeamVariables::ColorType desiredColor = previousTeams[player.m_teamIndex].m_teamColor; // check previous team color
-			player.m_teamIndex = getTeamForNewPlayer();
-			const TeamVariables::ColorType newTeamColor = m_lobbyTeams[player.m_teamIndex].m_teamColor; // check new team color
-			if (desiredColor != newTeamColor)
-				swapColorToTeam(player.m_teamIndex, desiredColor); // try to switch color
+			if (!validTeamIdx(player.m_teamIndex))
+				player.m_teamIndex = getTeamForNewPlayer();
+			addMember(player);
 		}
-		for (PlayerInfo& player : bots)
-			player.m_teamIndex = getTeamForNewPlayer();
+		for (PlayerInfo& player : bots) {
+			if (!validTeamIdx(player.m_teamIndex))
+				player.m_teamIndex = getTeamForNewPlayer();
+			addBot(player);
+		}
 		m_lobbyMembers = members;
 		m_lobbyBots = bots;
 
