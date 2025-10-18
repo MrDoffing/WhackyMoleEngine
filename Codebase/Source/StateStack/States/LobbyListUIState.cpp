@@ -45,7 +45,7 @@ LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
 	out.nrOfPlayers = lobbyInfo.playerCount;
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
 	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
-	out.passwordProtected = !lobbyInfo.dataDictionary.getValueFromKey_asBool("passwordRequired", false);
+	out.passwordProtected = lobbyInfo.dataDictionary.getValueFromKey_asBool("passwordRequired", false);
 	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FFA8P);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
 	return out;
