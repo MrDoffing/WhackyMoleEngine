@@ -34,7 +34,7 @@ struct LobbyListItemInfo
 	int nrOfPlayers = 0;
 	int nrOfMaxPlayers = 0;
 	//int nrOfSpectators = 0;
-	bool lockedSettings = false;
+	bool passwordProtected = false;
 	GameModeType gamemode = GameModeType::None;
 };
 LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
@@ -45,9 +45,9 @@ LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
 	out.nrOfPlayers = lobbyInfo.playerCount;
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
 	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
+	out.passwordProtected = !lobbyInfo.dataDictionary.getValueFromKey_asBool("passwordRequired", false);
 	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FFA8P);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
-	out.lockedSettings = !isCustom; // unlocked if custom
 	return out;
 }
 
@@ -56,10 +56,10 @@ class LobbyListItem : public UIComponent
 private:
 	LobbyListItemInfo m_lobbyInfo;
 	std::shared_ptr<UIGroup> m_group;
+	std::shared_ptr<SVGLoader> m_svg_passwordLock;
 	std::shared_ptr<Text> m_text_name;
 	std::shared_ptr<Text> m_text_players;
 	std::shared_ptr<Text> m_text_status;
-	std::shared_ptr<Text> m_text_settings;
 	std::shared_ptr<Text> m_text_gamemode;
 
 	bool m_isSelected = false;
@@ -72,6 +72,7 @@ public:
 	void set(const LobbyListItemInfo& lobbyInfo) {
 		m_lobbyInfo = lobbyInfo;
 
+		m_svg_passwordLock->setVisibility(lobbyInfo.passwordProtected);
 		std::wstring wname = std::wstring(lobbyInfo.name.begin(), lobbyInfo.name.end());
 		m_text_name->setText(wname);
 		std::wstring wstr_players;
@@ -87,7 +88,6 @@ public:
 		else
 			wstr_status = Localization::getWString(L"ui.lobby.open");
 		m_text_status->setText(wstr_status);
-		m_text_settings->setText(lobbyInfo.lockedSettings ? Localization::getWString(L"ui.lobby.default") : Localization::getWString(L"ui.lobby.custom"));
 		std::wstring wstr_gamemode = Localization::getWString(L"ui.common.none");
 		switch (lobbyInfo.gamemode)
 		{
@@ -115,11 +115,20 @@ public:
 		generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
+
 		float padding = 20;
 		float columnOffset = 0;
 		float columnHeight = 25;
+		{ // password lock
+			float localPadding = 10.f;
+			float svgSize = 23;
+			float2 pos(localPadding, 0);
+			float2 size(svgSize, svgSize);
+			m_svg_passwordLock = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), L"Lobby_Lock.svg");
+			columnOffset += svgSize + localPadding * 2.f;
+		}
 		{ // name
-			float columnWidth = 310;
+			float columnWidth = 410;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
 			m_text_name = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.name"));
@@ -140,14 +149,7 @@ public:
 			columnOffset += columnWidth;
 		}
 		{ // settings
-			float columnWidth = 170;
-			float2 pos(columnOffset + padding, 0);
-			float2 size(columnWidth - padding, columnHeight);
-			m_text_settings = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.settings"));
-			columnOffset += columnWidth;
-		}
-		{ // settings
-			float columnWidth = 200;
+			float columnWidth = 270;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
 			m_text_gamemode = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.game_mode"));
@@ -159,10 +161,10 @@ public:
 		m_group->setTranslation(0, columnHeight / 2); // vertical center
 
 		UINode::addChild(m_group);
+		m_group->addChild(m_svg_passwordLock);
 		m_group->addChild(m_text_name);
 		m_group->addChild(m_text_players);
 		m_group->addChild(m_text_status);
-		m_group->addChild(m_text_settings);
 		m_group->addChild(m_text_gamemode);
 	}
 };
@@ -577,7 +579,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	{
 		float padding = 20;
 		float2 sectionPos(0, 0);
-		float2 sectionSize(310 + 220 + 150 + 170 + 200, 450);
+		float2 sectionSize(43 + 410 + 220 + 150 + 270, 450);
 		m_serverListSectionPosition = sectionPos;
 		m_serverListSectionSize = sectionSize;
 		{ // Main Section
@@ -596,8 +598,19 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			m_serverListSection->addChild(headerSection);
 			headerSection->setTranslation(0, -sectionSize.y / 2 - headerHeight / 2);
 			float2 columnPosOffset = float2(-sectionSize.x / 2, 0);
+			{ // Password Lock
+				float svgSize = 23.f;
+				float2 columnSize(43, headerHeight);
+				float2 columnPos = columnPosOffset;
+				columnPosOffset.x += columnSize.x;
+
+				float2 pos = columnPos + float2(columnSize.x / 2, 0.f);
+				float2 size = float2(svgSize, svgSize);
+				std::shared_ptr<SVGLoader> shape = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+				headerSection->addChild(shape);
+			}
 			{ // Lobby Name
-				float2 columnSize(310, headerHeight);
+				float2 columnSize(410, headerHeight);
 				float2 columnPos = columnPosOffset;
 				columnPosOffset.x += columnSize.x;
 
@@ -626,18 +639,8 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.lobby.column_status"));
 				headerSection->addChild(shape);
 			}
-			{ // Settings state? (Default, Custom)
-				float2 columnSize(170, headerHeight);
-				float2 columnPos = columnPosOffset;
-				columnPosOffset.x += columnSize.x;
-
-				float2 pos = columnPos + float2(padding, 0);
-				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.common.settings"));
-				headerSection->addChild(shape);
-			}
 			{ // GameMode (free for all, teams)
-				float2 columnSize(200, headerHeight);
+				float2 columnSize(270, headerHeight);
 				float2 columnPos = columnPosOffset;
 				columnPosOffset.x += columnSize.x;
 
@@ -703,6 +706,14 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			*/
 			float itemPadding = 20;
 			float itemOffset = 10;
+			{ // Name Text
+				float2 pos(0, 0);
+				float2 size(sectionSize.x - 10 * 2, 35);
+				std::shared_ptr<Text> obj = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalTextFormat, Localization::getWString(L"ui.common.name"));
+				obj->setTranslation(10, itemOffset);
+				bodySection->addChild(obj);
+				itemOffset += size.y;
+			}
 			{ // Name
 				float2 pos(0, 0);
 				float2 size(sectionSize.x - 10 * 2, 50);
@@ -711,6 +722,25 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				m_lobbyCreation_name->setInputLimit(20);
 				m_lobbyCreation_name->setInput(m_lobbyCreationInfo.name);
 				bodySection->addChild(m_lobbyCreation_name);
+				itemOffset += size.y;
+			}
+			itemOffset += itemPadding;
+			{ // Password Text
+				float2 pos(0, 0);
+				float2 size(sectionSize.x - 10 * 2, 35);
+				std::shared_ptr<Text> obj = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalTextFormat, Localization::getWString(L"ui.common.password"));
+				obj->setTranslation(10, itemOffset);
+				bodySection->addChild(obj);
+				itemOffset += size.y;
+			}
+			{ // Password
+				float2 pos(0, 0);
+				float2 size(sectionSize.x - 10 * 2, 50);
+				m_lobbyCreation_password = std::make_shared<Input>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.common.password"));
+				m_lobbyCreation_password->setTranslation(10, itemOffset);
+				m_lobbyCreation_password->setInputLimit(20);
+				m_lobbyCreation_password->setInput(L"");
+				bodySection->addChild(m_lobbyCreation_password);
 				itemOffset += size.y;
 			}
 			itemOffset += itemPadding;
@@ -911,6 +941,10 @@ void LobbyListUIState::update(float dt)
 		// name
 		if (m_lobbyCreation_name->checkInput(dt)) {
 			m_lobbyCreationInfo.name = m_lobbyCreation_name->getInput();
+		}
+		// password
+		if (m_lobbyCreation_password->checkInput(dt)) {
+			m_lobbyCreationInfo.password = m_lobbyCreation_password->getInput();
 		}
 
 		// visibility checkbox

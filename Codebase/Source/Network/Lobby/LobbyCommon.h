@@ -166,6 +166,7 @@ inline DataStream& operator >>(DataStream& packet, SyncMembersData& data)
 struct LobbyCreationInfo
 {
 	std::wstring name = L"Lobby";
+	std::wstring password;
 	bool isPrivate = false;
 	bool isCustom = true; // quickmatch(matchmaking) or custom match
 	bool isLockedSettings = true;
@@ -174,6 +175,7 @@ struct LobbyCreationInfo
 inline DataStream& operator << (DataStream& packet, const LobbyCreationInfo& data)
 {
 	packet << data.name;
+	packet << data.password;
 	packet << data.isPrivate;
 	packet << data.isCustom;
 	packet << data.isLockedSettings;
@@ -183,6 +185,7 @@ inline DataStream& operator << (DataStream& packet, const LobbyCreationInfo& dat
 inline DataStream& operator >>(DataStream& packet, LobbyCreationInfo& data)
 {
 	packet >> data.name;
+	packet >> data.password;
 	packet >> data.isPrivate;
 	packet >> data.isCustom;
 	packet >> data.isLockedSettings;
