@@ -14,7 +14,7 @@ private:
 
 	LobbyState m_lobbyState = LobbyState::Setup;
 
-	const float m_countdownDuration = 4.f;
+	const float m_countdownDuration = 3.f;
 	float m_countdownTimer = m_countdownDuration;
 
 private:
