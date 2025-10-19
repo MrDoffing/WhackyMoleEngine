@@ -117,6 +117,7 @@
       "creation_title": "Create lobby",
       "custom": "Custom",
       "default": "Default",
+      "enter_password":  "Enter Password",
       "ffa_4p": "Free for all (4 players)",
       "ffa_8p": "Free for all (8 players)",
       "filter_title": "Lobby filter",
@@ -169,9 +170,11 @@
       "msg_kicked": "The host has kicked you from the lobby.",
       "msg_prohibited_group_action": "You did a forbidden action when in a group.",
       "msg_prohibited_join_request_to_group": "Cannot join a group when in match.",
+      "msg_wrong_password": "Wrong password.",
       "title_kicked": "Kicked from lobby",
       "title_prohibited_group_action": "Leaving Group!",
-      "title_prohibited_join_request_to_group": "Join Request Failed!"
+      "title_prohibited_join_request_to_group": "Join Request Failed!",
+      "title_wrong_password": "Lobby Password"
     },
     "pause": {
       "how_to_play": "How to play",

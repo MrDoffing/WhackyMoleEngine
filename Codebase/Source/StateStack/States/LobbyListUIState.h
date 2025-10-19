@@ -31,6 +31,7 @@ private:
 	bool m_passwordWindowPopup_querying = false; // is waiting for popup answer
 	CLobbyID m_passwordWindowPopup_queriedLobby;
 	std::string m_passwordWindowPopup_expectedPassword;
+	std::shared_ptr<UIGroup> m_passwordWindowPopup_group;
 	std::shared_ptr<PasswordWindowPopup> m_passwordWindowPopup;
 
 	std::vector<std::shared_ptr<LobbyListItem>> m_lobbyListItems;
