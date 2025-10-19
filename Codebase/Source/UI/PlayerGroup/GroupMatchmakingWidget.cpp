@@ -4,11 +4,11 @@
 
 void GroupMatchmakingWidget::refreshUI()
 {
-	if (m_createGroup->isVisible())
-	{
-		m_createGroup->setPressed(false);
-		m_windowGroup->setVisibility(false);
-	}
+	//if (m_createGroup->isVisible())
+	//{
+	//	m_createGroup->setPressed(false);
+	//	m_windowGroup->setVisibility(false);
+	//}
 
 	float scale = getGlobalScale();
 	float2 position = m_UIPosition.getPosition();
@@ -19,6 +19,8 @@ void GroupMatchmakingWidget::refreshUI()
 
 	m_playerBorder->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(m_stripHeight, m_stripHeight) * scale, HorAlign::Right, VerAlign::Bottom));
 	m_playerIcon->setUIPosition(UIPosition(float2(-m_stripHeight * 0.5f, -m_stripHeight * 0.5f) * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
+
+	m_playerAvatar->setUIPosition(UIPosition(float2(-m_stripHeight * 0.5f, -m_stripHeight * 0.5f) * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
 
 	m_buttonTextFormat->setFontSize(m_utilityButtonFontSize * scale);
 
@@ -75,10 +77,7 @@ void GroupMatchmakingWidget::getGroupMembers()
 	//Clear old members
 	for (size_t i = 0; i < m_groupMembers.size(); i++)
 	{
-		m_barGroup->removeChild(m_groupMembers.at(i).picture);
-		m_barGroup->removeChild(m_groupMembers.at(i).background);
-		m_barGroup->removeChild(m_groupMembers.at(i).name);
-		m_barGroup->removeChild(m_groupMembers.at(i).kickButton);
+		m_barGroup->removeChild(m_groupMembers.at(i).group);
 	}
 	m_groupMembers.clear();
 
@@ -113,6 +112,14 @@ void GroupMatchmakingWidget::getGroupMembers()
 				friendInfo->getName()
 			);
 
+			// avatar
+			std::shared_ptr<Image> tempAvatar = std::make_shared<Image>(UIPosition(position * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
+			const bool loadedAvatar = friendInfo->loadFriendAvatar(tempAvatar);
+
+			// avatar hitbox (used as hitbox only)
+			std::shared_ptr<UIRectangle> tempAvatarHitbox = std::make_shared<UIRectangle>(UIPosition(position * scale, m_profilePictureIconSize * scale, HorAlign::Center, VerAlign::Center));
+			tempAvatarHitbox->setSolidFillColor(UIPalette::Transparent);
+
 			//tempName->setUIPosition(UIPosition(float2(position.x + (m_stripHeight * 0.5f), position.y - (m_stripHeight * 0.5f) - m_utilityPadding) * scale, tempName->getTextMetrics(), HorAlign::Right, VerAlign::Bottom));
 			tempName->setUIPosition(UIPosition(float2(position.x + (m_stripHeight * 0.5f) - m_namePadding, position.y - (m_stripHeight * 0.5f) - (m_namePadding * 2.0f)) * scale, tempName->getTextMetrics(), HorAlign::Right, VerAlign::Bottom));
 			std::shared_ptr<UIRectangle> tempBackground = std::make_shared<UIRectangle>(UIPosition(
@@ -131,15 +138,24 @@ void GroupMatchmakingWidget::getGroupMembers()
 			tempButton->init();
 			tempButton->setVisibility(false);
 
+			newMember.group = std::make_shared<UIGroup>();
 			newMember.background = tempBackground;
 			newMember.picture = tempIcon;
+			newMember.avatar = tempAvatar;
+			newMember.avatarHitbox = tempAvatarHitbox;
 			newMember.name = tempName;
 			newMember.kickButton = tempButton;
 
-			m_barGroup->addChild(newMember.picture);
-			m_barGroup->addChild(newMember.background);
-			m_barGroup->addChild(newMember.name);
-			m_barGroup->addChild(newMember.kickButton);
+			newMember.avatar->setVisibility(loadedAvatar);
+			newMember.picture->setVisibility(!loadedAvatar); // use picture is avatar not available
+
+			newMember.group->addChild(newMember.picture);
+			newMember.group->addChild(newMember.avatar);
+			newMember.group->addChild(newMember.avatarHitbox);
+			newMember.group->addChild(newMember.background);
+			newMember.group->addChild(newMember.name);
+			newMember.group->addChild(newMember.kickButton);
+			m_barGroup->addChild(newMember.group);
 			m_groupMembers.push_back(newMember);
 		}
 	}
@@ -202,6 +218,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 
 	m_barGroup = std::make_shared<UIGroup>();
 	m_windowGroup = std::make_shared<UIGroup>();
+	m_windowGroup->setVisibility(false);
 	m_friendListGroup = std::make_shared<UIGroup>();
 	m_root->addChild(m_barGroup);
 
@@ -218,8 +235,15 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_playerBorder->setSolidFillColor(UIPalette::Group::PlayerBorder);
 	m_strip->addChild(m_playerBorder);
 
+	m_playerAvatar = std::make_shared<Image>();
+	const bool loadedAvatar = FriendInfo::loadFriendAvatar(Network::getInstance()->getSteamId(), m_playerAvatar);
+	m_playerAvatar->setVisibility(loadedAvatar);
+	m_playerBorder->addChild(m_playerAvatar);
+
 	m_playerIcon = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempGroupIcon.svg");
+	m_playerIcon->setVisibility(!loadedAvatar);
 	m_playerBorder->addChild(m_playerIcon);
+
 
 	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_utilityButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
@@ -233,7 +257,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_leaveGroup->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
 	m_leaveGroup->setText(m_buttonTextFormat, L"-");
 	m_leaveGroup->setVisibility(false);
-	m_playerIcon->addChild(m_leaveGroup);
+	m_playerBorder->addChild(m_leaveGroup);
 
 	// Create back button
 	m_backButton = std::make_shared<UIButton>();
@@ -377,9 +401,8 @@ void GroupMatchmakingWidget::update(float dt)
 		m_createGroup->setPressed(m_windowGroup->isVisible());
 	}
 
-	//Change color of button based on state for clearity
+	//Change color of button based on state for clarity
 	if (m_windowGroup->isVisible()) {
-		m_currentTimeFriendList += (float)dt;
 		m_friendList->updateInteraction(dt);
 		//m_createGroup->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Base);
 
@@ -388,6 +411,7 @@ void GroupMatchmakingWidget::update(float dt)
 			m_friends.at(i)->update(dt);
 		}
 
+		m_currentTimeFriendList += (float)dt;
 		if (m_currentTimeFriendList >= m_updateFriendListInterval)
 		{
 			m_currentTimeFriendList = 0.0f;
@@ -399,10 +423,9 @@ void GroupMatchmakingWidget::update(float dt)
 
 	if (m_barGroup->isVisible())
 	{
-		m_currentTimeGroup += (float)dt;
 		for (int i = 0; i < m_groupMembers.size(); i++)
 		{
-			if (m_groupMembers.at(i).picture->checkMouseIntersection()) {
+			if (m_groupMembers.at(i).avatarHitbox->checkMouseIntersection()) {
 				m_groupMembers.at(i).background->setVisibility(true);
 				m_groupMembers.at(i).name->setVisibility(true);
 				//if host, show kick button
@@ -430,6 +453,7 @@ void GroupMatchmakingWidget::update(float dt)
 		}
 
 		//Update group members every 5 seconds
+		m_currentTimeGroup += (float)dt;
 		if (m_currentTimeGroup >= m_updateGroupMembersInterval)
 		{
 			m_currentTimeGroup = 0.0f;

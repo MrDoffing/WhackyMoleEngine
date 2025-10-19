@@ -990,8 +990,6 @@ void LobbyListUIState::update(float dt)
 			m_lobbyFilterSettingsUpdated = true;
 		}
 	}
-
-	m_groupMatchmakingWidget->update(dt);
 }
 
 void LobbyListUIState::draw()
