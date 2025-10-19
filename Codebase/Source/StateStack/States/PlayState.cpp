@@ -6,6 +6,7 @@
 #include "Worm.h"
 #include "MatchState.h"
 #include "Localization.h"
+#include "MatchMusicManager.h"
 
 void PlayState::onEvent(const Event* e)
 {
@@ -272,14 +273,9 @@ void PlayState::onEvent(const Event* e)
 		}
 
 		bool isWinner = (winner == Network::getInstance()->getClientId());
-		if (isWinner) {
-			m_victoryText->setVisibility(true);
-			m_defeatText->setVisibility(false);
-		}
-		else {
-			m_defeatText->setVisibility(true);
-			m_victoryText->setVisibility(false);
-		}
+		m_victoryText->setVisibility(isWinner);
+		m_defeatText->setVisibility(!isWinner);
+		m_isWinner = isWinner;
 
 		//Log match info to file
 		if (!m_matchLogged)
@@ -451,7 +447,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_defeatText->setIsRootParent();
 	m_defeatText->setTranslation(float2((screenSize.x * 0.5f) - (m_defeatText->getTextMesurement().x * 0.5f), 150.0f + m_defeatText->getTextMesurement().y));
 
-
+	m_victorySound.setSound("match_win");
+	m_victorySound.setEffects(false);
+	m_victorySound.setVolume(0.75f);
+	m_defeatSound.setSound("match_loss");
+	m_defeatSound.setEffects(false);
 
 	// Crosshair
 	m_crosshair = std::make_unique<Crosshair>();
@@ -846,7 +846,7 @@ void PlayState::update(float dt)
 
 			if (m_postMatchDelayTimer <= 0)
 			{
-				AudioController::getInstance()->flush(SoundType::Effect);
+				AudioController::getInstance()->flush();
 				if (m_isTutorial)
 				{
 					pop_one(false);
@@ -854,6 +854,14 @@ void PlayState::update(float dt)
 					return;
 				}
 				else {
+					if (m_isWinner)
+					{
+						m_victorySound.play();
+						m_victorySound.fadeIn(1.0f);
+					}
+					else
+						m_defeatSound.play();
+
 					push<PostMatchScoreState>();
 					GameCompletedEvent ev;
 					ev.dispatch();
