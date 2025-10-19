@@ -10,6 +10,7 @@
 #include "GroupMatchmakingWidget.h"
 
 class LobbyListItem;
+class PasswordWindowPopup;
 class PlayerGroupWidget;
 
 class LobbyListUIState : public StateItem, public CommonMenuFoundation
@@ -26,6 +27,11 @@ private:
 	const float m_lobbyListAutoRefreshTime = 2; // time between refreshes
 	float m_lobbyListAutoRefreshTimer = 0;
 	bool m_lobbyListRefreshed = false;
+
+	bool m_passwordWindowPopup_querying = false; // is waiting for popup answer
+	CLobbyID m_passwordWindowPopup_queriedLobby;
+	std::string m_passwordWindowPopup_expectedPassword;
+	std::shared_ptr<PasswordWindowPopup> m_passwordWindowPopup;
 
 	std::vector<std::shared_ptr<LobbyListItem>> m_lobbyListItems;
 

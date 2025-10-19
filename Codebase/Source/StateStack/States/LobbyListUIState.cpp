@@ -5,6 +5,7 @@
 #include "GamePadHandler.h"
 #include "Localization.h"
 #include "IOHandler.h"
+#include "UITextFormats.h"
 #include <algorithm> // transform wstring to lowercase
 
 // Static game mode strings
@@ -35,6 +36,7 @@ struct LobbyListItemInfo
 	int nrOfMaxPlayers = 0;
 	//int nrOfSpectators = 0;
 	bool passwordProtected = false;
+	std::string password;
 	GameModeType gamemode = GameModeType::None;
 };
 LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
@@ -46,6 +48,7 @@ LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
 	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
 	out.passwordProtected = lobbyInfo.dataDictionary.getValueFromKey_asBool("passwordRequired", false);
+	out.password = lobbyInfo.dataDictionary.getValueFromKey("password");
 	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FFA8P);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
 	return out;
@@ -166,6 +169,105 @@ public:
 		m_group->addChild(m_text_players);
 		m_group->addChild(m_text_status);
 		m_group->addChild(m_text_gamemode);
+	}
+};
+
+class PasswordWindowPopup : public UIComponent {
+public:
+	enum class PopupReponse {
+		None,
+		Enter,
+		Close
+	};
+private:
+	std::shared_ptr<UIGroup> m_group;
+	std::shared_ptr<UIGroup> m_contentGroup;
+	std::shared_ptr<WindowPanel> m_window;
+	std::shared_ptr<UIButton> m_btn_close;
+	std::shared_ptr<UIButton> m_btn_enter;
+	std::shared_ptr<Input> m_input_password;
+	PopupReponse m_response = PopupReponse::None;
+
+public:
+
+	void update(float dt) {
+		m_response = PopupReponse::None; // reset to default
+		m_window->updateinteraction();
+		m_btn_enter->updateInteraction(dt);
+		m_btn_close->updateInteraction(dt);
+
+		if (m_btn_enter->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_response = PopupReponse::Enter;
+		}
+		if (m_btn_close->isHovered() && Controls::controlReleased(Controls::BACK)) {
+			m_response = PopupReponse::Close;
+		}
+		if (m_input_password->checkInput(dt)) {
+			// do nothing on finish
+		}
+	}
+
+	PopupReponse getReponse() const {
+		return m_response;
+	}
+	std::wstring getPasswordInput() const {
+		return m_input_password->getInput();
+	}
+
+	PasswordWindowPopup() {
+
+		const float windowWidth = 340.f;
+		const float2 windowHeaderSize(windowWidth, 50.f);
+
+		float paddingX = 20.f;
+		float paddingY = 20.f;
+		float offsetX = paddingX;
+		float offsetY = paddingY;
+		{ // Window Content
+			m_contentGroup = std::make_shared<UIGroup>();
+			{ // Input
+				float2 pos = float2(offsetX, offsetY);
+				float2 size(300, 50);
+				m_input_password = std::make_shared<Input>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), L"Password");
+				m_contentGroup->addChild(m_input_password);
+				offsetY += size.y + paddingY + 20.f;
+			}
+			const float buttonCenteringOffsetX = (windowWidth - (100.f * 2 + paddingX * 3)) / 2.f;
+			{ // enter button
+				float2 size(100, 40);
+				float2 pos = float2(offsetX + buttonCenteringOffsetX, offsetY);
+				m_btn_enter = std::make_shared<UIButton>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+				m_btn_enter->setEdgeRoundess(8.f, 8);
+				m_btn_enter->setShadowOffset(5.f);
+				m_btn_enter->setText(UITextFormats::GetFormat(UITextFormats::Formats::Button), L"Enter");
+				m_btn_enter->setColor(UIPalette::Button::Invite::Base, UIPalette::Button::Invite::Shadow, UIPalette::Button::Invite::Text);
+				m_btn_enter->init();
+				m_contentGroup->addChild(m_btn_enter);
+			}
+			{ // close button
+				float2 size(100, 40);
+				float2 pos = float2(offsetX + 100 + paddingX + buttonCenteringOffsetX, offsetY);
+				m_btn_close = std::make_shared<UIButton>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+				m_btn_close->setEdgeRoundess(8.f, 8);
+				m_btn_close->setShadowOffset(5.f);
+				m_btn_close->setText(UITextFormats::GetFormat(UITextFormats::Formats::Button), L"Close");
+				m_btn_close->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
+				m_btn_close->init();
+				m_contentGroup->addChild(m_btn_close);
+				offsetY += size.y + paddingY;
+			}
+		}
+		{ // window
+			float2 pos(0, 0);
+			float2 size(windowWidth, offsetY);
+			m_window = std::make_shared<WindowPanel>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Enter Password");
+		}
+		m_contentGroup->setTranslation(-windowWidth / 2, -offsetY / 2);
+
+		m_group = std::make_shared<UIGroup>();
+		UINode::addChild(m_group);
+		m_group->addChild(m_window);
+		m_group->addChild(m_contentGroup);
 	}
 };
 
@@ -830,6 +932,11 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	//	m_groupManager = std::make_shared<PlayerGroupWidget>(UIPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
 	//	m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	//}
+
+	{ // Password Window Popup
+		m_passwordWindowPopup = std::make_shared<PasswordWindowPopup>();
+		m_mainSection->addChild(m_passwordWindowPopup);
+	}
 }
 
 void LobbyListUIState::init()
@@ -903,12 +1010,45 @@ void LobbyListUIState::update(float dt)
 		if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
+				// check if password protected
 				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				lobbyMan.joinMatchLobby(lobby.lobbyId);
-				//if (lobby.inLobby)
-				//	Network::getInstance()->joinLobby(lobby.lobbyId);
-				//else
-				//	Network::getInstance()->spectateLobby(lobby.lobbyId);
+				if (lobby.passwordProtected) {
+					// Request password
+					m_passwordWindowPopup_querying = true;
+					m_passwordWindowPopup_queriedLobby = lobby.lobbyId;
+					m_passwordWindowPopup_expectedPassword = lobby.password;
+				}
+				else {
+					lobbyMan.joinMatchLobby(lobby.lobbyId);
+					//if (lobby.inLobby)
+					//	Network::getInstance()->joinLobby(lobby.lobbyId);
+					//else
+					//	Network::getInstance()->spectateLobby(lobby.lobbyId);
+				}
+			}
+		}
+		// Handle password popup query
+		m_passwordWindowPopup->setVisibility(m_passwordWindowPopup_querying);
+		if (m_passwordWindowPopup_querying) {
+			switch (m_passwordWindowPopup->getReponse())
+			{
+			case PasswordWindowPopup::PopupReponse::Enter:
+				m_passwordWindowPopup_querying = false;
+				if (m_passwordWindowPopup_expectedPassword == wstr2str(m_passwordWindowPopup->getPasswordInput()))
+					lobbyMan.joinMatchLobby(m_passwordWindowPopup_queriedLobby);
+				else {
+					NotificationEvent notiEvent;
+					notiEvent.type = NotificationEvent::NotificationType::Info;
+					notiEvent.title = L"Lobby Password";
+					notiEvent.message = L"Wrong password!";
+					notiEvent.dispatch();
+				}
+				break;
+			case PasswordWindowPopup::PopupReponse::Close:
+				m_passwordWindowPopup_querying = false;
+				break;
+			default:
+				break;
 			}
 		}
 
@@ -919,7 +1059,7 @@ void LobbyListUIState::update(float dt)
 			if (IO::get()->mouseDoubleClicked(IO::LEFT) && item->checkMouseIntersection())
 			{
 				const LobbyListItemInfo& lobby = m_lobbyListItems[i]->getLobbyInfo();
-				if (i != -1 && lobby.inLobby) 
+				if (i != -1 && lobby.inLobby)
 				{
 					lobbyMan.joinMatchLobby(lobby.lobbyId);
 				}
@@ -1026,6 +1166,8 @@ void LobbyListUIState::update(float dt)
 	}
 
 	m_groupMatchmakingWidget->update(dt);
+
+	m_passwordWindowPopup->update(dt);
 }
 
 void LobbyListUIState::draw()
@@ -1038,7 +1180,7 @@ void LobbyListUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	
+
 
 	m_mainSection->render();
 
