@@ -125,6 +125,14 @@ public:
 		ID2D1Brush* opacityBrush = nullptr
 	);
 
+	static HRESULT CreateBitmap(
+		D2D1_SIZE_U size,
+		const void* srcData,
+		UINT32 pitch,
+		const D2D1_BITMAP_PROPERTIES& bitmapProperties,
+		ID2D1Bitmap** bitmap
+	);
+
 	static HRESULT CreateBitmapFromWicBitmap(
 		IWICBitmapSource* wicBitmapSource,
 		const D2D1_BITMAP_PROPERTIES* bitmapProperties,
@@ -177,6 +185,19 @@ public:
 	);
 
 	static void PopAxisAlignedClip();
+
+
+	static HRESULT CreateStream(IWICStream** ppIWICStream);
+
+	static HRESULT CreateFormatConverter(IWICFormatConverter** ppIFormatConverter);
+
+	static HRESULT CreateDecoderFromFilename(
+		LPCWSTR wzFilename,
+		const GUID* pguidVendor,
+		DWORD dwDesiredAccess,
+		WICDecodeOptions metadataOptions,
+		IWICBitmapDecoder** ppIDecoder
+	);
 
 };
 

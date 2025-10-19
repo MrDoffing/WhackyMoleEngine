@@ -116,17 +116,27 @@
       "creation_title": "Opprett lobby",
       "custom": "Tilpasset",
       "default": "Standard",
+      "ffa_4p": "Alle mot alle (4 spillere)",
       "ffa_8p": "Alle mot alle (8 spillere)",
       "filter_title": "Lobbyfilter",
       "full": "Full",
+      "game_time": "Spilletid",
+      "hotspots": "Hotspots",
       "in_match": "I kamp",
       "invite": "Inviter",
       "join": "Bli med",
       "kick": "Kast ut",
+      "larry_count": "Antall mark",
       "list_title": "Lobbyliste",
+      "map_size": "Kartstørrelse",
+      "minerals": "Mineraler",
       "name_prefix": "Muldvarp",
+      "number_of_carts": "Antall innskuddsstasjoner",
       "open": "Åpen",
       "players": "Spillere",
+      "points_per_cart": "Kapasitet per stasjon",
+      "points_to_win": "Poeng for å vinne",
+      "powerups": "Powerups",
       "private": "Privat",
       "ready": "Klar",
       "search_name": "Søk etter navn",
@@ -134,6 +144,7 @@
       "show_open": "Vis kun åpne",
       "status": "Status",
       "teams_2v2v2v2": "Lag (2v2v2v2)",
+      "teams_4v4": "Lag (4v4)",
       "unready": "Ikke klar"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Søker...",
       "stop_searching": "Stopp søkingen",
-      "time": "Tid:",
+      "time": "Tid i kø:",
       "title": "Hurtigspill"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Hvordan spille",
       "multiplayer_ununavailable": "Flerspiller er ikke tilgjengelig.",
       "play": "Spill",
+      "play_modes": "Spillemodus",
       "steam_not_connected_title": "Damp ikke tilkoblet",
       "tutorial_prompt": "Har du lyst til å spille tutorialen?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Nærkampvåpen på kort hold.",
           "throw": "Kast",
           "throw_desc": "Kast hakken som en bumerang for å treffe mål langt unna."
+        },
+        "rocket": {
+          "fire": "Fyr løs",
+          "fire_desc": "Avfyr en målsøkende rakett som eksploderer ved nedslag."
+        },
+        "shovel": {
+          "dig": "Grave",
+          "dig_desc": "Kraftig slagkraft i nærkamp"
         }
       },
       "descriptions": {

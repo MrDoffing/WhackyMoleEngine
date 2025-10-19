@@ -368,7 +368,9 @@ std::vector<std::string> Lobby_Online::createBotNameList()
 	std::vector<std::string> banList = { // might add inappriopriate names here :)
 		"Larry",
 		//"Daddy",
-		//"Fappy",
+		"Fappy",
+		"Faggy",
+		"Fatty"
 	};
 	std::vector<std::string> uniqueNames = {
 		"Yrral"

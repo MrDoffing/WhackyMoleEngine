@@ -116,17 +116,27 @@
       "creation_title": "Lobby erstellen",
       "custom": "Benutzerdefiniert",
       "default": "Standard",
-      "ffa_8p": "Jeder gegen jeden (8Sp)",
+      "ffa_4p": "Frei für alle (4 Spieler)",
+      "ffa_8p": "Jeder gegen jeden (8 Spieler)",
       "filter_title": "Lobby-Filter",
       "full": "Voll",
+      "game_time": "Spielzeit",
+      "hotspots": "Hotspots",
       "in_match": "Im Spiel",
       "invite": "Einladen",
       "join": "Beitreten",
       "kick": "Rauswerfen",
+      "larry_count": "Wurmanzahl",
       "list_title": "Lobby-Liste",
+      "map_size": "Kartengröße",
+      "minerals": "Mineralien",
       "name_prefix": "Maulwurf",
+      "number_of_carts": "Anzahl der Einzahlungsstationen",
       "open": "Offen",
       "players": "Spieler",
+      "points_per_cart": "Kapazität pro Station",
+      "points_to_win": "Punkte zum Sieg",
+      "powerups": "Powerups",
       "private": "Privat",
       "ready": "Bereit",
       "search_name": "Name suchen",
@@ -134,6 +144,7 @@
       "show_open": "Nur offene Lobbys anzeigen",
       "status": "Status",
       "teams_2v2v2v2": "Teams (2v2v2v2)",
+      "teams_4v4": "Mannschaften (4v4)",
       "unready": "Nicht bereit"
     },
     "main_menu": {
@@ -214,7 +225,7 @@
       },
       "searching": "Suche nach Spiel...",
       "stop_searching": "Suche beenden",
-      "time": "Zeit:",
+      "time": "Zeit in der Warteschlange:",
       "title": "Schnellspiel"
     },
     "settings": {
@@ -244,6 +255,7 @@
       "how_to_play": "Spielanleitung",
       "multiplayer_ununavailable": "Multiplayer ist nicht verfügbar.",
       "play": "Spielen",
+      "play_modes": "Spielmodi",
       "steam_not_connected_title": "Dampf nicht angeschlossen",
       "tutorial_prompt": "Möchtest du das Tutorial spielen?"
     },
@@ -266,6 +278,14 @@
           "swing_desc": "Schwinge die Spitzhacke zum Graben und um Gegner zu attackieren.",
           "throw": "Werfen",
           "throw_desc": "Wirf die Spitzhacke wie einen Bumerang, um entfernte Ziele zu treffen."
+        },
+        "rocket": {
+          "fire": "Feuer frei",
+          "fire_desc": "Schießen Sie eine zielsuchende Feuerwerksrakete ab, die beim Aufprall explodiert."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Schwerer Nahkampf-Schlag"
         }
       },
       "descriptions": {

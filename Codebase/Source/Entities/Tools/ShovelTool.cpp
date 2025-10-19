@@ -6,13 +6,6 @@
 
 void ShovelTool::_draw(const float4x4& matrix)
 {
-	//m_animation.draw(matrix);
-
-	//if (ImGui::Begin("Tool Mole Placement")) {
-	//	ImGui::DragFloat3("Offset", &toolOffset.x, 0.01f);
-	//}
-	//ImGui::End();
-
 	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	Graphics::getInstance()->debugDraw_model("shovel.fbx", toolMatrix, float3::One);
 }
@@ -32,58 +25,55 @@ void ShovelTool::_update(float dt)
 {
 	bool canReachTerrain = this->canReachTerrain();
 
+	// update animation
+	float preAnimationTime = m_hitAnim_timer;
+	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt * m_hitAnim_speed, 0, m_hitAnim_fullDuration);
+
 	// update state
 	switch (m_state)
 	{
 	case State::Idle:
 		if (m_digActionPressed) {
 			setState(State::Digging);
-			setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Spade_Mining, 1.f / (50.f / 60));
-		}
-		else if (!m_animation.isOngoing()) {
-			setAnimation(AnimationId::Idle);
+			const PlayerStateMachine::Animation::Enum playerAnim = canReachTerrain ? PlayerStateMachine::Animation::Spade_Mining : PlayerStateMachine::Animation::Spade_Hit;
+			getScene()->getPlayer().triggerDigAnim(playerAnim, m_hitAnim_speed);
+			m_hitAnim_timer = 0.f; // reset
 		}
 		break;
 	case State::Digging:
-		if (!m_animation.isOngoing()) {
+		if (m_hitAnim_timer >= m_hitAnim_fullDuration) {
 			if (m_digActionPressed) {
-				setAnimation(canReachTerrain ? AnimationId::Dig : AnimationId::Hit);
-				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Spade_Mining, 1.f / (50.f / 60));
+				m_hitAnim_timer = 0.f; // reset
+				const PlayerStateMachine::Animation::Enum playerAnim = canReachTerrain ? PlayerStateMachine::Animation::Spade_Mining : PlayerStateMachine::Animation::Spade_Hit;
+				getScene()->getPlayer().triggerDigAnim(playerAnim, m_hitAnim_speed);
 			}
 			else {
 				setState(State::Idle);
-				setAnimation(AnimationId::Idle);
 			}
 		}
 		break;
 	}
 
-	// update animation
-	float preAnimationTime = m_animation.getAnimationTime();
-	m_animation.setAnimationSpeed(getStats().speed);
-	m_animation.update(dt);
-
 	// update strike state
-	if (m_state == State::Digging && preAnimationTime < m_hitThresholdForAnimation && m_animation.getAnimationTime() >= m_hitThresholdForAnimation) {
+	if (m_state == State::Digging && preAnimationTime < m_hitAnim_hitThreshold && m_hitAnim_timer >= m_hitAnim_hitThreshold) {
 		// hit world
 		bool anyHits = hitWorld();
 		// handle hit and miss animation switching
-		if (m_animation.getCurrentAnimationId() == (int)AnimationId::Hit) {
+		//if (m_animation.getCurrentAnimationId() == (int)AnimationId::Hit) {
 
-			if (anyHits)
-			{
-				//m_sound_hit.play();
-			}
-			else
-			{
-				// switch to miss animation
-				float animTime = m_animation.getAnimationTime();
-				setAnimation(AnimationId::Miss);
-				m_animation.setAnimationTime(animTime);
-				m_sound_swing.play();
-			}
-		}
+		//	if (anyHits)
+		//	{
+		//		//m_sound_hit.play();
+		//	}
+		//	else
+		//	{
+		//		// switch to miss animation
+		//		float animTime = m_animation.getAnimationTime();
+		//		setAnimation(AnimationId::Miss);
+		//		m_animation.setAnimationTime(animTime);
+		//		m_sound_swing.play();
+		//	}
+		//}
 	}
 }
 
@@ -103,12 +93,6 @@ bool ShovelTool::canReachTerrain() const
 	return false;
 }
 
-void ShovelTool::setAnimation(AnimationId id)
-{
-	m_animId = id;
-	m_animation.setAnimation((int)id, 1.f);
-}
-
 void ShovelTool::setState(State state)
 {
 	m_state = state;
@@ -117,7 +101,6 @@ void ShovelTool::setState(State state)
 void ShovelTool::onUnequipped()
 {
 	setState(State::Idle);
-	setAnimation(AnimationId::Idle);
 	m_digActionPressed = false;
 }
 
@@ -138,13 +121,6 @@ void ShovelTool::reset()
 void ShovelTool::onInitilization()
 {
 	MeleeTool::onInitilization();
-
-	m_animation.load("shovel.fbx");
-	m_animation.setAnimation(0);
-	m_animation.setRenderingSpace(
-		DrawableAnimation::RenderingSpace::WorldSpace |
-		DrawableAnimation::RenderingSpace::ViewSpace);
-	m_animation.setScale(0.02f);
 
 	m_sound_swing.setSound("pickaxeSwing");
 	m_sound_hit.setSound("shovelHit");
@@ -171,7 +147,6 @@ ShovelTool::ShovelTool()
 	toolSettings.sweepRange = 0.6f; // sweep distance
 	toolSettings.damage = 60.f; // damage per hit
 	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
-	toolSettings.speed = 1.f; // animation speed
 	toolSettings.digRadius = 0.6f; // terrain destruction radius
 	toolSettings.knockbackStrength = 4.f;
 	MeleeTool::setStats(toolSettings);

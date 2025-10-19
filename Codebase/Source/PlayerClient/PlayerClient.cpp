@@ -56,6 +56,9 @@ PlayerClient::PlayerClient() :
 	m_regenHealthSound.setSound("regenHum");
 	m_regenHealthSound.setEffects(false);
 
+	m_animated_character.setRenderingSpace(DrawableAnimation::ScanningSpace | DrawableAnimation::WorldSpace);
+	m_hat.setRenderingSpace(DrawableMesh::ScanningSpace | DrawableMesh::WorldSpace);
+
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
 }
@@ -139,7 +142,9 @@ void PlayerClient::_draw(const float4x4& matrix)
 			drawMovementTool = !drawMovementTool;
 #endif
 		if (drawMovementTool && m_movementTool)
+		{			
 			m_movementTool->draw();
+		}
 
 		static bool drawMeleeTool = true;
 #if DEV_MODE
@@ -325,11 +330,23 @@ void PlayerClient::updatePowerups(float dt)
 		m_powerups.back()->activate();
 	}
 
+	m_powerupBlockingMovement = false;
+	m_riding = false;
+	for (std::shared_ptr<PowerupItem>& powerup : m_powerups)
+	{
+		m_powerupBlockingMovement |= powerup->isBlockingMovement();
+
+		if (powerup->getPowerupType() == PowerupType::Drill)
+			if (std::static_pointer_cast<DrillRocketThrower>(powerup)->playerAttachedToRocket())
+				m_riding = true;
+	}
+
 	// Remove spent powerups
 	for (std::vector<std::shared_ptr<PowerupItem>>::iterator it = m_powerups.begin(); it != m_powerups.end();)
 	{
 		if (it->get()->isFinished())
 		{
+			it->get()->markForDeletion();
 			it = m_powerups.erase(it);
 		}
 		else
@@ -383,7 +400,7 @@ void PlayerClient::updateToolBobbing(float dt)
 	float walkingSpeed = min(float3(getPosition() - m_toolBobbingOldPos).Length() / max(float(dt), 0.0001f), 2.0f);
 	m_toolBobbingOldPos = getPosition();
 
-	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f)
+	if (isOnGroundContinuous(0.3f) && walkingSpeed > 0.f && !m_riding)
 	{
 		m_toolBobbingPosReturnAnimationValue = 0.f;
 		m_toolBobbingPosAnimationValue += dt * m_toolBobbingPosAnimationSpeed * walkingSpeed;
@@ -520,9 +537,11 @@ void PlayerClient::_update(float dt)
 		// Only update input if mousemode is relative (i.e. not in pause menu)
 		if (io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 		{
-			horizontalMovement = Controls::getHorizontalMovementInput();
-
-			jump = Controls::controlDown(Controls::JUMP);
+			if (!m_powerupBlockingMovement)
+			{
+				horizontalMovement = Controls::getHorizontalMovementInput();
+				jump = Controls::controlDown(Controls::JUMP);
+			}
 
 			if (jump)
 				StateMachine::triggerEvent(PlayerStateMachine::EventId::OnJumping);
@@ -913,7 +932,7 @@ void PlayerClient::move(float3 dir, float dt, physx::PxControllerFilters filter)
 	bool hasControlOfMovement = ((m_movementTool.get() == nullptr || !m_movementTool->isMovementActive()) && m_knockbackFrictionTimer <= 0.0f); // player will slide if movement tool is active
 	bool collidedWithGround = (flags & physx::PxControllerCollisionFlag::eCOLLISION_DOWN || flags & physx::PxControllerCollisionFlag::eCOLLISION_SIDES);
 
-	if (collidedWithGround && flatGround && hasControlOfMovement)
+	if (collidedWithGround && flatGround && hasControlOfMovement || m_riding)
 	{
 		StateMachine::triggerEvent(PlayerStateMachine::EventId::OnLanding); // spam event every frame to ensure animation dont get stuck in falling animation
 		if (m_airTime > m_airTimeLimit)

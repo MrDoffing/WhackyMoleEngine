@@ -1,6 +1,7 @@
 #pragma once
 #include "StateItem.h"
 #include "_UIWidgets.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 
 class CreditsUIState : public StateItem, public CommonMenuFoundation
@@ -22,7 +23,7 @@ private:
 	std::shared_ptr<Text> m_marketingText;
 	std::shared_ptr<Text> m_thanksText;
 
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 public:
 	CreditsUIState();
 

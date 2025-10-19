@@ -172,23 +172,23 @@ struct ServerToClient
 	struct ScoreBoardData
 	{
 		ClientID id = CLIENT_ID_NULL;
-		std::wstring name;
 		int teamIndex = -1;
-
-		float ping = 0.f;
-		int inventory = 0;
-		int bank = 0;
+		std::wstring name = L"";
+		int bank = -1;
+		int inventory = -1;
+		float ping = -1.0f;
 	};
 
 	struct ScoreBoardEntry
 	{
+		ClientID id = CLIENT_ID_NULL;
+		int teamIndex = -1;
 		std::wstring playerName = L"";
 		int bankedScore = -1;
 		int inventoryScore = -1; //Tie breaker
-		ClientID id = CLIENT_ID_NULL;
-		int teamIndex = -1;
 		int kills = -1;
 		int deaths = -1;
+		float ping = -1;
 		PlayerLoadoutInfo loadout{};
 	};
 

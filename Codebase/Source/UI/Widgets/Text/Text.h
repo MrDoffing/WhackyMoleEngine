@@ -25,6 +25,7 @@ private:
 	DynamicBrush m_textBrush;
 	std::wstring m_text;
 	std::wstring m_displayText;
+	float2 m_textMetrics;
 	D2D1_RECT_F m_position;
 	std::shared_ptr<TextFormat> m_textFormat;
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_format;
@@ -32,13 +33,12 @@ private:
 	LineBreakFormat m_lineBreakFormat = Wrapping;
 	bool m_renderTextBox;
 
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	void renderTextBox();
 	void adjustLineBreakFormat();
 	bool createTextLayout();
 public:
-	Text(GridPosition position = GridPosition(), std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
+	Text(UIPosition position = UIPosition(), const std::shared_ptr<TextFormat>& textFormat = std::make_shared<TextFormat>(), std::wstring text = L"Text holder") noexcept;
 	virtual ~Text() = default;
 
 	DynamicBrush& getFillBrush();
@@ -52,8 +52,10 @@ public:
 	void setFontSize(float size);
 	void setLineBreakFormat(LineBreakFormat format);
 
+	float getFontSize();
+	float2 getTextMetrics();
+
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
-	D2D1_RECT_F getPosition() const;
-	void update() override;
+	void refreshUI() override;
 };

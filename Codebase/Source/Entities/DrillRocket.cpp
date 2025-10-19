@@ -10,6 +10,7 @@
 #include "DecorationObject.h"
 #include "BotPlayer.h"
 #include "Mineral.h"
+#include "ImpenetrableBox.h"
 
 void DrillRocket::onInternalMessage(int type, DataStream& message)
 {
@@ -35,13 +36,8 @@ void DrillRocket::onInternalMessage(int type, DataStream& message)
 		break;
 	}
 	case InternalMessage::Transform: {
-		float3 position;
-		Quaternion rotation;
-		float3 scale;
-		message >> position >> rotation >> scale;
-		setPosition(position);
-		setRotation(rotation);
-		setScale(scale);
+		message >> m_syncPosition >> m_syncRotation >> m_syncScale;
+		m_syncMessageReceived = true;
 		break;
 	}
 	}
@@ -49,9 +45,11 @@ void DrillRocket::onInternalMessage(int type, DataStream& message)
 
 void DrillRocket::_draw(const float4x4& matrix)
 {
-	float4x4 rotMatrix = float4x4::CreateRotationX(DirectX::XM_PI);
-	m_drillHead.draw(rotMatrix * matrix);
-	m_drillBody.draw(rotMatrix * matrix);
+	//float4x4 rotMatrix = float4x4::CreateRotationX(DirectX::XM_PI);
+	//m_drillHead.draw(rotMatrix * matrix);
+	//m_drillBody.draw(rotMatrix * matrix);
+	m_drillHead.draw(matrix);
+	m_drillBody.draw(matrix);
 }
 
 bool DrillRocket::withinDamageRadius(const float3& position, float radius)
@@ -72,6 +70,11 @@ void DrillRocket::dealDamage()
 	Scene* scene = getScene();
 
 	// Terrain damage
+	if (scene->m_mc->getAvgNormTerrainValueInArea(getPosition(), m_terrainDamageRadius * getScale().x) >= m_rockHitSoundThreshold)
+	{
+		m_rockHit.setPosition(getPosition());
+		m_rockHit.play();
+	}
 	scene->m_mc->damageSphere(getPosition(), m_terrainDamageRadius * getScale().x);
 
 	// wake up mineral shards
@@ -143,6 +146,17 @@ void DrillRocket::dealDamage()
 		{
 			worms[i]->damageSphere(getPosition(), m_damageRadius * getScale().x, m_damage, m_owner);
 		}
+
+		// bedrock
+		bool collision = false;
+		const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *scene->getGameObjects<ImpenetrableBox>();
+		float distance = m_terrainDamageRadius;
+		float3 intersectionPoint, intersectionNormal;
+		for (size_t i = 0; i < boxes.size(); i++)
+			collision |= boxes[i]->raycast(getPosition(), getForward(), distance, intersectionPoint, intersectionNormal);
+
+		if (collision)
+			deactivate();
 	}
 
 }
@@ -202,12 +216,20 @@ void DrillRocket::init(ClientID clientIdOwner)
 
 DrillRocket::DrillRocket() : GameObject(Identifier::GetClassID<DrillRocket>(), PhysicsType::None)
 {
+	// Models
 	m_drillHead.load("drillRocket_head.fbx");
 	m_drillBody.load("drillRocket_body.fbx");
+
+	// Sounds
+	m_rockHit.setSound("hitRock");
+	m_drillSound.setSound("big_drill");
+	m_drillSound.setSoundAttenuation(exponentialAttenuation, 0.7f, 1.0f);
 }
 
 DrillRocket::~DrillRocket()
 {
+	m_drillSound.stop();
+
 	if (m_trailParticles.get()) {
 		m_trailParticles->setEmitingState(false);
 		m_trailParticles->markForDeletion();
@@ -253,6 +275,22 @@ void DrillRocket::update(float dt)
 			msg.send();
 		}
 	}
+	else
+	{
+		if (m_syncMessageReceived) 
+		{
+			// interpolate position
+			float3 desiredPosition = m_syncPosition;
+			float3 currentPosition = getPosition();
+			move((desiredPosition - currentPosition) * (1.f - (float)pow(0.000001f, dt)));
+
+			// interpolate rotation
+			setRotation(DirectX::SimpleMath::Quaternion::Lerp(getRotation(), m_syncRotation, 1.f - (float)pow(0.000001f, dt)));
+
+			// interpolate scale
+			setScale(Lerp<float3>(getScale(), m_syncScale, 1.f - (float)pow(0.000001f, dt)));
+		}
+	}
 
 	if (isIgnited)
 	{
@@ -266,6 +304,7 @@ void DrillRocket::update(float dt)
 		m_trailParticles->lookTo(-1.0f * getForward());
 	}
 
+	m_drillSound.setPosition(getPosition());
 }
 
 DirectX::BoundingBox DrillRocket::getLocalBoundingBox() const
@@ -276,6 +315,9 @@ DirectX::BoundingBox DrillRocket::getLocalBoundingBox() const
 void DrillRocket::activate()
 {
 	isIgnited = true;
+	m_drillSound.setPosition(getPosition());
+	m_drillSound.play(true);
+	m_drillSound.fadeIn(0.5f);
 
 	if (isHost())
 	{
@@ -286,6 +328,12 @@ void DrillRocket::activate()
 
 void DrillRocket::deactivate()
 {
+	if (m_trailParticles.get()) {
+		m_trailParticles->setEmitingState(false);
+		m_trailParticles->markForDeletion();
+	}
+	m_drillSound.stop();
+
 	markForDeletion();
 	isIgnited = false;
 

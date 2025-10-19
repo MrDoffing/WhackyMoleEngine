@@ -20,7 +20,7 @@ bool NotificationHandler::createNotification(const std::wstring& title, const st
 	else
 	{
 		notificationCreated = true;
-		notification->setPosition(float2(m_leftPadding, -notification->getAbsolutePositon().m_height));
+		notification->setPosition(float2(m_leftPadding, - notification->getUIPosition().getHeight()));
 		m_notifications.push_back(notification);
 	}
 
@@ -45,7 +45,7 @@ void NotificationHandler::updateMovement(float dt)
 
 	for (int i = size - 1; i >= 0; i--)
 	{
-		float yPos = m_notifications[i]->getAbsolutePositon().m_top;
+		float yPos = m_notifications[i]->getUIPosition().getTopEdge();
 		float step = m_movementSpeed * dt;
 
 		yPos += step;
@@ -54,12 +54,12 @@ void NotificationHandler::updateMovement(float dt)
 			yPos = desiredPos;
 		}
 
-		float xPos = m_notifications[i]->getAbsolutePositon().m_left;
+		float xPos = m_notifications[i]->getUIPosition().getLeftEdge();
 		xPos = Lerp(50.0f, m_leftPadding, m_notifications[i]->getOpacity());
 
 		m_notifications[i]->setPosition(float2(xPos, yPos));
 
-		desiredPos += m_upperPadding + m_notifications[i]->getAbsolutePositon().m_height;
+		desiredPos += m_upperPadding + m_notifications[i]->getUIPosition().getHeight();
 	}
 }
 

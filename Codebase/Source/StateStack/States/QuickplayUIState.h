@@ -29,11 +29,6 @@ private:
 	{
 		m_group->render(transform);
 	}
-	void onRectChange(const D2D1_RECT_F& rect) override
-	{
-
-	}
-
 public:
 
 	void setLocked(bool locked)
@@ -55,7 +50,7 @@ public:
 	{
 		m_ringTimer = Clamp(m_ringTimer + dt, 0.f, ANGEL_RING_DURATION);
 		float animFactor = fmod(m_ringTimer, ANGEL_RING_DURATION) / ANGEL_RING_DURATION;
-		m_angelRing->setGridPosition(GridPosition(float2(), m_sectionSize + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
+		m_angelRing->setUIPosition(UIPosition(float2(), m_sectionSize + float2(1, 1) * ANGEL_RING_SIZE * animFactor));
 		m_angelRing->getOutlineBrush().setOpacity(1.f - animFactor);
 		m_hover = m_background->checkMouseIntersection();
 		if (m_ringTimer >= ANGEL_RING_DURATION && m_hover)
@@ -82,7 +77,7 @@ public:
 		{ // background
 			float2 pos(0, 0);
 			float2 size = m_sectionSize;
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size));
 			shape->getFillBrush().setSolidColor(UIPalette::Purple);
 			shape->setSolidOutline(UIPalette::White, 2.5f);
 			shape->setRoundness(10.f);
@@ -92,7 +87,7 @@ public:
 		{ // angel ring
 			float2 pos(0, 0);
 			float2 size = m_sectionSize;
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size));
 			shape->getFillBrush().setSolidColor(UIPalette::Transparent);
 			shape->setSolidOutline(UIPalette::White, 2.5f);
 			shape->setRoundness(10.f);
@@ -102,7 +97,7 @@ public:
 		{ // icon background
 			float2 pos(0, -m_sectionSize.y / 2 + PADDING);
 			float2 size(imageWidth, imageHeight);
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top));
 			shape->getFillBrush().setSolidColor(UIPalette::DarkPurple);
 			shape->setRoundness(7.5f);
 			section->addChild(shape);
@@ -110,19 +105,19 @@ public:
 		{ // icon
 			float2 pos(0, -m_sectionSize.y / 2 + PADDING);
 			float2 size(imageWidth, imageHeight);
-			std::shared_ptr<SVGLoader> shape = std::make_shared<SVGLoader>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), iconName);
+			std::shared_ptr<SVGLoader> shape = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), iconName);
 			section->addChild(shape);
 		}
 		{ // Header
 			float2 size(m_sectionSize.x, 30);
 			float2 pos(0, -m_sectionSize.y / 2 + imageHeight + PADDING * 2);
-			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), sectionHeaderTextFormat, title);
+			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), sectionHeaderTextFormat, title);
 			section->addChild(shape);
 		}
 		{ // description background
 			float2 pos(0, m_sectionSize.y / 2 - PADDING);
 			float2 size(m_sectionSize.x - PADDING * 2, 45);
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Center, VerAlign::Bottom));
 			shape->getFillBrush().setSolidColor(UIPalette::DarkPurple);
 			shape->setRoundness(7.5f);
 			section->addChild(shape);
@@ -130,7 +125,7 @@ public:
 		{ // description
 			float2 pos(0, m_sectionSize.y / 2 - PADDING);
 			float2 size(m_sectionSize.x - PADDING * 4, 45);
-			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Bottom), smallDescriptiveTextFormat, description);
+			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Bottom), smallDescriptiveTextFormat, description);
 			shape->setColor(D2D1::ColorF::Gray);
 			section->addChild(shape);
 		}
@@ -140,7 +135,7 @@ public:
 			{ // disable background
 				float2 pos(0, 0);
 				float2 size = m_sectionSize;
-				std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size));
+				std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size));
 				shape->getFillBrush().setSolidColor(Color(0x000000, 0.75f));
 				shape->setSolidOutline(UIPalette::White, 2.5f);
 				shape->setRoundness(10.f);
@@ -149,13 +144,13 @@ public:
 			{ // disable Header
 				float2 pos(0, 0);
 				float2 size(m_sectionSize.x, 30);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), sectionHeaderTextFormat, L"Disabled");
+				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), sectionHeaderTextFormat, L"Disabled");
 				m_lockGroup->addChild(shape);
 			}
 		}
 		setLocked(false);
 
-		setGridPosition(GridPosition(float2(), m_sectionSize));
+		setUIPosition(UIPosition(float2(), m_sectionSize));
 
 		UINode::addChild(m_group, false);
 	}
@@ -167,7 +162,7 @@ class QuickplayUIState : public StateItem, public CommonMenuFoundation
 private:
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::shared_ptr<UIGroup> m_group;
 
@@ -180,8 +175,6 @@ private:
 	std::shared_ptr<Button> m_button_matchmake;
 	std::shared_ptr<Checkbox> m_checkbox_autoRequeue;
 	std::shared_ptr<Text> m_text_autoRequeue;
-
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	std::shared_ptr<UIGroup> m_searchingSection;
 	std::shared_ptr<UIGroup> m_searching_animGroup;

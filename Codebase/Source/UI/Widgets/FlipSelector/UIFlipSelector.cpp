@@ -3,8 +3,9 @@
 #include "Palette.h"
 #include "UITextFormats.h"
 
-void UIFlipSelector::onRectChange(const D2D1_RECT_F& rect)
+void UIFlipSelector::refreshUI()
 {
+
 }
 
 void UIFlipSelector::setSelections(const std::vector<std::wstring>& selections)
@@ -22,7 +23,7 @@ void UIFlipSelector::setSelections(const std::vector<std::wstring>& selections)
 		const float totalWidth = dotSize * dotCount + offsetX * (dotCount - 1);
 		for (size_t i = 0; i < dotCount; i++) // dots
 		{
-			std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(GridPosition(dotRect));
+			std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(UIPosition(dotRect));
 			node->setTranslation(-totalWidth / 2 + i * (dotSize + offsetX) + dotSize / 2, -1.f);
 			if (i == 0)
 				node->setSolidFillColor(UIPalette::V2::Orange);
@@ -115,17 +116,17 @@ bool UIFlipSelector::updateInteraction(float dt)
 	return updated;
 }
 
-UIFlipSelector::UIFlipSelector(GridPosition position)
+UIFlipSelector::UIFlipSelector(UIPosition position)
 {
-	setGridPosition(position);
+	setUIPosition(position);
 
 	m_group = std::make_shared<UIGroup>();
 	UIComponent::addChild(m_group);
 
-	UIRect rect = UIComponent::getLocalRect();
+	UIRect rect = m_UIPosition.getRect();
 
 	{ // background 1
-		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(rect));
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(rect));
 		node->setSolidFillColor(UIPalette::V2::FlipSelectorBackgroundEdge);
 		node->setRoundness(15.f);
 		m_group->addChild(node);
@@ -133,14 +134,14 @@ UIFlipSelector::UIFlipSelector(GridPosition position)
 	{ // background 2
 		const float horPadding = 5.f;
 		const float verPadding = 1.f;
-		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(GridPosition(D2D1::RectF(rect.left + horPadding, rect.top + verPadding, rect.right - horPadding, rect.bottom - verPadding)));
+		std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(D2D1::RectF(rect.left + horPadding, rect.top + verPadding, rect.right - horPadding, rect.bottom - verPadding)));
 		node->setSolidFillColor(UIPalette::V2::FlipSelectorBackground);
 		node->setRoundness(12.f);
 		m_group->addChild(node);
 	}
 	{ // Selection Text Pre
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(rect),
+			UIPosition(rect),
 			UITextFormats::CreateFormat(L"Lilita One", (rect.bottom - rect.top) * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<UNSET>");
 		m_group->addChild(node);
@@ -148,7 +149,7 @@ UIFlipSelector::UIFlipSelector(GridPosition position)
 	}
 	{ // Selection Text Cur
 		std::shared_ptr<Text> node = std::make_shared<Text>(
-			GridPosition(rect),
+			UIPosition(rect),
 			UITextFormats::CreateFormat(L"Lilita One", (rect.bottom - rect.top) * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<UNSET>");
 		m_group->addChild(node);
@@ -157,7 +158,7 @@ UIFlipSelector::UIFlipSelector(GridPosition position)
 	const float buttonShadow = 5.f;
 	const float2 buttonSize = float2(rect.bottom - rect.top - 10.f, rect.bottom - rect.top - 10.f - buttonShadow);
 	{ // Button Left
-		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(float2(rect.left + 8.f, (rect.top + rect.bottom) / 2 - buttonShadow / 2), buttonSize, HorAlign::Left, VerAlign::Center));
+		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(rect.left + 8.f, (rect.top + rect.bottom) / 2 - buttonShadow / 2), buttonSize, HorAlign::Left, VerAlign::Center));
 		node->setText(UITextFormats::CreateFormat(L"Lilita One", (rect.bottom - rect.top) * 0.6f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"<");
 		node->setShadowOffset(buttonShadow);
 		node->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
@@ -167,7 +168,7 @@ UIFlipSelector::UIFlipSelector(GridPosition position)
 		m_btnLeft = node;
 	}
 	{ // Button Right
-		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(GridPosition(float2(rect.right - 8.f, (rect.top + rect.bottom) / 2 - buttonShadow / 2), buttonSize, HorAlign::Right, VerAlign::Center));
+		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(rect.right - 8.f, (rect.top + rect.bottom) / 2 - buttonShadow / 2), buttonSize, HorAlign::Right, VerAlign::Center));
 		node->setText(UITextFormats::CreateFormat(L"Lilita One", (rect.bottom - rect.top) * 0.6f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L">");
 		node->setShadowOffset(buttonShadow);
 		node->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);

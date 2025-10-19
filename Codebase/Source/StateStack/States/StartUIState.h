@@ -5,44 +5,50 @@
 #include "IpAddress.h"
 #include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
-#include "SoundEntity.h"
+#include "MineralMadnessLogo.h"
+#include "WoodenSign.h"
 
-#include "ScreenFlash.h"
-
-// UI examples to showcase how they work
-class StartUIState : public StateItem, public CommonMenuFoundation
-{
+// Separate container class to handle the start menu UI logic
+class StartUI : public UIComponent {
 private:
-	//Logo
-	std::shared_ptr<SVGLoader> m_mineralMadness;
-	std::shared_ptr<SVGLoader> m_fuse;
-	std::shared_ptr<SVGLoader> m_sparkleBomb;
-	std::shared_ptr<SVGLoader> m_sparkleM;
-	std::shared_ptr<SVGLoader> m_sparkleE;
-	float m_titleAnimationTimer = 0;
-
-	//TEST
-	std::shared_ptr<Image> UITest;
-	//TEST
+	const float m_buttonHeight = 60.0f;
+	const float m_buttonTextPadding = 50.0f;
+	const float m_buttonPadding = 30.0f;
+	const float m_buttonShadow = 10.0f;
+	const float m_buttonRoundness = 15.0f;
+	const float m_buttonFontSize = 50.0f;
 
 	std::shared_ptr<UIGroup> m_root;
+	std::shared_ptr<UIGroup> m_animatedButtonGroup;
+	// Animated Y-offset for the arcade button row when showing the searching section
+	float m_startingAnimationY = 0.0f;
+	float m_currentAnimationY = 0.0f;
+	float m_targetAnimationY = 0.0f;
+
+	std::shared_ptr<UIGroup> m_searchingSection;
+	std::shared_ptr<UIGroup> m_searching_animGroup;
+
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
+
 	std::shared_ptr<UIButton> m_playButton;
 	std::shared_ptr<UIButton> m_arcadeButton;
 	std::shared_ptr<UIButton> m_sandboxButton;
+	std::shared_ptr<UIButton> m_howToPlayButton;
+	std::shared_ptr<UIButton> m_creditsButton;
+	std::shared_ptr<UIButton> m_discordButton;
+
+	//Join our discord
+	const float2 m_discordSize = float2(126.6f, 96.0f);
+	std::shared_ptr<SVGLoader> m_discord;
 
 	// Quickplay searching UI (mirrors QuickplayUIState)
-	std::shared_ptr<UIGroup> m_searchingSection;
-	std::shared_ptr<UIGroup> m_searching_animGroup;
+	std::shared_ptr<TextFormat> m_searchingTextFormat;
 	std::shared_ptr<Text> m_searching_text;
+	const float m_searchingTextFont = 22.0f;
 	float m_searchAnimtimer = 0.f;
 	bool m_inMatchmaking = false;
-	// Cached layout metrics for button spacing so we can shift rows when searching
-	float2 m_quickplayButtonSize = float2(0.f, 0.f);
-	float m_quickplayButtonPadding = 0.f;
-	bool m_quickplayButtonsShifted = false;
-	// Animated Y-offset for the arcade button row when showing the searching section
-	float m_arcadeButtonY = 0.f;
-	float m_arcadeButtonYTarget = 0.f;
+	bool m_buttonsShifted = false;
+
 	// Searching spinner (reuses lobby color picker visuals/behaviour)
 	struct SearchSpinnerShard
 	{
@@ -59,44 +65,52 @@ private:
 	};
 	std::vector<SearchSpinnerShard> m_searchSpinnerShards;
 	float m_searchSpinnerHoverT = 0.f;
-	std::shared_ptr<UIButton> m_howToPlayButton;
-	std::shared_ptr<UIButton> m_settingsButton;
-	std::shared_ptr<UIButton> m_creditsButton;
-	std::shared_ptr<UIButton> m_exitButton;
-	bool m_leftStickinUse;
+	// - - - - - - - - - - -
+	void createShards();
+	float findLargestButtonWidth();
+	void updateQuickplaySearching(float dt);
+	void refreshUI() override;
+public:
+	StartUI() noexcept;
+	virtual ~StartUI() = default;
+	void update(float dt);
 
-	//Messageboard
-	float m_messageAnimationTimer = 0;
-	float m_messageAnimationSpeed = 2.0f;
-	float m_messageClickAnimationSpeed = 2.0f;
-	std::shared_ptr<SVGLoader> m_plank;
-	std::shared_ptr<SVGLoader> m_pole;
-	std::shared_ptr<SVGLoader> m_screw;
-	std::shared_ptr<Text> m_message;
-	SoundEntity m_messageboardHit;
+	enum StartMenuButtonType
+	{
+		Play,
+		Arcade,
+		Sandbox,
+		HowToPlay,
+		Credits,
+		Discord,
+		NR_OF_BUTTONS
+	};
 
-	//Join our discord
-	std::shared_ptr<SVGLoader> m_discord;
-	std::unique_ptr<Button> m_discordButton;
+	void toggleSearch(bool search);
+	void setPlayButtonText(std::wstring text);
+	void stopMatchmakingIfActive();
+	bool playButtonPressed();
+	bool arcadeButtonPressed();
+	bool sandboxButtonPressed();
+	bool howToPlayButtonPressed();
+	bool creditsButtonPressed();
+	bool discordButtonPressed();
+};
 
-	std::unique_ptr<Button> m_testingStateButton;
-	std::unique_ptr<Button> m_editorStateButton;
-	//std::unique_ptr<Button> m_feedbackButton;
-
-	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
+// UI examples to showcase how they work
+class StartUIState : public StateItem, public CommonMenuFoundation
+{
+private:
+	std::shared_ptr<MineralMadnessLogo> m_mineralMadnessLogo;
+	std::shared_ptr<WoodenSign> m_woodenSign;
+	std::unique_ptr<StartUI> m_startUI;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
+	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
-
-	int m_selectedButton = -1;
-
-	void updateHover();
-	void updateTitleAnimation(float dt);
-	void updateMessageboardAnimation(float dt);
-	void stopMatchmakingIfActive();
 public:
 	StartUIState();
 	~StartUIState();

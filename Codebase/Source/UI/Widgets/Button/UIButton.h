@@ -8,6 +8,11 @@
 class UIButton : public UIComponent
 {
 private:
+	float m_textIndentLeft = 0.f;
+	float m_textIndentTop = 0.f;
+	float m_textIndentRight = 0.f;
+	float m_textIndentBottom = 0.f;
+
 	float m_indentTopLeft = 0.f;
 	float m_indentTopRight = 0.f;
 	float m_indentBottomLeft = 0.f;
@@ -45,13 +50,15 @@ private:
 	static std::unique_ptr<Sound> m_clickSound;
 
 private:
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override {};
-
 public:
+	UIButton(UIPosition position = UIPosition());
 
 	bool checkMouseIntersection() override;
 	bool checkPlayingAnimation();
 
+	void setTextIndentation(float indentLeft, float indentTop, float indentRight, float indentBottom);
 	void setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight);
 	void setEdgeRoundess(float radius = 5.f, size_t quality = 8);
 	void setShadowOffset(float shadowOffset);
@@ -63,12 +70,11 @@ public:
 	void init();
 
 	void updateInteraction(float dt);
+	float2 getButtonTextMetrics();
 
 	void setPressed(bool state);
 	bool isPressed() const;
 
 	void setHover(bool state);
 	bool isHovered() const;
-
-	UIButton(GridPosition position = GridPosition());
 };

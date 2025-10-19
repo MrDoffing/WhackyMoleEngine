@@ -237,6 +237,7 @@ private:
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
+	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) const;
 	/* Raycasts bug mesh. Damages bug if ray intersects and returns true. */
 	bool damageRay(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal, float damage, ClientID clientId);
 	/* Damages bug parts based on sphere collision. Returns true if intersected. */

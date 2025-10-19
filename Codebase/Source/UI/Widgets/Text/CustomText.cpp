@@ -10,8 +10,8 @@ bool CustomText::createTextLayout()
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_textFormat->GetFormat(),
-		this->m_gridPosition.getAbsolutePosition().m_width,
-		this->m_gridPosition.getAbsolutePosition().m_height,
+		this->m_UIPosition.getWidth(),
+		this->m_UIPosition.getHeight(),
 		&m_layout
 	);
 
@@ -40,7 +40,7 @@ bool CustomText::createGeometrySink()
     else
     {
 		DWRITE_GLYPH_RUN m_glyphRun;
-		uint32 glyphCount = m_text.length();
+		uint32 glyphCount = (uint32)m_text.length();
 		std::vector<uint32> str32(glyphCount);
 		for (uint32 i = 0; i < glyphCount; i++) {
 			str32[i] = m_text[i];
@@ -262,10 +262,15 @@ void CustomText::setVictoryStyle()
 	m_shadowBrush.setSolidColor(Color(0xAE5211, 1.0f));
 }
 
-CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
+void CustomText::refreshUI()
 {
-	UIComponent::setGridPosition(position);
-	m_origin = position.getOrigin();
+
+}
+
+CustomText::CustomText(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text, textStyle style) noexcept
+{
+	UIComponent::setUIPosition(position);
+	m_origin = position.getPosition();
 	m_outlineWidth = 0.0f;
 	m_textFormat = textFormat;
 	m_text = text;
@@ -291,6 +296,11 @@ CustomText::CustomText(GridPosition position, std::shared_ptr<TextFormat> textFo
 	else if (style == textStyle::Victory) {
 		setVictoryStyle();
 	}
+}
+
+void CustomText::setTextFormat(std::shared_ptr<TextFormat> textFormat)
+{
+	m_textFormat = textFormat;
 }
 
 void CustomText::setOutlineColor(Color color)
@@ -327,6 +337,11 @@ void CustomText::setstrikeThrough(float width, float offset)
 {
 	m_strikeThroughWidth = width;
 	m_strikeThroughOffset = offset;
+}
+
+void CustomText::setText(std::wstring text)
+{
+	m_text = text;
 }
 
 void CustomText::renderUnderline(bool render)

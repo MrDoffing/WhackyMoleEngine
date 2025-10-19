@@ -25,6 +25,8 @@ std::string QuickplayUIState::toReadableTime(int seconds)
 
 QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 {
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -47,10 +49,10 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.quickplay.title"));
+	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.quickplay.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
 
 	m_group = std::make_shared<UIGroup>();
@@ -77,7 +79,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	m_modeOptiongroup->addChild(m_modeOption_2tms);
 	m_modeOptiongroup->addChild(m_modeOption_4tms);
 
-	D2D1_RECT_F optionRect = m_modeOption_4ffa->getLocalRect();
+	D2D1_RECT_F optionRect = m_modeOption_4ffa->getUIPosition().getRect();
 	float2 itemSize = float2(optionRect.right - optionRect.left, optionRect.bottom - optionRect.top);
 	float padding = 20.f;
 	float step = itemSize.x + padding;
@@ -105,7 +107,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	{ // matchmake button
 		float2 pos(0, 0);
 		float2 size(250, 40);
-		std::shared_ptr<Button> shape = std::make_shared<Button>(GridPosition(pos, size), buttonTextFormat, Localization::getInstance().getWString(L"ui.quickplay.find_match"));
+		std::shared_ptr<Button> shape = std::make_shared<Button>(UIPosition(pos, size), buttonTextFormat, Localization::getInstance().getWString(L"ui.quickplay.find_match"));
 		shape->setTranslation(0, 100);
 		m_group->addChild(shape);
 		m_button_matchmake = shape;
@@ -113,7 +115,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	{ // auto requeue checkbox
 		float2 pos(0, 0);
 		float2 size(30, 30);
-		std::shared_ptr<Checkbox> shape = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, L"");
+		std::shared_ptr<Checkbox> shape = std::make_shared<Checkbox>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, L"");
 		shape->setTranslation(125 + 20, 100);
 		m_group->addChild(shape);
 		m_checkbox_autoRequeue = shape;
@@ -123,14 +125,14 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	{ // auto requeue text
 		float2 pos(0, 0);
 		float2 size(200, 30);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, Localization::getInstance().getWString(L"ui.quickplay.auto_requeue"));
+		std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, Localization::getInstance().getWString(L"ui.quickplay.auto_requeue"));
 		shape->setTranslation(125 + 20 + 30 + 20, 100);
 		m_group->addChild(shape);
 	}
 	{ // auto requeue timer text
 		float2 size(400, 30);
 		float2 pos(0, 220);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), descriptiveTextFormat_topCenter, L"-----");
+		std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), descriptiveTextFormat_topCenter, L"-----");
 		m_group->addChild(shape);
 		m_text_autoRequeue = shape;
 		m_text_autoRequeue->setVisibility(false);
@@ -146,13 +148,13 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		{ // animation
 			float2 pos(0, 0);
 			float2 size(100, 100);
-			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size));
+			std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size));
 			m_searching_animGroup->addChild(shape);
 		}
 		{ // text
 			float2 size(100, 30);
 			float2 pos(0, 0);
-			std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), smallDescriptiveTextFormat, L"TODO");
+			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), smallDescriptiveTextFormat, L"TODO");
 			shape->setColor(0x000000);
 			m_searching_animGroup->addChild(shape);
 		}
@@ -160,14 +162,10 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 	{ // text
 		float2 size(400, 30);
 		float2 pos(0, 50 + 40);
-		std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Center, VerAlign::Top), descriptiveTextFormat_topCenter, L"-----");
+		std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), descriptiveTextFormat_topCenter, L"-----");
 		m_searchingSection->addChild(shape);
 		m_searching_text = shape;
 	}
-
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
-	m_groupMatchmakingWidget->setTranslation(screenSize.x - 300.f, screenSize.y - 50.f);
-	m_groupMatchmakingWidget->setIsRootParent();
 }
 
 void QuickplayUIState::init()
@@ -190,12 +188,13 @@ void QuickplayUIState::update(float dt)
 	I_Matchmaking& matchmaker = lobbyMan.getMatchmaker();
 
 	// Back button
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if ((m_backButton->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || Controls::controlReleased(Controls::BACK))
-	{
-		m_backButton->setGamepadDown(false);
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK)) {
 		pop_one(false);
+	}
+
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
 	}
 
     if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
@@ -314,7 +313,6 @@ void QuickplayUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	m_backButton->render();
 
 	m_group->render();
 

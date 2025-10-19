@@ -3,19 +3,37 @@
 
 class UINode : public UITransform {
 private:
+	//For general UI functionality
 	UINode* m_parent = nullptr;
 	std::vector<std::shared_ptr<UINode>> m_children;
 
+	//For controller navigation
+	UINode* m_leftNeighbour = nullptr;
+	UINode* m_rightNeighbour = nullptr;
+	UINode* m_upNeighbour = nullptr;
+	UINode* m_downNeighbour = nullptr;
 private:
 	void setParent(UINode* node);
 
 public:
+	enum Neighbour
+	{
+		left,
+		right,
+		up,
+		down
+	};
 	UINode* getParent() const;
+	UINode* getNeighbour(Neighbour neighbour) const;
 	D2D1::Matrix3x2F getHierarchyMatrix() const;
 	// Returns true if successfully added node as child. 
 	// If attachToNodeTree is false the node will not be added to the tree structure.
 	bool addChild(const std::shared_ptr<UINode>& node, bool attachToNodeTree = true);
 	// Creates node and adds as child
+
+	bool setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node);
+	bool removeNeighbour(Neighbour neighbour);
+
 	template<class NODE>
 	std::shared_ptr<NODE> createChild();
 	// Returns true if successfully removed node

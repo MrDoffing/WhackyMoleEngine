@@ -1540,6 +1540,7 @@ void BotPlayer::_update(float dt)
 		data.position = getFeetPosition();
 		data.rotation = getRotation();
 		data.direction = float3(0, 0, 1);
+		data.activeTool = NetShared::ActiveWeaponTool::MeleeTool;
 		m_playerState->updateEnemy(data);
 	}
 

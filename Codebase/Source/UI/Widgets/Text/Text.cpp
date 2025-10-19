@@ -103,7 +103,6 @@ std::wstring clipTextHeight(const std::wstring& text, const std::wstring& fontNa
 	return finalText;
 }
 
-
 // Truncates the text to fit within a specified pixel width, adding "..." at the end if it exceeds the width.
 // The added "..." is still within the pixel width limit.
 std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fontName, float fontSize, float maxPixelWidth)
@@ -148,16 +147,14 @@ std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fon
 	return finalText;
 }
 
-
-
-Text::Text(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text) noexcept
+Text::Text(UIPosition position, const std::shared_ptr<TextFormat>& textFormat, std::wstring text) noexcept
 {
-	this->m_textFormat = textFormat;
-	this->m_format = this->m_textFormat->GetFormat();
-	this->m_gridPosition = position;
-	this->m_position = this->m_gridPosition.getPosition();
-	this->m_text = text;
-	this->m_renderTextBox = false;
+	m_textFormat = textFormat;
+	m_format = m_textFormat->GetFormat();
+	m_UIPosition = position;
+	m_position = m_UIPosition.getRect();
+	m_text = text;
+	m_renderTextBox = false;
 
 	m_textBrush.setSolidColor(Color(0xffffff, 1.f));
 }
@@ -207,11 +204,24 @@ void Text::setFormat(std::shared_ptr<TextFormat> textFormat)
 void Text::setFontSize(float size)
 {
 	this->m_textFormat->setFontSize(size);
+	this->m_format = this->m_textFormat->GetFormat();
 }
 
 void Text::setLineBreakFormat(LineBreakFormat format)
 {
 	m_lineBreakFormat = format;
+}
+
+float Text::getFontSize()
+{
+	return this->m_textFormat->getFontSize();
+}
+
+//get text metrics without consideration of the text box size/linewrapping.
+float2 Text::getTextMetrics()
+{
+	m_textMetrics = measureText(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), FLT_MAX);
+	return m_textMetrics;
 }
 
 IDWriteTextLayout* Text::getTextLayout()
@@ -231,24 +241,9 @@ std::wstring Text::getText() const
 	return m_text;
 }
 
-D2D1_RECT_F Text::getPosition() const
+void Text::refreshUI()
 {
-	return m_position;
-}
-
-void Text::scale()
-{
-	this->m_textFormat->scaleFont(this->m_currentScale);
-	this->m_format = this->m_textFormat->GetFormat();
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->update();
-}
-
-// For now we currently do not have scalable UI,
-// This will be fixed at a later stage and will happen in this function.
-void Text::update()
-{
-	this->m_position = this->m_gridPosition.getPosition();
+	m_position = m_UIPosition.getRect();
 }
 
 // The render works by first setting the color and opacity.
@@ -261,13 +256,16 @@ void Text::draw(const D2D1::Matrix3x2F& transform)
 		this->m_displayText.c_str(),
 		(UINT32)m_displayText.length(),
 		this->m_format.Get(),
-		this->m_position,
+		m_position,
 		this->m_textBrush.getBrush()
 	);
 
+	//DEBUG
+	//Graphics2D::DrawRectangle(m_position, this->m_textBrush.getBrush());
+
 	if (this->m_renderTextBox)
 	{
-		Graphics2D::DrawRectangle(this->m_position, this->m_textBrush.getBrush());
+		Graphics2D::DrawRectangle(m_position, this->m_textBrush.getBrush());
 	}
 }
 
@@ -286,10 +284,10 @@ void Text::adjustLineBreakFormat()
 		m_displayText = m_text;
 		break;
 	case Clipping:
-		m_displayText = clipTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		m_displayText = clipTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_UIPosition.getWidth());
 		break;
 	case Truncating:
-		m_displayText = truncateTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_gridPosition.getAbsolutePosition().m_width);
+		m_displayText = truncateTextWidth(m_text, m_textFormat->getFontName(), m_textFormat->getFontSize(), m_UIPosition.getWidth());
 		break;
 	}
 }
@@ -300,8 +298,8 @@ bool Text::createTextLayout()
 		this->m_text.c_str(),
 		(UINT32)m_text.length(),
 		this->m_format.Get(),
-		this->m_gridPosition.getAbsolutePosition().m_width,
-		this->m_gridPosition.getAbsolutePosition().m_height,
+		this->m_UIPosition.getWidth(),
+		this->m_UIPosition.getHeight(),
 		&m_layout
 	);
 

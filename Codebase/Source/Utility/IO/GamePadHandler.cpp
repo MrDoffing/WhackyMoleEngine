@@ -324,6 +324,16 @@ float GP::rightStickY()
 	return m_gamePadState.thumbSticks.rightY;
 }
 
+bool GP::leftStickInUse()
+{
+	return m_gamePadState.thumbSticks.leftY != 0.0f || m_gamePadState.thumbSticks.leftX != 0.0f;
+}
+
+bool GP::rightStickInUse()
+{
+	return  m_gamePadState.thumbSticks.rightY != 0.0f || m_gamePadState.thumbSticks.rightX != 0.0f;
+}
+
 void GP::setVibrationIntensity(float value)
 {
 	m_vibrationIntensity = value;
