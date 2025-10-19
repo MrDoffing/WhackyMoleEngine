@@ -449,7 +449,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_victorySound.setSound("match_win");
 	m_victorySound.setEffects(false);
-	m_victorySound.setVolume(0.75f);
+	m_victorySound.setVolume(0.3f);
 	m_defeatSound.setSound("match_loss");
 	m_defeatSound.setEffects(false);
 
@@ -857,7 +857,7 @@ void PlayState::update(float dt)
 					if (m_isWinner)
 					{
 						m_victorySound.play();
-						m_victorySound.fadeIn(1.0f);
+						m_victorySound.fadeIn(3.0f);
 					}
 					else
 						m_defeatSound.play();

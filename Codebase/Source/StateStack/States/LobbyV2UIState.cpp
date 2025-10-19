@@ -259,9 +259,9 @@ void LobbyV2UIState::updateReadyButton(float dt)
 		{
 			previousCount = lobbyCom.getCountdown();
 			if (lobbyCom.getCountdown() == 0)
-				AudioController::getInstance()->quickPlay("lobby_countdown_start");
+				AudioController::getInstance()->quickPlay("lobby_countdown_start", 0.7f);
 			else
-				AudioController::getInstance()->quickPlay("lobby_countdown_count");
+				AudioController::getInstance()->quickPlay("lobby_countdown_count", 0.7f);
 		}
 	}
 	else

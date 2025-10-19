@@ -77,7 +77,7 @@ private:
 	std::shared_ptr<UIGroup> m_bottomRightGroupHUD;
 	std::shared_ptr<Healthbar> m_healthBar;
 	
-	//Victory and defeat text
+	//Victory and defeat text/sounds
 	bool m_gameWon = false;
 	bool m_isWinner = false;
 	float m_postMatchDelayTimer = 0.f;
