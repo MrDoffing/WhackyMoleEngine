@@ -18,12 +18,13 @@ std::string Localization::m_currentLanguage = "en";
 void Localization::initialize() {
     m_languageFilePath = "Assets/UI/Localization/en.json";
     
+#ifdef DEV_MODE
     // Clear the lost keys file at startup
     std::ofstream clearFile("lost_keys.txt", std::ios::trunc);
     if (clearFile.is_open()) {
         clearFile.close();
     }
-    
+#endif
     // Try to get language from Steam if available
     if (SteamAPI_Init() && SteamApps()) {       
         const char* steamLanguage = SteamApps()->GetCurrentGameLanguage(); //While this should be used, it is not working todo: fix this
@@ -109,7 +110,7 @@ std::wstring Localization::getWString(const std::wstring& key) {
         }
         else {
             LOG_WARNING("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
-#ifdef _DEBUG
+#ifdef DEV_MODE
             logMissingKey(keyStr, m_currentLanguage);
 #endif
         }
