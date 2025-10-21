@@ -27,7 +27,7 @@ public:
 	Image(UIPosition position = UIPosition(), std::wstring imageFile = L"") noexcept;
 	virtual ~Image() = default;
 
-	void load(ID2D1Bitmap** bitmap);
+	bool load(uint8* rawTextureRGBA, size_t width, size_t height);
 	void load(std::wstring imageFile);
 
 	std::wstring getFileName() const;

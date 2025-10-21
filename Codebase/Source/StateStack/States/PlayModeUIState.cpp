@@ -179,8 +179,6 @@ void PlayModeUIState::update(float dt)
 		// Setup sandbox lobby
 		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
 	}
-
-	m_groupMatchmakingWidget->update(dt);
 }
 
 void PlayModeUIState::draw()

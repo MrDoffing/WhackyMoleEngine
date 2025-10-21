@@ -18,7 +18,13 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 	m_root->addChild(m_background);
 
 	// Friend Icon
+	m_avatar = std::make_shared<Image>();
+	const bool loadedAvatar = friendInfo->loadFriendAvatar(m_avatar);
+	m_avatar->setVisibility(loadedAvatar);
+	m_background->addChild(m_avatar);
+
 	m_icon = std::make_shared<SVGLoader>(UIPosition(), L"Group_TempFriendIcon.svg");
+	m_icon->setVisibility(!loadedAvatar);
 	m_background->addChild(m_icon);
 
 	m_name = std::make_shared<Text>(UIPosition(), m_nameFormat, friendInfo->getName());
@@ -117,7 +123,6 @@ void FriendListItem::refreshUI()
 {
 	float scale = getGlobalScale();
 	float2 position = m_UIPosition.getPosition();
-	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_nameFormat->setFontSize(m_nameFontSize * scale);
 	m_statusFormat->setFontSize(m_statusFontSize * scale);
@@ -130,14 +135,16 @@ void FriendListItem::refreshUI()
 
 	m_icon->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y, 0.0f) * scale, float2(m_blockSize.y, m_blockSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
 
+	m_avatar->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y, 0.0f) * scale, float2(m_blockSize.y, m_blockSize.y) * scale, HorAlign::Right, VerAlign::Bottom));
+
 	m_name->setFormat(m_nameFormat);
-	m_name->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_blockSize.y + m_textPadding) * scale, 
+	m_name->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_blockSize.y + m_textPadding) * scale,
 		float2(m_blockSize.x - m_blockSize.y - m_buttonPadding - m_buttonSize - m_buttonPadding - m_textPadding, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale,
 		HorAlign::Left, VerAlign::Top));
 	m_name->setLineBreakFormat(LineBreakFormat::Truncating);
 
 	m_status->setFormat(m_statusFormat);
-	m_status->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_textPadding) * scale, 
+	m_status->setUIPosition(UIPosition(float2(-m_blockSize.x + m_blockSize.y + m_textPadding, -m_textPadding) * scale,
 		float2(m_blockSize.x - m_blockSize.y - m_buttonPadding - m_buttonSize - m_buttonPadding - m_textPadding, (m_blockSize.y - (m_textPadding * 3.0f)) * 0.5f) * scale,
 		HorAlign::Left, VerAlign::Bottom));
 
