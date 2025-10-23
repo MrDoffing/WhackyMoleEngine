@@ -1,0 +1,38 @@
+{
+	"culling" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : 
+			{
+				"max" : 1.0,
+				"maxEnd" : 0.0,
+				"min" : 0.0,
+				"minStart" : 20.0
+			},
+			"func" : "Exponential",
+			"offset" : 3.0,
+			"rolloff" : 0.30399999022483826
+		},
+		"muffle" : 
+		{
+			"minPitch" : 0.5,
+			"minVolume" : 0.5
+		}
+	},
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 1.2000000476837158,
+				"min" : 0.80000001192092896
+			},
+			"sound" : "big_explosion",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}
