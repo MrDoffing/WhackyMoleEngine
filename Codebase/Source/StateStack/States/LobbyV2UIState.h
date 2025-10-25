@@ -10,6 +10,7 @@
 #include "GroupMatchmakingWidget.h"
 #include "DrawableMesh.h"
 #include "CharacterPreviewer.h"
+#include "SoundEntity.h"
 
 class PlayerUI : public UIComponent {
 public:
@@ -261,6 +262,8 @@ private:
 	MeleeToolDescComponents m_meleeTools_descComponents;
 	size_t m_meleeToolVisible = -1;
 	void setVisibleMeleeTool(size_t index);
+
+	SoundEntity m_toolSelectSound;
 
 	// Controller button references
 	std::shared_ptr<UIButton> m_lbButtonReference;

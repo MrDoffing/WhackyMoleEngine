@@ -889,6 +889,7 @@ void LobbyV2UIState::updateSetupTab_damage(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_explosionToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
 	}
 }
@@ -948,6 +949,7 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_movementToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
 	}
 }
@@ -1007,6 +1009,7 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_meleeToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 	}
 }
@@ -1151,7 +1154,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_backgroundTexture = TextureRepository::getInstance()->get("Background_Empty.jpg", false);
 
-
+	m_toolSelectSound.setSound("toolSelect");
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
 	m_groupMatchmakingWidget->setIsRootParent();
