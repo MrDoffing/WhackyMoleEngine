@@ -346,7 +346,7 @@ void PlayerClient::updatePowerups(float dt)
 	{
 		if (it->get()->isFinished())
 		{
-			it->get()->markForDeletion();
+			it->get()->onRemove();
 			it = m_powerups.erase(it);
 		}
 		else

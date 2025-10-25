@@ -4,7 +4,7 @@
 
 
 
-PowerupItem::PowerupItem(PowerupType type) : GameObject(Identifier::GetClassID<PowerupItem>(), PhysicsType::None)
+PowerupItem::PowerupItem(PowerupType type)
 {
 	m_type = type;
 	m_sound_powerupActivate.setSound("powerupActivate");
@@ -15,11 +15,6 @@ PowerupItem::~PowerupItem()
 }
 
 
-
-DirectX::BoundingBox PowerupItem::getLocalBoundingBox() const
-{
-	return DirectX::BoundingBox();
-}
 
 void PowerupItem::activate()
 {
@@ -36,6 +31,10 @@ void PowerupItem::stop()
 {
 	m_activated = false;
 	m_finished = true;
+}
+
+void PowerupItem::onRemove()
+{
 }
 
 

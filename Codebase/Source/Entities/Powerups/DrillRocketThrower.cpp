@@ -67,9 +67,21 @@ void DrillRocketThrower::init(ClientID clientIdOwner)
 	m_owner = clientIdOwner;
 }
 
+DirectX::BoundingBox DrillRocketThrower::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void DrillRocketThrower::onRemove()
+{
+	markForDeletion();
+}
 
 
-DrillRocketThrower::DrillRocketThrower() : PowerupItem(PowerupType::Drill)
+
+DrillRocketThrower::DrillRocketThrower() : 
+	PowerupItem(PowerupType::Drill), 
+	GameObject(Identifier::GetClassID<DrillRocketThrower>(), PhysicsType::None)
 {
 
 }
