@@ -7,7 +7,7 @@
 #include "MineralDepositEffect.h"
 #include "PlayerState.h"
 
-class MineralMagnet : public PowerupItem
+class MineralMagnet : public PowerupItem, public GameObject
 {
 private:
 	enum MagnetState
@@ -82,6 +82,8 @@ private:
 public:
 	void init(ClientID clientIdOwner);
 
+	DirectX::BoundingBox getLocalBoundingBox() const override;
+
 	MineralMagnet();
 	~MineralMagnet();
 
@@ -89,6 +91,8 @@ public:
 	void activate() override;
 	void deactivate();
 	void stop() override;
+
+	void onRemove() override;
 
 	void setOrientation(const float3& forwardDir, const float3& rightDir);
 };
