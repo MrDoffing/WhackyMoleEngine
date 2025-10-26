@@ -33,7 +33,7 @@ void DrillRocketThrower::_update(float dt)
 
 			if (m_playerAttached)
 			{
-				player.setPosition(m_drillRocket->getPosition() - m_drillRocket->getForward());
+				player.setPosition(m_drillRocket->getPosition() - m_drillRocket->getForward() * 0.08 );
 				Quaternion playerRot = player.getRotation();
 
 				m_drillRocket->setRotation(playerRot);
@@ -111,7 +111,7 @@ void DrillRocketThrower::fire()
 		}
 	}
 
-	float3 drillRocketPos = getPosition() + player.getForward();
+	float3 drillRocketPos = getPosition() - player.getForward() * 0.08f;
 	std::shared_ptr<GameObject> drillRocketPtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_drillRocket, drillRocketPos);
 	
 	m_drillRocket = std::static_pointer_cast<DrillRocket>(drillRocketPtr);
