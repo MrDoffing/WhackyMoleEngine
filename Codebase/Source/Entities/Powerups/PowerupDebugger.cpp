@@ -53,7 +53,7 @@ PowerupDebugger::~PowerupDebugger()
 
 void PowerupDebugger::imGuiProperties()
 {
-	static std::string currentItem = m_selectedPowerupName;
+	std::string currentItem = m_selectedPowerupName;
 	bool selected = false;
 
 	if (ImGui::BeginCombo("Powerups", currentItem.c_str()))
