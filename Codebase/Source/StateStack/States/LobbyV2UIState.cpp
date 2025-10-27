@@ -238,6 +238,8 @@ PlayerUI::PlayerUI(UIPosition position) {
 
 void LobbyV2UIState::updateReadyButton(float dt)
 {
+	static int previousCount = MAXINT;
+
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
@@ -250,6 +252,20 @@ void LobbyV2UIState::updateReadyButton(float dt)
 
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
+
+	if (lobbyCom.isCountdownActive())
+	{
+		if (previousCount != lobbyCom.getCountdown())
+		{
+			previousCount = lobbyCom.getCountdown();
+			if (lobbyCom.getCountdown() == 0)
+				AudioController::getInstance()->quickPlay("lobby_countdown_start", 0.7f);
+			else
+				AudioController::getInstance()->quickPlay("lobby_countdown_count", 0.7f);
+		}
+	}
+	else
+		previousCount = MAXINT;
 
 	// Check if local player is the last one not ready
 	bool shouldOscillate = false;

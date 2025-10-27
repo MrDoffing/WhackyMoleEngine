@@ -6,6 +6,7 @@
 #include "Worm.h"
 #include "MatchState.h"
 #include "Localization.h"
+#include "MatchMusicManager.h"
 
 void PlayState::onEvent(const Event* e)
 {
@@ -76,6 +77,16 @@ void PlayState::onEvent(const Event* e)
 		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
 		m_playerDead = v->dead;
 		m_respawnCooldown = v->timer;
+
+		if (m_playerDead)
+		{
+			m_respawnTimerTick.play(true);
+		}
+		else
+		{
+			m_respawnTimerTick.stop();
+			m_respawnAlarm.play();
+		}
 
 		m_healingFlash->setOpactiy(0.0f);
 	}
@@ -216,6 +227,9 @@ void PlayState::onEvent(const Event* e)
 		m_gameWon = true;
 		m_postMatchDelayTimer = 10.f;
 
+		m_respawnTimerTick.stop();
+		AudioController::getInstance()->quickPlay("match_end_signal");
+
 		//Determine who is the winner
 		ClientID winner = CLIENT_ID_NULL;
 		ServerToClient::ScoreBoardEntry winner_entry;
@@ -259,14 +273,9 @@ void PlayState::onEvent(const Event* e)
 		}
 
 		bool isWinner = (winner == Network::getInstance()->getClientId());
-		if (isWinner) {
-			m_victoryText->setVisibility(true);
-			m_defeatText->setVisibility(false);
-		}
-		else {
-			m_defeatText->setVisibility(true);
-			m_victoryText->setVisibility(false);
-		}
+		m_victoryText->setVisibility(isWinner);
+		m_defeatText->setVisibility(!isWinner);
+		m_isWinner = isWinner;
 
 		//Log match info to file
 		if (!m_matchLogged)
@@ -438,7 +447,11 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_defeatText->setIsRootParent();
 	m_defeatText->setTranslation(float2((screenSize.x * 0.5f) - (m_defeatText->getTextMesurement().x * 0.5f), 150.0f + m_defeatText->getTextMesurement().y));
 
-
+	m_victorySound.setSound("match_win");
+	m_victorySound.setEffects(false);
+	m_victorySound.setVolume(0.3f);
+	m_defeatSound.setSound("match_loss");
+	m_defeatSound.setEffects(false);
 
 	// Crosshair
 	m_crosshair = std::make_unique<Crosshair>();
@@ -548,6 +561,12 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_loadingMusic.setSound("LoadingScreenMusic", SoundType::Music);
 	m_loadingMusic.setEffects(false);
 
+	// Sound
+	m_respawnTimerTick.setSound("respawn_timer_ticking");
+	m_respawnTimerTick.setEffects(false);
+	m_respawnAlarm.setSound("respawn_bell");
+	m_respawnAlarm.setEffects(false);
+
 	{ // jetpack UI
 		m_jetpackUI = std::make_unique<JetpackUI>();
 		m_jetpackUI->setTranslation(float2(screenSize.x / 4.f, screenSize.y / 2.f));
@@ -591,9 +610,6 @@ void PlayState::init()
 void PlayState::destruct()
 {
 	Network::getInstance()->networkShutdown();
-
-	GameOverEvent ev;
-	ev.dispatch();
 }
 
 void PlayState::update(float dt)
@@ -830,7 +846,7 @@ void PlayState::update(float dt)
 
 			if (m_postMatchDelayTimer <= 0)
 			{
-				AudioController::getInstance()->flush(SoundType::Effect);
+				AudioController::getInstance()->flush();
 				if (m_isTutorial)
 				{
 					pop_one(false);
@@ -838,6 +854,14 @@ void PlayState::update(float dt)
 					return;
 				}
 				else {
+					if (m_isWinner)
+					{
+						m_victorySound.play();
+						m_victorySound.fadeIn(3.0f);
+					}
+					else
+						m_defeatSound.play();
+
 					push<PostMatchScoreState>();
 					GameCompletedEvent ev;
 					ev.dispatch();

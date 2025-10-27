@@ -77,11 +77,14 @@ private:
 	std::shared_ptr<UIGroup> m_bottomRightGroupHUD;
 	std::shared_ptr<Healthbar> m_healthBar;
 	
-	//Victory and defeat text
+	//Victory and defeat text/sounds
 	bool m_gameWon = false;
+	bool m_isWinner = false;
 	float m_postMatchDelayTimer = 0.f;
 	std::shared_ptr<CustomText> m_victoryText;
 	std::shared_ptr<CustomText> m_defeatText;
+	Sound m_victorySound;
+	Sound m_defeatSound;
 
 	// Pop up text for powerup pick up
 	const float m_powerupPickUpPopupDuration = 2.f;
@@ -118,6 +121,8 @@ private:
 	bool m_playerDead = false;
 	float m_respawnCooldown = 0;
 	std::unique_ptr<Text> m_dead;
+	Sound m_respawnTimerTick;
+	Sound m_respawnAlarm;
 
 	void onEvent(const Event* e) override;
 
