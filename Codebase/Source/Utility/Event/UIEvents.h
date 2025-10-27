@@ -20,6 +20,7 @@ struct PlayerNearDepositStationEvent : TypedEvent<PlayerNearDepositStationEvent>
 {
 	bool nearby = false;
 	bool depositing = false;
+	bool contested = false;
 	int depositNumber = 0;
 	float3 depositStationPosition;
 	float speed = 0;
@@ -52,6 +53,19 @@ struct BombCooldownEvent : TypedEvent<BombCooldownEvent>
 	float percentage = 1.0f;
 };
 
+struct BombFuseAndExplosionEvent : TypedEvent<BombFuseAndExplosionEvent>
+{
+	float detonationCountDown = 0.0f;
+};
+
+struct WeaponSwitchEvent : TypedEvent<WeaponSwitchEvent>
+{
+	enum class ActiveTool {
+		MeleeTool,
+		ExplosiveTool
+	} activeTool;
+};
+
 struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
 {
 	bool dead = false;
@@ -64,7 +78,13 @@ struct GameTimeEvent : TypedEvent<GameTimeEvent>
 	float timeLeft = 0.0f;
 };
 
+// Triggered when player/team wins game
 struct GameOverEvent : TypedEvent<GameOverEvent>
+{
+};
+
+// Triggered after player/teams has won and post game match delay is over
+struct GameCompletedEvent : TypedEvent<GameCompletedEvent>
 {
 };
 
@@ -85,6 +105,7 @@ struct DropAmountEvent : TypedEvent<DropAmountEvent>
 
 struct RenderDamageFlashEvent : TypedEvent<RenderDamageFlashEvent>
 {
+	float healthChanged = 0.f;
 };
 
 struct HealingEvent : TypedEvent<HealingEvent>
@@ -99,13 +120,10 @@ struct RenderHitMarkerEvent : TypedEvent<RenderHitMarkerEvent>
 
 struct UpdateKillfeedEvent : TypedEvent<UpdateKillfeedEvent>
 {
-	std::wstring murder = L"";
-	std::wstring weapon = L"";
-	std::wstring victim = L"";
-	Color murderColor{};
-	Color victimColor{};
-	enum class WhoIsPlayer { None = 0, Victim = 1, Murderer = 2, Both = 3 };
-	WhoIsPlayer whoIsPlayer = WhoIsPlayer::None;
+	enum class WhoIsPlayer { None = 0, Victim = 1, Murderer = 2, Both = 3 }; // maybe move
+	ClientID victimId{};
+	ClientID killerId{};
+	NetShared::DamageType weapon{};
 };
 
 struct HotspotSpawnedEvent : TypedEvent<HotspotSpawnedEvent>
@@ -117,6 +135,12 @@ struct DepositActiveEvent : TypedEvent<DepositActiveEvent>
 	int stationId = -1;
 	bool active = false;
 	double inactiveDuration = 1.0;
+};
+
+struct DepositOpenEvent : TypedEvent<DepositOpenEvent>
+{
+	int stationId = -1;
+	bool isOpen = false;
 };
 
 struct MossQualityChangedEvent : TypedEvent<MossQualityChangedEvent>
@@ -148,4 +172,17 @@ struct SupplyLoadoutQuickViewEvent : TypedEvent<SupplyLoadoutQuickViewEvent>
 		std::wstring description;
 	};
 	std::vector<ControlSetupInfo> controlsInfo;
+};
+
+struct NotificationEvent : TypedEvent<NotificationEvent>
+{
+	enum NotificationType
+	{
+		Info,
+		Warning,
+		Error
+	};
+	NotificationType type = NotificationType::Info;
+	std::wstring title;
+	std::wstring message;
 };

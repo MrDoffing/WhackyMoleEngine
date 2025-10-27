@@ -1,9 +1,9 @@
 #pragma once
 #include "GameObject.h"
 #include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 #include "Network.h"
 #include "Physics.h"
-#include "GrapplingHook.h"
 #include "SceneItem.h"
 #include "Spotlight.h"
 #include "ParticleSystem.h"
@@ -17,14 +17,15 @@
 #include "PlayerObject.h"
 #include "PlayerState.h"
 #include "SoundEntity.h"
+#include "NuclearBombThrower.h"
+#include "MineralMagnet.h"
+#include "DrillRocketThrower.h"
+#include "PlayerAnimationStateMachine.h"
+#include "Palette.h"
 
-enum class ActiveWeaponTool {
-	MeleeTool,
-	ExplosiveTool,
-	LENGTH
-};
+using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 
-class PlayerClient : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
+class PlayerClient : public PlayerObject, PlayerStateMachine::AnimationStateMachine, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, public EventListener
 {
 private:
 	// Player information
@@ -33,26 +34,39 @@ private:
 	ClientID m_playerId = CLIENT_ID_NULL;
 	bool m_godMode = false;
 
-	bool m_isPickingUpPowerups = true;
+	//Mole
+	const int m_playerHeadBone = 10; // bone index for head rotation
+	bool m_stateMachine_isOngoing = false;
+	DrawableAnimation m_animated_character;
+	//Mole eyes - TODO: system to decide which eye mesh to use (normal, confused, dead, etc)
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	//Mole cosmetics - TODO: system to decide which cosmetic to use (hat, backpack, etc)
+	DrawableMesh m_hat;
+	DrawableMesh m_mineralBag;
+
 
 	enum RegenerateState {
 		Inactive, Begin, Active, End
 	} m_regenerateState = RegenerateState::Inactive;
 
-	NetShared::AnimationEvent m_syncAnimation;
-	NetShared::AnimationEvent::AnimationType m_currentAnimation = NetShared::AnimationEvent::AnimationType::Idle;
+	//PlayerStateMachine::Animation m_currentAnimation = PlayerStateMachine::Animation::Idle;
 	float m_landingTimer = 0.f;
 	float m_pickaxeTimer = 0.f;
 
 	// Powerups
-	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates; // true/false if powerups are active or not
+	const unsigned int m_powerupCapacity = 2;
+	std::vector<PowerupType> m_powerupQueue;
+	std::vector<std::shared_ptr<PowerupItem>> m_powerups;
+
+	bool m_riding = false; // is the player riding a vehicle
 
 	// Camera
 	const int m_linkedCameraIndex = 0;
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
-	
+
 	// Mineral deposit effect
 	MineralDepositEffect m_depositEffect;
 
@@ -61,6 +75,7 @@ private:
 	std::unique_ptr<ExplosionTool> m_explosionTool;
 	std::unique_ptr<MovementTool> m_movementTool;
 	ActiveWeaponTool m_activeWeaponTool = ActiveWeaponTool::MeleeTool;
+	double m_scrollWeaponSwitchCooldown = 0.0;
 
 	// Tool bobbing
 	float3 m_toolBobbingPosOffset = float3(0.f);
@@ -69,14 +84,14 @@ private:
 	float m_toolBobbingPosReturnAnimationValue = 0.f;	// input value for bobbing animation
 	float m_toolBobbingPosAnimationSpeed = 5.f;	// multiplier for value
 	float3 m_toolBobbingOldPos = float3(0.0f); // player pos previous frame
-	
+
 	// on ground continuous
 	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	const float m_headlampIntensity = 6.f;
-	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	Spotlight m_headlamp = Spotlight(float3(), m_headlampIntensity, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
 	const float m_headlampFadeDuration = 0.3f;
 	float m_headlampFadeTimer = m_headlampFadeDuration;
 
@@ -119,21 +134,25 @@ private:
 	float m_mineralCollection = 0.f;
 
 	// Private event functions
-	void sendHealthFeedback();
+	void sendHealthFeedback(float healthChanged);
 	void sendMineralsToHUD();
 	void onEvent(const Event* e);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	// Mineral funcs
 	void dropMinerals();
 
+	// Powerups
+	void updatePowerups(float dt);
+	std::shared_ptr<PowerupItem> createPowerupItem(PowerupType type);
+
 	// Tool bobbing
-	void updateToolBobbing(double dt);
+	void updateToolBobbing(float dt);
 
 	// Weapon switching
-	void updateWeaponSwitching(double dt);
+	void updateWeaponSwitching(float dt);
 	bool isWeaponActive(ActiveWeaponTool type) const;
 
 	// Health Regeneration
@@ -149,18 +168,30 @@ private:
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxController& controller) override;
 	physx::PxControllerBehaviorFlags getBehaviorFlags(const physx::PxObstacle& obstacle) override;
 
+	// Third person visibility
+	void updateVisibility(float distanceToCamera);
 
 	/* I_PlayerEvents Interface */
 	void onHealthChanged(float previousHealth) override;
 	void onBagChanged(int previousBag)  override;
 	void onBankChanged(int previousBank) override;
 	void onDeath() override;
-	void onRespawn() override;
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override;
+	void onKnockback(float3 knockback) override;
+
+	// Animation State Machine
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 
 public:
 	PlayerClient();
 	~PlayerClient();
+
+	void syncGrappleStart(float3 pos, float3 dir);
+	void syncGrappleStop();
+	void triggerDigAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode = RightArmAnimMode::Single);
+	void resetDigAnim();
+	DrawableAnimation& getAnimatedCharacter() { return m_animated_character; }
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
@@ -181,14 +212,11 @@ public:
 	void setPosition(float3 position) override;
 	float3 getCenterPosition() const;
 
-	// Powerups
-	bool isPowerupActive(PowerupType type) const;
-
-	void changeAnimation( NetShared::AnimationEvent::AnimationType enumType, float speed = 1.f);
-
-	void setPowerupPickUp(bool state);
-	bool isPickingUpPowerups() const;
-
 	// Character Controller Interface
 	bool isJumping() const override; // Returns true if jumped current frame, false otherwise.
+
+	// Powerups
+	bool havePowerupCapacity();
+	// Adds a powerup to the players powerup queue. If failed to pickup powerup, for example capacity is full, it returns false.
+	bool pickupPowerup(PowerupType type);
 };

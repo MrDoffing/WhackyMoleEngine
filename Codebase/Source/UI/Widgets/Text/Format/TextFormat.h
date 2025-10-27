@@ -9,7 +9,6 @@ private:
 	Microsoft::WRL::ComPtr<IDWriteTextFormat> m_textFormat;
 
 	float m_size;
-	float m_currentSize;
 	std::wstring m_fontName;
 	DWRITE_FONT_STYLE m_fontStyle;
 	DWRITE_FONT_WEIGHT m_fontWeight;
@@ -27,6 +26,8 @@ public:
 	void setFontStrech(DWRITE_FONT_STRETCH strech);
 	void setFontSize(float size);
 
-	void scaleFont(float percentage);
+	std::wstring getFontName() const;
+	float getFontSize() const;
+
 	IDWriteTextFormat* GetFormat();
 };

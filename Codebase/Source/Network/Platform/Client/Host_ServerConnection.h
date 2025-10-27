@@ -16,11 +16,12 @@ public:
 	ClientID getClientId() const override { return m_clientId; }
 	CSteamID getSteamId() const override { return m_steamId; }
 	bool isConnected() const override { return m_isConnected; }
+	bool isConnecting() const override { return false; }
 
 	void connect(CSteamID steamId) override;
 	void disconnect() override;
 
-	void update(double dt) override;
+	void update(float dt) override;
 
 	/*
 	* Simulates receiving message from server.

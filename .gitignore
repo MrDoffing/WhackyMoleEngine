@@ -12,6 +12,7 @@
 *.ini
 playerSettings.txt
 playerSettings.json
+matchLog.txt
 
 # User-specific files (MonoDevelop/Xamarin Studio)
 *.userprefs
@@ -382,3 +383,4 @@ FodyWeavers.xsd
 !x64/Release/PhysXPvdSDK_static_64.pdb
 /MineralMadness/Source/Shaders/cso/*
 
+/MineralMadness/lost_keys.txt

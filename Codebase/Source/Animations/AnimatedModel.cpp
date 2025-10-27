@@ -30,21 +30,63 @@ void AnimatedModel::addBoneData(int cpIndex, float weight, int boneId)
 	std::vector<int> bufferIndex = getControllPointMapping(cpIndex);
 	for (int index : bufferIndex)
 	{
-		VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 }};
-	
-		for (int i = 0; i < MAX_BONE_COUNT; i++)
-		{
-			boneData.boneIndexes[i] = m_boneVertexBuffer[index].boneIndexes[i];
-			boneData.weights[i] = m_boneVertexBuffer[index].weights[i];
-			//If there is a bone weight that is not set yet, set this bone/cluster
-			if (boneData.boneIndexes[i] == -1)
-			{
-				boneData.weights[i] = weight;
-				boneData.boneIndexes[i] = boneId;
-				break;
-			}
-		}
-		m_boneVertexBuffer[index] = boneData;
+        VertexBoneData boneData = { {-1,-1,-1,-1 }, { 0,0,0,0 } };
+
+        // copy existing data
+        for (int i = 0; i < MAX_BONE_COUNT; i++)
+        {
+            boneData.boneIndexes[i] = m_boneVertexBuffer[index].boneIndexes[i];
+            boneData.weights[i] = m_boneVertexBuffer[index].weights[i];
+        }
+
+        // accumulate if bone already exists
+        bool updated = false;
+        for (int i = 0; i < MAX_BONE_COUNT; i++)
+        {
+            if (boneData.boneIndexes[i] == boneId)
+            {
+                boneData.weights[i] += weight;
+                updated = true;
+                break;
+            }
+        }
+
+        // insert in empty slot
+        if (!updated)
+        {
+            for (int i = 0; i < MAX_BONE_COUNT; i++)
+            {
+                if (boneData.boneIndexes[i] == -1)
+                {
+                    boneData.boneIndexes[i] = boneId;
+                    boneData.weights[i] = weight;
+                    updated = true;
+                    break;
+                }
+            }
+        }
+
+        // replace smallest weight if all slots used and the incoming weight is larger
+        if (!updated)
+        {
+            int smallestIndex = 0;
+            float smallestWeight = boneData.weights[0];
+            for (int i = 1; i < MAX_BONE_COUNT; i++)
+            {
+                if (boneData.weights[i] < smallestWeight)
+                {
+                    smallestWeight = boneData.weights[i];
+                    smallestIndex = i;
+                }
+            }
+            if (weight > smallestWeight)
+            {
+                boneData.boneIndexes[smallestIndex] = boneId;
+                boneData.weights[smallestIndex] = weight;
+            }
+        }
+
+        m_boneVertexBuffer[index] = boneData;
 	}
 }
 
@@ -55,24 +97,17 @@ AnimatedModel::VertexBoneData& AnimatedModel::getBoneData(int pos)
 
 void AnimatedModel::reserveBoneVertexBuffer(const int size)
 {
-	m_inverseBinds.reserve(size);
-	m_boneVertexBuffer.reserve(size);
-	for (int i = 0; i < size; i++)
-	{
-		VertexBoneData boneWeights;
-		for (int i = 0; i < MAX_BONE_COUNT; i++)
-		{
-			boneWeights.boneIndexes[i] =  -1;
-			boneWeights.weights[i] =  0;
-		}
-		m_boneVertexBuffer.push_back(boneWeights);
-		m_inverseBinds.push_back(float4x4());
-	}
+	constexpr VertexBoneData boneData = { .boneIndexes{-1,-1,-1,-1 }, .weights{ 0,0,0,0 } };
+	m_boneVertexBuffer.resize(size, boneData);
+	m_inverseBinds.resize(size);
 }
 
 Animation* AnimatedModel::getAnimation(int index)
 {
-	return &m_animations[index];
+	if (index >= 0 && index < m_animations.size())
+		return &m_animations[index];
+	else
+		return nullptr;
 }
 
 int AnimatedModel::getAnimationCount() const
@@ -82,6 +117,8 @@ int AnimatedModel::getAnimationCount() const
 
 void AnimatedModel::addAnimation(const std::vector<Keyframe>& keyframes, float length, std::string name)
 {
+	/*std::cout << "Animation Name: " << name << std::endl;
+	std::cout << "Nr of keyframes: " << keyframes.size() << std::endl;*/
 	int id = (int)m_animations.size();
 	m_animations.push_back(Animation(id, name, keyframes, length));
 }
@@ -104,7 +141,6 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<Ani
 	{
 		boneMatrices.boneMatrices[i] = keyframe.transforms[i];
 	}
-
 	cbuffer_boneMatrices.set(boneMatrices);
 	cbuffer_boneMatrices.updateBuffer();
 }
@@ -112,40 +148,42 @@ void AnimatedModel::updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<Ani
 void AnimatedModel::setupFromData()
 {
 	Mesh::setupFromData();
+
+	// for each animation
+	//		for each bone
+				//transforms = transformsLocal * previousboneTransform;
+
+
+
+    checkWeights();
 	m_boneVertexBuffer.updateBuffer();
 }
 
 void AnimatedModel::checkWeights()
 {
 	//To check if the weights add up to 1 and normalize if not. Not in use right now. 
-	float totalWeight; 
-	for (int i= 0; i < m_boneVertexBuffer.size(); i++)
+    float totalWeight;
+	for (int i = 0; i < m_boneVertexBuffer.size(); i++)
 	{
-		totalWeight = 0;
-		for (int j = 0; j < MAX_BONE_COUNT; j++)
-		{
-			if(m_boneVertexBuffer[i].weights[j] >= 0)
-			totalWeight += m_boneVertexBuffer[i].weights[j];
-		}
-		
-		for (int j = 0; j < MAX_BONE_COUNT; j++)
-		{
-			if (m_boneVertexBuffer[i].weights[j] >= 0)
-			m_boneVertexBuffer[i].weights[j] /= totalWeight;
-		}
+        totalWeight = 0.0f;
+        for (int j = 0; j < MAX_BONE_COUNT; j++)
+        {
+            if (m_boneVertexBuffer[i].weights[j] > 0.0f)
+                totalWeight += m_boneVertexBuffer[i].weights[j];
+        }
 
-		totalWeight = 0;
-		for (int j = 0; j < MAX_BONE_COUNT; j++)
-		{
-			if (m_boneVertexBuffer[i].weights[j] >= 0)
-				totalWeight += m_boneVertexBuffer[i].weights[j];
-		}
-		if(totalWeight < 0.99)
-			std::cout << totalWeight << std::endl;
+        if (totalWeight > 0.0f)
+        {
+            for (int j = 0; j < MAX_BONE_COUNT; j++)
+            {
+                if (m_boneVertexBuffer[i].weights[j] > 0.0f)
+                    m_boneVertexBuffer[i].weights[j] /= totalWeight;
+            }
+        }
 	}
 }
 
-void AnimatedModel::update(double dt)
+void AnimatedModel::update(float dt)
 {
 }
 
@@ -197,7 +235,7 @@ float4x4 AnimatedModel::blendMatrix(float4x4& a, float4x4& b, float weight)
 	//
 	//float4x4 resultMat = float4x4() * scaleMat * rotMat * posMat;
 
-	float4x4 resultMat; 
+	float4x4 resultMat;
 	//DirectX::SimpleMath::Matrix::Lerp(a, b, weight, resultMat);
 
 	return   resultMat;

@@ -72,7 +72,7 @@ void StateStack::handleRequest(const RequestBase* request)
 	}
 }
 
-void StateStack::update(double dt)
+void StateStack::update(float dt)
 {
 	handleRequest();
 	if (!isEmpty())
@@ -129,8 +129,10 @@ void StateStack::push(const RequestBase* request)
 
 void StateStack::pop_multi(const RequestBase* request)
 {
-	while (m_stack.size() > 0 && !request->checkState(m_stack.back()))
+	while (m_stack.size() > 0 && !request->checkState(m_stack.back())) {
+		m_stack.back()->destruct();
 		m_stack.pop_back();
+	}
 	if (m_stack.size() > 0)
 	{
 		m_stack.back()->play();
@@ -142,8 +144,10 @@ void StateStack::pop_multi(const RequestBase* request)
 
 void StateStack::pop_one(const RequestBase* request)
 {
-	if (m_stack.size() > 0)
+	if (m_stack.size() > 0) {
+		m_stack.back()->destruct();
 		m_stack.pop_back();
+	}
 	if (m_stack.size() > 0)
 	{
 		m_stack.back()->play();
@@ -157,7 +161,11 @@ void StateStack::pop_one(const RequestBase* request)
 
 void StateStack::pop_all()
 {
-	m_stack.clear();
+	while (!m_stack.empty())
+	{
+		m_stack.back()->destruct();
+		m_stack.pop_back();
+	}
 }
 
 bool StateStack::isEmpty() const { return m_stack.size() == 0; }

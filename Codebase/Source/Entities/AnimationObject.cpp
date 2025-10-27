@@ -6,7 +6,7 @@ void AnimationObject::_draw(const float4x4& matrix)
 	m_animation.draw(matrix);
 }
 
-void AnimationObject::_update(double dt)
+void AnimationObject::_update(float dt)
 {
 	m_animation.update(dt);
 }

@@ -1,0 +1,344 @@
+{
+  "ui": {
+    "bag": "Torba",
+    "benchmark": {
+      "run_again": "Uruchom ponownie",
+      "show_graph": "Pokaż wykres",
+      "table_header": "Średnia i 1% najniższych"
+    },
+    "common": {
+      "all": "Wszystkie",
+      "back": "Powrót",
+      "cancel": "Anuluj",
+      "confirm": "Potwierdź",
+      "continue": "Kontynuuj",
+      "deposit": "Zdeponuj",
+      "description": "Opis",
+      "disabled": "Wyłączone",
+      "enabled": "Włączone",
+      "exit": "Wyjdź",
+      "exit_prompt": "Czy na pewno chcesz opuścić lobby?",
+      "game_mode": "Tryb gry",
+      "game_modes": "Tryby gry",
+      "high": "Wysoki",
+      "leave": "Urlop",
+      "loading": "Ładowanie...",
+      "low": "Niski",
+      "medium": "Średni",
+      "minimal": "Minimalny",
+      "minimum": "Minimum",
+      "name": "Nazwa",
+      "next": "Dalej",
+      "no": "Nie",
+      "none": "Brak",
+      "off": "Wyłączone",
+      "ok": "OK",
+      "play": "Graj",
+      "players": "Gracze",
+      "reset": "Resetuj",
+      "settings": "Ustawienia",
+      "status": "Status",
+      "title": "Tytuł",
+      "windowed": "Tryb okienkowy",
+      "yes": "Tak"
+    },
+    "controls": {
+      "actions": "Działania",
+      "controls": "Sterowanie",
+      "deposit_station": "Stacja depozytowa",
+      "how_to_play": "Jak grać",
+      "instructions": "Używaj kilofa i bomb do niszczenia i zbierania minerałów.\n\nAby ułatwić poruszanie się po jaskiniach, wykonawca dostarczył ci hak i skaner terenu, ponieważ mocno wierzy w wydajność.\n\nAby zachować bezpieczeństwo minerałów, przechowuj je w jednym z różnych wózków rozmieszczonych na mapie. Pozostałe krety mają krótkie ramiona i nie będą w stanie sięgnąć do środka.\n\nJeśli napotkasz innego kreta, spróbuj zlikwidować go bombami, aby upuścił swoje minerały. Możesz także użyć kilofa z bliska.\n\nWypatruj ulepszeń. Można je znaleźć rozrzucone po całym poziomie i zawierają kilka bardzo przydatnych ulepszeń.\n\nPierwszy kret, który zdeponuje wystarczającą ilość minerałów lub ten z największą liczbą minerałów, gdy skończy się czas, wygrywa!",
+      "keyboard": "Klawiatura",
+      "mineral_hotspot": "Hotspot minerałów",
+      "nintendo_controller": "Kontroler Nintendo",
+      "playstation_controller": "Kontroler PlayStation",
+      "scanner_icons": "Ikony skanera",
+      "xbox_controller": "Kontroler Xbox"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Deweloperzy",
+      "marketing": "Marketing",
+      "music": "Muzyka",
+      "special_thanks": "Specjalne podziękowania",
+      "title": "Twórcy"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Zbieraj minerały do zdeponowania.",
+      "defeat": "Porażka",
+      "depositing": "Wpłacanie...",
+      "disconnected_message": "Połączenie z serwerem zostało utracone, użytkownik został odłączony od meczu.",
+      "disconnected_title": "Odłączony od gry.",
+      "drill_rocket_launcher_picked_up": "Wiertarka rakietowa!",
+      "hotspot_spawned": "Pojawił się hotspot!",
+      "inventory": "Ekwipunek",
+      "loading": "Ładowanie...",
+      "mineral_magnet_picked_up": "Magnes do minerałów podniesiony!",
+      "minerals": "Minerały",
+      "nuclear_bomb_picked_up": "Bomba atomowa podniesiona!",
+      "protocol": "Protokół",
+      "respawning_in": "Odrodzenie za:",
+      "station_contested": "Stacja depozytowa jest atakowana!",
+      "tips": {
+        "deposit_stations": "Stacje depozytowe służą do przechowywania wszystkich minerałów zebranych przez krety!",
+        "global_warming": "Z powodu globalnego ocieplenia niestabilne złoża minerałów mogą eksplodować i wygenerować bańkę minerałów o dużej gęstości!",
+        "moles_competitive": "Ze względu na rywalizacyjną naturę krety mają trudności z dzieleniem się z innymi!",
+        "moles_digging": "Krety potrafią przekopać się nawet na 18 stóp w ciągu godziny!",
+        "moles_insectivores": "Krety są owadożerne i każdego dnia zjadają 70-100% swojej wagi w robakach, larwach i owadach!",
+        "moles_miners": "Z hakiem i kilkoma dynamitami krety stają się śmiertelnie niebezpiecznymi górnikami!",
+        "moles_mystery": "Pożądanie minerałów przez krety zawsze było jedną z największych tajemnic świata!",
+        "moles_pets": "Niestety, choć urocze z wyglądu, krety nie powinny być trzymane jako zwierzęta domowe!",
+        "moles_stress": "Krety są zwierzętami wrażliwymi na stres, dlatego sesje wydobywcze odbywają się w krótkich odstępach czasu!",
+        "moles_underground": "Głęboko pod ziemią krety żyją głównie z krwi, potu i łez swoich wrogów!",
+        "power_ups": "Ulepszenia, które dają kretom różne bonusy, można znaleźć pod ziemią w geodach!"
+      },
+      "victory": "Zwycięstwo",
+      "waiting_for_players": "Czekam na graczy...",
+      "you_are_dead": "Jesteś martwy!"
+    },
+    "group": {
+      "create_group": "Utwórz grupę",
+      "group": "Grupa",
+      "idle": "Oczekiwanie na hosta grupy",
+      "in_match_lobby": "W lobby meczowym",
+      "leave": "Opuścić grupę",
+      "matchmaking": "Poszukiwanie dopasowania ...",
+      "no_friends_online": "Brak znajomych online",
+      "toggle": "Przyjaciele/grupa"
+    },
+    "lobby": {
+      "add_bot": "Dodaj bota",
+      "column_game_mode": "Tryb gry",
+      "column_players": "Gracze",
+      "column_status": "Status",
+      "create": "Utwórz",
+      "creation_title": "Utwórz lobby",
+      "custom": "Niestandardowe",
+      "default": "Domyślny",
+      "ffa_4p": "Każdy na każdego (4 graczy)",
+      "ffa_8p": "Każdy na każdego (8 graczy)",
+      "filter_title": "Filtr lobby",
+      "full": "Pełny",
+      "game_time": "Czas gry",
+      "hotspots": "Hotspoty",
+      "in_match": "W meczu",
+      "invite": "Zaproś",
+      "join": "Dołącz",
+      "kick": "Wyrzuć",
+      "larry_count": "Liczba dżdżownic",
+      "list_title": "Lista lobby",
+      "map_size": "Rozmiar mapy",
+      "minerals": "Minerały",
+      "name_prefix": "Kret",
+      "number_of_carts": "Liczba stacji depozytowych",
+      "open": "Otwarte",
+      "players": "Gracze",
+      "points_per_cart": "Pojemność na stację",
+      "points_to_win": "Punkty do zdobycia",
+      "powerups": "Wzmocnienia",
+      "private": "Prywatny",
+      "ready": "Gotowy",
+      "search_name": "Szukaj nazwy",
+      "show_custom": "Pokaż niestandardowe",
+      "show_open": "Pokaż tylko otwarte",
+      "status": "Status",
+      "teams_2v2v2v2": "Drużyny (2v2v2v2)",
+      "teams_4v4": "Drużyny (4v4)",
+      "unready": "Nie gotowy"
+    },
+    "main_menu": {
+      "contributers": "Kredyty",
+      "more_fun_with_friends": "Więcej zabawy z przyjaciółmi!",
+      "multiplayer": "Multiplayer",
+      "options": "Opcje",
+      "play": "Grać",
+      "press_to_start": "Naciśnij w dowolnym miejscu, aby rozpocząć samouczek",
+      "singleplayer": "Singleplayer",
+      "title": "Mineralne szaleństwo"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Łączenie z lobby...",
+      "estimatedwaittime": "Szacowany czas oczekiwania",
+      "searchingforlobbies": "Wyszukiwanie lobby",
+      "startingmatch": "Rozpoczynanie meczu...",
+      "waitingforplayers": "Oczekiwanie na graczy ..."
+    },
+    "notifications": {
+      "msg_kicked": "Gospodarz wyrzucił cię z lobby.",
+      "msg_prohibited_group_action": "Wykonałeś zakazaną czynność w grupie.",
+      "msg_prohibited_join_request_to_group": "Nie można dołączyć do grupy podczas meczu.",
+      "title_kicked": "Wyrzucony z lobby",
+      "title_prohibited_group_action": "Opuszczanie grupy!",
+      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!"
+    },
+    "pause": {
+      "how_to_play": "Jak grać",
+      "leave": "Opuść mecz"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Dołączaj lub twórz mecze z niestandardowymi ustawieniami i graj do woli",
+        "title": "Lista lobby"
+      },
+      "quickplay": {
+        "description": "Szybko dołącz do meczu i graj z domyślnymi ustawieniami",
+        "title": "Szybka gra"
+      },
+      "sandbox": {
+        "description": "Wejdź sam do trybu piaskownicy i eksploruj we własnym tempie.",
+        "title": "Tryb piaskownicy"
+      },
+      "title": "Tryb gry"
+    },
+    "position": "Miejsce",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Zgony",
+        "eliminations": "Eliminacje",
+        "inventory": "Ekwipunek",
+        "score": "Wynik"
+      },
+      "title": "Tabela wyników"
+    },
+    "quickplay": {
+      "auto_requeue": "Automatyczne ponowne kolejkowanie",
+      "expected_time": "Szacowany czas oczekiwania:",
+      "find_match": "Znajdź mecz",
+      "game_modes": {
+        "armageddon": {
+          "description": "Drużyny (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Darmowa dla wszystkich (4 graczy)",
+          "title": "Bójka"
+        },
+        "mayhem": {
+          "description": "Bezpłatnie dla wszystkich (8 graczy)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Drużyny (2v2v2v2)",
+          "title": "Wojna totalna"
+        }
+      },
+      "searching": "Wyszukiwanie...",
+      "stop_searching": "Przestań szukać",
+      "time": "Czas w kolejce:",
+      "title": "Szybka gra"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Pełny ekran bez ramek",
+      "controller_sensitivity": "Czułość kontrolera",
+      "controls": "Elementy sterujące",
+      "customize_controls": "Dostosowywanie elementów sterujących",
+      "display_mode": "Tryb wyświetlania",
+      "effects_volume": "Głośność efektów dźwiękowych",
+      "fullscreen": "Pełny ekran",
+      "master_volume": "Głośność główna",
+      "moss_quality": "Jakość mchu",
+      "mouse_sensitivity": "Wrażliwość myszy",
+      "music_volume": "Głośność muzyki",
+      "resolution": "Rozdzielczość",
+      "vibration": "Wibracje",
+      "video": "Wideo",
+      "windowed": "Tryb okienkowy"
+    },
+    "start": {
+      "connection_lost": "Połączenie utracone",
+      "connection_lost_title": "Nie można połączyć się ze Steam",
+      "error": "Błąd",
+      "feedback_prompt": "Czy chcesz przekazać nam swoją opinię?",
+      "how_to_play": "Jak grać",
+      "multiplayer_ununavailable": "Tryb wieloosobowy jest niedostępny.",
+      "play": "Grać",
+      "play_modes": "Tryby gry",
+      "steam_not_connected_title": "Para nie jest podłączona",
+      "tutorial_prompt": "Chcesz zagrać w samouczek?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonacja",
+          "detonate_desc": "Detonuje wszystkie rzucone bomby.",
+          "throw": "Rzut",
+          "throw_desc": "Rzuca wybuchową bombą, która eksploduje po krótkim czasie."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Wykonaj szybki dash w kierunku ruchu.",
+          "hook": "Lina z hakiem",
+          "hook_desc": "Wystrzel linę z hakiem i przyciągnij się do zaczepionego terenu."
+        },
+        "pickaxe": {
+          "swing": "Zamach",
+          "swing_desc": "Broń do walki wręcz na krótki dystans.",
+          "throw": "Rzut",
+          "throw_desc": "Rzucaj kilofem jak bumerangiem, aby trafiać w odległe cele."
+        },
+        "rocket": {
+          "fire": "Ogień",
+          "fire_desc": "Wystrzel rakietę samonaprowadzającą, która eksploduje przy uderzeniu."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Mocne uderzenie w walce wręcz"
+        }
+      },
+      "descriptions": {
+        "drill": "Prymitywne narzędzia mają swoje zalety, ale wraz z nadejściem ery przemysłowej — czemu nie użyć wiertarki? Ma świetną moc kopania, ale w pojedynku jest krucha.",
+        "dynamite": "Matka wszystkich materiałów wybuchowych! Pierwszy, który uświetnił ręce kretów. Dzięki jego mocy narodził się nowy, wyższy gatunek. Użyj jej, by zdominować każdego, kto stanie ci na drodze.",
+        "grapple": "Dla tych, którzy uważają, że ich ramiona są za krótkie. To nie twoja wina, tylko twoich przodków. Ale z tymi nie musi tak być. Chwyć i pociągnij się, gdziekolwiek zapragnie twoje serce. Bądź wolny jak Larry!",
+        "jetpack": "Ktoś uznał, że rakiety są super, i przykleił je sobie do pleców. Od tamtej pory go nie widzieliśmy, ale zostało mu kilka sztuk. Zabawa? Tak! Bezpieczne? Być może.",
+        "magnetic": "Istnieją krety, które odważyły się odejść od materiałów wybuchowych i majstrować przy siłach wykraczających poza społeczeństwo kretów. Nazywają to magnetyzmem, który ma przyciągać wszystkie minerały znajdujące się w pobliżu. To bluźnierstwo i nie powinno być używane w żadnych okolicznościach.",
+        "pickaxe": "Najlepszy przyjaciel kretów. Krety muszą opanować posługiwanie się kilofem jeszcze jako szczenięta, zanim zostaną wysłane do kopalni.",
+        "rocket": "Czasami naprawdę potrzebujesz swojej osobistej przestrzeni, ale nadal nie chcesz przegapić interakcji ze swoimi ulubionymi kretami. Odpal te kolorowe przejawy uczuć, a nigdy o tobie nie zapomną.",
+        "shovel": "Niektóre krety po prostu uważają, że kilof jest złym narzędziem do pracy, ponieważ najbardziej logicznym narzędziem do kopania jest oczywiście łopata. Świetnie nadaje się również do uderzania kretów w głowę."
+      },
+      "drill": "Wiertarka",
+      "dynamite": "Dynamit",
+      "grapple": "Hak do chwytania",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetyczny",
+      "pickaxe": "Kilof",
+      "rocket": "Rakieta",
+      "shovel": "Łopata",
+      "stats": {
+        "arc": "Łuk",
+        "damage": "Uszkodzenie",
+        "detonation": "Detonacja",
+        "explosive": "Wybuchowy",
+        "homing": "Homing",
+        "impact": "Wpływ",
+        "magnetic": "Magnetyczny",
+        "movement": "Ruch",
+        "timer": "Timer",
+        "type": "Typ"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Zdeponuj swoje minerały w stacji depozytowej.",
+        "kill_bots": "Wyeliminuj przeciwnika",
+        "mine_minerals": "Wydobywaj minerały za pomocą kilofa.",
+        "pick_up_shards": "Podnieś odłamki z rozbitych minerałów.",
+        "switch_to_bomb": "Przełącz na bombę:",
+        "use_grappling_hook": "Użyj haka:",
+        "use_scanner": "Użyj skanera:"
+      },
+      "play_tutorial": "Odtwórz samouczek",
+      "task": {
+        "deposit_minerals": "Złoża minerałów",
+        "kill_bots": "Wyeliminuj przeciwnika",
+        "mine_minerals": "Kopalnia minerałów",
+        "pick_up_shards": "Podnoszenie odłamków",
+        "use_grappling_hook": "Użyj haka do chwytania",
+        "use_scanner": "Użyj skanera"
+      },
+      "title": "Samouczek:"
+    }
+  }
+}

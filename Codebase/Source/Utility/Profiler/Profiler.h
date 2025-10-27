@@ -121,7 +121,7 @@ private:
 	struct TimeStamp
 	{
 		std::string m_identifier;
-		LARGE_INTEGER m_stamp;
+		LARGE_INTEGER m_stamp{};
 		void queryTime()
 		{
 			QueryPerformanceCounter(&m_stamp);
@@ -251,7 +251,7 @@ public:
 	/* Clear all recordings */
 	static void flush();
 
-	void update(double dt);
+	void update(float dt);
 	void imgui_timings();
 	void imgui_graphs();
 

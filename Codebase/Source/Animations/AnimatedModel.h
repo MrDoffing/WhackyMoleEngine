@@ -5,7 +5,7 @@
 #include "PipelineState.h"
 
 #define MAX_BONE_COUNT 4
-#define MAX_BONE_MATRICES 64
+#define MAX_BONE_MATRICES 99 //Should be nrOfBones instead, the mole has 99 bones atm and is our largest object.
 
 class AnimatedModel : public Mesh
 {
@@ -52,7 +52,7 @@ public:
 	Animation* getAnimation(int index);
 	int getAnimationCount() const;
 
-	void update(double dt);
+	void update(float dt);
 
 	bool load(std::string& fbxAnimationMeshName);
 	void updateCBufferMatrices(Keyframe& keyframe, ConstantBuffer<AnimatedModel::BoneBuffer>& cbuffer_boneMatrices);

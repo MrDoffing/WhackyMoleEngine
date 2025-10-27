@@ -12,19 +12,26 @@
 #include "EventListener.h"
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
+#include "Toolvisual.h"
+#include "PlayerAnimationStateMachine.h"
+#include "Palette.h"
 
-class EnemyPlayer : public PlayerObject, EventListener
+class EnemyPlayer : public PlayerObject, PlayerStateMachine::AnimationStateMachine, EventListener
 {
+	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
+	const int m_playerHeadBone = 10; // bone index for head rotation
 	DrawableAnimation m_animated_character;
-	float lastY = 0.f;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	//Mole cosmetics - TODO: system to decide which cosmetic to use (hat, backpack, etc)
+	DrawableMesh m_hat;
 
+	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
-	std::wstring m_name = L"NameUndefined"; // Holds enemy player name
 	float3 m_dir; //Dont think we need this here
 	float3 m_color;
 	float m_scale;
-	float m_health = 0.f;
 
 	MineralDepositEffect m_depositEffect;
 
@@ -33,16 +40,14 @@ private:
 
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
-
-	bool m_digging = false;
-	bool m_grappling = false;
-	GrappleData m_grapplingData;
+	bool m_isGrappling = false;
 
 	// Teammate params
 	bool m_isTeammate; // (Default: false)
 
 	// Sounds
 	SoundEntity m_takeDamageSound;
+	SoundEntity m_hitSound;
 	SoundEntity m_deathSound;
 
 	// MineralBag
@@ -53,7 +58,7 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	Spotlight m_headlamp = Spotlight(float3(), 6.f, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
 
 	// Jetpack
 	ParticleSystem m_system_leftThruster;
@@ -63,15 +68,23 @@ private:
 	SoundEntity m_sound_jetpackThruster;
 	SoundEntity m_sound_jetpackDash;
 
+	// Animation State Machine
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
+
 private:
 	void _draw(const float4x4& matrix)override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
+	void drawTools();
 	void initMineralBagParticleSystem();
 
-	//AnimationMapping 
-	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
-	void setUpAnimationIds();
+	void setTeammate(bool state);
+	void triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode);
+	void resetRightArmAnim();
+	void startGrappling(float3 pos, float3 dir);
+	void stopGrappling();
+	void lerpToPos(float3 pos);
+	void setTargetRotation(Quaternion rotation);
 
 	//Power up timers
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates;
@@ -83,39 +96,18 @@ private:
 	void onHealthChanged(float previousHealth) override;
 	void onBagChanged(int previousBag)  override {}
 	void onBankChanged(int previousBank) override {}
-	void onDeath() override {}
-	void onRespawn() override {}
+	void onDeath() override;
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override {}
+	void onKnockback(float3 knockback) override;
 
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);
 	~EnemyPlayer();
-	
-	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override;
-
-	void setDig(bool state);
-	void startGrapple(bool state, float3 pos, float3 dir);
-	void stopGrapple(bool state);
-	void setTeammate(bool state);
-	bool isTeammate() const;
-	void setDepositing(bool state);
-	void setDepositTarget(float3 target);
-
-	void lerpToPos(float3 pos);
-	void setTargetRotation(Quaternion rotation);
-	void jumpToPos(float3 pos);
-
-	void setAnimation(NetShared::AnimationEvent animation);
-
-	void startDigAnimation();
-
-	void takeDamage(float newHealth, float distanceToPlayer);
-	void takeDamage(float damage);
-
-	void initialize(Scene* sc);
 
 	DirectX::BoundingBox getLocalBoundingBox() const override;
-	void setColor(float3 color);
-	float3 getColor() const;
-	std::wstring getPlayerName() const;
+
+	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override;
+
+	void initialize(Scene* sc);
 };

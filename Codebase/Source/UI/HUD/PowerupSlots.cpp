@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "PowerupSlots.h"
+#include "UIFonts.h"
 #include "Controls.h"
 
 void PowerupSlots::draw(const D2D1::Matrix3x2F& transform)
@@ -19,8 +20,12 @@ void PowerupSlots::draw(const D2D1::Matrix3x2F& transform)
 
 	drawSlot(D2D1::Matrix3x2F::Translation(offset_x, offset_y) * transform, r_sub, secondPowerup);
 
-	m_buttonText.setText(Controls::getBinding(Controls::ACTIVATEPOWERUP));
+	m_buttonText.setText(Controls::getBinding(Controls::ACTIVATE_POWER_UP));
 	m_buttonText.render(transform);
+}
+
+void PowerupSlots::refreshUI()
+{
 }
 
 void PowerupSlots::drawSlot(const D2D1::Matrix3x2F& transform, float radius, PowerupType type)
@@ -53,17 +58,15 @@ void PowerupSlots::drawSlot(const D2D1::Matrix3x2F& transform, float radius, Pow
 PowerupSlots::PowerupSlots()
 {
 	float size = m_radius * 1.5f;
-	m_powerupSymbols[(int)PowerupType::Cluster] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"clusterBombs.svg");
-	m_powerupSymbols[(int)PowerupType::FastPick] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"pickaxeSpeed.svg");
-	m_powerupSymbols[(int)PowerupType::QuickGrapple] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"grappleInfinity.svg");
-	m_powerupSymbols[(int)PowerupType::EnemyOnScanner] = SVGLoader(GridPosition(float2(), float2(1, 1) * size), L"scan.svg");
+	m_powerupSymbols[(int)PowerupType::Nuke] = SVGLoader(UIPosition(float2(), float2(1, 1) * size), L"NuclearBomb.svg");
+	m_powerupSymbols[(int)PowerupType::Drill] = SVGLoader(UIPosition(float2(), float2(1, 1) * size), L"DrillRocket.svg");
+	m_powerupSymbols[(int)PowerupType::Magnet] = SVGLoader(UIPosition(float2(), float2(1, 1) * size), L"Magnet.svg");
 
 
 	Color backgroundColors[PowerupType::LENGTH]{
-		Color(0xCE2029, 1.f), // Cluster (red)
-		Color(0xFF4F00, 1.f), // Quick Pick (orange)
-		Color(0x228B22, 1.f), // Quick Grapple (green)
-		Color(0x1F75FE, 1.f)  // Heat Scanner (blue)
+		Color(0x228B22, 1.f), // Nuke (green)
+		Color(0x1F75FE, 1.f), // Laser (blue)
+		Color(0xf5c542, 1.f)  // Magnet (yellow)
 	};
 	for (size_t i = 0; i < m_backgroundBrushes.size(); i++) {
 		Color innerCol = Color(backgroundColors[i].getRGB() * 0.33f, 0.75f);
@@ -72,8 +75,8 @@ PowerupSlots::PowerupSlots()
 	}
 	m_emptyBackgroundBrush.createRadialGradient(float2(0, 0), float2(1, 1) * m_radius, float2(0, 0), Color(0x333333, 0.75f), Color(0x111111, 0.75f));
 
-	std::shared_ptr<TextFormat> helpFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	m_buttonText = Text(GridPosition(float2(), float2(250, 30), HorAlign::Center, VerAlign::Center), helpFormat, Controls::getBinding(Controls::ACTIVATEPOWERUP));
+	std::shared_ptr<TextFormat> helpFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	m_buttonText = Text(UIPosition(float2(), float2(250, 30), HorAlign::Center, VerAlign::Center), helpFormat, Controls::getBinding(Controls::ACTIVATE_POWER_UP));
 	float helpTextRad = DegreeToRadian(-180);
 	float2 helpTextOffset = float2(cos(helpTextRad), sin(helpTextRad)) * (m_radius + 25);
 	m_buttonText.setTranslation(helpTextOffset);

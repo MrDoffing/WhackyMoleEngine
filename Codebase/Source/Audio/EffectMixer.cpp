@@ -85,7 +85,7 @@ void EffectMixer::setReverbProperties()
 
 
 
-void EffectMixer::update(double dt)
+void EffectMixer::update(float dt)
 {
 }
 

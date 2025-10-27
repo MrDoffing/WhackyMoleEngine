@@ -8,6 +8,7 @@ private:
 	ClientID m_clientId = CLIENT_ID_NULL;
 	CSteamID m_steamId = k_steamIDNil;
 	bool m_isConnected = false;
+	bool m_isConnecting = false;
 
 	HSteamNetConnection m_hServerConnection = k_HSteamNetConnection_Invalid;
 
@@ -31,12 +32,13 @@ public:
 	ClientID getClientId() const override;
 	CSteamID getSteamId() const override;
 	bool isConnected() const override;
+	bool isConnecting() const override;
 
 	// Asynchrounous Call. Will call onConnect on success or onConnectAttemptFailure if failed.
 	void connect(CSteamID steamId) override;
 	void disconnect() override;
 
-	void update(double dt) override;
+	void update(float dt) override;
 
 	void imguiNetworkStats() override;
 

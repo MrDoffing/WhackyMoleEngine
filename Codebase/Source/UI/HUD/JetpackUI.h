@@ -40,6 +40,7 @@ private:
 
 private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
+	void refreshUI() override;
 
 	void updateSegments();
 	void updateBackgroundSegments();
@@ -48,7 +49,7 @@ private:
 public:
 	void setCharge(float charge);
 
-	void update(double dt);
+	void update(float dt);
 
 	JetpackUI();
 };

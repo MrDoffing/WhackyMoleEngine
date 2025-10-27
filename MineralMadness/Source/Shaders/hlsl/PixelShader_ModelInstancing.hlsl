@@ -1,3 +1,5 @@
+#include "Headers/Math.hlsli"
+
 struct DeferredViews
 {
     float4 albedo : SV_TARGET0;
@@ -28,6 +30,10 @@ DeferredViews main(v2p ip)
     views.metallicness = ip.metallicness;
     views.emission = float4(ip.emission.rgb, 1.f);
     views.vposition = ip.vPos;
+    
+    float visibility = ip.color.w;
+    clip(dither(ip.hPos.xy, visibility));
+    clip(visibility - 0.01f); // dither isn't completely gone with 0. This ensures clipping.
 
     return views;
 }

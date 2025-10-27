@@ -1,0 +1,344 @@
+{
+  "ui": {
+    "bag": "Tas",
+    "benchmark": {
+      "run_again": "Opnieuw uitvoeren",
+      "show_graph": "Grafiek tonen",
+      "table_header": "Gemiddelde en 1% laagste"
+    },
+    "common": {
+      "all": "Alle",
+      "back": "Terug",
+      "cancel": "Annuleren",
+      "confirm": "Bevestig",
+      "continue": "Doorgaan",
+      "deposit": "Storten",
+      "description": "Beschrijving",
+      "disabled": "Uitgeschakeld",
+      "enabled": "Ingeschakeld",
+      "exit": "Afsluiten",
+      "exit_prompt": "Weet je zeker dat je de lobby wilt verlaten?",
+      "game_mode": "Spelmodus",
+      "game_modes": "Spelmodi",
+      "high": "Hoog",
+      "leave": "Verlaat",
+      "loading": "Aan het laden...",
+      "low": "Laag",
+      "medium": "Medium",
+      "minimal": "Minimaal",
+      "minimum": "Minimaal",
+      "name": "Naam",
+      "next": "Volgende",
+      "no": "Nee",
+      "none": "Geen",
+      "off": "Uit",
+      "ok": "OK",
+      "play": "Spelen",
+      "players": "Spelers",
+      "reset": "Reset",
+      "settings": "Instellingen",
+      "status": "Status",
+      "title": "Titel",
+      "windowed": "Venstermodus",
+      "yes": "Ja"
+    },
+    "controls": {
+      "actions": "Acties",
+      "controls": "Besturing",
+      "deposit_station": "Stortstation",
+      "how_to_play": "Hoe speel je",
+      "instructions": "Gebruik je houweel en bommen om mineralen te vernietigen en te verzamelen.\n\nOm gemakkelijker door de grotten te navigeren, heeft je aannemer je een grijphaak en een terreinscanner gegeven, omdat ze sterk geloven in efficiëntie.\n\nOm je mineralen veilig te bewaren, kun je ze opbergen in een van de verschillende karren die op de kaart staan. De andere mollen hebben korte armen en kunnen er niet bij.\n\nAls je een andere mol tegenkomt, probeer hem dan uit te schakelen met je bommen zodat hij zijn mineralen laat vallen. Je kunt ook je pikhouweel van dichtbij gebruiken.\n\nKijk uit naar power-ups. Ze zijn verspreid over het level te vinden en bevatten een aantal zeer nuttige upgrades.\n\nDe eerste mol die genoeg mineralen deponeert of degene met het hoogste aantal mineralen als de tijd om is, wint!",
+      "keyboard": "Toetsenbord",
+      "mineral_hotspot": "Hotspot voor mineralen",
+      "nintendo_controller": "Nintendo-controller",
+      "playstation_controller": "PlayStation-controller",
+      "scanner_icons": "Scanner-pictogrammen",
+      "xbox_controller": "Xbox-controller"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Ontwikkelaars",
+      "marketing": "Marketing",
+      "music": "Muziek",
+      "special_thanks": "Speciale dank",
+      "title": "Credits"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Verzamel mineralen om te storten.",
+      "defeat": "Nederlaag",
+      "depositing": "Storten...",
+      "disconnected_message": "Serververbinding verbroken, de verbinding met de wedstrijd is verbroken.",
+      "disconnected_title": "Verbinding met het spel verbroken.",
+      "drill_rocket_launcher_picked_up": "Raketboor!",
+      "hotspot_spawned": "Er is een hotspot verschenen!",
+      "inventory": "Inventaris",
+      "loading": "Aan het laden...",
+      "mineral_magnet_picked_up": "Mineraalmagneet opgepikt!",
+      "minerals": "Mineralen",
+      "nuclear_bomb_picked_up": "Nucleaire bom opgehaald!",
+      "protocol": "Protocol",
+      "respawning_in": "Respawnen over:",
+      "station_contested": "Stortstation betwist!",
+      "tips": {
+        "deposit_stations": "Depotstations worden gebruikt om alle mineralen op te slaan die door mollen zijn verzameld!",
+        "global_warming": "Door de opwarming van de aarde kunnen onstabiele mineraalafzettingen exploderen en een mineraalbel met een hoge dichtheid genereren!",
+        "moles_competitive": "Omdat mollen competitief zijn, vinden ze het moeilijk om met anderen te delen!",
+        "moles_digging": "Mollen kunnen in een uur tot 18 meter diep graven!",
+        "moles_insectivores": "Mollen zijn insecteneters en eten elke dag 70-100% van hun gewicht aan wormen, larven en insecten!",
+        "moles_miners": "Met een grijphaak en een paar dynamietjes worden mollen dodelijke mijnwerkers!",
+        "moles_mystery": "Het verlangen van mollen naar mineralen is altijd een van de grootste mysteries ter wereld geweest!",
+        "moles_pets": "Hoewel ze er schattig uitzien, kun je mollen helaas beter niet als huisdier houden!",
+        "moles_stress": "Mollen zijn stressgevoelige dieren en daarom worden ontginningssessies met korte tussenpozen gedaan!",
+        "moles_underground": "Diep onder de grond leven mollen meestal op bloed, zweet en tranen van hun vijanden!",
+        "power_ups": "Power-ups die mollen verschillende boosts geven, vind je onder de grond in geodes!"
+      },
+      "victory": "Overwinning",
+      "waiting_for_players": "Wachten op spelers...",
+      "you_are_dead": "Je bent dood!"
+    },
+    "group": {
+      "create_group": "Een groep maken",
+      "group": "Groep",
+      "idle": "Wachten op groepshost",
+      "in_match_lobby": "In een wedstrijdlobby",
+      "leave": "Groep verlaten",
+      "matchmaking": "Op zoek naar een match ...",
+      "no_friends_online": "Geen vrienden online",
+      "toggle": "Vrienden/Groep"
+    },
+    "lobby": {
+      "add_bot": "Bot toevoegen",
+      "column_game_mode": "Spelmodus",
+      "column_players": "Spelers",
+      "column_status": "Status",
+      "create": "Maken",
+      "creation_title": "Lobby maken",
+      "custom": "Aangepast",
+      "default": "Standaard",
+      "ffa_4p": "Free-for-all (4 spelers)",
+      "ffa_8p": "Free-for-all (8 spelers)",
+      "filter_title": "Lobbyfilter",
+      "full": "Vol",
+      "game_time": "Speeltijd",
+      "hotspots": "Hotspots",
+      "in_match": "In wedstrijd",
+      "invite": "Uitnodigen",
+      "join": "Deelnemen",
+      "kick": "Verwijderen",
+      "larry_count": "Aantal Larry",
+      "list_title": "Lobby-lijst",
+      "map_size": "Kaartgrootte",
+      "minerals": "Mineralen",
+      "name_prefix": "Mol",
+      "number_of_carts": "Aantal depotstations",
+      "open": "Open",
+      "players": "Spelers",
+      "points_per_cart": "Capaciteit per station",
+      "points_to_win": "Punten om te winnen",
+      "powerups": "Power-ups",
+      "private": "Privé",
+      "ready": "Klaar",
+      "search_name": "Zoek naam",
+      "show_custom": "Alleen aangepast tonen",
+      "show_open": "Alleen open tonen",
+      "status": "Status",
+      "teams_2v2v2v2": "Teams (2v2v2v2)",
+      "teams_4v4": "Teams (4v4)",
+      "unready": "Niet klaar"
+    },
+    "main_menu": {
+      "contributers": "Credits",
+      "more_fun_with_friends": "Meer plezier met vrienden!",
+      "multiplayer": "Multiplayer",
+      "options": "Opties",
+      "play": "Speel",
+      "press_to_start": "Druk op een willekeurige plaats om de tutorial te starten",
+      "singleplayer": "Voor één speler",
+      "title": "Mineral Madness"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Verbinden met lobby...",
+      "estimatedwaittime": "Geschatte wachttijd",
+      "searchingforlobbies": "Zoeken naar lobby's",
+      "startingmatch": "Wedstrijd wordt gestart...",
+      "waitingforplayers": "Wachten op spelers ..."
+    },
+    "notifications": {
+      "msg_kicked": "De gastheer heeft je uit de lobby geschopt.",
+      "msg_prohibited_group_action": "Je deed een verboden handeling in een groep.",
+      "msg_prohibited_join_request_to_group": "Kan geen lid worden van een groep bij een wedstrijd.",
+      "title_kicked": "Uit de lobby geschopt",
+      "title_prohibited_group_action": "Groep verlaten!",
+      "title_prohibited_join_request_to_group": "Aanvraag mislukt!"
+    },
+    "pause": {
+      "how_to_play": "Hoe speel je",
+      "leave": "Wedstrijd verlaten"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Doe mee of maak wedstrijden met aangepaste instellingen en speel naar hartenlust",
+        "title": "Lobbylijst"
+      },
+      "quickplay": {
+        "description": "Doe snel mee aan een wedstrijd en speel met de standaard wedstrijdinstellingen",
+        "title": "Snelle match"
+      },
+      "sandbox": {
+        "description": "Ga alleen naar de zandbakmodus en verken in je eigen tempo",
+        "title": "Zandbakmodus"
+      },
+      "title": "Spelmodus"
+    },
+    "position": "Plaats",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Deaths",
+        "eliminations": "Eliminaties",
+        "inventory": "Inventaris",
+        "score": "Score"
+      },
+      "title": "Scorebord"
+    },
+    "quickplay": {
+      "auto_requeue": "Automatisch opnieuw in wachtrij",
+      "expected_time": "Geschatte wachttijd:",
+      "find_match": "Zoek een wedstrijd",
+      "game_modes": {
+        "armageddon": {
+          "description": "Teams (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Gratis voor iedereen (4 spelers)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Gratis voor iedereen (8 spelers)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Teams (2v2v2v2)",
+          "title": "Totale oorlog"
+        }
+      },
+      "searching": "Zoeken...",
+      "stop_searching": "Stoppen met zoeken",
+      "time": "Tijd in wachtrij:",
+      "title": "Snelle match"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Randloze volledig scherm",
+      "controller_sensitivity": "Controllergevoeligheid",
+      "controls": "Besturingselementen",
+      "customize_controls": "Besturingselementen aanpassen",
+      "display_mode": "Weergavemodus",
+      "effects_volume": "Volume geluidseffecten",
+      "fullscreen": "Volledig scherm",
+      "master_volume": "Hoofdvolume",
+      "moss_quality": "Moskwaliteit",
+      "mouse_sensitivity": "Muisgevoeligheid",
+      "music_volume": "Muziekvolume",
+      "resolution": "Resolutie",
+      "vibration": "Trilling",
+      "video": "Video",
+      "windowed": "Venstermodus"
+    },
+    "start": {
+      "connection_lost": "Verbinding verloren",
+      "connection_lost_title": "Kan geen verbinding maken met Steam",
+      "error": "Fout",
+      "feedback_prompt": "Wil je ons feedback geven?",
+      "how_to_play": "Hoe te spelen",
+      "multiplayer_ununavailable": "Multiplayer is niet beschikbaar.",
+      "play": "Speel",
+      "play_modes": "Afspeelmodi",
+      "steam_not_connected_title": "Stoom niet aangesloten",
+      "tutorial_prompt": "Wil je de tutorial spelen?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Ontsteek",
+          "detonate_desc": "Laat alle gegooide bommen ontploffen.",
+          "throw": "Werpen",
+          "throw_desc": "Gooi een explosieve bom die na een korte vertraging ontploft."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Voer een snelle dash uit in je bewegingsrichting.",
+          "hook": "Grijphaak",
+          "hook_desc": "Werp de grijphaak uit en trek jezelf naar het bevestigde terrein."
+        },
+        "pickaxe": {
+          "swing": "Sla",
+          "swing_desc": "Melee-wapen voor korte afstand.",
+          "throw": "Werpen",
+          "throw_desc": "Gooi het houweel als een boemerang om verre doelen te raken."
+        },
+        "rocket": {
+          "fire": "Brand los",
+          "fire_desc": "Vuur een huiszoekende vuurwerkraket af die ontploft bij de inslag."
+        },
+        "shovel": {
+          "dig": "Graaf",
+          "dig_desc": "Zwaar rakende zwaai"
+        }
+      },
+      "descriptions": {
+        "drill": "Primitief gereedschap heeft zo z’n voordelen, maar met de komst van het industriële tijdperk – waarom geen boormachine? Superieure graafkracht, maar kwetsbaar in een duel.",
+        "dynamite": "De moeder van alle explosieven! De allereerste die een mollenhand sierde. Met zijn kracht is een nieuwe superieure soort geboren. Gebruik het om iedereen te domineren die je in de weg staat.",
+        "grapple": "Voor degenen die denken dat hun armen te kort zijn. Het is niet jouw schuld, het zijn je voorouders. Maar met deze hoeft het niet zo te zijn. Grijp en trek jezelf waar je hart je begeert. Wees vrij als een Larry!",
+        "jetpack": "Iemand vond raketten erg cool en plakte ze op zichzelf. We hebben hem sindsdien niet meer gezien, maar er lagen nog wat extra’s. Leuk? Ja! Veilig? Misschien.",
+        "magnetic": "Er zijn mollen die het aandurven om weg te gaan van explosieven en te sleutelen aan krachten die buiten de mollenmaatschappij vallen. Ze noemen het magnetisme en het wordt verondersteld alle mineralen in de buurt aan te trekken. Dit is godslastering en mag onder geen enkele omstandigheid worden gebruikt.",
+        "pickaxe": "Een mollen beste vriend. Mollen moeten de manier van het houweel onder de knie krijgen terwijl ze nog pups zijn, voordat ze naar de mijnen worden gestuurd.",
+        "rocket": "Bij sommige gelegenheden heb je echt je persoonlijke ruimte nodig, maar toch wil je de interactie met je favoriete mollen niet missen. Vuur deze kleurrijke uitingen van genegenheid af en ze zullen je nooit vergeten.",
+        "shovel": "Sommige mollen vinden het pikhouweel gewoon het verkeerde gereedschap, omdat het meest logische gereedschap om te graven natuurlijk een schop is. Ook geweldig om mollen een klap voor hun kop te geven."
+      },
+      "drill": "Boor",
+      "dynamite": "Dynamiet",
+      "grapple": "Grijphaak",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetisch",
+      "pickaxe": "Pikhouweel",
+      "rocket": "Raket",
+      "shovel": "Schop",
+      "stats": {
+        "arc": "Boog",
+        "damage": "Schade",
+        "detonation": "Ontploffing",
+        "explosive": "Explosief",
+        "homing": "Homing",
+        "impact": "Impact",
+        "magnetic": "Magnetisch",
+        "movement": "Beweging",
+        "timer": "Timer",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Stort je Mineralen in het Statiegeldstation.",
+        "kill_bots": "Een tegenstander uitschakelen",
+        "mine_minerals": "Mineralen delven met houweel.",
+        "pick_up_shards": "Raap scherven op van verbrijzelde Mineralen.",
+        "switch_to_bomb": "Schakel over naar bom met:",
+        "use_grappling_hook": "Gebruik je grijphaak:",
+        "use_scanner": "Gebruik uw scanner:"
+      },
+      "play_tutorial": "De tutorial afspelen",
+      "task": {
+        "deposit_minerals": "Afzetting mineralen",
+        "kill_bots": "Tegenstander uitschakelen",
+        "mine_minerals": "Mineralen delven",
+        "pick_up_shards": "Scherven oprapen",
+        "use_grappling_hook": "Gebruik grijphaak",
+        "use_scanner": "Scanner gebruiken"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

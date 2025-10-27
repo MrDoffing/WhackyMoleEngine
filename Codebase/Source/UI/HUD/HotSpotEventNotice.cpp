@@ -1,24 +1,29 @@
 #include "pch.h"
 #include "HotSpotEventNotice.h"
 
-HotspotEventNotice::HotspotEventNotice(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text)	
+void HotspotEventNotice::refreshUI()
 {
-	m_text = std::make_unique<Text>(position, textFormat, text);
+}
+
+HotspotEventNotice::HotspotEventNotice(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text)
+{
+	m_text = std::make_shared<Text>(position, textFormat, text);
 	m_visibilityDuration = 3.5f;
 	m_timer = m_visibilityDuration;
 	m_hotspotSound.setSound("hotspotNotification");
 
 	attach<HotspotSpawnedEvent>();
 
+	UIComponent::addChild(m_text);
 }
 
 HotspotEventNotice::~HotspotEventNotice()
 {
 }
 
-void HotspotEventNotice::update(double dt)
+void HotspotEventNotice::update(float dt)
 {
-	m_timer += (float)dt;
+	m_timer += dt;
 	if (m_timer > m_visibilityDuration)
 	{
 		m_text->setColor(0xffffff, 0.0f);
@@ -43,10 +48,11 @@ void HotspotEventNotice::setTimer(float time)
 
 void HotspotEventNotice::onEvent(const Event* e)
 {
-	setTimer();
-}
+	UIComponent::onEvent(e);
 
-void HotspotEventNotice::render()
-{
-	m_text->render();
+	EventID id = e->getID();
+	if (HotspotSpawnedEvent::getEventID() == id)
+	{
+		setTimer(0.f);
+	}
 }

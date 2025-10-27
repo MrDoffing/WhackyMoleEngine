@@ -9,7 +9,8 @@ public:
 	LoadingState();
 
 	void init() override;
-	void update(double dt) override;
+	void destruct() override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

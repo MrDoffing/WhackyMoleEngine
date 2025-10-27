@@ -6,6 +6,11 @@
 // Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
 #define DEV_MODE true
 
+// Enable Steam Breakpad crash handler APIs across the project
+#ifndef USE_BREAKPAD_HANDLER
+#define USE_BREAKPAD_HANDLER
+#endif
+
 #define _SILENCE_ALL_CXX20_DEPRECATION_WARNINGS // Fixed errors produced after converting project to C++20
 
 #include <atomic>
@@ -94,13 +99,13 @@
 #include <windowsx.h>
 
 // Don't think we will need the effects so for now they are like this
-//#include <d2d1effectauthor.h>
-//#include <d2d1effectauthor_1.h>
+#include <d2d1effectauthor.h>
+#include <d2d1effectauthor_1.h>
 //#include <d2d1effecthelpers.h>
 //#include <d2d1effecthelpers.hlsli>
-//#include <d2d1effects.h>
-//#include <d2d1effects_1.h>
-//#include <d2d1effects_2.h>
+#include <d2d1effects.h>
+#include <d2d1effects_1.h>
+#include <d2d1effects_2.h>
 //#include <dcommon.h>
 
 
@@ -137,6 +142,8 @@
 #include "ThreadPool.h"
 
 #include "WStringConvertHelper.h"
+
+#include "ExtendedStl.h"
 
 // Logging stuff (Note: Not optimal solution to use two different loggers. Should be refactored.)
 #include "ErrorLogger.h"

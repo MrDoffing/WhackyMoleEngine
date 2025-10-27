@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "StationLocaliser.h"
 #include "Scene.h"
+#include "UITextFormats.h"
 #include "DepositStation.h"
 #include "MineralHotspot.h"
 #include "Graphics.h"
@@ -39,7 +40,7 @@ void StationLocaliser::drawArrowIcon(float2 position, float rotation, float scal
 	m_arrow.render();
 }
 
-void StationLocaliser::update(double dt)
+void StationLocaliser::update(float dt)
 {
 	Scene* scene = getScene();
 	if (scene == nullptr)
@@ -47,19 +48,19 @@ void StationLocaliser::update(double dt)
 
 	bool scannerActive = scene->m_mc->isScannerActive();
 	if (scannerActive)
-		m_timer = Clamp<float>(m_timer + (float)dt * (1.f / m_timeStartFade), 0, 1);
+		m_timer = Clamp<float>(m_timer + dt * (1.f / m_timeStartFade), 0, 1);
 	else
-		m_timer = Clamp<float>(m_timer - (float)dt * (1.f / m_timeEndFade), 0, 1);
+		m_timer = Clamp<float>(m_timer - dt * (1.f / m_timeEndFade), 0, 1);
 	m_iconAlpha = Map(m_timer, 0, 1, 0, m_baseAlpha);
 
 	// Separate alpha for latest hotspot icon. Always show when a new hotspot spawns
 	if (m_hotspotTimer < m_hotspotVisibilityDuration)
 	{
-		m_hotspotTimer += (float)dt;
+		m_hotspotTimer += dt;
 		if (m_hotspotTimer < m_hotspotVisibilityDuration - m_timeEndFade)
-			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade + (float)dt * (1.f / m_timeStartFade), 0, 1);
+			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade + dt * (1.f / m_timeStartFade), 0, 1);
 		else
-			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
+			m_hotspotTimerFade = Clamp<float>(m_hotspotTimerFade - dt * (1.f / m_timeEndFade), 0, 1);
 		m_hotspotIconAlpha = Map(m_hotspotTimerFade, 0, 1, 0, m_baseAlpha);
 
 		float timeFactor = Map(sinf(m_hotspotTimer * 4), -1, 1, 0, 1);
@@ -74,11 +75,11 @@ void StationLocaliser::update(double dt)
 	{
 		if (sf.second.timer < m_stationVisibilityDuration)
 		{
-			sf.second.timer += (float)dt;
+			sf.second.timer += dt;
 			if (sf.second.timer < m_stationVisibilityDuration - m_timeEndFade)
-				sf.second.timerFade = Clamp<float>(sf.second.timerFade + (float)dt * (1.f / m_timeStartFade), 0, 1);
+				sf.second.timerFade = Clamp<float>(sf.second.timerFade + dt * (1.f / m_timeStartFade), 0, 1);
 			else
-				sf.second.timerFade = Clamp<float>(sf.second.timerFade - (float)dt * (1.f / m_timeEndFade), 0, 1);
+				sf.second.timerFade = Clamp<float>(sf.second.timerFade - dt * (1.f / m_timeEndFade), 0, 1);
 			sf.second.iconAlpha = Map(sf.second.timerFade, 0, 1, 0, m_baseAlpha);
 
 			float timeFactor = Map(sinf(sf.second.timer * 4), -1, 1, 0, 1);
@@ -101,9 +102,9 @@ void StationLocaliser::showStation(int stationId)
 	{
 		m_stationIcons[stationId] = StationFlash();
 
-		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
+		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(UIPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 		m_stationIcons[stationId].inventoryText->setScale(0.3f);
 	}
 
@@ -175,7 +176,7 @@ void StationLocaliser::drawUI()
 		else if (highlightedStation)
 		{
 			float angle = 0;
-			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
+			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, m_outOfFrustumIconEdgeOffset, angle);
 			drawIcon(m_iconBackground, uv, 0, scale * stationBackgroundScaleFactor, iconAlpha * stationBackgroundAlphaFactor);
 			drawIcon(m_icons[0], uv, 0, scale, iconAlpha * 2.f);
 			drawIcon(m_arrow,
@@ -215,7 +216,7 @@ void StationLocaliser::drawUI()
 		}
 		else {
 			float angle = 0;
-			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, 0.25f, angle);
+			float2 uv = camera.getScreenEdgeCoordinateFromWorldPosition(position, m_outOfFrustumIconEdgeOffset, angle);
 			if (drawHotspotBackground)
 				drawIcon(m_iconBackground, uv, 0, scale * m_backgroundScaleFactor, iconAlpha * m_backgroundAlphaFactor);
 			drawIcon(m_icons[1], uv, 0, scale, iconAlpha);
@@ -231,10 +232,10 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"depositIconV2.svg"));
-	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(300.0f, 300.0f)), L"minerals.svg"));
-	m_arrow = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"arrowV2.svg");
-	m_iconBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg");
+	m_icons.push_back(SVGLoader(UIPosition(float2(), float2(400.0f, 400.0f)), L"DepositStationFinderIcon.svg"));
+	m_icons.push_back(SVGLoader(UIPosition(float2(), float2(350.0f, 350.0f)), L"HotSpotFinderIcon.svg"));
+	m_arrow = SVGLoader(UIPosition(float2(), float2(200.0f, 200.0f)), L"arrowV3.svg");
+	m_iconBackground = SVGLoader(UIPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg"); //not needed, but I leave it for now
 
 	
 }

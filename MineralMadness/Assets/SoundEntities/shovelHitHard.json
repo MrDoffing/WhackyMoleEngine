@@ -1,0 +1,59 @@
+{
+	"culling" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 1.0,
+			"minVolume" : 0.0
+		}
+	},
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "shovel_hit_hard_1",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "shovel_hit_hard_2",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "shovel_hit_hard_3",
+			"volume" : 1.0
+		},
+		{
+			"pitch" : 
+			{
+				"max" : 1.0499999523162842,
+				"min" : 0.94999998807907104
+			},
+			"sound" : "shovel_hit_hard_4",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

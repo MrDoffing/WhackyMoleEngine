@@ -3,6 +3,14 @@
 #include "Drawable.h"
 #include "PipelineState.h"
 #include "Outline.h"
+#include "Palette.h"
+
+
+enum RightArmAnimMode {
+	Single,
+	Looping,
+	Freeze
+};
 
 class DrawableAnimation : public DrawableObject
 {
@@ -28,17 +36,15 @@ private:
 	//Animator variables
 	Animation* m_currentAnimation = nullptr;
 	float m_currentAnimationTime = 0.f;
-	int m_currentKeyframeIndex = 0;
 	float m_animationSpeed = 1.0f;
-	float m_currentFrameTime = 0.f;
 	Keyframe m_lastResult; 
 	bool m_looping = false; // doesnt work for player specific implementation
+	RightArmAnimMode m_rightArmMode = RightArmAnimMode::Single; // doesnt work for player specific implementation
 
 	std::vector<Keyframe> m_currentKeyframes;
 
 	Animation* m_blendAnimation = nullptr;
 	float m_blendAnimationTime = 0.0f;
-	int m_blendKeyframeIndex = 0;
 	float m_blendMaxTime = 0.2f;
 
 	Animation* m_mixAnimation = nullptr;
@@ -56,8 +62,6 @@ private:
 	std::shared_ptr<OutlineRequest> m_outlineRequest = std::make_shared<OutlineRequest>();
 	bool m_renderOutline = false;
 
-	bool m_playerSpecificImplementation = false; // runs specific code if player animation
-
 private:
 
 	void fillPipelineInstance();
@@ -65,15 +69,18 @@ private:
 	float4x4 blendMatrix(const float4x4& a, const float4x4& b, float weight);
 	void blendAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result);
 
+	void applyCustomBoneMatrix(Keyframe& keyframe);
+
 	void _draw(const float4x4& matrix);
 public:
 	DrawableAnimation();
 
-	void setPlayerSpecificImplementation(bool state);
-
+	void setMaterialColor(Color color);
 	void setColor(float3 color);
+	void setColorAlpha(float visibility);
 	void setLooping(bool looping);
 	bool isLooping() const;
+	bool isLoaded() const;
 	/*
 	Defines what space the geometry will be drawn in.
 	Use enum DrawableAnimation::RenderingSpace to set space.
@@ -81,8 +88,8 @@ public:
 	*/
 	void setRenderingSpace(UINT space);
 
-	void update(double dt);
-	void updateSimple(double dt); // simplified without animation transitions
+	void update(float dt);
+	void updateSimple(float dt); // simplified without animation transitions
 
 	std::string getAnimationName() const;
 	bool load(std::string fbxAnimationMeshName);
@@ -100,9 +107,12 @@ public:
 	int getMixAnimationId();
 	void moveBone(int index, float4x4 matrix);
 	Bone* getBone(Bone* parentBone, int index);
-	void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
+	static void getChildIndices(Bone* parentBone, std::vector<int>& indexes);
 	float getCurrentAnimationLastFrameTime() const;
-	float getFrameTime() const;
+
+	void setRightArmAnimation(int animId, float speed);
+	void setRightArmMode(RightArmAnimMode mode);
+	void resetRightArmAnimation();
 
 	void setAnimationOnBone(int boneIndex, int animationIndex);
 	std::shared_ptr<OutlineRequest> getOutline();
@@ -113,8 +123,6 @@ public:
 	void getParentIndexes(Bone* childBone, std::vector<int>& indexes);
 
 	void printMatrix(std::string name, float4x4 matrix );
-
-	int interpolateAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result);
 
 	void imgui_properties();
 };

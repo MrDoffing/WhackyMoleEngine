@@ -24,7 +24,7 @@ private:
 	int m_minValue;
 
 private:
-	void onRectChange(const D2D1_RECT_F& rect) override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 
 public:
@@ -34,7 +34,7 @@ public:
 	void updateInteraction();
 
 	IntegerStepper(
-		GridPosition position, 
+		UIPosition position,
 		std::shared_ptr<TextFormat> descriptorTextformat, 
 		std::wstring description, 
 		int defaultValue = 0, 

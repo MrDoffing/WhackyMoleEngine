@@ -171,6 +171,10 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
+	Microsoft::WRL::ComPtr<IWICImagingFactory> m_WICImagingFactory;
+
+	// DirectWrite Resources
+	Microsoft::WRL::ComPtr<IDWriteFactory5> m_WriteFactory;
 
 	// Other Resources
 	ConstantBuffer<float4> m_cbuffer_screenSize;
@@ -195,8 +199,8 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Glow Resources
 	struct GlowSettings {
-		int size = 10;
-		float gaussianDeviation = 0.3f;
+		int size = 3;
+		float gaussianDeviation = 0.28f;
 		float2 padding;
 	};
 	ConstantBuffer<GlowSettings> m_cbuffer_glowIntensity;
@@ -207,10 +211,10 @@ private: // --- PRIVATE VARIABLES ---
 	//Bloom effect resources, move to own class? Feels overkill
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];
-	float m_bloomExtractParameter = 0.2f;
-	float m_bloomBlurSize = 4.0f;
-	float m_bloomEffect = 0.5f;
-	float m_bloomSaturation = 0.4f;
+	float m_bloomExtractParameter = 0.1f;
+	float m_bloomBlurSize = 2.0f;
+	float m_bloomEffect = 0.4f;
+	float m_bloomSaturation = 0.7f;
 	std::function<void()> m_setBlendStateFunction = [this]() {
 		float blendFactor[4] = { 0 };
 		m_deviceContext->OMSetBlendState(m_commonStates->Additive(), blendFactor, 0xffffffff);
@@ -237,7 +241,7 @@ private: // --- PRIVATE VARIABLES ---
 	int m_activeCamera = 0;
 
 	// Settings
-	bool m_vsync = false;
+	bool m_vsync = true;
 	DeferredResource m_renderingOverview = (DeferredResource)-1;
 
 	// ImGui
@@ -263,6 +267,8 @@ private:
 	/* Private Internal Functions */
 	HRESULT createDirect3DContext(HWND wndHandle);
 	HRESULT createDirect2DContext();
+	HRESULT createDirectWriteContext();
+	HRESULT createIWICImagingFactory();
 	HRESULT createBackBuffer(IDXGISwapChain1* swapChain);
 	void createDepthBuffer(IDXGISwapChain1* swapChain);
 	void createDeferredViews(IDXGISwapChain1* swapChain);
@@ -368,7 +374,7 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	void bindBackAndDepthBuffer();
 
 	/* Update resources */
-	void updateResources(double dt);
+	void updateResources(float dt);
 
 	// --- Debugging ---
 	/* Displays imgui window for changing rendering settings */
@@ -380,8 +386,9 @@ public: // --- PUBLIC FUNCTIONS ---
 	static void unlockDC();
 	static ID3D11DeviceContext* getDeviceContext();
 	static ID2D1DeviceContext6* get2DdeviceContext();
+	static IDWriteFactory5* getDirectWriteFactory();
 	static ID2D1Factory* get2Dfactory();
-	static IDWriteFactory* getTextFactory();
+	static IWICImagingFactory* getWICImagingFactory();
 	static bool IsImGuiInitilized();
 
 	/*
@@ -422,12 +429,14 @@ public: // --- PUBLIC FUNCTIONS ---
 	void pushDrawableOctree(std::shared_ptr<DrawableOctree<DrawableObject*>> octree);
 
 	/* Create request to draw model, using parameter data. Should be used for debug purposes. */
-	bool debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color);
-	bool debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color);
+	bool debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color);
+	bool debugDraw_model(std::string fbxName, const float4x4& worldMatrix, Color color);
 	/* Create request to draw line, using parameter data. Should be used for debug purposes. */
 	void debugDraw_line(float3 startPosition, float3 endPosition, float3 color);
 	/* Create request to draw srv at target location. Should be used for debug purposes. */
 	void debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
+	/* Create request to draw background srv at target location. Should be used for debug purposes. */
+	void debugDraw_srvOnBackground(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV = float2(0, 0), float2 bottomRightUV = float2(1, 1));
 
 	/* Draw bounding box shape using debug draw calls */
 	void debugDraw_boundingBox(const DirectX::BoundingBox& bb, float3 color);
@@ -476,6 +485,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	void setEditorBackgroundAndGrid(bool state);
 
 	void setFov(float value);
+	void setFov(float value, size_t cameraID);
 
 	void setFogColor(float3 color);
 

@@ -6,6 +6,7 @@
 #include "GPUProfiler.h"
 #include "IOHandler.h"
 #include "MagneticField.h"	// name to be decided
+#include <Localization.h>
 
 #define SMALLDEPTHSIZE 4
 
@@ -97,10 +98,14 @@ HRESULT Graphics::createDirect3DContext(HWND wndHandle)
 	createDepthStencilStates();
 
 	// create resources for 2D rendering
+	createIWICImagingFactory();
+
 	if (!FAILED(createDirect2DContext()))
 	{
 		create2DRenderTarget(m_swapChain.Get());
 	}
+	// create resources for 2D Text rendering
+	createDirectWriteContext();
 
 	// set viewport
 	m_swapChain->GetDesc1(&scd);
@@ -788,7 +793,7 @@ void Graphics::bindBackAndDepthBuffer()
 	Graphics3D::RSSetViewports(1, &m_viewport);
 }
 
-void Graphics::updateResources(double dt)
+void Graphics::updateResources(float dt)
 {
 	// update shaders
 	if (ShaderSet::updateRepositories(dt))
@@ -869,11 +874,25 @@ ID2D1DeviceContext6* Graphics::get2DdeviceContext()
 	return getInstance()->m_2DdeviceContext.Get();
 }
 
+IDWriteFactory5* Graphics::getDirectWriteFactory()
+{
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::getDirectWriteFactory) Write Factory isn't mutex locked! (Not thread safe)");
+	return getInstance()->m_WriteFactory.Get();
+}
+
 ID2D1Factory* Graphics::get2Dfactory()
 {
 	if (getInstance()->m_DCLocked == false)
-		ErrorLogger::logWarning("(Graphics::get2Dfactory) Factory isn't mutex locked! (Not thread safe)");
+		ErrorLogger::logWarning("(Graphics::get2Dfactory) 2D Factory isn't mutex locked! (Not thread safe)");
 	return getInstance()->m_2Dfactory.Get();
+}
+
+IWICImagingFactory* Graphics::getWICImagingFactory()
+{
+	if (getInstance()->m_DCLocked == false)
+		ErrorLogger::logWarning("(Graphics::getWICImagingFactory)  IWICImaginFactory isn't mutex locked! (Not thread safe)");
+	return getInstance()->m_WICImagingFactory.Get();
 }
 
 bool Graphics::SetWindowStyle_Borderless(HWND handle)
@@ -2162,8 +2181,8 @@ void Graphics::setFogColor(float3 color)
 	{
 		m_fogCbuffer.color = color;
 		m_fogCbuffer.updateBuffer();
-		//m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
-		//m_cbuffer_volymetricLightSettings.updateBuffer();
+		m_cbuffer_volymetricLightSettings.fogColor = float4(color.x, color.y, color.z, 1.f);
+		m_cbuffer_volymetricLightSettings.updateBuffer();
 	}
 }
 
@@ -2174,18 +2193,17 @@ ConstantBuffer<ScanningProperties>& Graphics::getScanningPropertiesBuffer()
 
 Graphics::~Graphics()
 {
-	/*removeFont(L"gogono-cocoa-mochi.regular.ttf");
-	removeFont(L"blogger-sans.regular.ttf");
-	removeFont(L"blok.heavy.ttf");
-	removeFont(L"luckiest-guy.regular.ttf");
-	removeFont(L"sofija.regular.ttf");*/
-
 	freeImGui();
 }
 
 void Graphics::debugDraw_srv(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
 {
-	m_debugDrawSRVs.add(srv, topLeftUV, bottomRightUV);
+	m_debugDrawSRVs.addInfrontDeferred(srv, topLeftUV, bottomRightUV);
+}
+
+void Graphics::debugDraw_srvOnBackground(const Microsoft::WRL::ComPtr<ID3D11ShaderResourceView>& srv, float2 topLeftUV, float2 bottomRightUV)
+{
+	m_debugDrawSRVs.addBehindDeferred(srv, topLeftUV, bottomRightUV);
 }
 
 void Graphics::pushOutlineRequest(std::shared_ptr<OutlineRequest> request)
@@ -2394,19 +2412,19 @@ bool Graphics::getShadowMappingEnabled() const
 
 void Graphics::setSSAOquality(std::wstring setting)
 {
-	if (setting == L"OFF")
+	if (setting == Localization::getWString(L"ui.common.off"))
 	{
 		m_ssao.setEnabled(false);
 		m_ssao.setRadius(0.0f);
 		m_ssao.setRadius2(0.0f);
 	}
-	else if (setting == L"LOW")
+	else if (setting == Localization::getWString(L"ui.common.low"))
 	{
 		m_ssao.setEnabled(true);
 		m_ssao.setRadius(0.3f);
 		m_ssao.setRadius2(0.0f);
 	}
-	else if (setting == L"HIGH")
+	else if (setting == Localization::getWString(L"ui.common.high"))
 	{
 		m_ssao.setEnabled(true);
 		m_ssao.setRadius(0.3f);
@@ -2419,15 +2437,15 @@ std::wstring Graphics::getSSAOquality() const
 	std::wstring setting = L"";
 	if (!m_ssao.isEnabled())
 	{
-		setting = L"OFF";
+		setting = Localization::getWString(L"ui.common.off");
 	}
 	else if (m_ssao.getRadius2Setting() < 3.0)
 	{
-		setting = L"LOW";
+		setting = Localization::getWString(L"ui.common.low");
 	}
 	else
 	{
-		setting = L"HIGH";
+		setting = Localization::getWString(L"ui.common.high");
 	}
 
 	return setting;
@@ -2457,6 +2475,14 @@ void Graphics::setFov(float value)
 		m_cameras[m_activeCamera].projectionProperties().m_aspectRatio,
 		m_cameras[m_activeCamera].projectionProperties().m_nearPlane,
 		m_cameras[m_activeCamera].projectionProperties().m_farPlane);
+}
+
+void Graphics::setFov(float value, size_t cameraID)
+{
+	m_cameras[cameraID].setProjection(value * 3.14159f / 180.0f,
+		m_cameras[cameraID].projectionProperties().m_aspectRatio,
+		m_cameras[cameraID].projectionProperties().m_nearPlane,
+		m_cameras[cameraID].projectionProperties().m_farPlane);
 }
 
 void Graphics::drawColoredRectangle(float2 uvBegin, float2 uvEnd, float4 color, bool additive)
@@ -2566,7 +2592,7 @@ void Graphics::createShaders()
 		{"INVTRAWORLD", 1, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 2, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 		{"INVTRAWORLD", 3, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
-		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
+		{"COLOR", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 2, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_INSTANCE_DATA, 1 },
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_Model].createShaders(
@@ -3169,6 +3195,7 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 		state->setConstantBuffer(0, m_cbuffer_screenSize, PipelineStage::Stage_Fragment);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraProperties(), PipelineStage::Stage_Fragment);
 		state->setConstantBuffer(3, m_cbuffer_volymetricLightSettings, PipelineStage::Stage_Fragment);
 		state->setConstantBuffer(4, m_cameras[m_activeCamera].getConstantBuffer_CameraProjectionProperties(), PipelineStage::Stage_Fragment);
 	}
@@ -3354,7 +3381,7 @@ void Graphics::pushLight(std::shared_ptr<DrawableSpotlight> light)
 	}
 }
 
-bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color)
 {
 	Transformation transformation;
 	transformation.setPosition(position);
@@ -3363,7 +3390,7 @@ bool Graphics::debugDraw_model(std::string fbxName, float3 position, DirectX::Si
 	return debugDraw_model(fbxName, transformation.getMatrix(), color);
 }
 
-bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, float3 color)
+bool Graphics::debugDraw_model(std::string fbxName, const float4x4& worldMatrix, Color color)
 {
 	// find
 	int idx = -1;
@@ -3545,6 +3572,11 @@ void Graphics::drawPipelineStates()
 	drawEditorBackground();
 	GPUProfiler::stop("EditorBackground");
 
+	// Bind and Call (Background)
+	GPUProfiler::start("Background Rendering");
+	drawPipelineInstances(m_pipelineInstances[RenderingSection::BackgroundRendering]); // Background
+	GPUProfiler::stop("Background Rendering");
+
 	/* --- SECONDS DEFERRED STEP --- */
 	Profiler::start("Deferred 2nd Step");
 	drawDeferredStepTwo();
@@ -3597,7 +3629,14 @@ void Graphics::drawPipelineStates()
 	filterRenderable(m_outlineRequests);
 	GPUProfiler::start("Outlines");
 	Profiler::start("Outlines");
-	drawOutlines();
+	static bool drawOutline = true;
+#if DEV_MODE
+	if (IO::get()->keyPressed(DirectX::Keyboard::D9))
+		drawOutline = !drawOutline;
+#endif
+	if (drawOutline)
+		drawOutlines();
+
 	Profiler::stop();
 	GPUProfiler::stop("Outlines");
 
@@ -3714,7 +3753,7 @@ void Graphics::createResources()
 	// light
 	m_cbuffer_lightBatch.updateBuffer();
 	// ambient
-	float4 ambient = float4(1, 1, 1, 0.02f);
+	float4 ambient = float4(0.30f, 0.39f, 0.70f, 0.04f);
 	m_cbuffer_ambient.set(ambient);
 	m_cbuffer_ambient.init();
 	// gamma
@@ -4644,6 +4683,28 @@ HRESULT Graphics::createDirect2DContext()
 	}
 
 	return hr1;
+}
+
+HRESULT Graphics::createDirectWriteContext()
+{
+	HRESULT hr = DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory5), &m_WriteFactory);
+	if (FAILED(hr))
+	{
+		ErrorLogger::logError("(Graphics::createDirectWriteContext) Failed creating the DirectWrite factory!", hr);
+	}
+
+	return hr;
+}
+
+HRESULT Graphics::createIWICImagingFactory()
+{
+	CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+	HRESULT hr = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(m_WICImagingFactory.ReleaseAndGetAddressOf()));
+	if (FAILED(hr))
+	{
+		ErrorLogger::logError("(Graphics::createIWICImagingFactory) Failed creating the createIWICImagingFactory!", hr);
+	}
+	return hr;
 }
 
 std::string Graphics::toString(DeferredResource dr)

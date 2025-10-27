@@ -13,7 +13,6 @@ struct MeleeToolSettings
 
 	float damage = 30.f; // damage per hit
 	float hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
-	float speed = 1.f; // animation speed
 	float digRadius = 0.4f; // terrain destruction radius
 	float knockbackStrength = 2.f; // player knockback strength
 };
@@ -32,13 +31,17 @@ private:
 	SoundEntity m_sound_hitmarker;
 	SoundEntity m_sound_hitIndestructable;
 
+	SoundEntity m_sound_hit_hard;
+	SoundEntity m_sound_hit_soft;
+	SoundEntity m_sound_dig;
+
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
 
 protected:
 	virtual void _draw(const float4x4& matrix) override = 0;
 	// handles activation/deactivation of tool
-	virtual void updateInteraction(double dt) = 0;
+	virtual void updateInteraction(float dt) = 0;
 
 	physx::PxSweepBuffer hitscanSphere(const MeleeToolSettings& stats, FilterGroups queryFilterGroup_forSweeps = FilterGroups::ALL);
 
@@ -70,8 +73,8 @@ public:
 	// returns true if melee tool is activated. False if tool is idle.
 	virtual bool isActive() const = 0;
 	// handles updating of tool
-	void update(double dt) override;
-	virtual void _update(double dt) override = 0;
+	void update(float dt) override;
+	virtual void _update(float dt) override = 0;
 	// Resets tool back to default state.
 	// Safely detach from external objects.
 	// Use during player death.

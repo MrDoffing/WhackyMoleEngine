@@ -123,8 +123,8 @@ void EditorState::pickObjectSelection()
 		selectObject(pickedNode);
 	}
 	// raycast light icons
-	AbsolutePosition iconRect = m_lightIcon_pointlight->getAbsolutePositon();
-	float2 iconHalfSize = float2(iconRect.m_width, iconRect.m_height) / 2;
+	UIPosition iconRect = m_lightIcon_pointlight->getUIPosition();
+	float2 iconHalfSize = float2(iconRect.getWidth(), iconRect.getHeight()) / 2;
 	const std::vector<std::shared_ptr<LightSourceObject>>* lightObjects = m_objectRoot->getGameObjects<LightSourceObject>();
 	for (size_t i = 0; i < lightObjects->size(); i++)
 	{
@@ -231,7 +231,7 @@ Camera& EditorState::getEditorCamera()
 	return Graphics::getInstance()->getActiveCamera();
 }
 
-void EditorState::handleCameraMovement(double dt)
+void EditorState::handleCameraMovement(float dt)
 {
 	Camera& camera = getEditorCamera();
 	IO* io = IO::get();
@@ -250,7 +250,7 @@ void EditorState::handleCameraMovement(double dt)
 		globalMovement += camera.getRight() * localMovement.x;
 		globalMovement += camera.getUp() * localMovement.y;
 		globalMovement += camera.getForward() * localMovement.z;
-		camera.move(globalMovement * movementSpeed * (float)dt);
+		camera.move(globalMovement * movementSpeed * dt);
 
 		// Rotation (delta time should not be applied here)
 		const float rotationSpeed = 0.0025f;
@@ -354,11 +354,15 @@ void EditorState::init()
 	m_middlePointerBrush = std::make_shared<DynamicBrush>();
 	m_middlePointerBrush->createSolidBrush(0xffffff);
 
-	m_lightIcon_pointlight = std::make_shared<SVGLoader>(GridPosition(float2(), float2(1.f) * 50.f), L"pointlight.svg");
-	m_lightIcon_spotlight = std::make_shared<SVGLoader>(GridPosition(float2(), float2(1.f) * 50.f), L"spotlight.svg");
+	m_lightIcon_pointlight = std::make_shared<SVGLoader>(UIPosition(float2(), float2(1.f) * 50.f), L"pointlight.svg");
+	m_lightIcon_spotlight = std::make_shared<SVGLoader>(UIPosition(float2(), float2(1.f) * 50.f), L"spotlight.svg");
 }
 
-void EditorState::update(double dt)
+void EditorState::destruct()
+{
+}
+
+void EditorState::update(float dt)
 {
 	m_objectRoot->update(dt);
 

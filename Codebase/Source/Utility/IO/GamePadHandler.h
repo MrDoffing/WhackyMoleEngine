@@ -1,6 +1,5 @@
 #pragma once
-#include "DualSense.h"
-#include "JoyShock.h"
+#include "GamePadButton.h"
 
 class GP
 {
@@ -13,12 +12,6 @@ private:
 	std::unique_ptr<DirectX::GamePad> m_gamePad;
 	DirectX::GamePad::State m_gamePadState;
 	DirectX::GamePad::ButtonStateTracker m_gamePadTracker;
-
-	// DualSense (PS5) controller
-	std::unique_ptr<DualSense> m_dualSenseController;
-
-	// Switch/DS4 controller
-	std::unique_ptr<JoyShock> m_joyShockController;
 
 	float m_controllerSensitivity = 1.0f;
 
@@ -60,12 +53,12 @@ private:
 	int m_playerNumber = 0; // Use the first connected controller
 
 	GP();
-	void updateVibrations(double dt);
+	void updateVibrations(float dt);
 
 public:
 
 	void initialize();
-	void update(double dt);
+	void update(float dt);
 
 	// Returns true once when gamePad is pressed
 	bool gamePadPressed(GamePadButton button);
@@ -84,6 +77,9 @@ public:
 	float rightStickX();
 	// Returns right stick analog Y value between -1.0f and 1.0f
 	float rightStickY();
+
+	bool leftStickInUse();
+	bool rightStickInUse();
 
 	void setVibrationIntensity(float value);
 	float getVibrationIntensity();

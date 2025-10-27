@@ -17,9 +17,9 @@ private:
 		std::shared_ptr<Text> getText() const {
 			return m_text;
 		}
-		void onRectChange(const D2D1_RECT_F& rect) override {
-			m_background->setGridPosition(rect);
-			m_text->setGridPosition(rect);
+		void refreshUI() override {
+			m_background->setUIPosition(getUIPosition().getRect());
+			m_text->setUIPosition(getUIPosition().getRect());
 		}
 
 		void setValue(int value) {
@@ -30,11 +30,11 @@ private:
 			return m_value;
 		}
 
-		Digit(GridPosition position, std::shared_ptr<TextFormat> textFormat) {
-			m_background = std::make_shared<UIRectangle>(GridPosition());
-			m_text = std::make_shared<Text>(GridPosition(), textFormat, L"");
+		Digit(UIPosition position, std::shared_ptr<TextFormat> textFormat) {
+			m_background = std::make_shared<UIRectangle>(UIPosition());
+			m_text = std::make_shared<Text>(UIPosition(), textFormat, L"");
 			setValue(m_value);
-			setGridPosition(position);
+			setUIPosition(position);
 			UINode::addChild(m_background);
 			UINode::addChild(m_text);
 		}
@@ -57,13 +57,13 @@ private:
 
 private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	void onRectChange(const D2D1_RECT_F& rect) override;
+	void refreshUI() override;
 
 	void setSelection(int selection);
 
 public:
 	int getInput() const;
-	void updateInteraction(double dt);
+	void updateInteraction(float dt);
 
 	DigitInput(size_t digitCount, float height = 50.f);
 };

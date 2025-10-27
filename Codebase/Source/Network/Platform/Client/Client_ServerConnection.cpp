@@ -12,21 +12,24 @@ void Client_ServerConnection::connect(CSteamID steamId)
 	hostIdentity.SetSteamID(steamId);
 	m_hServerConnection = SteamNetworkingSockets()->ConnectP2P(hostIdentity, 0, 0, nullptr);
 	LOG_MESSAGE("Connecting to server. SteamId: " + std::to_string(steamId.ConvertToUint64()));
+	m_isConnecting = true;
 }
 
 void Client_ServerConnection::disconnect()
 {
 	m_isConnected = false;
+	m_isConnecting = false;
 	onDisconnect();
 
 	LOG_MESSAGE("Server connection closed!");
-	SteamNetworkingSockets()->CloseConnection(m_hServerConnection, ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Generic, nullptr, false);
+	if (SteamNetworkingSockets() != nullptr)
+		SteamNetworkingSockets()->CloseConnection(m_hServerConnection, ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Generic, nullptr, false);
 	m_hServerConnection = k_HSteamNetConnection_Invalid;
 
-	m_clientId = 0;
+	m_clientId = CLIENT_ID_NULL;
 }
 
-void Client_ServerConnection::update(double dt)
+void Client_ServerConnection::update(float dt)
 {
 	if (m_isConnected) {
 		SteamNetworkingMessage_t* msg = nullptr;
@@ -75,6 +78,9 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 	{
 		// close the connection with the server
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
+		m_isConnected = false;
+		m_isConnecting = false;
+		m_clientId = CLIENT_ID_NULL;
 		LOG_MESSAGE("Server connection closed (ClosedByPeer). Code: " + std::to_string(info.m_eEndReason));
 		if (eOldState == k_ESteamNetworkingConnectionState_Connected)
 			onDisconnect();
@@ -88,6 +94,9 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 	{
 		// failed, error out
 		SteamNetworkingSockets()->CloseConnection(hConn, info.m_eEndReason, nullptr, false);
+		m_isConnected = false;
+		m_isConnecting = false;
+		m_clientId = CLIENT_ID_NULL;
 		LOG_MESSAGE("Server connection closed (ProblemDetectedLocally). Code: " + std::to_string(info.m_eEndReason));
 		if (hConn == m_hServerConnection) // should always be true
 			m_hServerConnection = k_HSteamNetConnection_Invalid;
@@ -110,6 +119,7 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 		LOG_MESSAGE("Connected to server!");
 		m_steamId = SteamUser()->GetSteamID();
 		m_isConnected = true;
+		m_isConnecting = false;
 		onConnect();
 	}
 	else if (eNewState == k_ESteamNetworkingConnectionState_None) {
@@ -120,6 +130,11 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 bool Client_ServerConnection::isConnected() const
 {
 	return m_isConnected;
+}
+
+bool Client_ServerConnection::isConnecting() const
+{
+	return m_isConnecting;
 }
 
 void Client_ServerConnection::imguiNetworkStats()

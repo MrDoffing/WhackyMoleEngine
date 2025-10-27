@@ -2,7 +2,7 @@
 #include "IOHandler.h"
 #include "GamePadHandler.h"
 
-// Use this class for user actions and remapable controls. For example "Controls::controlDown(FORWARD)" instead of "IO:keyDown(W)"
+// Use this class for user actions and remapable controls. For example "Controls::controlDown(UP)" instead of "IO:keyDown(W)"
 class Controls {
 private:
 	// Singleton
@@ -23,21 +23,24 @@ public:
 
 	// List of supported functions. Anything added here should also be added to the bindings list.
 	enum ControlFunction {
-		FORWARD,
-		BACKWARD,
+		UP,
+		DOWN,
 		LEFT,
 		RIGHT,
 		JUMP,
-		GRAPPLE,
-		SECONDARY,
-		PRIMARY,
-		SCAN,
-		ACTIVATEPOWERUP,
+		MOVEMENT,
+		PRIMARY,			//MELEE and THROWABLE based on current weapon in hand
+		PRIMARY_SPECIAL,	//For example the throwable pickaxe for the pickaxe
+		SCANNER,
+		TOOL_SWITCH,
+		ACTIVATE_POWER_UP,
 		INTERACT,
 		PAUSE,
 		SCOREBOARD,
+		BACK,
+		CONFIRM,
 		CONTROLS_OVERVIEW,
-		NR_OF_CONTROLS
+		NR_OF_CONTROLS		//Anything up to this point can be remapable
 	};
 
 	static DirectX::Keyboard::Keys getKeyboardBinding(ControlFunction function);
@@ -62,10 +65,18 @@ public:
 	static bool usingGamePad();
 	static void setUsingGamePad(bool value);
 
+	// Returns string describing current controller type, including PC, primarely for UI key purposes
+	static std::wstring getControllerType(ControlFunction function);
+
 	// Returns string describing current binding for given function
 	static std::wstring getBinding(ControlFunction function);
 	static std::wstring getKeyboardString(ControlFunction function);
 	static std::wstring getMouseString(ControlFunction function);
+	static std::wstring getXboxString(ControlFunction function);
+	static std::wstring getPlaystationString(ControlFunction function);
+	static std::wstring getSwitchString(ControlFunction function);
+
+	//Should be more generic rather than just xbox
 	static std::wstring getGamePadString(ControlFunction function);
 
 	// Reset default bindings
@@ -79,13 +90,13 @@ private:
 	Function m_bindings[ControlFunction::NR_OF_CONTROLS];
 	bool m_usingGamePad = false;
 
-	// Lists describing all buttons on all controllers
-	std::wstring m_xboxButtons[GamePadButton::NR_OF_BUTTONS] = { L"A", L"B", L"X", L"Y", L"D-left", L"D-right", L"D-up", L"D-down", L"LB", L"RB", L"LT", L"RT", L"LS", L"RS", L"Start", L"View" };
-	std::wstring m_playstationButtons[GamePadButton::NR_OF_BUTTONS] = { L"X", L"Circle", L"Square", L"Triangle", L"D-left", L"D-right", L"D-up", L"D-down", L"L1", L"R1", L"L2", L"R2", L"L3", L"R3", L"Options", L"Share" };
-	std::wstring m_nintendoButtons[GamePadButton::NR_OF_BUTTONS] = { L"B", L"A", L"Y", L"X", L"D-left", L"D-right", L"D-up", L"D-down", L"L", L"R", L"ZL", L"ZR", L"LS", L"RS", L"Plus", L"Minus" };
+	// Lists describing all buttons on all controllers (if any name gets changed, the corresponding UI icon name also have to be changed)
+	std::wstring m_xboxButtons[16] = { L"A", L"B", L"X", L"Y", L"D-left", L"D-right", L"D-up", L"D-down", L"LB", L"RB", L"LT", L"RT", L"LS", L"RS", L"Start", L"View" };
+	std::wstring m_playstationButtons[16] = { L"X", L"Circle", L"Square", L"Triangle", L"D-left", L"D-right", L"D-up", L"D-down", L"L1", L"R1", L"L2", L"R2", L"L3", L"R3", L"Options", L"Share" };
+	std::wstring m_nintendoButtons[16] = { L"B", L"A", L"Y", L"X", L"D-left", L"D-right", L"D-up", L"D-down", L"L", L"R", L"ZL", L"ZR", L"LS", L"RS", L"Plus", L"Minus" };
 
 	// List of all mouse buttons
-	std::wstring m_mouseButtons[5] = { L"LMB", L"MMB", L"RMB", L"Side 1", L"Side 2" };
+	std::wstring m_mouseButtons[5] = { L"LMB", L"MMB", L"RMB", L"Side-1", L"Side-2" };
 
 	// List of all keyboard keys
 	std::wstring m_keyboardKeys[255] = {
@@ -116,7 +127,7 @@ private:
 		L"",
 		L"Kanji",
 		L"",
-		L"Escape",
+		L"Esc",
 		L"ImeConvert",
 		L"ImeNoConvert",
 		L"",
@@ -135,7 +146,7 @@ private:
 		L"Execute",
 		L"PrintScreen",
 		L"Insert",
-		L"Delete",
+		L"Del",
 		L"Help",
 		L"0",
 		L"1",
@@ -276,12 +287,12 @@ private:
 		L"",
 		L"",
 		L"Semicolon",
-		L"Plus",
-		L"Comma",
-		L"Minus",
-		L"Period",
-		L"Question",
-		L"Tilde",
+		L"+",
+		L",",
+		L"-",
+		L".",
+		L"?",
+		L"~",
 		L"",
 		L"",
 		L"",
@@ -308,7 +319,7 @@ private:
 		L"",
 		L"",
 		L"OpenBrackets",
-		L"Pipe",
+		L"|",
 		L"CloseBrackets",
 		L"Quotes",
 		L"OEM8",

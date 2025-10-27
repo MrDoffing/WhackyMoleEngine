@@ -18,6 +18,7 @@ private:
 	float m_animationTimer = 0.f;
 	float m_animationTimerDuration = 0.5f;
 
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 	float getBarPosition(float percentage);	// get lerped position between m_background right and left, based on health
 public:
@@ -32,12 +33,17 @@ class EnemyHealthbarRenderer : public SceneItem
 private:
 	std::map<ClientID /* clientId */, std::shared_ptr<EnemyHealthBar>> m_healthBars;	// map in case event based updates later
 
+	const float3 m_healthbar_offset = float3(0, 0.57f, 0); // taken from SceneManager::drawTextAboveEnemy
+	const float2 m_healthbar_scaleRange = float2(0.28f, 0.456f);
+	const float2 m_healthbar_distanceRange = float2(1.f, 10.f);
+	const float m_healthbar_visibleRadius = 3.f;
+	const float m_healthbar_lookAtVisibilityThreshold = 1.f;
+
 	void updateHealthBars();
 	bool isOccluded(float3 position);
 public:
 	EnemyHealthbarRenderer();
 
-	void initHealthBars();
-	void update(double dt);
+	void update(float dt);
 	void draw();
 };

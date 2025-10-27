@@ -68,12 +68,15 @@ private:
 	const float3 m_fuseTipOffset = float3(0.0895f, 0.195f, 0.01f) - m_fuseOffset / m_scale;
 
 	// Sounds
+	SoundEntity m_rubble;
 	SoundEntity m_explosionSound;
 	SoundEntity m_fuseSound;
 
+	const float m_terrainDamageSoundThreshold = 0.1f;
+
 	void setExplosionParticles();
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
 

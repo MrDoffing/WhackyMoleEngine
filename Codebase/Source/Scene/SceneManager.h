@@ -32,45 +32,22 @@ private:
 	float m_orbitDistance = 1.5f;
 	int m_scrollStep = 0;
 
+	//Cinematic Dev mode only
+	std::vector<float3> m_cameraSteps;
+	int m_curCameraStepIndex;
+	float m_cameraSpeedMin;
+	float m_cameraSpeedMax;
+	float m_cameraRotationSpeedMin;
+	float m_cameraRotationSpeedMax;
+	bool m_cameraTravel = false;
+	bool m_smoothCamera = false;
+
 	//Cave creation
 	bool m_syncedCaveCreated = false;
-	bool m_caveCreated = false;
 	int m_mineralNetIDCount = 0;
 	int m_srandTimesCalled = 0;
 
-	// Powerup creation
-	const std::array<float, (int)PowerupType::LENGTH> m_powerupsDuration = {
-		20.f,	// PowerupType::Cluster,
-		20.f,	// PowerupType::FastPick,
-		30.f,	// PowerupType::QuickGrapple,
-		30.f	// PowerupType::EnemyOnScanner
-	};
-	struct PowerupEffectInstance {
-		PowerupType type;
-		float timer = 0;
-		bool active = false;
-		// Returns true if effect duration has ended
-		bool update(double dt) {
-			if (active) {
-				timer = max(timer - (float)dt, 0);
-				if (timer <= 0.f) {
-					active = false;
-					return true;
-				}
-				return false;
-			}
-			return false;
-		}
-		PowerupEffectInstance(PowerupType _type, float duration) : type(_type), timer(duration) { active = true; }
-		PowerupEffectInstance() {}
-	};
-	std::list<PowerupEffectInstance> m_powerupEffectInstances;
-
-	const int m_powerupStorageCapacity = 2;
-	std::vector<PowerupType> m_storedPowerups;
-
 	SoundEntity m_sound_terrainPickaxeHit;
-	SoundEntity m_sound_powerupActivate;
 	std::vector<SoundEntity> m_sound_mineralPickup =
 	{
 		SoundEntity("mineralPickup1"),
@@ -89,14 +66,12 @@ private:
 	GlobalCBuffer m_globalCBuffer;
 
 	void gameModeUpdate(IO* io, float dt);
-	void updatePowerups(double dt);
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex);
 
 	void drawUI_textAboveHeads();
-	void drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy);
-	void drawTextAboveBot(std::shared_ptr<BotPlayer> enemy);
+	void drawTextAbovePlayer(PlayerObject& playerObject, std::wstring name);
 
 	physx::PxRigidActor* m_ground = nullptr;
 
@@ -107,7 +82,7 @@ private:
 	std::shared_ptr<Text> m_UI_hoveringPlayerName;
 	float2 m_hoveringText_scaleRange = float2(0.28f, 0.456f);
 	float2 m_hoveringText_distanceRange = float2(1.f, 10.f);
-	float3 m_hoveringText_offset = float3(0, 0.17f, 0);
+	float3 m_hoveringText_offset = float3(0, 0.57f, 0);
 	float3 m_hoveringText_offset_bot = float3(0, 0.57f, 0);
 	float m_hoveringText_visibleRadius = 3.f;
 	float m_hoveringText_lookAtVisibilityThreshold = 1.f;
@@ -127,10 +102,12 @@ private:
 	void createWorms(size_t wormCount);
 	void createBots(size_t count);
 
+	void cleanSceneFromClientObjects(ClientID clientId);
+
 public:
 	Scene& getScene();
 
-	void update(double dt);
+	void update(float dt);
 	void draw();
 	void drawUI();
 

@@ -25,7 +25,7 @@ private:
 	const float m_minGain = 0.0f;
 
 	float m_masterVolume = 0.5f;
-	float m_musicVolume = 1.0f;
+	float m_musicVolume = 0.2f;
 	float m_effectsVolume = 1.0f;
 
 	std::vector<SoundInstance> m_playlist;
@@ -59,7 +59,7 @@ public:
 	float3 getListenerRigth() const;
 	float3 getListenerUp() const;
 
-	void update(double dt);
+	void update(float dt);
 
 	// Clears all sounds
 	void flush();

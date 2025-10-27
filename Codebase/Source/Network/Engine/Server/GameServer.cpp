@@ -43,27 +43,13 @@ std::shared_ptr<GameClientConnection> GameServer::getClient(CSteamID steamId) co
 	return nullptr;
 }
 
-void GameServer::update(double dt)
+void GameServer::update(float dt)
 {
 	Profiler::start("Update Network");
 	ServerManagerP2P::update(dt);
 	Profiler::stop();
 
-	if (!m_matchStarted) {
-		bool allLoaded = true;
-		for (auto& gameClient : m_clients)
-		{
-			if (!gameClient->hasLoadedGame())
-				allLoaded = false;
-		}
-		if (allLoaded) {
-			// sync players
-			for (auto& client : m_clients)
-				client->getConnection()->send((int)ServerToClient::Message::StartMatch);
-			// start match
-			m_matchStarted = true;
-		}
-	}
+	handleStartMatchEvent();
 
 	imguiProperties();
 }
@@ -119,6 +105,16 @@ void GameServer::onDisconnect(std::shared_ptr<I_Connection> client)
 			break;
 		}
 	}
+
+	{ // Send player disconnect message
+		DataStream packet;
+		packet << ServerToClient::Message::PlayerDisconnected;
+		packet << idToRemove;
+		for (size_t i = 0; i < m_clients.size(); i++)
+		{
+			m_clients[i]->getConnection()->send(packet);
+		}
+	}
 }
 
 void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection, int id, DataStream receivedPacket)
@@ -166,4 +162,24 @@ void GameServer::onMessage(const std::shared_ptr<I_Connection>& clientConnection
 		break;
 	}
 
+}
+
+void GameServer::handleStartMatchEvent()
+{
+	if (!m_matchStarted) {
+		bool allLoaded = true;
+		for (auto& gameClient : m_clients)
+		{
+			bool isPlayer = (gameClient->getConnection()->getConnectorType() != ConnectorType::Bot);
+			if (isPlayer && !gameClient->hasLoadedGame())
+				allLoaded = false;
+		}
+		if (allLoaded) {
+			// sync players
+			for (auto& client : m_clients)
+				client->getConnection()->send((int)ServerToClient::Message::StartMatch);
+			// start match
+			m_matchStarted = true;
+		}
+	}
 }

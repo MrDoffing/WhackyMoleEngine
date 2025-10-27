@@ -10,29 +10,22 @@ GP::GP()
 	m_gamePadState = DirectX::GamePad::State();
 }
 
-void GP::updateVibrations(double dt)
+void GP::updateVibrations(float dt)
 {
 	if (m_grappleVibration)
-	{
 		m_gamePad->SetVibration(m_playerNumber, m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_grappleHeavy * m_vibrationIntensity, m_grappleLight * m_vibrationIntensity);
-	}
+
 	else
-	{
 		m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-		m_dualSenseController->setVibration(0.0f, 0.0f);
-	}
 
 	if (m_landingVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_landingHeavy * m_vibrationIntensity, m_landingLight * m_vibrationIntensity);
 		if (m_landingVibrationTimer > m_landingDuration)
 		{
 			m_landingVibration = false;
 			m_landingVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_landingVibrationTimer += dt;
 	}
@@ -40,13 +33,11 @@ void GP::updateVibrations(double dt)
 	if (m_digVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_digHeavy * m_vibrationIntensity, m_digLight * m_vibrationIntensity);
 		if (m_digVibrationTimer > m_digDuration)
 		{
 			m_digVibration = false;
 			m_digVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_digVibrationTimer += dt;
 	}
@@ -54,13 +45,11 @@ void GP::updateVibrations(double dt)
 	if (m_mineralVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_mineralHitHeavy * m_vibrationIntensity, m_mineralHitLight * m_vibrationIntensity);
 		if (m_mineralVibrationTimer > m_mineralHitDuration)
 		{
 			m_mineralVibration = false;
 			m_mineralVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_mineralVibrationTimer += dt;
 	}
@@ -68,13 +57,11 @@ void GP::updateVibrations(double dt)
 	if (m_bombFuseVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_bombFuseHeavy * m_vibrationIntensity, m_bombFuseLight * m_vibrationIntensity);
 		if (m_bombFuseVibrationTimer > m_bombFuseDuration)
 		{
 			m_bombFuseVibration = false;
 			m_bombFuseVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_bombFuseVibrationTimer += dt;
 	}
@@ -82,13 +69,11 @@ void GP::updateVibrations(double dt)
 	if (m_bombVibration)
 	{
 		m_gamePad->SetVibration(m_playerNumber, m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
-		m_dualSenseController->setVibration(m_bombHeavy * m_vibrationIntensity, m_bombLight * m_vibrationIntensity);
 		if (m_bombVibrationTimer > m_bombDuration)
 		{
 			m_bombVibration = false;
 			m_bombVibrationTimer = 0.0;
 			m_gamePad->SetVibration(m_playerNumber, 0.0f, 0.0f);
-			m_dualSenseController->setVibration(0.0f, 0.0f);
 		}
 		m_bombVibrationTimer += dt;
 	}
@@ -103,22 +88,10 @@ void GP::initialize()
 {
 	//Xbox
 	m_gamePad = std::make_unique<DirectX::GamePad>(DirectX::GamePad());
-
-	//Switch/DS4
-	m_joyShockController = std::make_unique<JoyShock>();
-
-	//DS5
-	m_dualSenseController = std::make_unique<DualSense>();
-
-	if (m_dualSenseController->connected())
-		m_controllerType = ControllerType::DS5;
-	else if (!(m_joyShockController->getControllerType() == ControllerType::NONE))
-		m_controllerType = m_joyShockController->getControllerType();
-	else
-		m_controllerType = ControllerType::XBOX;
+	m_controllerType = ControllerType::XBOX;
 }
 
-void GP::update(double dt)
+void GP::update(float dt)
 {
 	if (IO::get()->keyDown(DirectX::Keyboard::LeftControl) && IO::get()->keyDown(DirectX::Keyboard::RightControl))
 	{
@@ -133,20 +106,14 @@ void GP::update(double dt)
 			m_playerNumber = 3;
 	}
 
-	if (m_controllerType == ControllerType::DS5)
-		m_dualSenseController->update(dt);
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		m_joyShockController->update();
-	else
-	{
-		m_gamePadState = m_gamePad->GetState(m_playerNumber);
-		if (m_gamePadState.IsConnected())
-		{
-			m_gamePadTracker.Update(m_gamePadState);
 
-			if (Controls::usingGamePad())
-				m_controllerType = ControllerType::XBOX;
-		}
+	m_gamePadState = m_gamePad->GetState(m_playerNumber);
+	if (m_gamePadState.IsConnected())
+	{
+		m_gamePadTracker.Update(m_gamePadState);
+
+		if (Controls::usingGamePad())
+			m_controllerType = ControllerType::XBOX;
 	}
 
 	if (Controls::usingGamePad())
@@ -171,45 +138,39 @@ void GP::update(double dt)
 
 bool GP::gamePadPressed(GamePadButton button)
 {
-	if (m_dualSenseController->buttonPressed(button))
-		return true;
-
-	if (m_joyShockController->buttonPressed(button))
-		return true;
-
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::PRESSED);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::PRESSED);
 	default:
 		return false;
@@ -219,45 +180,39 @@ bool GP::gamePadPressed(GamePadButton button)
 
 bool GP::gamePadReleased(GamePadButton button)
 {
-	if (m_dualSenseController->buttonReleased(button))
-		return true;
-
-	if (m_joyShockController->buttonReleased(button))
-		return true;
-
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::RELEASED);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::RELEASED);
 	default:
 		return false;
@@ -267,45 +222,39 @@ bool GP::gamePadReleased(GamePadButton button)
 
 bool GP::gamePadDown(GamePadButton button)
 {
-	if (m_dualSenseController->buttonDown(button))
-		return true;
-
-	if (m_joyShockController->buttonDown(button))
-		return true;
-
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::HELD);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::HELD);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::HELD);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::HELD);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::HELD);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::HELD);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::HELD);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::HELD);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::HELD);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::HELD);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::HELD);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::HELD);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::HELD);
 	default:
 		return false;
@@ -315,45 +264,39 @@ bool GP::gamePadDown(GamePadButton button)
 
 bool GP::gamePadUp(GamePadButton button)
 {
-	if (m_dualSenseController->buttonUp(button))
-		return true;
-
-	if (m_joyShockController->buttonUp(button))
-		return true;
-
 	switch (button)
 	{
-	case A:
+	case GamePadButton::A:
 		return (m_gamePadTracker.a == DirectX::GamePad::ButtonStateTracker::UP);
-	case B:
+	case GamePadButton::B:
 		return (m_gamePadTracker.b == DirectX::GamePad::ButtonStateTracker::UP);
-	case X:
+	case GamePadButton::X:
 		return (m_gamePadTracker.x == DirectX::GamePad::ButtonStateTracker::UP);
-	case Y:
+	case GamePadButton::Y:
 		return (m_gamePadTracker.y == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_LEFT:
+	case GamePadButton::D_LEFT:
 		return (m_gamePadTracker.dpadLeft == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_RIGHT:
+	case GamePadButton::D_RIGHT:
 		return (m_gamePadTracker.dpadRight == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_UP:
+	case GamePadButton::D_UP:
 		return (m_gamePadTracker.dpadUp == DirectX::GamePad::ButtonStateTracker::UP);
-	case D_DOWN:
+	case GamePadButton::D_DOWN:
 		return (m_gamePadTracker.dpadDown == DirectX::GamePad::ButtonStateTracker::UP);
-	case LB:
+	case GamePadButton::LB:
 		return (m_gamePadTracker.leftShoulder == DirectX::GamePad::ButtonStateTracker::UP);
-	case RB:
+	case GamePadButton::RB:
 		return (m_gamePadTracker.rightShoulder == DirectX::GamePad::ButtonStateTracker::UP);
-	case LT:
+	case GamePadButton::LT:
 		return (m_gamePadTracker.leftTrigger == DirectX::GamePad::ButtonStateTracker::UP);
-	case RT:
+	case GamePadButton::RT:
 		return (m_gamePadTracker.rightTrigger == DirectX::GamePad::ButtonStateTracker::UP);
-	case LS:
+	case GamePadButton::LS:
 		return (m_gamePadTracker.leftStick == DirectX::GamePad::ButtonStateTracker::UP);
-	case RS:
+	case GamePadButton::RS:
 		return (m_gamePadTracker.rightStick == DirectX::GamePad::ButtonStateTracker::UP);
-	case START:
+	case GamePadButton::START:
 		return (m_gamePadTracker.start == DirectX::GamePad::ButtonStateTracker::UP);
-	case VIEW:
+	case GamePadButton::VIEW:
 		return (m_gamePadTracker.view == DirectX::GamePad::ButtonStateTracker::UP);
 	default:
 		return false;
@@ -363,50 +306,32 @@ bool GP::gamePadUp(GamePadButton button)
 
 float GP::leftStickX()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->lsX();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->lsX();
-	else
-		return m_gamePadState.thumbSticks.leftX;
-
-	return 0.0f;
+	return m_gamePadState.thumbSticks.leftX;
 }
 
 float GP::leftStickY()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->lsY();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->lsY();
-	else
-		return m_gamePadState.thumbSticks.leftY;
-
-	return 0.0f;
+	return m_gamePadState.thumbSticks.leftY;
 }
 
 float GP::rightStickX()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->rsX();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->rsX();
-	else
-		return m_gamePadState.thumbSticks.rightX;
-
-	return 0.0f;
+	return m_gamePadState.thumbSticks.rightX;
 }
 
 float GP::rightStickY()
 {
-	if (m_controllerType == ControllerType::DS5)
-		return m_dualSenseController->rsY();
-	else if (m_controllerType == ControllerType::DS4 || m_controllerType == ControllerType::JOY_CON || m_controllerType == ControllerType::SWITCH_PRO)
-		return m_joyShockController->rsY();
-	else
-		return m_gamePadState.thumbSticks.rightY;
+	return m_gamePadState.thumbSticks.rightY;
+}
 
-	return 0.0f;
+bool GP::leftStickInUse()
+{
+	return m_gamePadState.thumbSticks.leftY != 0.0f || m_gamePadState.thumbSticks.leftX != 0.0f;
+}
+
+bool GP::rightStickInUse()
+{
+	return  m_gamePadState.thumbSticks.rightY != 0.0f || m_gamePadState.thumbSticks.rightX != 0.0f;
 }
 
 void GP::setVibrationIntensity(float value)
@@ -432,13 +357,11 @@ float GP::getControllerSensitivity()
 void GP::startDigVibration()
 {
 	m_digVibration = true;
-	m_dualSenseController->digTrigger();
 }
 
 void GP::startMineralVibration()
 {
 	m_mineralVibration = true;
-	m_dualSenseController->digTrigger();
 }
 
 void GP::startBombVibration(float distance)
@@ -455,7 +378,6 @@ void GP::startBombVibration(float distance)
 void GP::startBombFuseVibration()
 {
 	m_bombFuseVibration = true;
-	m_dualSenseController->fuseTrigger();
 }
 
 void GP::startLandingVibration()
@@ -482,22 +404,22 @@ void GP::imgui_properties()
 {
 	switch (m_controllerType)
 	{
-	case XBOX:
+	case ControllerType::XBOX:
 		ImGui::Text("Using Xbox controller");
 		break;
-	case DS4:
+	case ControllerType::DS4:
 		ImGui::Text("Using DS4 controller");
 		break;
-	case DS5:
+	case ControllerType::DS5:
 		ImGui::Text("Using DualSense controller");
 		break;
-	case JOY_CON:
+	case ControllerType::JOY_CON:
 		ImGui::Text("Using Joy-Con controllers");
 		break;
-	case SWITCH_PRO:
+	case ControllerType::SWITCH_PRO:
 		ImGui::Text("Using Switch Pro controller");
 		break;
-	case NONE:
+	case ControllerType::NONE:
 		ImGui::Text("Using no controller");
 		break;
 	}

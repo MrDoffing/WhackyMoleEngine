@@ -23,25 +23,38 @@ Network* Network::getInstance()
 
 std::string Network::getName() const
 {
-	return std::string(SteamFriends()->GetPersonaName());
-}
-
-const LobbySettings& Network::getLobbySettings() const
-{
-	return m_lobbyManager.getLobbySettings();
+	if (SteamFriends())
+		return std::string(SteamFriends()->GetPersonaName());
+	else
+		return "Local Player";
 }
 
 void Network::networkInitiate()
 {
-	bool isHost = m_lobbyManager.isLobbyOwner();
+	if (m_lobbyManager.getType() == LobbyMatchType::None) {
+		LOG_WARNING("Tried to initiate server with invalid lobby type!");
+		return;
+	}
+
+	I_LobbyMatchCom& lobbyCom = m_lobbyManager.getLobby();
+	bool isHost = lobbyCom.isLobbyOwner();
 	if (isHost) {
 		// initiate server
-		m_gameServer = std::make_unique<GameServer>();
+		m_gameServer = std::make_unique<GameServer>(); // opens listen socket
 		m_gameServer->initialize(); // open listen socket
+
+		// add bots
+		std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
+		for (auto player : players)
+		{
+			if (player.m_isBot) {
+				m_gameServer->addBot(); // will simulate as if bots are connecting to server
+			}
+		}
 	}
 	// initiate connection
 	m_serverConnection = std::make_unique<GameServerConnection>(isHost);
-	CSteamID lobbyOwner = m_lobbyManager.getLobbyOwner();
+	CSteamID lobbyOwner = lobbyCom.getLobbyOwner();
 	m_serverConnection->getConnection().connect(lobbyOwner);
 }
 
@@ -175,7 +188,10 @@ ClientID Network::getClientId() const
 
 CSteamID Network::getSteamId() const
 {
-	return SteamUser()->GetSteamID();
+	if (SteamUser())
+		return SteamUser()->GetSteamID();
+	else 
+		return k_steamIDNil;
 }
 
 NetworkID Network::generateNetworkId()
@@ -204,14 +220,23 @@ void Network::freeNetworkId(NetworkID networkId)
 	//}
 }
 
-void Network::update(double dt)
+void Network::update(float dt)
 {
 	m_lobbyManager.update(dt);
 
 	if (m_gameServer)
 		m_gameServer->update(dt);
-	if (m_serverConnection)
+	if (m_serverConnection) {
 		m_serverConnection->getConnection().update(dt);
+	}
+
+	// Handle server connection shutdown
+	if (m_serverConnection) {
+		if (!m_serverConnection->getConnection().isConnected() && !m_serverConnection->getConnection().isConnecting()) {
+			// if suddenly disconnected, then shutdown network.
+			networkShutdown();
+		}
+	}
 }
 
 const PlayerLoadoutInfo& Network::getPlayerLoadoutInfo() const
@@ -227,19 +252,4 @@ PlayerLoadoutInfo& Network::getPlayerLoadoutInfo()
 void Network::doneLoadingMap()
 {
 	sendMessageToServer(ClientToServer::Message::LoadedGame);
-}
-
-void Network::joinLobby(CLobbyID lobbyId)
-{
-	m_lobbyManager.joinLobby(lobbyId);
-}
-
-void Network::leaveLobby()
-{
-	m_lobbyManager.leaveLobby();
-}
-
-void Network::createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo)
-{
-	m_lobbyManager.createLobby(lobbyCreationInfo);
 }

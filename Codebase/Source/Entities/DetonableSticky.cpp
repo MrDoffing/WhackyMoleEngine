@@ -11,6 +11,8 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 #include "AudioController.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void DetonableSticky::setHeld(bool held)
 {
@@ -34,12 +36,14 @@ DetonableSticky::DetonableSticky() : GameObject(Identifier::GetClassID<Detonable
 	m_fuse.setPosition(m_fuseOffset);
 	m_fuse.setScale(m_scale);
 
+	m_rubble.setSound("rubble");
 	m_explosionSound.setSound("explosion");
 	m_fuseSound.setSound("fuse");
 
 	m_color = float3(1);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
+	Taggable::attachTag(Tag::Tag_TerrainCollision);
 }
 
 DetonableSticky::~DetonableSticky()
@@ -138,6 +142,12 @@ void DetonableSticky::explode()
 	const float blastRadius = pow(maxBlastVolume * blastPerc * (3.f / 4.f) / 3.1425f, 1.f / 3.f); // invert sphere volume equation
 	const float blastForce = m_blastForce * blastPerc;
 	const float blastKnockback = m_knockbackStrength * blastPerc;
+
+	if (scene->m_mc->getAvgNormTerrainValueInArea(explosionPosition, m_blastRadius) >= m_terrainDamageSoundThreshold)
+	{
+		m_rubble.setPosition(explosionPosition);
+		m_rubble.play();
+	}
 
 	// Destroy the terrain
 	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
@@ -240,7 +250,7 @@ void DetonableSticky::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= blastRadius)
 			{
-				powerupBoxes->at(m)->takeDamage(m_blastDamage);
+				powerupBoxes->at(m)->takeDamage((float)m_blastDamage);
 			}
 		}
 		Profiler::stop();
@@ -362,7 +372,7 @@ void DetonableSticky::ignite()
 	}
 }
 
-void DetonableSticky::_update(double dt)
+void DetonableSticky::_update(float dt)
 {
 	if (isHost())
 	{
@@ -405,7 +415,7 @@ void DetonableSticky::_update(double dt)
 		}
 
 		{ // sync transform
-			m_syncTimer += (float)dt;
+			m_syncTimer += dt;
 			if (m_syncTimer >= m_syncInterval) {
 				m_syncTimer -= m_syncInterval;
 
@@ -435,7 +445,7 @@ void DetonableSticky::_update(double dt)
 		//float dist = travelDir.Length();
 		//travelDir.Normalize();
 		//if (dist < 5)
-		//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		//	setPosition(getPosition() + travelDir * dist * travelSpeed * dt);
 		//else
 		//	setPosition(m_targetPos);
 	}
@@ -459,7 +469,7 @@ void DetonableSticky::_update(double dt)
 		}
 
 		{ // update buildup
-			m_blastBuildupTimer += (float)dt;
+			m_blastBuildupTimer += dt;
 			float blastProc = m_blastBuildupTimer / m_blastBuildupDuration;
 
 			/*
@@ -498,15 +508,10 @@ void DetonableSticky::_update(double dt)
 
 			if (int(animX) - int(m_preAnimX) >= 1) {
 				m_preAnimX = animX;
-				std::string tickSound = (m_tickFlipBit ? "ticking1" : "ticking2");
-				float tickPitch = Lerp<float>(0.5f, 2.f, Clamp<float>(blastProc, 0, 1));
+				std::string tickSound = (m_tickFlipBit ? "tick" : "tock");
+				float tickPitch = Lerp<float>(0.75f, 1.25f, Clamp<float>(blastProc, 0, 1));
 				float tickVolume = Lerp<float>(2.f, 4.f, Clamp<float>(blastProc, 0, 1));
-				if (isHost()) {
-					//AudioController::getInstance()->quickPlay(tickSound, tickVolume, tickPitch);
-				}
-				else {
-					//AudioController::getInstance()->quickPlay3D(tickSound, getPosition(), tickVolume, tickPitch);
-				}
+				AudioController::getInstance()->quickPlay3D(tickSound, getPosition(), tickVolume, tickPitch);
 				m_tickFlipBit = !m_tickFlipBit;
 			}
 		}

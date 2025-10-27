@@ -5,12 +5,8 @@
 	"items" : 
 	[
 		{
-			"pitch" : 
-			{
-				"max" : 1.2000000476837158,
-				"min" : 0.80000001192092896
-			},
-			"sound" : "mineral_pickup",
+			"pitch" : 1.0,
+			"sound" : "mineral_pickup_5",
 			"volume" : 1.0
 		}
 	],

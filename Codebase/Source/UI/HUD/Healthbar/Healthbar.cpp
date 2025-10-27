@@ -18,21 +18,21 @@ void Healthbar::updateHealth()
 		m_healthBar.bottom);
 }
 
-Healthbar::Healthbar(GridPosition position, float maxHealth) noexcept
+Healthbar::Healthbar(UIPosition position, float maxHealth) noexcept
 {
 	// Set the health bar
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Blogger Sans", 25.0f);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 
-	m_gridPosition = position;
+	m_UIPosition = position;
 
 	m_offset = 5.0f;
 	m_barSize = 5.0f;
 
-	update();
+	refreshUI();
 
 	m_healthText = Text(
-		GridPosition(
+		UIPosition(
 			m_healthBar.left,
 			m_healthBar.top,
 			m_healthBar.right - m_offset,
@@ -106,7 +106,7 @@ void Healthbar::onDeath()
 	m_regenTimer = 0.0;
 }
 
-void Healthbar::updateAnimation(double dt)
+void Healthbar::updateAnimation(float dt)
 {
 	// Damage fade
 	if (m_startTimer)
@@ -137,15 +137,9 @@ void Healthbar::updateAnimation(double dt)
 	}
 }
 
-void Healthbar::scale()
+void Healthbar::refreshUI()
 {
-	m_gridPosition.scaleWidget(m_currentScale);
-	update();
-}
-
-void Healthbar::update()
-{
-	m_healthBar = m_gridPosition.getPosition();
+	m_healthBar = m_UIPosition.getRect();
 
 	m_health = D2D1::RectF(
 		m_healthBar.left,
@@ -153,11 +147,12 @@ void Healthbar::update()
 		m_healthBar.left + (m_barWidth * m_currentPercentage),
 		m_healthBar.bottom);
 
-	m_healthText.setAbsolutePosition(
+	m_healthText.setUIPosition(UIPosition(
 		m_healthBar.left,
 		m_healthBar.right - m_offset,
 		m_healthBar.top,
-		m_healthBar.bottom);
+		m_healthBar.bottom
+	));
 
 	m_topBar = D2D1::RectF(
 		m_healthBar.left,

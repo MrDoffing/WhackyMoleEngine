@@ -15,8 +15,12 @@
 #include "GrapplingHook.h"
 #include "PlayerObject.h"
 #include "PlayerState.h"
+#include "LobbyManager.h"
+#include "ClientID.h"
+#include "PlayerAnimationStateMachine.h"
+#include "Palette.h"
 
-class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
+class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, PlayerStateMachine::AnimationStateMachine, EventListener
 {
 private:
 	enum class BotState {
@@ -35,15 +39,14 @@ private:
 	};
 private:
 
-	PlayerState* m_playerState = nullptr;
 	ClientID m_clientId = CLIENT_ID_NULL;
-	std::string m_name;
+	LobbyPlayerInfo m_playerInfo;
+	PlayerState* m_playerState = nullptr;
 
 	DrawableAnimation m_animated_character;
-	bool m_waitForAnimation = false;
-	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
-	// Player Variables
-	float3 m_color;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	DrawableMesh m_hat;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
@@ -126,7 +129,7 @@ private:
 	float m_digReach = 1.f; // player can reach 0.8. Bot is stupid so need little bit more.
 	const float m_digRadius = 0.4f; // destruction radius when damaging terrain
 
-	const float m_pickaxeDamage = 30.f;
+	float m_pickaxeDamage = 30.f;
 	const float m_pickaxeKnockBackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
 	const float m_attackReach = 0.8f; // player and bot can reach 0.8 units with pickaxe.
 	const float m_bombThrowStrength = 5.f; // amount of velocity applied when thrown.
@@ -163,10 +166,10 @@ private:
 		float m_depositTimer = 0.0f;
 		int m_depositNumber = 0; //Number of minerals deposited in current deposit session
 		bool m_depositing = false;
-		bool update(double dt) {
+		bool update(float dt) {
 			bool depositedShard = false;
 			if (m_depositing) {
-				m_depositTimer += (float)dt;
+				m_depositTimer += dt;
 				m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 				if (m_depositTimer > m_depositRate)
 				{
@@ -195,8 +198,12 @@ private:
 	// Teammate params
 	bool m_isTeammate = false;
 
+	// Tutorial stuff
+	bool m_tutorialBot = false;
+
 	// Sounds
 	SoundEntity m_takeDamageSound;
+	SoundEntity m_hitSound;
 	SoundEntity m_deathSound;
 
 	// MineralBag
@@ -207,12 +214,15 @@ private:
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
-	Spotlight m_headlamp = Spotlight(float3(), 6.f, float3(1.f), float3(1.f), DegreeToRadian(30.f), 2);
+	Spotlight m_headlamp = Spotlight(float3(), 6.f, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
+
+	// Animation State Machine
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 
 private:
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	// Drawing
 	void initMineralBagParticleSystem();
@@ -225,8 +235,8 @@ private:
 	void calcPath_fleeFrom(float3 avoidPosition);
 	void clearPath();
 	void evaluateGoal();
-	void updateState(double dt);
-	void updatePathfinding(double dt);
+	void updateState(float dt);
+	void updatePathfinding(float dt);
 	void changeState(const GoalOption& goal);
 	void changeState_idle();
 	void failedState();
@@ -243,8 +253,6 @@ private:
 	bool discardHeldBomb();
 	void digArea(float3 position);
 	void jump();
-	void setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
-	void forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
 
 	// Physics
 	void onShapeHit(const physx::PxControllerShapeHit& hit) override;
@@ -269,8 +277,9 @@ private:
 	void onBagChanged(int previousBag)  override {}
 	void onBankChanged(int previousBank) override {}
 	void onDeath() override;
-	void onRespawn() override;
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override {}
+	void onKnockback(float3 knockback) override;
 
 public:
 	std::string getName() const;
@@ -289,5 +298,5 @@ public:
 
 	void imgui_properties();
 
-	BotPlayer(ClientID clientId = CLIENT_ID_NULL, std::string name = "", float3 color = float3::One);
+	BotPlayer(const LobbyPlayerInfo& playerInfo, ClientID clientId);
 };

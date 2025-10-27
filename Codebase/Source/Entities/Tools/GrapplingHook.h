@@ -86,6 +86,7 @@ private:
 	// Sound
 	SoundEntity m_hookShootSound;
 	SoundEntity m_hookHitSound;
+	SoundEntity m_hookRelease;
 	SoundEntity m_hookFly;
 	Sound m_reelInSound;
 
@@ -95,11 +96,13 @@ private:
 private:
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPoint, float3& intersectionNormal);
 
-	void decreaseHookCooldown(double dt);
+	void decreaseHookCooldown(float dt);
 
 	void _draw(const float4x4& matrix);
 
 public:
+	void setLocalHookBasePosition(float3 pos);
+
 	/* Returns current hook state (inactive, throwing, grabbed or retracting) */
 	HookState getHookState() const;
 	/* Returns remaining cooldown between [0, 1] (normalized) */
@@ -112,7 +115,7 @@ public:
 	float3 getHookDestination() const;
 
 	/* Update the grappling hook behavior */
-	void update(double dt);
+	void update(float dt);
 
 	/*
 	Activate grappling hook.

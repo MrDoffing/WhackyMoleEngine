@@ -10,6 +10,8 @@
 #include "Powerup.h"
 #include "Worm.h"
 #include "DecorationObject.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void Dynamite::setHeld(bool held)
 {
@@ -50,12 +52,14 @@ Dynamite::Dynamite() : GameObject(Identifier::GetClassID<Dynamite>(), PhysicsTyp
 	m_fuseStartSound.setSound("fuseStart");
 	m_fuseSound.setSound("fuse");
 	m_fuseEndSound.setSound("fuseEnd");
+	m_bounceSound.setSound("bombBounce");
 
 	m_color = float3(1);
 	m_currentColor = m_color;
 	m_flashColor = float3(1.0f, 0.25f, 0.25f);
 
 	Taggable::attachTag(Tag::Tag_Pushable);
+	Taggable::attachTag(Tag::Tag_TerrainCollision);
 }
 
 Dynamite::~Dynamite()
@@ -85,6 +89,7 @@ void Dynamite::InitPhysics()
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
 	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * m_meshRadius, material, false, true, false, filterData, queryFilterData);
+	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), m_scale * (m_meshRadius + 0.05f), material, false, false, true, filterData, queryFilterData);
 	setMass(100);
 }
 
@@ -263,7 +268,7 @@ void Dynamite::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(powerupBoxes->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius)
 			{
-				powerupBoxes->at(m)->takeDamage(m_blastDamage);
+				powerupBoxes->at(m)->takeDamage((float)m_blastDamage);
 			}
 		}
 		Profiler::stop();
@@ -386,8 +391,13 @@ bool Dynamite::isIgnited() const
 	return m_ignited;
 }
 
-void Dynamite::_update(double dt)
+void Dynamite::_update(float dt)
 {
+	if (m_bouncCurrentColdown > 0.0f)
+	{
+		m_bouncCurrentColdown -= dt;
+	}
+
 	if (isHost())
 	{
 		if (isPhysicsActive())
@@ -397,7 +407,7 @@ void Dynamite::_update(double dt)
 		}
 
 		{ // sync transform
-			m_syncTimer += (float)dt;
+			m_syncTimer += dt;
 			if (m_syncTimer >= m_syncInterval) {
 				m_syncTimer -= m_syncInterval;
 
@@ -427,19 +437,18 @@ void Dynamite::_update(double dt)
 		//float dist = travelDir.Length();
 		//travelDir.Normalize();
 		//if (dist < 5)
-		//	setPosition(getPosition() + travelDir * dist * travelSpeed * (float)dt);
+		//	setPosition(getPosition() + travelDir * dist * travelSpeed * dt);
 		//else
 		//	setPosition(m_targetPos);
 	}
 
 	if (m_ignited)
 	{
-
-		m_detonationCountDown = max(m_detonationCountDown - (float)dt, 0.f);
+		m_detonationCountDown = max(m_detonationCountDown - dt, 0.f);
 
 		if (m_flashingWarningColor)
 		{
-			m_curFlashTime += (float)dt;
+			m_curFlashTime += dt;
 
 			if (m_curFlashTime >= m_flashTime)
 			{
@@ -566,6 +575,16 @@ void Dynamite::onInternalMessage(int type, DataStream& message)
 		explode();
 		break;
 	}
+	}
+}
+
+void Dynamite::onCollision(GameObject* object)
+{
+	if (!m_held && m_bouncCurrentColdown <= 0.0f)
+	{
+		m_bouncCurrentColdown = m_bouncSoundColdown;
+		m_bounceSound.setPosition(getPosition());
+		m_bounceSound.play();
 	}
 }
 

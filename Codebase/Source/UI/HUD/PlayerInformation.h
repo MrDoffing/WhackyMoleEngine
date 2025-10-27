@@ -1,96 +1,70 @@
 #pragma once
-#include "UIComponent.h"
-#include "Text.h"
-#include "SVGLoader.h"
-#include "PlainSquare.h"
-#include "NetworkUtility.h"
 
 class PlayerInformation : public UIComponent
 {
 private:
-	struct column
-	{
-		Text item;
-		D2D1_RECT_F topBar;
-		D2D1_RECT_F background;
-		D2D1_RECT_F bottomBar;
-	};
+	//smoother layout and movement of UI
+	std::shared_ptr<UIGroup> m_UIRoot;
 
-	struct row
-	{
-		ClientID id;
-		int entryIndex;
-		D2D1_RECT_F colorItem;
-		column name;
-		column inventory;
-		column deposit;
-		column ping;
-		Color color;
-		SVGLoader victoryIcon;
-	};
+	ExplosionToolType m_explosionTool;
+	MeleeToolType m_meleeTool;
+	MovementToolType m_MovementTool;
 
-	// Scoreboard information
-	std::vector<row> m_scoreBoardInfo;
+	std::shared_ptr<SVGLoader> m_background;
+	std::shared_ptr<SVGLoader> m_backgroundLeftSecond;
+	//std::shared_ptr<SVGLoader> m_backgroundRightCooldown; later?
+	std::shared_ptr<SVGLoader> m_movementIcon;
+	std::shared_ptr<SVGLoader> m_meleeIcon;
+	std::shared_ptr<SVGLoader> m_meleeMiniIcon;
+	std::shared_ptr<SVGLoader> m_explosionIcon;
+	std::shared_ptr<SVGLoader> m_explosionMiniIcon;
 
-	// Icons
-	SVGLoader m_playerIcon;
-	SVGLoader m_enemyIcon;
-	SVGLoader m_inventoryIcon;
-	SVGLoader m_depositIcon;
-	SVGLoader m_pingIcon;
+	std::shared_ptr<keyIcon> m_weaponSwitch;
+	std::shared_ptr<keyIcon> m_movementAbility;
+	std::shared_ptr<keyIcon> m_weaponAbility;
+	std::shared_ptr<keyIcon> m_scannerAbility;
 
-	// Object creation logic
-	float m_offset = 5.0f;
-	float m_padding = 10.0f;
-	float m_barHeight = 5.0f;
-	float m_BlockHeight = 50.0f;
-	float m_BlockWidth = 20.0f;
-	float m_iconSize = 50.0f;
+	const float2 m_backgroundSize = float2(488.6f, 177.3f);
+	const float2 m_miniBackgroundSize = float2(86.6f, 86.0f);
 
-	// Color
-	Color m_barColor;
-	Color m_backgroundColor;
+	const float2 m_iconSize = float2(83.0f, 83.0f);
+	const float2 m_miniIconSize = float2(45.0f, 45.0f);
 
-	// Match info
-	int m_playerIndex = 0;
-	int m_localInventory = 0;
+	const float2 m_miniBackgroundPadding = float2(-160.f, m_backgroundSize.y / 2);
+	const float m_miniIconPaddingBottom = -47.0f;
+	const float m_miniIconPaddingRight = 80.0f;
+	const float m_IconPaddingBottom = -2.5f;
+	const float m_IconCenterOffset = 80.0f + 83.f / 2;
 
-	// Inventory change
-	Text m_pickUpText;
-	float m_pickUpTimer = 0.0f;
-	float m_pickUpTimer2 = 0.0f;
-	int m_pickUpChange = 0;
+	WeaponSwitchEvent::ActiveTool m_activeTool = WeaponSwitchEvent::ActiveTool::MeleeTool;
 
-	// Flag animation
-	float m_animationTimer = 0.0f;
+	bool m_leftToolVisibility = true;
+	bool m_rightToolVisibility = true;
+	bool m_miniLeftToolVisibility = true;
 
-	D2D1_RECT_F calculatePosition(float left, float bottom, float width, float height);
-	void scale() override;
+	//Bomb only UI
+	std::shared_ptr<Text> m_bombFuseText;
+	std::shared_ptr<SVGLoader> m_bombExplosion;
+	float m_detonationCountDown;
+	bool m_ignited;
+	const float m_explosionAnimationDuration = 1.f;
+	float m_explosionAnimationTimer = 0.f;
 
-	void update() override;
-	void updateBackground();
-	void updateBars();
-	void updateTextAndColor();
-	void updateSVG();
+	const float m_fontSize = 54.0f;
+	const float m_textPadding = 40.0f;
+	const float2 m_bombExplosionSize = float2(103.7f, 138.0f);
 
-	void draw(const D2D1::Matrix3x2F& transform) override;
-	void drawBackground(const D2D1::Matrix3x2F& transform);
-	void drawBars(const D2D1::Matrix3x2F& transform);
-	void drawTextAndColor(const D2D1::Matrix3x2F& transform);
-	void drawSVG(const D2D1::Matrix3x2F& transform);
+	void renderGrappleCharges();
+	void onEvent(const Event* e) override;
 
-	//void setSubWidgets(D2D1::Matrix3x2F matrix, MATRIX_TYPE type) override;
+	void refreshUI() override;
+	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
-	PlayerInformation(GridPosition position) noexcept;
+	PlayerInformation() noexcept;
 	virtual ~PlayerInformation() = default;
 
-	void updateInformation(ClientID id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
-	
-	void createNewEntry(ClientID id, int entryIndex, std::wstring name, std::wstring inventoryAmount, std::wstring depositAmount, UINT32 color, int ping);
-	void clearEntries();
-
-	void inventoryChange(int change, float timer);
-	void update(double dt);
-
-	int getSize() const;
+	void setMovementTool(MovementToolType tool);
+	void setMeleeTool(MeleeToolType tool);
+	void setExplosionTool(ExplosionToolType tool);
+	void updatePlayerInformation(float dt);
 };

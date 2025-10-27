@@ -112,10 +112,25 @@ public:
 		ID2D1LinearGradientBrush** linearGradientBrush
 	);
 
+	static void DrawGeometry(
+		ID2D1Geometry* geometry,
+		ID2D1Brush* brush,
+		FLOAT strokeWidth = 1.f,
+		ID2D1StrokeStyle* strokeStyle = nullptr
+	);
+
 	static void FillGeometry(
 		ID2D1Geometry* geometry,
 		ID2D1Brush* brush,
 		ID2D1Brush* opacityBrush = nullptr
+	);
+
+	static HRESULT CreateBitmap(
+		D2D1_SIZE_U size,
+		const void* srcData,
+		UINT32 pitch,
+		const D2D1_BITMAP_PROPERTIES& bitmapProperties,
+		ID2D1Bitmap** bitmap
 	);
 
 	static HRESULT CreateBitmapFromWicBitmap(
@@ -170,6 +185,19 @@ public:
 	);
 
 	static void PopAxisAlignedClip();
+
+
+	static HRESULT CreateStream(IWICStream** ppIWICStream);
+
+	static HRESULT CreateFormatConverter(IWICFormatConverter** ppIFormatConverter);
+
+	static HRESULT CreateDecoderFromFilename(
+		LPCWSTR wzFilename,
+		const GUID* pguidVendor,
+		DWORD dwDesiredAccess,
+		WICDecodeOptions metadataOptions,
+		IWICBitmapDecoder** ppIDecoder
+	);
 
 };
 

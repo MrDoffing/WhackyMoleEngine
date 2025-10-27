@@ -1,0 +1,18 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 1.1499999761581421,
+				"min" : 0.85000002384185791
+			},
+			"sound" : "wood_hit",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

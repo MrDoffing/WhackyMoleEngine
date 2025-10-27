@@ -26,11 +26,12 @@ NetworkID NetworkObjectIdentifier::getNetworkID() const
 	return m_networkID;
 }
 
-void NetworkObjectIdentifier::setHost(NetworkID networkID)
+void NetworkObjectIdentifier::setHost(NetworkID networkID, ClientID ownerId)
 {
 	m_isHost = true;
 	m_networkID = networkID;
 	m_allocationType = NetworkObjectAllocation::Dynamic;
+	m_clientId_owner = ownerId;
 }
 
 void NetworkObjectIdentifier::setHost(NetworkObjectStaticId::Enum staticNetworkId)
@@ -42,11 +43,12 @@ void NetworkObjectIdentifier::setHost(NetworkObjectStaticId::Enum staticNetworkI
 	m_allocationType = NetworkObjectAllocation::Static;
 }
 
-void NetworkObjectIdentifier::setClient(NetworkID networkID)
+void NetworkObjectIdentifier::setClient(NetworkID networkID, ClientID ownerId)
 {
 	m_isHost = false;
 	m_networkID = networkID;
 	m_allocationType = NetworkObjectAllocation::Dynamic;
+	m_clientId_owner = ownerId;
 }
 
 void NetworkObjectIdentifier::setClient(NetworkObjectStaticId::Enum staticNetworkId)
@@ -56,6 +58,11 @@ void NetworkObjectIdentifier::setClient(NetworkObjectStaticId::Enum staticNetwor
 	m_isHost = false;
 	m_networkID = staticNetworkId;
 	m_allocationType = NetworkObjectAllocation::Static;
+}
+
+ClientID NetworkObjectIdentifier::getOwner() const
+{
+	return m_clientId_owner;
 }
 
 bool NetworkObjectIdentifier::isHost() const

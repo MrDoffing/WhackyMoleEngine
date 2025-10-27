@@ -1,9 +1,15 @@
 #include "pch.h"
 #include "ParticleCreationState.h"
 #include "Graphics.h"
+#include "Network.h"
 
 ParticleCreationState::ParticleCreationState() : StateItem("ParticleCreation")
 {
+}
+
+ParticleCreationState::~ParticleCreationState()
+{
+	Network::getInstance()->getLobbyManager().leaveMatchLobby();
 }
 
 void ParticleCreationState::init()
@@ -13,7 +19,11 @@ void ParticleCreationState::init()
 	m_sceneManager.createCave();
 }
 
-void ParticleCreationState::update(double dt)
+void ParticleCreationState::destruct()
+{
+}
+
+void ParticleCreationState::update(float dt)
 {
 	if (IO::get()->keyPressed(DirectX::Keyboard::Escape))
 	{

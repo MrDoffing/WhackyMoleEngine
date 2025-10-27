@@ -4,7 +4,6 @@
 #include "DrawableOctree.h"
 #include "CaveCarver.h"
 #include "GameObject.h"
-#include "Graphics.h"
 #include "MeshRepository.h"
 #include "SoundEntity.h"
 #include "Timer.h"
@@ -124,7 +123,7 @@ private:
 	} editInfo;
 
 	struct VoronoiColoringParams {
-		int nrOfPalettePoints = 7;
+		int nrOfPalettePoints = 16;	//we have 8 different color compinations in the mineral class, 16 made the cave a bit more diverse
 		int nrOfVoronoiPoints = 2000;
 		float paletteBlurExponent = 10000.f;
 	} m_voronoiColoringParams;
@@ -139,6 +138,7 @@ private:
 	MCVoxel getTerrainPixel(int x, int y, int z) const;
 	MCVoxel getTerrainPixel(float3 pos) const;
 
+	float translateWorldLengthToDataSpace(float worldLength) const;
 	float3 translateWorldToDataSpace(float3 worldPos) const;
 	float3 translateWorldToLocalSpace(float3 worldPos) const;
 	float3 translateDataToWorldSpace(int3 dataIdx) const;
@@ -153,7 +153,7 @@ private:
 
 	// override Drawable
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
 

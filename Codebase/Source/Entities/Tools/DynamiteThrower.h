@@ -1,5 +1,6 @@
 #pragma once
 #include "ExplosionTool.h"
+#include "SoundEntity.h"
 
 class DynamiteThrower : public ExplosionTool
 {
@@ -12,6 +13,8 @@ private:
 	InstanceID m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 	bool m_heldIgnited = false;
 
+	SoundEntity m_throwSound;
+
 private:
 	float3 calcThrowPos() const;
 	bool mayThrow() const;
@@ -21,13 +24,13 @@ private:
 	void igniteDynamite(std::shared_ptr<GameObject>& heldDynamite);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 public:
 	/* Public ExplosionTool Interface */
 	void onEquipped() override {}
 	void onUnequipped() override;
-	void updateInteraction(double dt) override;
+	void updateInteraction(float dt) override;
 	void reset() override;
 	/* ------------------------------ */
 

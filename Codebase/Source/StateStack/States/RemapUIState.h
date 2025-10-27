@@ -2,45 +2,53 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Controls.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 
-class RemapUIState : public StateItem, public CommonMenuFoundation
+class ControlEntry : public UIComponent
 {
 private:
-	struct ControlEntry
-	{
-		std::shared_ptr<Button> m_keyboardButton;
-		std::shared_ptr<Button> m_mouseButton;
-		std::shared_ptr<Button> m_gamepadButton;
-		std::shared_ptr<Text> m_text;
-		Controls::ControlFunction m_function;
+	std::shared_ptr<UIGroup> m_UIRoot;
 
-		ControlEntry(std::wstring title, Controls::ControlFunction function, int entryNr)
-		{
-			std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 24.0f);
-			std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-			buttonTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-			titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-			titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
+	Controls::ControlFunction m_function;
+	std::shared_ptr<UIButton> m_inputButton;
+	std::shared_ptr<keyIcon> m_buttonIcon;
+	void draw(const D2D1::Matrix3x2F& transform) override;
+public:
+	ControlEntry(float2 pos, UIPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
+	virtual ~ControlEntry() = default;
+	bool newKeyBind(float dt);
+	Controls::ControlFunction getFunction();
+	void updateInput(float dt);
+};
 
-			m_keyboardButton = std::make_shared<Button>(GridPosition(GRID_X::X8, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getKeyboardString(function), 10.0f);
-			m_mouseButton = std::make_shared<Button>(GridPosition(GRID_X::X14, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getMouseString(function), 10.0f);
-			m_gamepadButton = std::make_shared<Button>(GridPosition(GRID_X::X20, GRID_Y(5 + entryNr * 2), 140.0f, 45.0f, GRID_POSITION_TYPE::CENTER), buttonTextFormat, Controls::getGamePadString(function), 10.0f);
-			m_text = std::make_shared<Text>(GridPosition(GRID_X(-2), GRID_Y(5 + entryNr * 2), 250.0f, 45.0f, GRID_POSITION_TYPE::CENTER), titleTextFormat, title);
-			m_function = function;
-		}
-	};
 
-	std::unique_ptr<Text> m_title;
-	std::unique_ptr<Text> m_keyboardTitle;
-	std::unique_ptr<Text> m_mouseTitle;
-	std::unique_ptr<Text> m_gamePadTitle;
-	std::unique_ptr<Text> m_inputPrompt;
+class RemapUIState : public StateItem, public CommonMenuFoundation, public EventListener
+{
+private:
+	std::shared_ptr<UIGroup> m_UIRoot;
 
-	std::unique_ptr<Button> m_backButton;
-	std::unique_ptr<Button> m_resetButton;
+	std::shared_ptr<Text> m_title;
+	std::shared_ptr<Text> m_keyboardTitle;
+	std::shared_ptr<Text> m_mouseTitle;
+	std::shared_ptr<Text> m_xboxTitle;
+	std::shared_ptr<Text> m_playstationTitle;
+	std::shared_ptr<Text> m_switchTitle;
+	std::shared_ptr<Text> m_inputPrompt;
 
-	std::vector<ControlEntry> m_remapButtons;
+	std::vector<std::shared_ptr<Text>> m_functions;
+
+	//it would be much better long term to have a single dynamic list, rather than multiple from a user perspective. But then we can't bind a function to both keyboard and mouse
+	std::vector<std::shared_ptr<ControlEntry>> m_keyboardButtons;
+	std::vector<std::shared_ptr<ControlEntry>> m_mouseButtons;
+	std::vector<std::shared_ptr<ControlEntry>> m_xboxButtons;
+	std::vector<std::shared_ptr<ControlEntry>> m_playstationButtons;
+	std::vector<std::shared_ptr<ControlEntry>> m_switchButtons;
+
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
+	std::shared_ptr<Button> m_resetButton;
+
+	//std::vector<ControlEntry> m_remapButtons;
 
 	bool m_remapKeyboard = false;
 	bool m_remapMouse = false;
@@ -52,11 +60,15 @@ private:
 	bool remapGamePad();
 	void resetCurrentBindings();
 
+	bool m_leaveState = false;
+	void onEvent(const Event* e) override;
+
 public:
 	RemapUIState();
 
 	void init() override;
-	void update(double dt) override;
+	void destruct() override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

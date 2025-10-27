@@ -5,49 +5,58 @@ Controls Controls::m_this;
 
 Controls::Controls()
 {
-	m_defaultBindings[ControlFunction::FORWARD].m_keyboardKey = DirectX::Keyboard::Keys::W;
-	m_defaultBindings[ControlFunction::BACKWARD].m_keyboardKey = DirectX::Keyboard::S;
+	m_defaultBindings[ControlFunction::UP].m_keyboardKey = DirectX::Keyboard::Keys::W;
+	m_defaultBindings[ControlFunction::DOWN].m_keyboardKey = DirectX::Keyboard::S;
 	m_defaultBindings[ControlFunction::LEFT].m_keyboardKey = DirectX::Keyboard::Keys::A;
 	m_defaultBindings[ControlFunction::RIGHT].m_keyboardKey = DirectX::Keyboard::Keys::D;
 	m_defaultBindings[ControlFunction::JUMP].m_keyboardKey = DirectX::Keyboard::Keys::Space;
-	m_defaultBindings[ControlFunction::GRAPPLE].m_keyboardKey = DirectX::Keyboard::Keys::E;
-	m_defaultBindings[ControlFunction::SECONDARY].m_keyboardKey = DirectX::Keyboard::Keys(-1);
+	m_defaultBindings[ControlFunction::MOVEMENT].m_keyboardKey = DirectX::Keyboard::Keys::LeftShift;
+	m_defaultBindings[ControlFunction::PRIMARY_SPECIAL].m_keyboardKey = DirectX::Keyboard::Keys(-1);
 	m_defaultBindings[ControlFunction::PRIMARY].m_keyboardKey = DirectX::Keyboard::Keys(-1);
-	m_defaultBindings[ControlFunction::SCAN].m_keyboardKey = DirectX::Keyboard::Keys::Q;
-	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_keyboardKey = DirectX::Keyboard::Keys::R;
-	m_defaultBindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::F;
+	m_defaultBindings[ControlFunction::SCANNER].m_keyboardKey = DirectX::Keyboard::Keys::E;
+	m_defaultBindings[ControlFunction::TOOL_SWITCH].m_keyboardKey = DirectX::Keyboard::Keys(-1);
+	m_defaultBindings[ControlFunction::ACTIVATE_POWER_UP].m_keyboardKey = DirectX::Keyboard::Keys::R;
+	m_defaultBindings[ControlFunction::INTERACT].m_keyboardKey = DirectX::Keyboard::Keys::Q;
 	m_defaultBindings[ControlFunction::PAUSE].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_keyboardKey = DirectX::Keyboard::Keys::Tab;
+	m_defaultBindings[ControlFunction::BACK].m_keyboardKey = DirectX::Keyboard::Keys::Escape;
+	m_defaultBindings[ControlFunction::CONFIRM].m_keyboardKey = DirectX::Keyboard::Keys::Enter;
 	m_defaultBindings[ControlFunction::CONTROLS_OVERVIEW].m_keyboardKey = DirectX::Keyboard::Keys::F1;
 
-	m_defaultBindings[ControlFunction::FORWARD].m_mouseButton = IO::MouseButton(-1);
-	m_defaultBindings[ControlFunction::BACKWARD].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::UP].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::DOWN].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::LEFT].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::RIGHT].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::JUMP].m_mouseButton = IO::MouseButton(-1);
-	m_defaultBindings[ControlFunction::GRAPPLE].m_mouseButton = IO::MouseButton::MIDDLE;
-	m_defaultBindings[ControlFunction::SECONDARY].m_mouseButton = IO::MouseButton::RIGHT;
+	m_defaultBindings[ControlFunction::MOVEMENT].m_mouseButton = IO::MouseButton::MIDDLE;
+	m_defaultBindings[ControlFunction::PRIMARY_SPECIAL].m_mouseButton = IO::MouseButton::RIGHT;
 	m_defaultBindings[ControlFunction::PRIMARY].m_mouseButton = IO::MouseButton::LEFT;
-	m_defaultBindings[ControlFunction::SCAN].m_mouseButton = IO::MouseButton(-1);
-	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::SCANNER].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::TOOL_SWITCH].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::ACTIVATE_POWER_UP].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::INTERACT].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::PAUSE].m_mouseButton = IO::MouseButton(-1);
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::BACK].m_mouseButton = IO::MouseButton(-1);
+	m_defaultBindings[ControlFunction::CONFIRM].m_mouseButton = IO::MouseButton::LEFT;
 	m_defaultBindings[ControlFunction::CONTROLS_OVERVIEW].m_mouseButton = IO::MouseButton(-1);
 
-	m_defaultBindings[ControlFunction::FORWARD].m_gamePadButton = GamePadButton::EMPTY;
-	m_defaultBindings[ControlFunction::BACKWARD].m_gamePadButton = GamePadButton::EMPTY;
-	m_defaultBindings[ControlFunction::LEFT].m_gamePadButton = GamePadButton::EMPTY;
-	m_defaultBindings[ControlFunction::RIGHT].m_gamePadButton = GamePadButton::EMPTY;
+	m_defaultBindings[ControlFunction::UP].m_gamePadButton = GamePadButton::D_UP;
+	m_defaultBindings[ControlFunction::DOWN].m_gamePadButton = GamePadButton::D_DOWN;
+	m_defaultBindings[ControlFunction::LEFT].m_gamePadButton = GamePadButton::D_LEFT;
+	m_defaultBindings[ControlFunction::RIGHT].m_gamePadButton = GamePadButton::D_RIGHT;
 	m_defaultBindings[ControlFunction::JUMP].m_gamePadButton = GamePadButton::A;
-	m_defaultBindings[ControlFunction::GRAPPLE].m_gamePadButton = GamePadButton::LB;
-	m_defaultBindings[ControlFunction::SECONDARY].m_gamePadButton = GamePadButton::RB;
-	m_defaultBindings[ControlFunction::PRIMARY].m_gamePadButton = GamePadButton::RT;
-	m_defaultBindings[ControlFunction::SCAN].m_gamePadButton = GamePadButton::RS;
-	m_defaultBindings[ControlFunction::ACTIVATEPOWERUP].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::MOVEMENT].m_gamePadButton = GamePadButton::RT;
+	m_defaultBindings[ControlFunction::PRIMARY_SPECIAL].m_gamePadButton = GamePadButton::LB;
+	m_defaultBindings[ControlFunction::PRIMARY].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::SCANNER].m_gamePadButton = GamePadButton::B;
+	m_defaultBindings[ControlFunction::TOOL_SWITCH].m_gamePadButton = GamePadButton::EMPTY;
+	m_defaultBindings[ControlFunction::ACTIVATE_POWER_UP].m_gamePadButton = GamePadButton::X;
 	m_defaultBindings[ControlFunction::INTERACT].m_gamePadButton = GamePadButton::Y;
 	m_defaultBindings[ControlFunction::PAUSE].m_gamePadButton = GamePadButton::START;
 	m_defaultBindings[ControlFunction::SCOREBOARD].m_gamePadButton = GamePadButton::D_UP;
+	m_defaultBindings[ControlFunction::BACK].m_gamePadButton = GamePadButton::B;
+	m_defaultBindings[ControlFunction::CONFIRM].m_gamePadButton = GamePadButton::A;
 	m_defaultBindings[ControlFunction::CONTROLS_OVERVIEW].m_gamePadButton = GamePadButton::D_DOWN;
 
 	for (int i = 0; i < ControlFunction::NR_OF_CONTROLS; i++)
@@ -167,52 +176,103 @@ void Controls::setUsingGamePad(bool value)
 	m_this.m_usingGamePad = value;
 }
 
+std::wstring Controls::getControllerType(ControlFunction function)
+{
+	std::wstring controllerType = L"NA";
+
+	GP* gp = GP::getInstance();
+	if (m_this.m_usingGamePad)
+	{
+		if (gp->getControllerType() == ControllerType::XBOX)
+			controllerType = L"Xbox";
+		else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
+			controllerType = L"Playstation";
+		else if ((gp->getControllerType() == ControllerType::JOY_CON) || (gp->getControllerType() == ControllerType::SWITCH_PRO))
+			controllerType = L"Switch";
+	}
+	else
+	{
+		if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
+			controllerType = L"Mouse";
+		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1))
+			controllerType = L"Keyboard";
+	}
+
+	return controllerType;
+}
+
 std::wstring Controls::getBinding(ControlFunction function)
 {
+	std::wstring keyBinding = L"NA";
+
 	GP* gp = GP::getInstance();
 
 	if (m_this.m_usingGamePad)
 	{
 		// Find the right string depending on function and current controller type
 		if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
-			return L"[N/A]";
+			keyBinding = L"NA";
 		else if (gp->getControllerType() == ControllerType::XBOX)
-			return L"[" + m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+			keyBinding = m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton];
 		else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
-			return L"[" + m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+			keyBinding = m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton];
 		else if ((gp->getControllerType() == ControllerType::JOY_CON) || (gp->getControllerType() == ControllerType::SWITCH_PRO))
-			return L"[" + m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+			keyBinding = m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton];
 	}
 	else
 	{
 		// Find the right string depending on function and whether keyboard, mouse or both are used
-		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
-			return L"[N/A]";
-		else if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton != -1)
-			return L"[" + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton] + L"]";
-		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == -1)
-			return L"[" + m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L"]";
-		else
-			return L"[" + m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L"] or [" + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton] + L"]";
+		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == IO::MouseButton(-1))
+			keyBinding = L"NA";
+		else if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
+			keyBinding = m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1))
+			keyBinding = m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
+		//else
+			//keyBinding = m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L" or " + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
 	}
 
-	return L"[N/A]";
+	return keyBinding;
 }
 
 std::wstring Controls::getKeyboardString(ControlFunction function)
 {
 	if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1))
-		return L"-";
+		return L"NA";
 	else
-		return L"[" + m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L"]";
+		return m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
 }
 
 std::wstring Controls::getMouseString(ControlFunction function)
 {
 	if (m_this.m_bindings[function].m_mouseButton == -1)
-		return L"-";
+		return L"NA";
 	else
-		return L"[" + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton] + L"]";
+		return m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
+}
+
+std::wstring Controls::getXboxString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
+		return L"NA";
+	else
+		return  m_this.m_xboxButtons[static_cast<int>(m_this.m_bindings[function].m_gamePadButton)];
+}
+
+std::wstring Controls::getPlaystationString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
+		return L"NA";
+	else
+		return m_this.m_playstationButtons[static_cast<int>(m_this.m_bindings[function].m_gamePadButton)];
+}
+
+std::wstring Controls::getSwitchString(ControlFunction function)
+{
+	if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
+		return L"NA";
+	else
+		return m_this.m_nintendoButtons[static_cast<int>(m_this.m_bindings[function].m_gamePadButton)];
 }
 
 std::wstring Controls::getGamePadString(ControlFunction function)
@@ -220,15 +280,15 @@ std::wstring Controls::getGamePadString(ControlFunction function)
 	GP* gp = GP::getInstance();
 
 	if (m_this.m_bindings[function].m_gamePadButton == GamePadButton::EMPTY)
-		return L"-";
+		return L"NA";
 	else if (gp->getControllerType() == ControllerType::XBOX)
-		return L"[" + m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+		return m_this.m_xboxButtons[m_this.m_bindings[function].m_gamePadButton];
 	else if ((gp->getControllerType() == ControllerType::DS4) || (gp->getControllerType() == ControllerType::DS5))
-		return L"[" + m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+		return m_this.m_playstationButtons[m_this.m_bindings[function].m_gamePadButton];
 	else if ((gp->getControllerType() == ControllerType::JOY_CON) || (gp->getControllerType() == ControllerType::SWITCH_PRO))
-		return L"[" + m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton] + L"]";
+		return m_this.m_nintendoButtons[m_this.m_bindings[function].m_gamePadButton];
 
-	return L"-";
+	return L"NA";
 }
 
 void Controls::resetDefaults()
@@ -248,7 +308,7 @@ float3 Controls::getHorizontalMovementInput()
 	horizontalMovement = float3(
 		float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
 		0,
-		float(Controls::controlDown(Controls::FORWARD) - Controls::controlDown(Controls::BACKWARD)));
+		float(Controls::controlDown(Controls::UP) - Controls::controlDown(Controls::DOWN)));
 	if (horizontalMovement.Length() > 0.f) {
 		// Note: Dont need to set 'm_usingGamePad' as it will be handled in Controls::controlDown func.
 		horizontalMovement.Normalize();

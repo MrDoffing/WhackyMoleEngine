@@ -35,6 +35,11 @@ float3 MineralDepositEffect::getTarget() const
 	return m_target;
 }
 
+float MineralDepositEffect::getArcHeight() const
+{
+	return m_arcHeight;
+}
+
 void MineralDepositEffect::setIfDepositing(bool state)
 {
 	m_depositing = state;
@@ -56,6 +61,11 @@ void MineralDepositEffect::setTarget(float3 target)
 	m_target = target;
 }
 
+void MineralDepositEffect::setArcHeight(float height)
+{
+	m_arcHeight = height;
+}
+
 void MineralDepositEffect::init()
 {
 	if (!isLinked())
@@ -65,7 +75,7 @@ void MineralDepositEffect::init()
 	m_ps->setEmitingState(false);
 }
 
-void MineralDepositEffect::update(double dt)
+void MineralDepositEffect::update(float dt)
 {
 	if (m_ps.get())
 	{
@@ -100,7 +110,7 @@ void MineralDepositEffect::update(double dt)
 
 		if (m_depositing)
 		{
-			m_depositTimer += (float)dt;
+			m_depositTimer += dt;
 			m_depositRate = max(m_maxDepositRate, m_minDepositRate * (float)pow(0.9f, m_depositNumber));
 
 			if (m_depositing && m_depositTimer > m_depositRate)

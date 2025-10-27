@@ -63,42 +63,30 @@ bool MatchMusicManager::isAnyCloseToWinning() const
 
 	std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
 
-	const LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
 	int pointsToWin = lobbySettings.pointsGoal;
-	if (lobbySettings.teams) { // is teams
+	if (lobbySettings.isTeams()) { // is teams
 		struct TeamScore {
-			float3 teamColor;
+			int playerCount = 0;
 			int bankScore = 0;
 			int inventoryScore = 0;
-			TeamScore(float3 color) : teamColor(color) {}
 		};
-		std::vector<TeamScore> teamScores;
+		std::array<TeamScore, 8> teamScores;
 		// Create teams and accumulate scores
 		for (size_t iPlayer = 0; iPlayer < scoreboardEntries.size(); iPlayer++)
 		{
 			const ServerToClient::ScoreBoardEntry& playerStat = scoreboardEntries[iPlayer];
-			// find team
-			int teamIdx = -1;
-			for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++)
-			{
-				if (playerStat.color == teamScores[iTeam].teamColor) {
-					teamIdx = (int)iTeam;
-					break;
-				}
-			}
-			if (teamIdx == -1) {
-				// add team
-				teamScores.push_back(TeamScore(playerStat.color));
-				teamIdx = (int)teamScores.size() - 1;
-			}
 			// accumulate score to team
-			TeamScore& team = teamScores[teamIdx];
+			TeamScore& team = teamScores[playerStat.teamIndex];
+			team.playerCount++;
 			team.bankScore += playerStat.bankedScore;
 			team.inventoryScore += playerStat.inventoryScore;
 		}
 		// check if any team is close to winning
 		bool isAnyTeamCloseToWin = false;
 		for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++) {
+			if (teamScores[iTeam].playerCount == 0)
+				continue; // skip empty teams
 			isAnyTeamCloseToWin |= (teamScores[iTeam].bankScore + teamScores[iTeam].inventoryScore >= pointsToWin);
 			if (isAnyTeamCloseToWin)
 				break;
@@ -146,7 +134,7 @@ void MatchMusicManager::requestTrack_withTimer(TrackType track, float timer)
 	getTrack(track).timer = timer;
 }
 
-void MatchMusicManager::_update(double dt)
+void MatchMusicManager::_update(float dt)
 {
 	// handle track mode
 	if (m_matchAlmostOver) {
@@ -187,13 +175,13 @@ void MatchMusicManager::_update(double dt)
 		{ // Main Track
 			float volumeChangeSign = ((i == (uint8_t)m_currentTrack && m_currentTrackMode == TrackMode::Main) ? 1.f : -1.f);
 			float volume = m_tracks[i].mainTrack.getVolume();
-			volume = Clamp<float>(volume + volumeChangeSign * ((float)dt / m_transitionTime), 0.f, 1.f);
+			volume = Clamp<float>(volume + volumeChangeSign * (dt / m_transitionTime), 0.f, 1.f);
 			m_tracks[i].mainTrack.setVolume(volume);
 		}
 		{ // Hurry Track
 			float volumeChangeSign = ((i == (uint8_t)m_currentTrack && m_currentTrackMode == TrackMode::Hurry) ? 1.f : -1.f);
 			float volume = m_tracks[i].hurryTrack.getVolume();
-			volume = Clamp<float>(volume + volumeChangeSign * ((float)dt / m_transitionTime), 0.f, 1.f);
+			volume = Clamp<float>(volume + volumeChangeSign * (dt / m_transitionTime), 0.f, 1.f);
 			m_tracks[i].hurryTrack.setVolume(volume);
 		}
 	}

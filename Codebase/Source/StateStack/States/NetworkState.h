@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "PointLight.h"
 #include "MarchingCubeHandler.h"
+#include "Dynamite.h"
 #include "_UIWidgets.h"
 
 class NetworkState : public StateItem
@@ -44,13 +45,14 @@ public:
 	~NetworkState();
 
 	void init() override;
-	void update(double dt) override;
+	void destruct() override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;
 	void pause() override;
 	void restart() override;
 
-	void updateEnemies(double dt);
-	void updateBombs(double dt);
+	void updateEnemies(float dt);
+	void updateBombs(float dt);
 };

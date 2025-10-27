@@ -10,8 +10,8 @@ private:
 
 public:
 	CommonMenuFoundation();
-
-	void update(double dt);
+	void loadBackgroundImage(std::wstring imageFile);
+	void update(float dt);
 	void drawUI_background();
 	void drawUI_cursor();
 

@@ -1,26 +1,16 @@
 #pragma once
 #include "SimpleDirectX.h"
-#include "PipelineState.h"
 #include "MarchingCubeHandler.h"
 #include "GameObject.h"
-#include "DrawableMesh.h"
-#include "Dynamite.h"
-#include "PointLight.h"
 #include "PlayerClient.h"
-#include "DepositStation.h"
 #include "Physics.h"
-#include "GrapplingRope.h"
-#include "EnemyPlayer.h"
-#include "BotPlayer.h"
 #include "Network.h"
-#include "Mineral.h"
-#include "MineralShard.h"
-#include "MineralDrop.h"
 #include "EnvironmentalAudioManager.h"
 #include "PathfindingManager.h"
 #include "MatchMusicManager.h"
 #include "CullingTrees.h"
 #include "ECS_Entity.h"
+#include "PowerupDebugger.h"
 
 class Scene : private NetworkObjectIdentifier
 {
@@ -42,9 +32,14 @@ public:
 		NOT_DetonableSticky,
 		NOT_Rocket,
 		NOT_BoomerangPickaxe,
-		NOT_MagneticBomb
+		NOT_MagneticBomb,
+		NOT_Nuke,
+		NOT_Laser,
+		NOT_drillRocket,
+		NOT_MineralMagnet
 	};
 	struct NetworkObjectData {
+		ClientID clientId_owner = CLIENT_ID_NULL;
 		NetworkID networkId = NETWORK_ID_NULL;
 		NetworkClass networkClass = (NetworkClass)-1;
 		float3 position;
@@ -82,6 +77,9 @@ public:
 	// Match Music Manager
 	MatchMusicManager m_musicManager;
 
+	// Powerup Debugger
+	PowerupDebugger m_powerupDebugger;
+
 	// Player
 	std::shared_ptr<PlayerClient> m_player;
 	std::shared_ptr<SceneID> m_sceneId;
@@ -102,7 +100,7 @@ public:
 	/* Creates gameobject and adds it to scene list and links object to scene. Returns gameobject reference. */
 	template<typename TYPE>
 	std::shared_ptr<TYPE> createGameObject();
-	std::shared_ptr<GameObject> createNetworkGameObject(NetworkClass networkClass, float3 position = float3(), DirectX::SimpleMath::Quaternion rotation = DirectX::SimpleMath::Quaternion(), float3 scale = float3(1.f));
+	std::shared_ptr<GameObject> createNetworkGameObject(NetworkClass networkClass, float3 position = float3(), Quaternion rotation = Quaternion(), float3 scale = float3(1.f));
 
 	/* Find (linear search) and return gameobject with specified instance id */
 	std::shared_ptr<GameObject> getGameObject(InstanceID id);
@@ -132,11 +130,12 @@ public:
 
 	void init(DirectX::BoundingBox sceneArea);
 
-	void update(double dt);
+	void update(float dt);
 
 	void draw();
 
 	void imgui_properties();
+	void imgui_cheatSheet();
 
 	PlayerClient& getPlayer() const;
 
@@ -181,6 +180,7 @@ inline const std::vector<ECS_Entity*>& Scene::getECSEntitiesWithComponent()
 
 inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectData& data)
 {
+	packet << data.clientId_owner;
 	packet << data.networkId;
 	packet << data.networkClass;
 	packet << data.position;
@@ -190,6 +190,7 @@ inline DataStream& operator << (DataStream& packet, const Scene::NetworkObjectDa
 }
 inline DataStream& operator >>(DataStream& packet, Scene::NetworkObjectData& data)
 {
+	packet >> data.clientId_owner;
 	packet >> data.networkId;
 	packet.extract((void*)&data.networkClass, sizeof(uint8_t));
 	packet >> data.position;

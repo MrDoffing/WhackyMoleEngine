@@ -1,10 +1,6 @@
 #include "pch.h"
 #include "Bone.h"
 
-Bone::Bone()
-{
-	m_inverseBindTransform = float4x4();
-}
 Bone::~Bone()
 {
 	for (Bone* child : m_children)
@@ -33,7 +29,7 @@ void Bone::setIndex(int index)
 	m_index = index;
 }
 
-int Bone::getIndex()
+int Bone::getIndex() const
 {
 	return m_index;
 }
@@ -58,33 +54,39 @@ Bone* Bone::getChild(int i)
 	return m_children[i];
 }
 
-Bone* Bone::searchChild(int index, Bone* parent)
+Bone* Bone::searchChild(int index)
 {
-	if (parent->getIndex() == index)
+	if (getIndex() == index)
 	{
-		return parent;
+		return this;
 	}
 
-	for (Bone* c : parent->getChildren())
+	for (Bone* c : getChildren())
 	{
-		if (c->getNrOfChildren() > 0)
-		{
-			Bone * result = searchChild(index, c);
-			if (result != nullptr)
-				return result;
-		}
-		else
-		{
-			if (c->getIndex() == index)
-			{
-				return c;
-			}
-		}
+		Bone* result = c->searchChild(index);
+		if (result != nullptr)
+			return result;
 	}
 	return nullptr;
 }
 
-int Bone::getNrOfChildren()
+Bone* Bone::searchChild(std::string name)
+{
+	if (getName() == name)
+	{
+		return this;
+	}
+
+	for (Bone* c : getChildren())
+	{
+		Bone* result = c->searchChild(name);
+		if (result != nullptr)
+			return result;
+	}
+	return nullptr;
+}
+
+int Bone::getNrOfChildren() const
 {
 	return (int)m_children.size();
 }
@@ -96,26 +98,12 @@ void Bone::setParent(Bone* parent)
 
 Bone* Bone::getParent()
 {
-	if (m_parent != nullptr)
-	{
-		return m_parent;
-	}
-	else
-	{
-		return nullptr;
-	}
+	return m_parent;
 }
 
 bool Bone::validParent()
 {
-	if (m_parent != nullptr)
-	{
-		return true;
-	}
-	else
-	{
-		return false;
-	}
+	return m_parent != nullptr;
 }
 
 void Bone::setInverseBindTransform(float4x4 transform)

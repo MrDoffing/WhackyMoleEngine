@@ -53,9 +53,30 @@ void DrawableAnimation::_draw(const float4x4& matrix)
 
 }
 
+void DrawableAnimation::setMaterialColor(Color color)
+{
+	if (m_meshAnimation.isLoaded())
+	{
+		VertexBuffer<AnimatedModel::Material>& matBuffer = m_meshAnimation.get().getMaterialVertexBuffer();
+		for (size_t i = 0; i < matBuffer.size(); i++)
+		{
+			if(matBuffer[i].color == matBuffer[i++].color) {
+				matBuffer[i].color = color.getRGBA();
+			}
+		}
+		matBuffer.updateBuffer();
+	}
+}
+
 void DrawableAnimation::setColor(float3 color)
 {
 	m_cbuffer_color.set(float4(color.x, color.y, color.z, 1));
+	m_cbuffer_color.updateBuffer();
+}
+
+void DrawableAnimation::setColorAlpha(float visibility)
+{
+	m_cbuffer_color.w = std::clamp(visibility, 0.f, 1.f);
 	m_cbuffer_color.updateBuffer();
 }
 
@@ -69,12 +90,17 @@ bool DrawableAnimation::isLooping() const
 	return m_looping;
 }
 
+bool DrawableAnimation::isLoaded() const
+{
+	return m_meshAnimation.isLoaded();
+}
+
 void DrawableAnimation::setRenderingSpace(UINT space)
 {
 	m_renderingSpace = space;
 }
 
-void DrawableAnimation::update(double dt)
+void DrawableAnimation::update(float dt)
 {
 	if (!m_meshAnimation.isLoaded())
 		return;
@@ -82,202 +108,102 @@ void DrawableAnimation::update(double dt)
 	if (m_currentAnimation == nullptr)
 		setAnimation(0, 1.0f); // init current animation
 
-	m_timer += (float)dt;
+	m_timer += dt;
 
 	//Animator
 	if (m_currentAnimation != nullptr)
 	{
 		const std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
 		//------------------- Update animation time ------------------------------------------------
-		m_currentAnimationTime += (float)dt * m_animationSpeed;
+		m_currentAnimationTime += dt * m_animationSpeed;
 
-		if (m_playerSpecificImplementation == false) {
-			// loop or clamp animation timer
-			if (isLooping()) {
-				if (m_currentAnimationTime > keyframes.back().timestamp)
-					m_currentAnimationTime -= keyframes.back().timestamp;
-				else if (m_currentAnimationTime < keyframes.front().timestamp)
-					m_currentAnimationTime += keyframes.back().timestamp;
-			}
-			else {
-				m_currentAnimationTime = Clamp(m_currentAnimationTime, 0.f, keyframes.back().timestamp);
-			}
+		// loop or clamp animation timer
+		if (isLooping()) {
+			if (m_currentAnimationTime > keyframes.back().timestamp)
+				m_currentAnimationTime -= keyframes.back().timestamp;
+			else if (m_currentAnimationTime < keyframes.front().timestamp)
+				m_currentAnimationTime += keyframes.back().timestamp;
 		}
-
-		if (m_playerSpecificImplementation) {
-			if (m_currentAnimationTime >= keyframes.back().timestamp)
-			{
-				if (m_currentAnimation->getId() == 9
-					|| m_currentAnimation->getId() == 14
-					|| m_currentAnimation->getId() == 5
-					|| m_currentAnimation->getId() == 12
-					|| m_currentAnimation->getId() == 7
-					)// When take damage animation is done, change to idle 
-				{
-					setNextAnimation(4, 1.f);
-				}
-				else if (m_currentAnimation->getId() == 1) //Dead animation, freeze animation on last frame
-				{
-					m_currentAnimationTime -= (float)dt * m_animationSpeed;
-					Animation* anim = m_meshAnimation.get().getAnimation(NetShared::AnimationEvent::AnimationType::Die);
-					m_currentKeyframeIndex = (int)anim->getKeyframes().size() - 1;
-					//m_currentKeyframeIndex--;
-
-				}
-				else if (m_currentAnimation->getId() == 8)// start jumping 
-				{
-					setNextAnimation(2, 1.f); // Falling
-				}
-				else //Any other animation, loop
-				{
-					m_currentAnimationTime -= keyframes.back().timestamp;
-					m_currentKeyframeIndex = 0;
-				}
-			}
-
-			if (m_currentAnimation->getId() < 0 || m_currentAnimation->getId() > 16 || m_currentKeyframeIndex < 0)
-			{
-				setAnimation(NetShared::AnimationEvent::AnimationType::Idle, 1.0f);
-				ErrorLogger::log("Error: Non valid animation");
-			}
+		else {
+			m_currentAnimationTime = Clamp(m_currentAnimationTime, 0.f, keyframes.back().timestamp);
 		}
 
 		//------------------- Update current frame ---------------------------------------------
-		Keyframe currentFrame = m_currentAnimation->getKeyframes()[m_currentKeyframeIndex];
-		int index = m_currentAnimation->getKeyframeIndex(m_currentAnimationTime);
-		if (index != -1) {
-			Keyframe frame;
-			m_currentAnimation->getInterpolatedKeyframe(m_currentAnimationTime, frame);
-			//Keyframe frame = m_currentAnimation->getKeyframes()[index];
-			m_currentFrameTime = frame.timestamp;
-
-			//For the head movment 
-			bool first = false;
-			for (int j : m_childIndexes)
-			{
-				Bone* currentBone = m_meshAnimation.get().getRootBone()->searchChild(j, m_meshAnimation.get().getRootBone());
-				if (currentBone != nullptr)
-				{
-					//Need to get the inverse bind transform for each child
-					float4x4 inverseBindTransform = m_meshAnimation.get().m_inverseBinds[j];
-
-					if (first == false)
-					{
-						//m_boneMatrix.Decompose();
-						frame.transforms[j] *= inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
-						currentBone->setCurrentTransform(frame.transforms[j]);
-						first = true;
-					}
-					else
-					{
-						Bone* parent = currentBone->getParent();
-						if (parent != nullptr)
-						{
-							float4x4 parentTransform = parent->getCurrentTransform();
-
-							frame.transforms[j] = /*inverseBindTransform.Invert() * inverseBindTransform **/ parentTransform;
-							currentBone->setCurrentTransform(frame.transforms[j]);
-						}
-					}
-				}
-			}
-
-			currentFrame = frame;
-			m_result = frame;
-		}
-		else {
-			index = 0;
-		}
-
-		if (m_playerSpecificImplementation) {
-			if (m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint)
-			{
-				if (m_currentKeyframeIndex != keyframes.size())
-				{
-					float animWeight = (m_currentAnimationTime - m_currentFrameTime) / (keyframes[m_currentKeyframeIndex + 1].timestamp - m_currentFrameTime);
-					interpolateAnimation(m_result, keyframes[m_currentKeyframeIndex + 1], animWeight, m_result);
-				}
-			}
+		Keyframe currentFrame;
+		if (m_currentAnimation->getInterpolatedKeyframe(m_currentAnimationTime, currentFrame, m_meshAnimation.get().getBoneCount())) {
+			m_result = currentFrame;
 		}
 
 		//-------------------- Blend animation ---------------------------------------------
 		if (m_blendAnimation)
 		{
-			m_blendAnimationTime += (float)dt * m_animationSpeed;
+			m_blendAnimationTime += dt * m_animationSpeed;
 			int blendIndex = m_blendAnimation->getKeyframeIndex(m_blendAnimationTime);
 			Keyframe currentBlendFrame;
-			if (m_blendAnimation->getInterpolatedKeyframe(m_blendAnimationTime, currentBlendFrame)) {
-				Keyframe* currentBlendFrame = &m_blendAnimation->getKeyframes()[blendIndex];
-				m_blendKeyframeIndex = blendIndex;
+			if (m_blendAnimation->getInterpolatedKeyframe(m_blendAnimationTime, currentBlendFrame, m_meshAnimation.get().getBoneCount())) {
 
 				float weight = m_blendAnimationTime / m_blendMaxTime;
-				blendAnimation(currentFrame, *currentBlendFrame, weight, m_result);
+				blendAnimation(currentFrame, currentBlendFrame, weight, m_result);
 
 				if (m_blendAnimationTime >= m_blendMaxTime)
 				{
 					m_currentAnimation = m_blendAnimation;
 					m_currentAnimationTime = m_blendAnimationTime;
-					m_currentKeyframeIndex = m_blendKeyframeIndex;
 					m_blendAnimation = nullptr;
 					m_blendAnimationTime = 0.0f;
-					m_blendKeyframeIndex = 0;
 				}
 			}
 		}
-		//------ If no blend needed, just update current animation -----------------------------------
-		else if (m_currentKeyframeIndex != index)
+
+		//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
+		if (m_mixAnimation != nullptr) // If there is a animation to mix with 
 		{
-			m_result = currentFrame;
-			//m_meshAnimation->updateCBufferMatrices(*currentFrame, m_cbuffer_boneMatrices);
-			m_currentKeyframeIndex = index;
-
-		}
-
-
-		if (m_playerSpecificImplementation) {
-			//---Mix the current animation with annother animation on the right arm (For now hardcoded)-------------------------------------
-			if (m_mixAnimation != nullptr) // If there is a animation to mix with 
+			m_mixAnimationTime += dt * m_mixSpeed; //Update the mix animations time
+			std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
+			if (m_mixAnimationTime >= mixKeyframes.back().timestamp) //Check if the mix animation has ended
 			{
-				m_mixAnimationTime += (float)dt * m_mixSpeed; //Update the mix animations time
-				std::vector<Keyframe>& mixKeyframes = m_mixAnimation->getKeyframes(); // get the keyframes of the mix animation
-				if (m_mixAnimationTime >= mixKeyframes[20].timestamp) //Check if the mix animation has ended
+				switch (m_rightArmMode)
 				{
+				case Single: {
 					//Reset mix animation to null
 					m_mixAnimation = nullptr;
 					m_mixAnimationTime = 0.f;
 					m_mixKeyframeIndex = 0;
-					//setNextAnimation(m_currentAnimation->getId(), 1.0f);
+				} break;
+				case Looping: {
+					if (m_mixAnimationTime > mixKeyframes.back().timestamp)
+						m_mixAnimationTime -= mixKeyframes.back().timestamp;
+					else if (m_mixAnimationTime < mixKeyframes.front().timestamp)
+						m_mixAnimationTime += mixKeyframes.back().timestamp;
+				} break;
+				case Freeze: {
+					m_mixAnimationTime = Clamp(m_mixAnimationTime, 0.f, mixKeyframes.back().timestamp);
+				} break;
 				}
+			}
 
-				if (m_mixAnimation != nullptr)
-				{
-					//Check if mix animation need to change to next keyframe
-					Keyframe* boneKeyframe = &mixKeyframes[m_mixKeyframeIndex];
-					int mixIndex = 0;
-					for (int i = m_mixKeyframeIndex; i < mixKeyframes.size(); i++)
-					{
-						Keyframe& frame = mixKeyframes[i];
-						if (frame.timestamp <= m_mixAnimationTime)
-						{
-							mixIndex = i;
-							boneKeyframe = &frame;
-						}
-					}
-					m_mixKeyframeIndex = mixIndex;
-					std::vector<int> childIndexes = { /*12,13,14,15,16*/ 23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38 };
+			// Apply mix animation
+			if (m_mixAnimation != nullptr)
+			{
+				Keyframe mixFrame;
+				if (m_mixAnimation->getInterpolatedKeyframe(m_mixAnimationTime, mixFrame, m_meshAnimation.get().getBoneCount())) {
+					const std::vector<int> childIndexes = { 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49 }; // Left arm bones indexes
+					/*childIndexes = {50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74};*/ // Right arm bones indexes
 					for (int i : childIndexes)
 					{
-						m_result.transforms[i] = boneKeyframe->transforms[i];
+						m_result.transforms[i] = mixFrame.transforms[i];
 					}
 				}
 			}
 		}
+
+		applyCustomBoneMatrix(m_result); // For the head movement 
 
 		m_meshAnimation.get().updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
 	}
 }
 
-void DrawableAnimation::updateSimple(double dt)
+void DrawableAnimation::updateSimple(float dt)
 {
 	if (!m_meshAnimation.isLoaded())
 		return;
@@ -287,7 +213,7 @@ void DrawableAnimation::updateSimple(double dt)
 
 	if (m_currentAnimation != nullptr) {
 		//------------------- Update animation time ------------------------------------------------
-		float deltaDiff = (float)dt * m_animationSpeed;
+		float deltaDiff = dt * m_animationSpeed;
 		if (deltaDiff == 0.f)
 			return;
 		m_currentAnimationTime += deltaDiff;
@@ -306,7 +232,6 @@ void DrawableAnimation::updateSimple(double dt)
 		// find keyframe index
 		const Keyframe* targetKeyframe = m_currentAnimation->getKeyframe(m_currentAnimationTime);
 		if (targetKeyframe != nullptr) {
-			m_currentFrameTime = targetKeyframe->timestamp;
 			m_result = *targetKeyframe;
 			m_meshAnimation.get().updateCBufferMatrices(m_result, m_cbuffer_boneMatrices);
 		}
@@ -332,18 +257,19 @@ bool DrawableAnimation::isOngoing() const
 {
 	if (m_currentAnimation == nullptr)
 		return false;
-	std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
-	return m_currentAnimationTime < keyframes.back().timestamp;
+	const std::vector<Keyframe>& keyframes = m_currentAnimation->getKeyframes();
+	const bool currentIsOngoing = m_currentAnimationTime < keyframes.back().timestamp;
+	bool blendIsOngoing = false;
+	if (m_blendAnimation) {
+		std::vector<Keyframe>& blendKeyframes = m_blendAnimation->getKeyframes();
+		blendIsOngoing = m_blendAnimationTime < keyframes.back().timestamp;
+	}
+	return currentIsOngoing || blendIsOngoing;
 }
 
 DrawableAnimation::DrawableAnimation()
 {
 	m_cbuffer_color.set(float4(1.f));
-}
-
-void DrawableAnimation::setPlayerSpecificImplementation(bool state)
-{
-	m_playerSpecificImplementation = state;
 }
 
 void DrawableAnimation::setAnimation(int id, float speed)
@@ -357,8 +283,6 @@ void DrawableAnimation::setAnimation(int id)
 	if (m_meshAnimation.isLoaded()) {
 		m_currentAnimation = m_meshAnimation.get().getAnimation(id);
 		m_currentAnimationTime = 0.f;
-		m_currentKeyframeIndex = 0;
-		m_currentFrameTime = 0;
 	}
 }
 
@@ -368,7 +292,6 @@ void DrawableAnimation::setAnimationTime(float time)
 		return;
 
 	m_currentAnimationTime = Clamp<float>(time, m_currentAnimation->getKeyframes().front().timestamp, m_currentAnimation->getKeyframes().back().timestamp);
-	m_currentKeyframeIndex = m_currentAnimation->getKeyframeIndex(m_currentAnimationTime);
 }
 
 float DrawableAnimation::getAnimationTime() const
@@ -390,89 +313,35 @@ void DrawableAnimation::setNextAnimation(int id, float speed)
 {
 	if (!m_meshAnimation.isLoaded())
 		return;
+	if (m_blendAnimation != nullptr && m_blendAnimation->getId() == id)
+		return; // blend already active, ignore call
 
-	if (m_playerSpecificImplementation) {
-		if (m_timer > 0.1 && m_mixAnimation == nullptr && id == 9)//Pickaxe/Dig
-		{
-			m_mixAnimation = m_meshAnimation.get().getAnimation(id);
-			m_mixAnimationTime = 0.f;
-			m_mixKeyframeIndex = 0;
-			m_timer = 0.f;
-			m_mixSpeed = speed;
-		}
-		else if (m_currentAnimation && m_currentAnimation->getId() == NetShared::AnimationEvent::AnimationType::Sprint && id == NetShared::AnimationEvent::AnimationType::Sprint)
-		{
-			m_animationSpeed = speed;
-		}
-		else if (id != 9) //Not pickaxe/dig
-		{
-			if (m_blendAnimation != nullptr && m_blendAnimation->getId() == id)
-				return; // blend already active, ignore call
-
-			if (m_blendAnimation != nullptr)
-			{
-				// replace current animation with blend animation
-				m_currentAnimation = m_blendAnimation;
-				m_currentAnimationTime = m_blendAnimationTime;
-				m_currentKeyframeIndex = m_blendKeyframeIndex;
-				m_animationSpeed = speed;
-			}
-			// set new blend animation
-			m_blendAnimation = m_meshAnimation.get().getAnimation(id);
-			m_blendAnimationTime = 0.0f;
-			m_blendKeyframeIndex = 0;
-			m_animationSpeed = speed;
-			m_currentFrameTime = 0;
-		}
-	}
-	else {
-		if (m_blendAnimation != nullptr && m_blendAnimation->getId() == id)
-			return; // blend already active, ignore call
-
-		if (m_blendAnimation != nullptr)
-		{
-			// replace current animation with blend animation
-			m_currentAnimation = m_blendAnimation;
-			m_currentAnimationTime = m_blendAnimationTime;
-			m_currentKeyframeIndex = m_blendKeyframeIndex;
-			m_animationSpeed = speed;
-		}
-		// set new blend animation
-		m_blendAnimation = m_meshAnimation.get().getAnimation(id);
-		m_blendAnimationTime = 0.0f;
-		m_blendKeyframeIndex = 0;
-		m_animationSpeed = speed;
-		m_currentFrameTime = 0;
-	}
-}
-
-int DrawableAnimation::interpolateAnimation(const Keyframe& currentFrame, const Keyframe& blendFrame, float weight, Keyframe& result)
-{
-	if (!m_meshAnimation.isLoaded())
-		return 0;
-
-	Keyframe resultingKeyframe;
-	float4x4 resultMat;
-	for (int i = 0; i < m_meshAnimation.get().getBoneCount(); i++)
+	if (m_blendAnimation != nullptr)
 	{
-		bool match = false;
-		for (int j : m_childIndexes) //Ignore head bones/transforms
-		{
-			if (i == j)
-			{
-				match = true;
-				break;
-			}
-		}
-		if (match == false)
-		{
-			resultMat = blendMatrix(currentFrame.transforms[i], blendFrame.transforms[i], weight);
-			result.transforms[i] = resultMat;
-		}
+		// replace current animation with blend animation
+		m_currentAnimation = m_blendAnimation;
+		m_currentAnimationTime = m_blendAnimationTime;
+		m_animationSpeed = speed;
 	}
-	return 0;
+	// set new blend animation
+	m_blendAnimation = m_meshAnimation.get().getAnimation(id);
+	m_blendAnimationTime = 0.0f;
+	m_animationSpeed = speed;
 }
 
+void imGuiRecursiveShow(Bone* bone) {
+	std::string name = bone->getName() + " (" + "id: " + std::to_string(bone->getId()) + " index: " + std::to_string(bone->getIndex()) + ")";
+	ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_None;
+	if (bone->getChildren().empty())
+		flags |= ImGuiTreeNodeFlags_Leaf;
+	if (ImGui::TreeNodeEx(bone, flags, name.c_str())) {
+		for (Bone* bone : bone->getChildren())
+		{
+			imGuiRecursiveShow(bone);
+		}
+		ImGui::TreePop();
+	}
+};
 void DrawableAnimation::imgui_properties()
 {
 	if (!m_meshAnimation.isLoaded())
@@ -494,6 +363,11 @@ void DrawableAnimation::imgui_properties()
 				}
 			}
 		}
+		ImGui::TreePop();
+	}
+	if (ImGui::TreeNode("Bones")) {
+		Bone* rootBone = m_meshAnimation.get().getRootBone();
+		imGuiRecursiveShow(rootBone);
 		ImGui::TreePop();
 	}
 
@@ -533,6 +407,40 @@ void DrawableAnimation::blendAnimation(const Keyframe& currentFrame, const Keyfr
 	}
 }
 
+void DrawableAnimation::applyCustomBoneMatrix(Keyframe& keyframe)
+{
+	//For the head movment 
+	bool first = false;
+	for (int j : m_childIndexes)
+	{
+		Bone* currentBone = m_meshAnimation.get().getRootBone()->searchChild(j);
+		if (currentBone != nullptr)
+		{
+			//Need to get the inverse bind transform for each child
+			float4x4 inverseBindTransform = m_meshAnimation.get().m_inverseBinds[j];
+
+			if (first == false)
+			{
+				//m_boneMatrix.Decompose();
+				keyframe.transforms[j] *= inverseBindTransform.Invert() * m_boneMatrix * inverseBindTransform;
+				currentBone->setCurrentTransform(keyframe.transforms[j]);
+				first = true;
+			}
+			else
+			{
+				Bone* parent = currentBone->getParent();
+				if (parent != nullptr)
+				{
+					float4x4 parentTransform = parent->getCurrentTransform();
+
+					keyframe.transforms[j] = /*inverseBindTransform.Invert() * inverseBindTransform **/ parentTransform;
+					currentBone->setCurrentTransform(keyframe.transforms[j]);
+				}
+			}
+		}
+	}
+}
+
 float4x4 DrawableAnimation::blendMatrix(const float4x4& a, const float4x4& b, float weight)
 {
 	float4x4 resultMat;
@@ -565,11 +473,7 @@ void DrawableAnimation::moveBone(int index, float4x4 matrix)
 	if (!m_meshAnimation.isLoaded())
 		return;
 
-	if (m_childIndexes.size() > 0)
-	{
-		m_childIndexes.clear();
-	}
-
+	m_childIndexes.clear();
 
 	Bone* currentBone = getBone(m_meshAnimation.get().getRootBone(), index);
 	float4x4 bindMatrix = currentBone->getInverseBindTransform();
@@ -584,19 +488,7 @@ void DrawableAnimation::moveBone(int index, float4x4 matrix)
 
 Bone* DrawableAnimation::getBone(Bone* parentBone, int index)
 {
-	if (parentBone->getIndex() == index)
-	{
-		return parentBone;
-	}
-
-	for (Bone* child : parentBone->getChildren())
-	{
-		Bone* result = getBone(child, index);
-		if (result != nullptr)
-			return result;
-	}
-
-	return nullptr;
+	return parentBone->searchChild(index);
 }
 
 void DrawableAnimation::getChildIndices(Bone* parentBone, std::vector<int>& indexes)
@@ -606,10 +498,8 @@ void DrawableAnimation::getChildIndices(Bone* parentBone, std::vector<int>& inde
 		return;
 	}
 
-	for (int i = 0; i < parentBone->getNrOfChildren(); i++)
+	for (auto* child : parentBone->getChildren())
 	{
-		Bone* child = parentBone->getChild(i);
-
 		if (child != nullptr)
 		{
 			indexes.push_back(child->getIndex());
@@ -627,9 +517,24 @@ float DrawableAnimation::getCurrentAnimationLastFrameTime() const
 		return 0.f;
 }
 
-float DrawableAnimation::getFrameTime() const
+void DrawableAnimation::setRightArmAnimation(int animId, float speed)
 {
-	return m_currentFrameTime;
+	m_mixAnimation = m_meshAnimation.get().getAnimation(animId);
+	m_mixAnimationTime = 0.f;
+	m_mixKeyframeIndex = 0;
+	m_mixSpeed = speed;
+}
+
+void DrawableAnimation::setRightArmMode(RightArmAnimMode mode)
+{
+	m_rightArmMode = mode;
+}
+
+void DrawableAnimation::resetRightArmAnimation()
+{
+	m_mixAnimation = nullptr;
+	m_mixAnimationTime = 0.f;
+	m_mixKeyframeIndex = 0;
 }
 
 void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
@@ -638,13 +543,12 @@ void DrawableAnimation::setAnimationOnBone(int boneIndex, int animationIndex)
 		return;
 
 	Animation* boneAnimation = m_meshAnimation.get().getAnimation(animationIndex);
-	std::vector <Keyframe> boneKeyframes = boneAnimation->getKeyframes();
+	const std::vector <Keyframe>& boneKeyframes = boneAnimation->getKeyframes();
 
 	Bone* currentBone = getBone(m_meshAnimation.get().getRootBone(), boneIndex);
 	std::vector<int> childIndexes;
 
 	getChildIndices(currentBone, childIndexes);
-
 
 	for (int frameIndex = 0; frameIndex < m_currentKeyframes.size(); frameIndex++)
 	{

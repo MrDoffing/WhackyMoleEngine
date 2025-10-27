@@ -39,8 +39,7 @@ private:
 	float m_barSize;
 
 	void updateHealth();
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 
 	// Not really used but maybe later for some effects?
@@ -48,9 +47,9 @@ private:
 	void onFullHealth();
 	void onDeath();
 public:
-	Healthbar(GridPosition position, float maxHealth) noexcept;
+	Healthbar(UIPosition position, float maxHealth) noexcept;
 	virtual ~Healthbar() = default;
 
 	void setCurrentHealth(float currentHealth, float maxHealth);
-	void updateAnimation(double dt);
+	void updateAnimation(float dt);
 };

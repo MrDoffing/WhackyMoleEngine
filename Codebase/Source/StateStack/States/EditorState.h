@@ -65,7 +65,7 @@ private:
 
 private:
 	Camera& getEditorCamera();
-	void handleCameraMovement(double dt);
+	void handleCameraMovement(float dt);
 
 	void selectObject(ObjectNode* node);
 	void resetSelection();
@@ -90,7 +90,8 @@ public:
 	~EditorState();
 
 	void init() override;
-	void update(double dt) override;
+	void destruct() override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

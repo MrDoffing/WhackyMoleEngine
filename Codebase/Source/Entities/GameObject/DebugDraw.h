@@ -2,7 +2,7 @@
 #include "Mesh.h"
 #include "MeshRepository.h"
 #include "Drawable.h"
-
+#include "Color.h"
 /* Holds several gameobjects and renders them with specified mesh */
 struct DebugDrawModelBatch {
 private:
@@ -11,7 +11,7 @@ private:
 	struct ModelInstanceBuffer {
 		float4x4 worldMatrix;
 		float4x4 invTraWorldMatrix;
-		float3 color;
+		float4 color;
 	};
 	VertexBuffer<ModelInstanceBuffer> m_vbuffer_instancing;
 	std::shared_ptr<PipelineInstancingInstance> m_pipeInstance_instancing = std::make_shared<PipelineInstancingInstance>(PipelineStateIdentifier::State_ModelInstancing);
@@ -22,8 +22,8 @@ public:
 	size_t getCapacity() const;
 
 	bool load(std::string fbxName);
-	void add(float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color);
-	void add(const float4x4& worldMatrix, float3 color);
+	void add(float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color);
+	void add(const float4x4& worldMatrix, Color color);
 	void draw();
 	bool operator==(const std::string& str) const;
 };
@@ -50,6 +50,7 @@ class DebugDrawSRVs {
 private:
 	struct SRVInstance {
 		std::shared_ptr<PipelineInstance> m_pipeInstance = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_PasteSRV);
+		RenderingSection section; // LateRendering for infront, BackgroundRendering for behind deferred rendering
 		ConstantBuffer<float4> m_cbuffer_screenCoords;
 	};
 	VertexBuffer<float4> m_vbuffer_quad; // screen quad
@@ -60,6 +61,7 @@ public:
 
 	void init();
 
-	void add(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV);
+	void addInfrontDeferred(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV);
+	void addBehindDeferred(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV);
 	void draw();
 };

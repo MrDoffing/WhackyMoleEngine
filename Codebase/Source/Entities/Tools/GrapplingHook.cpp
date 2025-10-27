@@ -31,12 +31,12 @@ bool GrapplingHook::raycastWorld(float3 rayPosition, float3 rayDirection, float&
 	return collision;
 }
 
-void GrapplingHook::decreaseHookCooldown(double dt)
+void GrapplingHook::decreaseHookCooldown(float dt)
 {
 	// update hook cooldown
 	if (m_grapplingCharges < m_grapplingMaxCharges)
 	{
-		m_hookCooldown -= (float)dt; // decrease cooldown timer
+		m_hookCooldown -= dt; // decrease cooldown timer
 		if (m_hookCooldown <= 0)
 		{
 			// gain charge
@@ -52,10 +52,15 @@ void GrapplingHook::_draw(const float4x4& matrix)
 {
 	m_rope.draw();
 
-	m_hookAnim.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
-		DrawableMesh::RenderingSpace::WorldSpace :
-		DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
+	//m_hookAnim.setRenderingSpace(m_enemy || m_hookState != HookState::Hook_Inactive ?
+	//	DrawableMesh::RenderingSpace::WorldSpace :
+	//	DrawableMesh::RenderingSpace::ViewSpace | DrawableMesh::RenderingSpace::WorldSpace);
 	m_hookAnim.draw();
+}
+
+void GrapplingHook::setLocalHookBasePosition(float3 pos)
+{
+	m_hookLocalBasePosition = pos;
 }
 
 GrapplingHook::HookState GrapplingHook::getHookState() const
@@ -98,11 +103,17 @@ void GrapplingHook::retractHook()
 	float hookAnimDuration = remainingHookDist / abs(m_hookRetractSpeed);
 	m_hookAnim.setAnimation(HookAnimId::Return, 1.f / hookAnimDuration);
 
+	m_hookRelease.setPosition(this->getPosition());
+	m_hookRelease.play();
 	m_hookFly.setPosition(this->getPosition());
 	m_hookFly.play();
+
+	if (!m_enemy) {
+		getScene()->getPlayer().syncGrappleStop();
+	}
 }
 
-void GrapplingHook::update(double dt)
+void GrapplingHook::update(float dt)
 {
 	AudioController* ac = AudioController::getInstance();
 	Scene* scene = getScene();
@@ -149,13 +160,16 @@ void GrapplingHook::update(double dt)
 				position = m_startPos;
 				forward = m_startDir;
 			}
+			else {
+				getScene()->getPlayer().syncGrappleStart(position, forward);
+			}
 
 			m_reelInSound.fadeIn(0.238);
-			m_reelInSound.setPosition(this->getPosition());
+			m_reelInSound.setPosition(position + forward * 0.1f);
 			m_reelInSound.play(true);
-			m_hookShootSound.setPosition(this->getPosition());
+			m_hookShootSound.setPosition(position + forward * 0.1f);
 			m_hookShootSound.play();
-			m_hookFly.setPosition(this->getPosition());
+			m_hookFly.setPosition(position + forward * 0.1f);
 			m_hookFly.play();
 
 			m_hookStart = ropeStart; // set start location
@@ -267,7 +281,7 @@ void GrapplingHook::update(double dt)
 		}
 		else
 		{
-			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * (float)dt, 0, 1); // update animation
+			m_hookFactor = Clamp<float>(m_hookFactor + (m_hookThrowSpeed / hookDistance) * dt, 0, 1); // update animation
 			if (m_hookFactor == 1)
 			{
 				if (m_hookGrab)
@@ -320,7 +334,7 @@ void GrapplingHook::update(double dt)
 				//Pitch sound for reeling in the hook
 				float pitch = Map(m_controller->getVelocity().Length() / m_hookMaxVelocity, 0.0f, 1.0f, 0.5f, 1.0f);
 				m_reelInSound.setPitch(pitch);
-				m_reelInSound.setPosition(this->getPosition());
+				m_reelInSound.setPosition(position + forward * 0.1f);
 
 				// throw player
 				if (m_applyForce)
@@ -356,7 +370,7 @@ void GrapplingHook::update(double dt)
 	{
 		m_reelInSound.stop();
 		m_hookFly.setPosition(this->getPosition());
-		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * (float)dt, 0, 1); // update animation
+		m_hookFactor = Clamp<float>(m_hookFactor + (m_hookRetractSpeed / hookDistance) * dt, 0, 1); // update animation
 		if (m_hookFactor == 0)
 		{
 			m_hookFly.stop();
@@ -376,18 +390,6 @@ void GrapplingHook::update(double dt)
 
 		break;
 	}
-	}
-
-	if (!m_enemy)
-	{
-		if (m_hookState != HookState::Hook_Inactive)
-		{
-			//Network::getInstance()->startGrapple(true, m_startPos, m_startDir);
-		}
-		else
-		{
-			//Network::getInstance()->stopGrapple(true);
-		}
 	}
 
 	m_hookAnim.setPosition(m_hookTransform.getPosition());
@@ -440,6 +442,7 @@ GrapplingHook::GrapplingHook(CharacterController* controller)
 
 	m_hookShootSound.setSound("hookShoot");
 	m_hookHitSound.setSound("hookHit");
+	m_hookRelease.setSound("hookRelease");
 	m_hookFly.setSound("hookFly");
 	m_reelInSound.setSound("grapple_reel");
 	m_reelInSound.setSoundAttenuation(exponentialAttenuation, 0.65f, 0.0f);

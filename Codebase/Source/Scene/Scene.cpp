@@ -19,6 +19,9 @@
 #include "PlayerState.h"
 #include "MatchState.h"
 #include "Profiler.h"
+#include "NuclearBomb.h"
+#include "DrillRocket.h"
+#include "MineralMagnet.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -157,7 +160,7 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 	case NetworkClass::NOT_Hotspot:
 		obj = std::make_shared<MineralHotspot>();
 		break;
-	case NetworkClass::NOT_Mineral :
+	case NetworkClass::NOT_Mineral:
 		obj = std::make_shared<Mineral>();
 		break;
 	case NetworkClass::NOT_Decoration:
@@ -195,6 +198,16 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_BoomerangPickaxe:
 		obj = std::make_shared<BoomerangPickaxe>();
+		break;
+	case NetworkClass::NOT_Nuke:
+		obj = std::make_shared<NuclearBomb>();
+		break;
+	case NetworkClass::NOT_drillRocket:
+		obj = std::make_shared<DrillRocket>();
+		break;
+	case NetworkClass::NOT_MineralMagnet:
+		obj = std::make_shared<MineralMagnet>();
+		break;
 	}
 	return obj;
 }
@@ -208,7 +221,7 @@ void Scene::onInternalMessage(int type, DataStream& message)
 		NetworkObjectData objectData;
 		message >> objectData;
 		std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(objectData.networkClass);
-		obj->setClient(objectData.networkId);
+		obj->setClient(objectData.networkId, objectData.clientId_owner);
 		addGameObject(obj);
 		obj->setPosition(objectData.position);
 		obj->setRotation(objectData.rotation);
@@ -250,8 +263,9 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 	std::shared_ptr<GameObject> obj = createObjectFromNetworkClass(networkClass);
 	if (obj.get())
 	{
+		ClientID clientId_owner = Network::getInstance()->getClientId();
 		// set network id
-		obj->setHost(NetworkObjectIdentifier::CreateNetworkID()); // generate and set network id
+		obj->setHost(NetworkObjectIdentifier::CreateNetworkID(), clientId_owner); // generate and set network id
 		// add to scene
 		addGameObject(obj);
 		obj->setPosition(position);
@@ -260,6 +274,7 @@ std::shared_ptr<GameObject> Scene::createNetworkGameObject(NetworkClass networkC
 
 		// sync to other clients
 		NetworkObjectData messageData;
+		messageData.clientId_owner = clientId_owner;
 		messageData.networkId = obj->getNetworkID();
 		messageData.networkClass = networkClass;
 		messageData.position = position;
@@ -312,7 +327,7 @@ void Scene::init(DirectX::BoundingBox sceneArea)
 	m_octree.changeBoundingBox(sceneArea);
 }
 
-void Scene::update(double dt)
+void Scene::update(float dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 	Profiler::start("Update Scene");
@@ -387,6 +402,21 @@ void Scene::imgui_properties()
 	}
 }
 
+void Scene::imgui_cheatSheet()
+{
+	const std::vector<std::shared_ptr<PlayerState>>& playerStates = *this->getGameObjects<PlayerState>();
+	for (std::shared_ptr<PlayerState> state : playerStates) {
+		const ImVec4 imColor = ImVec4(state->getData().teamColor.x, state->getData().teamColor.y, state->getData().teamColor.z, 1.f);
+		ImGui::PushStyleColor(ImGuiCol_Text, imColor);
+		const bool treeOpen = ImGui::TreeNode(static_cast<const void*>(state.get()), wstr2str(state->getData().name).c_str());
+		ImGui::PopStyleColor();
+		if (treeOpen) {
+			state->imgui_cheatSheet();
+			ImGui::TreePop();
+		}
+	}
+}
+
 PlayerClient& Scene::getPlayer() const
 {
 	return *m_player;
@@ -410,19 +440,27 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 		obj = m_mc;
 
 	// bounding box
-	const std::vector<std::shared_ptr<ImpenetrableBox>>* boxes = getGameObjects<ImpenetrableBox>();
-	for (size_t i = 0; i < boxes->size(); i++)
+	const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *getGameObjects<ImpenetrableBox>();
+	for (auto box : boxes)
 	{
-		if (boxes->at(i)->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
-			obj = boxes->at(i);
+		if (box->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			obj = box;
 	}
 
 	// minerals
-	const std::vector<std::shared_ptr<Mineral>>* minerals = getGameObjects<Mineral>();
-	for (size_t i = 0; i < minerals->size(); i++)
+	const std::vector<std::shared_ptr<Mineral>>& minerals = *getGameObjects<Mineral>();
+	for (auto mineral : minerals)
 	{
-		if (minerals->at(i)->mineralRaycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
-			obj = minerals->at(i);
+		if (mineral->mineralRaycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			obj = mineral;
+	}
+
+	// worms
+	const std::vector<std::shared_ptr<Worm>>& worms = *getGameObjects<Worm>();
+	for (auto worm : worms)
+	{
+		if (worm->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			obj = worm;
 	}
 
 	return obj;
@@ -451,6 +489,8 @@ Scene::Scene()
 
 	m_eam = std::make_shared<EnvironmentalAudioManager>();
 	m_eam->setScene(this);
+
+	m_powerupDebugger.link(this);
 
 	m_player = std::make_shared<PlayerClient>();
 	addGameObject(m_player);

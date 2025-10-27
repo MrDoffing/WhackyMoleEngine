@@ -6,6 +6,7 @@ class StationLocaliser : public SceneItem
 {
 private:
 	// Localiser Settings
+	const float m_outOfFrustumIconEdgeOffset = 0.43f;
 	const float m_edgeOffset = 0.15f; // arrows offset to the edge
 	const float2 m_scaleDistanceRange = float2(1, 15); // distance units to scale from min to max for icons
 	const float2 m_stationIcon_scaleRange = float2(0.12f, 0.35f); // min max scale for station icons
@@ -56,7 +57,7 @@ private:
 
 public:
 
-	void update(double dt);
+	void update(float dt);
 	void showHotspots();
 	void showStation(int stationId);
 

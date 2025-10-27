@@ -4,20 +4,32 @@
 #include "Controls.h"
 #include "UIEvents.h"
 #include "BoomerangPickaxe.h"
+#include "Localization.h"
 
 void PickaxeTool::_draw(const float4x4& matrix)
 {
 	bool isThrowing = (m_state == State::Throwing_Active);
 	if (!isThrowing) {
-		m_animation.draw(matrix);
+		float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
+		Graphics::getInstance()->debugDraw_model("Pickaxe.fbx", toolMatrix, float3::One);
 	}
 }
 
-void PickaxeTool::_update(double dt)
+float4x4 PickaxeTool::getDrawTransform(DrawableAnimation& player)
+{
+	float4x4 boneMatrix = player.getBoneMatrix(49);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
+	return toolMatrix;
+}
+
+void PickaxeTool::_update(float dt)
 {
 	// update animation
-	float preAnimationTime = m_animation.getAnimationTime();
-	m_animation.update(dt);
+	float preAnimationTime = m_hitAnim_timer;
+	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt * m_hitAnim_speed, 0, m_hitAnim_fullDuration);
+
+	// Update throw cooldown
+	m_throwedCooldownTimer = max(m_throwedCooldownTimer - dt, 0.f);
 
 	// update state
 	switch (m_state)
@@ -25,21 +37,21 @@ void PickaxeTool::_update(double dt)
 	case State::Idle: {
 		if (m_digActionPressed) {
 			setState(State::Digging);
-		}
-		else if (!m_animation.isOngoing()) {
-			setAnimation(getAnimationIdFromState(m_state));
+			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, m_hitAnim_speed);
+			m_hitAnim_timer = 0.f; // reset
 		}
 		break;
 	}
 	case State::Digging: {
 		// update strike state
-		if (preAnimationTime < m_hitThresholdForAnimation && m_animation.getAnimationTime() >= m_hitThresholdForAnimation) {
+		if (preAnimationTime < m_hitAnim_hitThreshold && m_hitAnim_timer >= m_hitAnim_hitThreshold) {
 			// hit world
 			hitWorld();
 		}
-		if (!m_animation.isOngoing()) {
+		if (m_hitAnim_timer >= m_hitAnim_fullDuration) {
 			if (m_digActionPressed) {
-				setAnimation(getAnimationIdFromState(m_state));
+				m_hitAnim_timer = 0.f; // reset
+				getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, m_hitAnim_speed);
 			}
 			else {
 				setState(State::Idle);
@@ -48,16 +60,16 @@ void PickaxeTool::_update(double dt)
 		break;
 	}
 	case State::Throwing_Begin: {
-		if (!m_animation.isOngoing()) {
-			setState(State::Throwing_Active);
-			// spawn boomerang
-			std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
-			BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
-			float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(Graphics::getInstance()->getActiveCamera().getRotation()));
-			float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
-			obj->init(Graphics::getInstance()->getActiveCamera().getPosition(), dir, color, Network::getInstance()->getClientId());
-			m_throwedPickaxe = obj->getID();
-		}
+		setState(State::Throwing_Active);
+		// spawn boomerang
+		std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_BoomerangPickaxe);
+		BoomerangPickaxe* obj = static_cast<BoomerangPickaxe*>(gobj.get());
+		float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
+		float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
+		obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
+		m_throwedPickaxe = obj->getID();
+
+		getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Pickaxe_Mining, 2.f, RightArmAnimMode::Single);
 		break;
 	}
 	case State::Throwing_Active: {
@@ -68,12 +80,6 @@ void PickaxeTool::_update(double dt)
 			}
 		}
 		if (m_throwedPickaxe == INSTANCE_ID_NULL) {
-			setState(State::Throwing_End);
-		}
-		break;
-	}
-	case State::Throwing_End: {
-		if (!m_animation.isOngoing()) {
 			setState(State::Idle);
 		}
 		break;
@@ -81,37 +87,9 @@ void PickaxeTool::_update(double dt)
 	}
 }
 
-PickaxeTool::AnimationId PickaxeTool::getAnimationIdFromState(State state) const
-{
-	switch (state)
-	{
-	case State::Idle:
-		return AnimationId::Idle;
-		break;
-	case State::Digging:
-		return (AnimationId)RandomInt((int)AnimationId::Dig1, (int)AnimationId::Dig3);
-		break;
-	case State::Throwing_Begin:
-		return AnimationId::Throw;
-	case State::Throwing_Active:
-		return AnimationId::Idle;
-	case State::Throwing_End:
-		return AnimationId::Catch;
-		break;
-	}
-	return AnimationId::Idle;
-}
-
-void PickaxeTool::setAnimation(AnimationId id)
-{
-	m_animId = id;
-	m_animation.setAnimation((int)id, getStats().speed);
-}
-
 void PickaxeTool::setState(State state)
 {
 	m_state = state;
-	setAnimation(getAnimationIdFromState(state));
 }
 
 void PickaxeTool::onEquipped()
@@ -123,9 +101,7 @@ void PickaxeTool::onUnequipped()
 {
 	m_digActionPressed = false;
 	// Note: To remove exploitation of reseting throw cooldown, tool isnt reset for specific cases.
-	bool isThrowingState = (
-		m_state == State::Throwing_Active ||
-		m_state == State::Throwing_End);
+	bool isThrowingState = (m_state == State::Throwing_Active);
 	if (!isThrowingState)
 		setState(State::Idle);
 }
@@ -135,12 +111,14 @@ bool PickaxeTool::isActive() const
 	return m_state != State::Idle;
 }
 
-void PickaxeTool::updateInteraction(double dt)
+void PickaxeTool::updateInteraction(float dt)
 {
 	if (m_state == State::Idle || m_state == State::Digging) {
 		m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
-		if (Controls::controlDown(Controls::SECONDARY)) {
+		const bool isReadyToThrow = m_throwedCooldownTimer <= 0.f;
+		if (Controls::controlDown(Controls::PRIMARY_SPECIAL) && isReadyToThrow) {
 			setState(State::Throwing_Begin);
+			m_throwedCooldownTimer = THROWED_PICKAXE_COOLDOWN;
 		}
 	}
 }
@@ -153,27 +131,21 @@ void PickaxeTool::onInitilization()
 {
 	MeleeTool::onInitilization();
 
-	m_animation.load("PickaxeAnimated2.fbx");
-	m_animation.setAnimation(0);
-	m_animation.setRenderingSpace(
-		DrawableAnimation::RenderingSpace::WorldSpace |
-		DrawableAnimation::RenderingSpace::ViewSpace);
-
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
-	event.toolName = L"Pickaxe";
+	event.toolName = Localization::getWString(L"ui.tools.pickaxe");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Swing",
+			Localization::getWString(L"ui.tools.controls.pickaxe.swing"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Close-range melee weapon."
+			Localization::getWString(L"ui.tools.controls.pickaxe.swing_desc")
 	});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
 		L"pickaxe.svg",
-			L"Throw",
-			(int)Controls::ControlFunction::SECONDARY,
-			L"Throw weapon like a boomerang."
+			Localization::getWString(L"ui.tools.controls.pickaxe.throw"),
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
+			Localization::getWString(L"ui.tools.controls.pickaxe.throw_desc")
 	});
 	event.dispatch();
 }
@@ -187,7 +159,6 @@ PickaxeTool::PickaxeTool()
 	toolSettings.sweepRange = 0.6f; // sweep distance
 	toolSettings.damage = 30.f; // damage per hit
 	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
-	toolSettings.speed = 1.f; // animation speed
 	toolSettings.digRadius = 0.4f; // terrain destruction radius
 	toolSettings.knockbackStrength = 2.f;
 	MeleeTool::setStats(toolSettings);

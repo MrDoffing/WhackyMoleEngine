@@ -6,6 +6,8 @@
 #include "PauseMenu.h"
 #include "PlayerInformation.h"
 #include "ThreadedResource.h"
+#include "LoadingState.h"
+#include "LoadingScreen.h"
 
 class BenchmarkState : public StateItem, public EventListener
 {
@@ -16,6 +18,8 @@ private:
 
 	// General UI components for the HUD
 	Cursor m_mouse;
+
+	std::shared_ptr<LoadingScreen> m_loadingScreen;
 
 	std::unique_ptr<Button> m_leaveButton;
 	std::unique_ptr<Button> m_rerunButton;
@@ -44,42 +48,19 @@ private:
 	float m_averageDraw = 0.0f;
 	float m_lowDraw = 0.0f;
 
-	// Loading image
-	std::unique_ptr<Image> m_blackImage;
-	std::unique_ptr<Image> m_waitingImage;
-	std::unique_ptr<Text> m_waitingText;
-	std::unique_ptr<Text> m_tipsText;
-	std::vector<std::wstring> m_tipsLibrary;
-	enum TipsState {
-		Tips_FadeIn,
-		Tips_Visible,
-		Tips_FadeOut,
-		Tips_Hidden
-	} m_tipsState = Tips_FadeIn; // specifies state of tip
-	float m_tipsTimer = 0;
-	const float m_tipsFadeTime = 1.f; // time in seconds the tip fade
-	const float m_tipsHiddenTime = 0.5f; // time in seconds the tip is invisible
-	const float m_tipsFadeOffset = 20; // number of pixels the tip moves on fade animation
-
-	// Animated Loading Screen Resources
-	bool m_inLoadingScreen = true;
-	std::unique_ptr<SVGLoader> m_svg_pickaxe;
-	std::unique_ptr<SVGLoader> m_svg_mineral;
-	float m_loadingScreenAnimationTimer = 0;
-
 	// FPS
 	float m_fps = 0.0f;
 	std::unique_ptr<Text> m_fpsText;
 
 	void onEvent(const Event* e) override;
-	void drawLoadingScreen();
 	void calculateResults();
 
 public:
 	BenchmarkState();
 
 	void init() override;
-	void update(double dt) override;
+	void destruct() override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

@@ -3,8 +3,8 @@
 #include "DrawableMesh.h"
 #include "PointLight.h"
 #include "ParticleSystem.h"
-#include "EnemyPlayer.h"
 #include "TextureRepository.h"
+#include "PLayerObject.h"
 
 class MineralShard : public GameObject
 {
@@ -33,16 +33,14 @@ private:
 	const float m_pullDistance = 1.25f;
 	const float m_grabDistance = 0.6f;
 
-	std::shared_ptr<GameObject> m_targetEnemyPlayer;
-	bool m_clientPlayerLocked = false;
-	bool m_targetAquired = false;
-
 	bool m_sleeping = false;
 
 	std::string m_modelName = "";
 
 	bool m_bugTarget = false;
 
+	float m_claimableTimer = 0.0f;
+	float m_claimableDelay = 0.0f;
 
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
@@ -54,9 +52,11 @@ private:
 	const float m_syncInterval = 1.f / 15.f;
 
 	// Graphics
-	struct ObjectBufferData
+	struct ObjectBufferData	//it uses the same shader as Mineral
 	{
-		float4 cb_color;
+		float4 cb_topColor;
+		float4 cb_bottomColor;
+		float4 cb_shineColor;
 		float4 cb_refractionSetting;
 	};
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
@@ -64,13 +64,13 @@ private:
 	Resource<Texture> m_texResource = TextureRepository::getInstance()->get("Crystal_normal_map.png", true);
 
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void fillPipelineInstances();
 
 	bool raycastWorld(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
-	void updatePhysics(double dt);
+	void updatePhysics(float dt);
 
 	void attemptToClaimForPlayer(I_Player* player, float3 position);
 
@@ -84,11 +84,12 @@ public:
 
 	void addForce(float3 force);
 	void setVelocity(float3 velocity);
+	float3 getVelocity() const;
 
 	void setModel(std::string modelName);
-	void setColor(float3 color);
+	void setColor(Color color);
 	std::string getModelName() const;
-	float3 getColor() const;
+	Color getColor() const;
 
 	void init(std::string modelName, float3 color);
 
@@ -98,5 +99,6 @@ public:
 	bool isTargetForBug() const;
 	void markAsBugTarget(bool state);
 
+	void setClaimableDelay(float delay);
 };
 

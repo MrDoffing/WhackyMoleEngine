@@ -1,0 +1,68 @@
+#include "pch.h"
+#include "PowerupItem.h"
+#include "GameplayEvents.h"
+
+
+
+PowerupItem::PowerupItem(PowerupType type)
+{
+	m_type = type;
+	m_sound_powerupActivate.setSound("powerupActivate");
+}
+
+PowerupItem::~PowerupItem()
+{
+}
+
+
+
+void PowerupItem::activate()
+{
+	m_sound_powerupActivate.play();
+	m_activated = true;
+
+	Event_PowerupActivated pickUpPowerupEvent;
+	pickUpPowerupEvent.type = m_type;
+	pickUpPowerupEvent.clientId = m_owner;
+	pickUpPowerupEvent.dispatch();
+}
+
+void PowerupItem::stop()
+{
+	m_activated = false;
+	m_finished = true;
+}
+
+void PowerupItem::onRemove()
+{
+}
+
+
+
+bool PowerupItem::isFinished() const
+{
+	return m_finished;
+}
+
+bool PowerupItem::isActivated() const
+{
+	return m_activated;
+}
+
+bool PowerupItem::isBlockingTools() const
+{
+	return m_blockTools;
+}
+
+bool PowerupItem::isBlockingMovement() const
+{
+	return m_blockMovement;
+}
+
+
+
+PowerupType PowerupItem::getPowerupType() const
+{
+	return m_type;
+}
+

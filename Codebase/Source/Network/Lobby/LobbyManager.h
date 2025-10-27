@@ -1,139 +1,130 @@
 #pragma once
-#include "LobbyID.h"
-#include "isteammatchmaking.h"
-#include "isteamuser.h"
-#include "LobbyCommon.h"
-#include "EventListener.h"
-#include "TeamColors.h"
-#include "NetworkUtility.h"
+#include "I_LobbyMatch.h"
+#include "I_LobbyCallback.h"
+#include "Lobby_Group.h"
+#include "MatchmakingManager.h"
+#include "I_Matchmaking.h"
+#include "CountDownTimer.h"
 
-typedef CSteamID CLobbyID;
+enum class LobbyMatchType {
+	None,
+	Sandbox,
+	Online,
+	Tutorial,
+	LENGTH
+};
+static std::string LobbyMatchTypeToString(LobbyMatchType type) {
+	switch (type)
+	{
+	case LobbyMatchType::None: return "None";
+	case LobbyMatchType::Sandbox: return "Sandbox";
+	case LobbyMatchType::Online: return "Online";
+	case LobbyMatchType::Tutorial: return "Tutorial";
+	default: return "Unknown";
+	}
+}
 
-class LobbyManager : EventListener
-{
-public:
-	enum ChatMessageType {
-		SetPlayerTeam,
-		RequestPlayerTeam,
-		RequestBot,
-		ClearBots,
-		AddBot,
-		SetReadyState,
-		RequestReadyState,
-		SyncLobbySettings,
-		StartCountdown,
-		AbortCountdown,
-		Connect,
-		StartGame,
-		Reset
-	};
-
-	enum LobbyState {
-		Setup,
-		Countdown,
-		Connecting,
-		InGame
-	};
-
-	struct LobbyPlayerInfo {
-		CSteamID m_steamId;
-		bool m_isBot = false;
-		std::wstring m_name;
-		bool m_readyState = false;
-		int m_teamIndex = -1;
-		float3 m_teamColor;
-		void setTeam(int teamIndex) {
-			TeamColors colors;
-			if (teamIndex >= 0 && teamIndex < colors.nrOfColors) {
-				m_teamIndex = teamIndex;
-				m_teamColor = colors.m_colorList[teamIndex];
-			}
-		}
-		LobbyPlayerInfo(CSteamID steamID = k_steamIDNil) : m_steamId(steamID) {}
-	};
-
+class LobbyManager : private I_Matchmaking {
 private:
 
-	/* Lobby */
-	std::string m_lobbyName;
-	LobbyState m_lobbyState = LobbyState::Setup;
-	const float m_countdownTimerDuration = 4.f;
-	float m_countdownTimer = m_countdownTimerDuration;
-	SteamAPICall_t m_steamCall_joinLobby = k_uAPICallInvalid;
-	static const uint64 INVALID_LOBBY_ID = 0u;
-	NetShared::LobbyCreationInfo m_activeLobbyCreationInfo;
-	CLobbyID m_activeLobbyId = k_steamIDNil; // steam lobby id of joined lobby
-	STEAM_CALLBACK(LobbyManager, OnLobbyCreated, LobbyCreated_t);
+	LobbyMatchType m_type = LobbyMatchType::None;
+	std::array<std::unique_ptr<I_LobbyMatch>, (int)LobbyMatchType::LENGTH> m_lobbyTypes;
+
+	I_LobbyCallback* m_lobbyOnline = nullptr;
+
+	std::unique_ptr<Lobby_Group> m_lobbyGroup;
+
+	MatchmakingManager m_matchmakingManager;
+
+	CLobbyID m_lobbyJoinRequestId = k_steamIDNil; // Lobby ID of the lobby request we are trying to join (received from OnGameLobbyJoinRequest)
+
+	I_LobbyMatch& getActive() const;
+
+	STEAM_CALLBACK(LobbyManager, OnGameLobbyJoinRequest, GameLobbyJoinRequested_t);
+
 	STEAM_CALLBACK(LobbyManager, OnLobbyEnter, LobbyEnter_t);
 	STEAM_CALLBACK(LobbyManager, OnLobbyDataUpdate, LobbyDataUpdate_t);
 
-	std::vector<LobbyPlayerInfo> m_lobbyPlayers;
-	std::vector<LobbyPlayerInfo> m_botPlayers;
-
-	LobbySettings m_lobbySettings;
-	bool m_sentMessage_startGame = false; // ensures only one message is sent until received.
-
 	STEAM_CALLBACK(LobbyManager, OnPersonaStateChange, PersonaStateChange_t);
 	STEAM_CALLBACK(LobbyManager, OnLobbyChatMsg, LobbyChatMsg_t);
+	STEAM_CALLBACK(LobbyManager, OnLobbyChatUpdate, LobbyChatUpdate_t);
 
-	void updateLobbyMembers();
-	void syncLobbyMemberInfo();
+	I_LobbyCallback* getLobbyCallback(CLobbyID lobbyId);
 
-	void addBot(std::wstring name, int teamIndex);
+	/*
+	* Non-host member will leave group.
+	* Used for when non-host member makes an executive call, which is not allowed in groups.
+	*/
+	void handleNonGroupHostExecutiveCall();
+	/*
+	* Member will leave group.
+	* Used for when any member makes a prohibited call.
+	*/
+	void handleProhibitedGroupExecutiveCall();
 
-	void fixPlayerTeams();
+private:
 
-	int getTeamForNewPlayer() const;
+	// Cooldown for sending Steam invites (overlay and direct invites)
+	std::unique_ptr<CooldownTimer> m_inviteCooldown;
+	float m_inviteCooldownDurationSeconds = 3.0f;
 
-	void handleChatMessage(CSteamID steamIdSender, DataStream& message);
-
-	/* Private Lobby Messages */
-
-	void message_setTeam(CSteamID steamIdTarget, int teamIndex);
-	void message_setReadyState(CSteamID steamIdTarget, bool readyState);
-	void message_addBot(std::wstring name, int teamIndex);
-	void message_clearBots();
-	void message_syncLobbySettings(const LobbySettings& settings);
-	void message_startCountdown();
-	void message_abortCountdown();
-	void message_connect();
-	void message_startGame();
-	void message_reset();
-
-	/* ---------------------- */
-
-	void onEvent(const Event* e) override;
-
-	void reset();
+	/* I_Matchmaking Interface */
+	void setFilterSettings(const MatchmakingFilterSettings& filter) override;
+	void startMatchmaking() override;
+	void stopMatchmaking() override;
+	MatchmakingState getMatchmakingState() const override;
+	std::wstring getMatchmakingFeedback() const override;
+	float getMatchmakingDuration() const override;
 
 public:
 
-	std::string getLobbyName() const;
-	LobbyState getLobbyState() const;
-	const LobbySettings& getLobbySettings() const;
-	void setLobbySettings(const LobbySettings& settings);
+	/*
+	* Returns true if lobby is created and has been connected to.
+	* If an online lobby, then it might take a sec for player to actually connect.
+	*/
+	bool isConnectedToMatchLobby() const;
+	LobbyStatus getMatchLobbyStatus() const;
+	LobbyMatchType getType() const;
+	/*
+	* Returns lobby communication interface.
+	* If type is None, it will return dummy interface.
+	* Note: Might not be connected to lobby yet. Check with isConnectedToLobby().
+	*/
+	I_LobbyMatchCom& getLobby() const;
 
-	CSteamID getSteamId() const;
+	//Join lobby (online)
+	void joinMatchLobby(CLobbyID id, bool ignoreGroupLogic = false);
 
-	CSteamID getLobbyOwner() const;
-	bool isLobbyOwner() const;
-	bool isInLobby() const;
-	std::vector<LobbyPlayerInfo> getLobbyPlayers() const;
-	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId);
+	// Leave lobby (sandbox/online)
+	void leaveMatchLobby(bool ignoreGroupLogic = false);
 
-	void createLobby(const NetShared::LobbyCreationInfo& lobbyCreationInfo);
-	void joinLobby(CLobbyID lobbyId);
-	void leaveLobby();
+	// Create lobby (online)
+	void createMatchLobby(const LobbyCreationInfo& lobbyCreationInfo);
+	// Create lobby (sandbox)
+	void createLobby_Sandbox();
+	// Create lobby (tutorial)
+	void createLobby_Tutorial();
 
-	void update(double dt);
+	void inviteToMatchLobby();
+	void inviteToMatchLobby(CSteamID steamIdInvitee);
 
-	/* Public Lobby Messages */
+	void createGroupLobby();
+	void leaveGroupLobby();
+	void inviteToGroupLobby();
+	void inviteToGroupLobby(CSteamID steamIdInvitee);
+	LobbyGroupInfo getGroupInfo() const;
 
-	void message_requestTeam(int teamIndex);
-	void message_requestReadyState(bool readyState);
-	void message_requestBot();
+	void update(float dt);
+	
+	void imGuiProperties();
 
-	/* --------------------- */
+	bool isReadyToDisplayLobby() const;
+
+	I_Matchmaking& getMatchmaker() { return *this; }
+
+	// Returns true if an invite can currently be sent (cooldown complete)
+	bool canSendInvite() const;
 
 	LobbyManager();
+	~LobbyManager() = default;
 };

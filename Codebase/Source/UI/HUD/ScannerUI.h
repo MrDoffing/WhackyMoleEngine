@@ -3,7 +3,7 @@
 #include "UIGroup.h"
 #include "UIEllipse.h"
 #include "UIRectangle.h"
-#include "UIPalette.h"
+#include "Palette.h"
 #include "Image.h"
 
 class ScannerUI : public UIComponent
@@ -62,6 +62,7 @@ private:
 
 private:
 	void draw(const D2D1::Matrix3x2F& transform) override;
+	void refreshUI() override;
 
 	void updateSegments();
 	void updateBackgroundSegments();
@@ -70,7 +71,7 @@ private:
 public:
 	void setCharge(float charge, bool isActive, bool waitingForFullCharge);
 
-	void update(double dt);
+	void update(float dt);
 
 	ScannerUI();
 };

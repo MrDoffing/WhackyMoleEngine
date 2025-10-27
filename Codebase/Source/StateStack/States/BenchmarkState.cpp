@@ -3,6 +3,7 @@
 #include "Controls.h"
 #include "Profiler.h"
 #include "States.h"
+#include "Localization.h"
 
 void BenchmarkState::onEvent(const Event* e)
 {
@@ -24,89 +25,6 @@ void BenchmarkState::onEvent(const Event* e)
 
 		calculateResults();
 	}
-}
-
-void BenchmarkState::drawLoadingScreen()
-{
-	float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-
-	// background image
-	float x = (float)Graphics::getInstance()->getClientSize().x;
-	float y = (float)Graphics::getInstance()->getClientSize().y;
-	x = y * 16.0f / 9.0f;
-	float xLeft = (float(Graphics::getInstance()->getClientSize().x) - x) * 0.5f;
-	m_blackImage->setAbsolutePosition(0.0f, x, 0.0f, y);
-	m_waitingImage->setAbsolutePosition(xLeft, xLeft + x, 0.0f, y);
-	m_blackImage->render();
-	m_waitingImage->render();
-
-	// tips text
-	float tipsOpacity = 0;
-	float tipsOffset = 0;
-	float tipsAnim = 0;
-	switch (m_tipsState)
-	{
-	case BenchmarkState::Tips_FadeIn:
-		tipsAnim = Map(m_tipsTimer, 0, m_tipsFadeTime, 0, 0.5f);
-		tipsOpacity = 1 - abs((float)pow(tipsAnim * 2 - 1, 3));
-		tipsOffset = (float)pow(tipsAnim * 2 - 1, 3);
-		break;
-	case BenchmarkState::Tips_Visible:
-		tipsOpacity = 1.f;
-		tipsOffset = 0.f;
-		break;
-	case BenchmarkState::Tips_FadeOut:
-		tipsAnim = Map(m_tipsTimer, 0, m_tipsFadeTime, 0.5f, 1.f);
-		tipsOpacity = 1 - abs((float)pow(tipsAnim * 2 - 1, 3));
-		tipsOffset = (float)pow(tipsAnim * 2 - 1, 3);
-		break;
-	case BenchmarkState::Tips_Hidden:
-		tipsOpacity = 0.f;
-		tipsOffset = 0.f;
-		break;
-	default:
-		break;
-	}
-	m_tipsText->setAbsolutePosition(clientSize.x / 2.f, clientSize.y / 2.f + 60);
-	m_tipsText->setTranslation(tipsOffset * m_tipsFadeOffset, 0);
-	m_tipsText->setOpacity(tipsOpacity);
-	m_tipsText->render();
-
-	// icon animation
-	float animLoop = 0.5f;
-	float anim = Map(fmod(m_loadingScreenAnimationTimer, animLoop), 0, animLoop, 0, 1);
-
-	float2 center = float2(clientSize.x - 150, clientSize.y - 60);
-	float2 pickaxePosition = center + float2(-35, 0);
-	float2 mineralPosition = center + float2(30, -45);
-
-	float pickSpeed = 1.f;
-	float pickAnim = anim * DirectX::XM_PI * 1.f * pickSpeed;
-
-	m_svg_pickaxe->setAbsolutePosition(pickaxePosition.x, pickaxePosition.y);
-	m_svg_pickaxe->setTranslation(pickaxePosition.x - 0, pickaxePosition.y - 80);
-	float pickRot = -(1 - (float)pow(1 - abs(cos(pickAnim)), 6)) * 30 - 30;
-	m_svg_pickaxe->setRotation(pickRot);
-	m_svg_pickaxe->render();
-
-	float mineralAnim = anim;
-	mineralAnim = Map(mineralAnim, 0.5f, 0.7f, 0, 1);
-	mineralAnim = Clamp<float>(mineralAnim, 0, 1);
-
-	m_svg_mineral->setAbsolutePosition(mineralPosition.x, mineralPosition.y);
-	m_svg_mineral->setTranslation(mineralPosition.x - 40, mineralPosition.y - 40);
-	float mineralRot = sin(mineralAnim * DirectX::XM_PI * 2 * 1) * 10;
-	m_svg_mineral->setRotation(mineralRot);
-	float mineralScale = Map(-sin(mineralAnim * DirectX::XM_PI * 4), -1, 1, 0.9f, 1.1f);
-	m_svg_mineral->setScale(mineralScale);
-	m_svg_mineral->render();
-
-	// loading state text
-	m_waitingText->setAbsolutePosition(center.x, center.y + 30);
-	m_waitingText->render();
-
-	// mouse
-	m_mouse.render();
 }
 
 void BenchmarkState::calculateResults()
@@ -152,7 +70,7 @@ void BenchmarkState::calculateResults()
 	//Convert to FPS and update text
 	m_averageFps = round(sortedGameLoop.size() / m_averageFps * 1000.0f);
 	m_lowFps = round(counter / m_lowFps * 1000.0f);
-	m_gameLoopText->setText(L"FPS:\t\t" + std::to_wstring((int)m_averageFps) + L"\t\t" + std::to_wstring((int)m_lowFps));
+	m_gameLoopText->setText(L"FPS\t\t" + std::to_wstring((int)m_averageFps) + L"\t\t" + std::to_wstring((int)m_lowFps));
 
 	//Loop through vector to get averages
 	counter = 0;
@@ -168,7 +86,7 @@ void BenchmarkState::calculateResults()
 	//Convert to FPS and update text
 	m_averageUpdate = round(sortedUpdate.size() / m_averageUpdate * 1000.0f);
 	m_lowUpdate = round(counter / m_lowUpdate * 1000.0f);
-	m_updateText->setText(L"CPU update:\t" + std::to_wstring((int)m_averageUpdate) + L"\t\t" + std::to_wstring((int)m_lowUpdate));
+	m_updateText->setText(L"CPU Update\t" + std::to_wstring((int)m_averageUpdate) + L"\t\t" + std::to_wstring((int)m_lowUpdate));
 
 	//Loop through vector to get averages
 	counter = 0;
@@ -184,9 +102,9 @@ void BenchmarkState::calculateResults()
 	//Convert to FPS and update text
 	m_averageDraw = round(sortedDraw.size() / m_averageDraw * 1000.0f);
 	m_lowDraw = round(counter / m_lowDraw * 1000.0f);
-	m_drawText->setText(L"CPU draw:\t" + std::to_wstring((int)m_averageDraw) + L"\t\t" + std::to_wstring((int)m_lowDraw));
+	m_drawText->setText(L"CPU Draw\t" + std::to_wstring((int)m_averageDraw) + L"\t\t" + std::to_wstring((int)m_lowDraw));
 
-	m_resultsText->setText(std::to_wstring((int)m_averageFps) + L" FPS");
+	m_resultsText->setText(std::to_wstring((int)m_averageFps) + L" " + L"FPS");
 }
 
 BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
@@ -195,69 +113,54 @@ BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 	EventListener::attach<FPSEvent>();
 	EventListener::attach<BenchmarkFinishedEvent>();
 
-	std::shared_ptr<TextFormat> textLoading = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
-	std::shared_ptr<TextFormat> textTips = std::make_shared<TextFormat>(L"Blogger Sans", 30.0f);
-	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> settingsLeftTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> settingsRightTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	std::shared_ptr<TextFormat> resultsTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 72.0f);
-	textLoading->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	textTips->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+	m_loadingScreen = std::make_shared<LoadingScreen>();
+	m_loadingScreen->setIsRootParent();
+
+	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> settingsLeftTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> settingsRightTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> resultsTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 72.0f);
 	textFPS->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	settingsLeftTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 	settingsRightTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_fpsText = std::make_unique<Text>(GridPosition(GRID_X::XMIN, GRID_Y::YMIN, 150.0f, 80.0f, GRID_POSITION_TYPE::TOP_LEFT), textFPS, L"FPS");
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
-	m_resultsText = std::make_unique<Text>(GridPosition(GRID_X::X11, GRID_Y::Y2, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), resultsTextFormat, L"");
-	m_tableHeadText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y7, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"\tAverage\t\t1% LOW");
-	m_gameLoopText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y9, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
-	m_updateText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y11, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
-	m_drawText = std::make_unique<Text>(GridPosition(GRID_X::X8, GRID_Y::Y13, 600.0f, 80.0f, GRID_POSITION_TYPE::CENTER), settingsLeftTextFormat, L"");
+	m_fpsText = std::make_unique<Text>(UIPosition(float2(0.0f, 0.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textFPS, L"FPS");
+
+	m_resultsText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.3f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), resultsTextFormat, L"");
+	m_tableHeadText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.35f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, Localization::getWString(L"ui.benchmark.table_header"));
+	m_gameLoopText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, L"");
+	m_updateText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.45f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, L"");
+	m_drawText = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.5f), float2(600.0f, 80.0f), HorAlign::Center, VerAlign::Center), settingsLeftTextFormat, L"");
 	
-	m_settingsTextLeft = std::make_unique<Text>(GridPosition(GRID_X::X1, GRID_Y::Y7, 300.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsLeftTextFormat, L"");
-	m_settingsTextLeft->setText(L"Resolution:\nV-sync:\nFXAA:\nBloom:\nVolumetric Light:\nSSAO:\nField of View:");
+	m_settingsTextLeft = std::make_unique<Text>(UIPosition(float2(0.0f + 50.0f, screenSize.y * 0.7f), float2(300.0f, 80.0f), HorAlign::Left, VerAlign::Bottom), settingsLeftTextFormat, L"");
+	m_settingsTextLeft->setText(Localization::getWString(L"ui.common.settings"));
 	
-	m_settingsTextRight = std::make_unique<Text>(GridPosition(GRID_X::X14, GRID_Y::Y7, 200.0f, 80.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), settingsRightTextFormat, L"");
+	m_settingsTextRight = std::make_unique<Text>(UIPosition(float2(0.0f + 50.0f, screenSize.y * 0.9f), float2(200.0f, 80.0f), HorAlign::Left, VerAlign::Bottom), settingsRightTextFormat, L"");
 	m_settingsTextRight->setText(std::to_wstring(Graphics::getInstance()->getScreenSize().x) + L"x" + std::to_wstring(Graphics::getInstance()->getScreenSize().y)
-		+ L"\n" + (Graphics::getInstance()->getVsyncEnabled() ? L"Enabled" : L"Disabled")
-		+ L"\n" + (Graphics::getInstance()->getFxaaEnabled() ? L"Enabled" : L"Disabled")
-		+ L"\n" + (Graphics::getInstance()->getBloomEnabled() ? L"Enabled" : L"Disabled")
-		+ L"\n" + (Graphics::getInstance()->getVolymetricLight() ? L"Enabled" : L"Disabled")
+		+ L"\n" + (Graphics::getInstance()->getVsyncEnabled() ? Localization::getWString(L"ui.common.enabled") : Localization::getWString(L"ui.common.disabled"))
+		+ L"\n" + (Graphics::getInstance()->getFxaaEnabled() ? Localization::getWString(L"ui.common.enabled") : Localization::getWString(L"ui.common.disabled"))
+		+ L"\n" + (Graphics::getInstance()->getBloomEnabled() ? Localization::getWString(L"ui.common.enabled") : Localization::getWString(L"ui.common.disabled"))
+		+ L"\n" + (Graphics::getInstance()->getVolymetricLight() ? Localization::getWString(L"ui.common.enabled") : Localization::getWString(L"ui.common.disabled"))
 		+ L"\n" + Graphics::getInstance()->getSSAOquality()
 		+ L"\n" + std::to_wstring(int(Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f)));
 
-	m_leaveButton = std::make_unique<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"BACK", 10.0f);
-	m_rerunButton = std::make_unique<Button>(GridPosition(GRID_X::X8, GRID_Y::Y1, 180.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"RUN AGAIN", 10.0f);
-	m_showDetailsButton = std::make_unique<Button>(GridPosition(GRID_X::X17, GRID_Y::Y1, 200.0f, 45.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, L"SHOW GRAPH", 10.0f);
-
-	// Loading screen
-	m_waitingText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textLoading, L"Loading...");
-	m_tipsText = std::make_unique<Text>(GridPosition(0, 0, 1000, 50), textTips, L"Tips 101");
-	m_blackImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Black.png");
-	m_waitingImage = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Loading.png");
-	m_svg_pickaxe = std::make_unique<SVGLoader>(GridPosition(0.f, 0.f, 80.0f, 80.0f), L"pickaxe.svg");
-	m_svg_mineral = std::make_unique<SVGLoader>(GridPosition(GRID_X::X7, GRID_Y::Y1, 80.0f, 80.0f, GRID_POSITION_TYPE::TOP), L"minerals.svg");
-	m_tipsLibrary.push_back(L"Moles are insectivores, eating 70-100% of their weight in worms, grubs and insects each day");
-	m_tipsLibrary.push_back(L"Moles can dig up to 18 feet in one hour");
-	m_tipsLibrary.push_back(L"Unfortunately, though adorable in appearance, moles should not be kept as pets");
-	m_tipsLibrary.push_back(L"With a grappling hook and couple of dynamites, moles become deadly miners");
-	m_tipsLibrary.push_back(L"Deep underground, moles mostly live on blood, sweat and tears from their enemies");
-	m_tipsLibrary.push_back(L"Power-ups that give moles various boosts can be found underground in geodes");
-	m_tipsLibrary.push_back(L"Deposit stations are used to store all minerals collected by moles");
-	m_tipsLibrary.push_back(L"Because of moles competitive nature, they have a hard time sharing with others");
-	m_tipsLibrary.push_back(L"Because of global warming, unstable mineral deposits may explode and generate a high-density bubble of minerals");
-	m_tipsLibrary.push_back(L"Moles are stress sensitive animals which is why mining sessions are done in short intervals");
-	m_tipsLibrary.push_back(L"Moles' desire for minerals have always been one of the world's greatest mysteries");
-	m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]);
+	m_leaveButton = std::make_unique<Button>(UIPosition(float2(0.0f + 50.0f, screenSize.y - 50.0f), float2(150.0f, 45.0f), HorAlign::Left, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.common.back"), 10.0f);
+	m_rerunButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 50.0f, screenSize.y - 50.0f), float2(180.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.benchmark.run_again"), 10.0f);
+	m_showDetailsButton = std::make_unique<Button>(UIPosition(float2(screenSize.x - 230.0f, screenSize.y - 50.0f), float2(200.0f, 45.0f), HorAlign::Right, VerAlign::Bottom), buttonTextFormat, Localization::getWString(L"ui.benchmark.show_graph"), 10.0f);
 }
 
 void BenchmarkState::init()
 {
 }
 
-void BenchmarkState::update(double dt)
+void BenchmarkState::destruct()
+{
+}
+
+void BenchmarkState::update(float dt)
 {
 	if (m_sceneManager.isLoaded())
 	{
@@ -321,73 +224,28 @@ void BenchmarkState::update(double dt)
 			m_sceneManager->startBenchmark();
 		}
 
-		if (m_inLoadingScreen)
-			m_inLoadingScreen = false;
-
+		if (m_loadingScreen->isVisible()) {
+			m_loadingScreen->setVisibility(false);
+		}
+		m_loadingScreen->update(dt);
 		m_sceneManager->update(dt);
-	}
-
-	// update loading screen
-	if (m_inLoadingScreen)
-	{
-		m_loadingScreenAnimationTimer += (float)dt;
-
-		switch (m_tipsState)
-		{
-		case BenchmarkState::Tips_FadeIn: {
-			m_tipsTimer += (float)dt;
-			if (m_tipsTimer > m_tipsFadeTime) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_Visible;
-			}
-			break;
-		}
-		case BenchmarkState::Tips_Visible: {
-			bool activated = Controls::controlPressed(Controls::ControlFunction::PRIMARY) ||
-				Controls::controlPressed(Controls::ControlFunction::GRAPPLE) ||
-				Controls::controlPressed(Controls::ControlFunction::INTERACT) ||
-				Controls::controlPressed(Controls::ControlFunction::JUMP);
-			if (activated) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_FadeOut;
-			}
-			break;
-		}
-		case BenchmarkState::Tips_FadeOut: {
-			m_tipsTimer += (float)dt;
-			if (m_tipsTimer > m_tipsFadeTime) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_Hidden;
-			}
-			break;
-		}
-		case BenchmarkState::Tips_Hidden: {
-			m_tipsTimer += (float)dt;
-			if (m_tipsTimer > m_tipsHiddenTime) {
-				m_tipsTimer = 0;
-				m_tipsState = Tips_FadeIn;
-				m_tipsText->setText(m_tipsLibrary[rand() % m_tipsLibrary.size()]); // pick new tip
-			}
-			break;
-		}
-		default:
-			break;
-		}
 	}
 }
 
 void BenchmarkState::draw()
 {
-	if (m_sceneManager.isLoaded() && !m_inLoadingScreen)
+	if (m_sceneManager.isLoaded() && !m_loadingScreen->isVisible())
 		m_sceneManager->draw();
 }
 
 void BenchmarkState::drawUI()
 {
 	Graphics2D::BeginDraw();
-	if (m_inLoadingScreen)
+	if (m_loadingScreen->isVisible())
 	{
-		drawLoadingScreen();
+		m_loadingScreen->render();
+		m_mouse.render();
+		
 	}
 	else if (m_sceneManager.isLoaded())
 	{

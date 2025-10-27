@@ -46,6 +46,14 @@ void AudioDeviceManager::updateAvailableDevices()
 	m_availableDevices.clear();
 	m_availableDevices = ParseDeviceList(alcGetString(NULL, ALC_ALL_DEVICES_SPECIFIER));
 
+	const ALCchar* deviceList = alcGetString(NULL, ALC_ALL_DEVICES_SPECIFIER);
+	if (deviceList == nullptr)
+	{
+		ErrorLogger::logWarning("(AudioDeviceManager) No audio devices found");
+	}
+	
+	m_availableDevices = ParseDeviceList(deviceList);
+
 	for (unsigned int i = 0; i < m_availableDevices.size(); i++)
 	{
 		m_availableDevices[i] = RemoveOpenAlPrefix(m_availableDevices[i]);
@@ -54,6 +62,12 @@ void AudioDeviceManager::updateAvailableDevices()
 
 bool AudioDeviceManager::setDevice(const std::string& deviceName)
 {
+	if (m_audioDevice == nullptr)
+	{
+		ErrorLogger::logWarning("(AudioDeviceManager) Cannot change device - no audio device available");
+		return false;
+	}
+
 	bool deviceChanged = alcReopenDeviceSOFT(m_audioDevice, deviceName.c_str(), nullptr);
 	if (deviceChanged)
 	{
@@ -80,12 +94,14 @@ AudioDeviceManager::~AudioDeviceManager()
 
 
 
-void AudioDeviceManager::initilize()
+bool AudioDeviceManager::initilize()
 {
+	bool success = true;
 	m_audioDevice = alcOpenDevice(nullptr);
 	if (!m_audioDevice)
 	{
 		ErrorLogger::logError("(AudioController) initilized failed to find a audio device");
+		success = false;
 	}
 	else
 	{
@@ -97,14 +113,17 @@ void AudioDeviceManager::initilize()
 	if (!m_audioContext)
 	{
 		ErrorLogger::logError("(AudioController) initilized failed to create an audio context");
+		success = false;
 	}
 
 	if (!alcMakeContextCurrent(m_audioContext))
 	{
 		ErrorLogger::logError("(AudioController) initilized failed to set audio context current");
+		success = false;
 	}
 
 	alcReopenDeviceSOFT = (LPALCREOPENDEVICESOFT)alCallReturn(alGetProcAddress, "alcReopenDeviceSOFT");
+	return success;
 }
 
 void AudioDeviceManager::release()

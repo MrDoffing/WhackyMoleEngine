@@ -21,7 +21,7 @@ void SoundEntity::updateSoundItems()
 			for (size_t iSound = 0; iSound < m_soundItems[i].size(); iSound++)
 			{
 				Sound& sound = m_soundItems[i][iSound];
-				updateSound(sound, i);
+				updateSound(sound, (int)i);
 			}
 		}
 	}
@@ -73,7 +73,7 @@ void SoundEntity::updateSound(Sound& sound, int itemIndex) const
 		sound.setPosition(m_position);
 }
 
-void SoundEntity::update(double dt)
+void SoundEntity::update(float dt)
 {
 	if (m_soundDescription.isLoaded()) {
 		// reload resource if updated

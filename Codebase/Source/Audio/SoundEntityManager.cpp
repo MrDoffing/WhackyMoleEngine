@@ -70,7 +70,7 @@ SoundEntityManager& SoundEntityManager::getInstance()
 	return m_this;
 }
 
-void SoundEntityManager::update(double dt)
+void SoundEntityManager::update(float dt)
 {
 	for (auto iter = m_this.m_entityRefs.begin(); iter != m_this.m_entityRefs.end(); iter++)
 		(*iter)->update(dt);

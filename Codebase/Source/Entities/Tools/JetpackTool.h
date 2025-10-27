@@ -2,6 +2,8 @@
 #include "MovementTool.h"
 #include "SoundEntity.h"
 #include "ParticleSystem.h"
+#include "DrawableMesh.h"
+#include "DrawableAnimation.h"
 
 class JetpackTool : public MovementTool {
 private:
@@ -30,6 +32,8 @@ private:
 	//const float m_fuelWarningPercentage = 0.10f;
 	const float m_fuelSputteringPercentage = 0.50f;
 
+	DrawableMesh m_jetpackMesh;
+
 	Sound m_jetpackThrusterSound;
 	SoundEntity m_jetpackActivateSound;
 	SoundEntity m_jetpackDashSound;
@@ -45,14 +49,18 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 public:
 	/* Public MovementTool Interface */
-	void updateInteraction(double dt) override;
+	void updateInteraction(float dt) override;
 	void reset() override;
 	bool isMovementActive() const override;
 	/* ------------------------------ */
+	void setColorAlpha(float alpha) override;
+
 
 	JetpackTool(CharacterController& controller, PlayerState& playerState);
+
+	static float4x4 getDrawTransform(DrawableAnimation& player);	
 };

@@ -6,7 +6,7 @@ class SoundLab
 private:
 	struct SoundInstance
 	{
-		std::string soundName = "mineral_pickup";
+		std::string soundName = "mineral_pickup_1";
 		float volume = 1.f;
 		float pitch = 1.f;
 		int delay = 0;
@@ -52,7 +52,7 @@ private:
 
 public:
 	SoundLab();
-	void imGuiProperties(double dt);
+	void imGuiProperties(float dt);
 
 };
 

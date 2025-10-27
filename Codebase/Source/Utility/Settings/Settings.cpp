@@ -9,6 +9,8 @@
 
 static const std::string c_filePathJson = "playerSettings.json";
 
+Settings Settings::m_this;
+
 int getSsaoSetting()
 {
 	if (Graphics::getInstance()->getSSAOquality() == L"OFF")
@@ -31,12 +33,30 @@ void getControlSettingJson(const Json::Value node, Controls::ControlFunction fun
 	Controls::reMapControl(function, GamePadButton(node.get("gamepad", -1).asInt()));
 }
 
+Settings::Settings()
+{
+}
+
+Settings* Settings::getInstance()
+{
+	return &m_this;
+}
+
 void Settings::loadAllSettingsJson()
 {
 	std::ifstream file(c_filePathJson);
 	if (!file.is_open())
 	{
 		ErrorLogger::logError("Failed to open settings.");
+		RECT desktop;
+		HWND hDesktop = GetDesktopWindow();
+		GetWindowRect(hDesktop, &desktop);
+
+		WinModeEvent event;
+		event.width = desktop.right;
+		event.height = desktop.bottom;
+		event.mode = ScreenMode::Screen_Borderless;
+		event.dispatch();
 		return;
 	}
 	Json::Value node_root;
@@ -45,8 +65,8 @@ void Settings::loadAllSettingsJson()
 	const Json::Value& node_sound = node_root["sound"];
 	if (node_sound)
 	{
-		AudioController::getInstance()->setMasterVolume(node_sound.get("masterVolume", 1.f).asFloat());
-		AudioController::getInstance()->setMusicVolume(node_sound.get("musicVolume", 0.5f).asFloat());
+		AudioController::getInstance()->setMasterVolume(node_sound.get("masterVolume", 0.5f).asFloat());
+		AudioController::getInstance()->setMusicVolume(node_sound.get("musicVolume", 0.2f).asFloat());
 		AudioController::getInstance()->setEffectsVolume(node_sound.get("effectsVolume", 0.5f).asFloat());
 	}
 
@@ -62,9 +82,9 @@ void Settings::loadAllSettingsJson()
 	if (node_graphics)
 	{
 		auto graphics = Graphics::getInstance();
-		graphics->setFov(node_graphics.get("fov", 72.f).asFloat());
+		graphics->setFov(node_graphics.get("fov", 72.f).asFloat(), 2);
 		graphics->setFxaaEnabled(node_graphics.get("fxaa", true).asBool());
-		graphics->setVsyncEnabled(node_graphics.get("vsync", false).asBool());
+		graphics->setVsyncEnabled(node_graphics.get("vsync", true).asBool());
 		graphics->setBloomEnabled(node_graphics.get("bloom", true).asBool());
 		graphics->setVolymetricLight(node_graphics.get("volumetricLights", true).asBool());
 		graphics->setMossQuality(static_cast<MossQualityChangedEvent::MossQualitySetting>(
@@ -86,7 +106,7 @@ void Settings::loadAllSettingsJson()
 			break;
 		}
 
-		ScreenMode screenMode = static_cast<ScreenMode>(node_graphics.get("screenMode", 0).asInt());
+		ScreenMode screenMode = static_cast<ScreenMode>(node_graphics.get("screenMode", 2).asInt());
 		int x = node_graphics.get("resolutionX", 1280).asInt();
 		int y = node_graphics.get("resolutionY", 720).asInt();
 
@@ -123,13 +143,20 @@ void Settings::loadAllSettingsJson()
 	if (node_keyBinds)
 	{
 		getControlSettingJson(node_keyBinds["jump"], Controls::JUMP);
-		getControlSettingJson(node_keyBinds["grapple"], Controls::GRAPPLE);
-		getControlSettingJson(node_keyBinds["secondary"], Controls::SECONDARY);
+		getControlSettingJson(node_keyBinds["grapple"], Controls::MOVEMENT);
+		getControlSettingJson(node_keyBinds["secondary"], Controls::PRIMARY_SPECIAL);
 		getControlSettingJson(node_keyBinds["primary"], Controls::PRIMARY);
-		getControlSettingJson(node_keyBinds["scan"], Controls::SCAN);
+		getControlSettingJson(node_keyBinds["scan"], Controls::SCANNER);
 		getControlSettingJson(node_keyBinds["interact"], Controls::INTERACT);
 		getControlSettingJson(node_keyBinds["scoreboard"], Controls::SCOREBOARD);
-		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATEPOWERUP);
+		getControlSettingJson(node_keyBinds["activatePowerup"], Controls::ACTIVATE_POWER_UP);
+	}
+
+	const Json::Value& node_misc = node_root["misc"];
+	if (node_misc)
+	{
+		m_this.m_showTutorialPrompt = node_misc.get("showTutorialPrompt", true).asBool();
+		m_this.m_showFeedbackPrompt = node_misc.get("showFeedbackPrompt", false).asBool();
 	}
 }
 
@@ -165,7 +192,7 @@ void Settings::saveAllSettingsJson()
 	node_controlls["vibrationIntensity"] = GP::getInstance()->getVibrationIntensity();
 
 	Json::Value& node_graphics = node_root["graphics"];
-	node_graphics["fov"] = Graphics::getInstance()->getActiveCamera().projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
+	node_graphics["fov"] = Graphics::getInstance()->getCamera(2).projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
 	node_graphics["fxaa"] = Graphics::getInstance()->getFxaaEnabled();
 	node_graphics["vsync"] = Graphics::getInstance()->getVsyncEnabled();
 	node_graphics["bloom"] = Graphics::getInstance()->getBloomEnabled();
@@ -178,13 +205,38 @@ void Settings::saveAllSettingsJson()
 
 	Json::Value& node_keybinds = node_root["keybinds"];
 	node_keybinds["jump"] = makeKeybind(Controls::JUMP);
-	node_keybinds["grapple"] = makeKeybind(Controls::GRAPPLE);
-	node_keybinds["secondary"] = makeKeybind(Controls::SECONDARY);
+	node_keybinds["grapple"] = makeKeybind(Controls::MOVEMENT);
+	node_keybinds["secondary"] = makeKeybind(Controls::PRIMARY_SPECIAL);
 	node_keybinds["primary"] = makeKeybind(Controls::PRIMARY);
-	node_keybinds["scan"] = makeKeybind(Controls::SCAN);
+	node_keybinds["scan"] = makeKeybind(Controls::SCANNER);
 	node_keybinds["interact"] = makeKeybind(Controls::INTERACT);
 	node_keybinds["scoreboard"] = makeKeybind(Controls::SCOREBOARD);
-	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATEPOWERUP);
+	node_keybinds["activatePowerup"] = makeKeybind(Controls::ACTIVATE_POWER_UP);
+
+	Json::Value& node_misc = node_root["misc"];
+	node_misc["showTutorialPrompt"] = m_this.m_showTutorialPrompt;
+	node_misc["showFeedbackPrompt"] = m_this.m_showFeedbackPrompt;
+
 	file << node_root;
 	file.close();
+}
+
+bool Settings::getShowTutorialPrompt()
+{
+	return m_this.m_showTutorialPrompt;
+}
+
+void Settings::setShowTutorialPrompt(bool show)
+{
+	m_this.m_showTutorialPrompt = show;
+}
+
+bool Settings::getShowFeedbackPrompt()
+{
+	return m_this.m_showFeedbackPrompt;
+}
+
+void Settings::setShowFeedbackPrompt(bool show)
+{
+	m_this.m_showFeedbackPrompt = show;
 }

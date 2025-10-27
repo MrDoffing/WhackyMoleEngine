@@ -1,7 +1,23 @@
 #pragma once
 
-namespace Settings
+class Settings
 {
-	void loadAllSettingsJson();
-	void saveAllSettingsJson();
+private:
+	static Settings m_this;
+
+	bool m_showTutorialPrompt = true;
+	bool m_showFeedbackPrompt = true;
+
+	Settings();
+
+public:
+	static Settings* getInstance();
+
+	static void loadAllSettingsJson();
+	static void saveAllSettingsJson();
+
+	static bool getShowTutorialPrompt();
+	static void setShowTutorialPrompt(bool show);
+	static bool getShowFeedbackPrompt();
+	static void setShowFeedbackPrompt(bool show);
 };

@@ -3,7 +3,28 @@
 #include "Network.h"
 #include "States.h"
 #include "GamePadHandler.h"
+#include "Localization.h"
+#include "IOHandler.h"
 #include <algorithm> // transform wstring to lowercase
+
+// Static game mode strings
+static std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH];
+static std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH];
+
+// Initialize the game mode strings
+static void InitializeGameModeStrings() {
+	GAMEMODE_TYPE_STRING[0] = Localization::getWString(L"ui.common.none");
+	GAMEMODE_TYPE_STRING[1] = Localization::getWString(L"ui.lobby.ffa_4p");
+	GAMEMODE_TYPE_STRING[2] = Localization::getWString(L"ui.lobby.ffa_8p");
+	GAMEMODE_TYPE_STRING[3] = Localization::getWString(L"ui.lobby.teams_4v4");
+	GAMEMODE_TYPE_STRING[4] = Localization::getWString(L"ui.lobby.teams_2v2v2v2");
+
+	GAMEMODE_FILTER_STRING[0] = Localization::getWString(L"ui.lobby.all");
+	GAMEMODE_FILTER_STRING[1] = Localization::getWString(L"ui.lobby.ffa_4p");
+	GAMEMODE_FILTER_STRING[2] = Localization::getWString(L"ui.lobby.ffa_8p");
+	GAMEMODE_FILTER_STRING[3] = Localization::getWString(L"ui.lobby.teams_4v4");
+	GAMEMODE_FILTER_STRING[4] = Localization::getWString(L"ui.lobby.teams_2v2v2v2");
+}
 
 struct LobbyListItemInfo
 {
@@ -24,7 +45,7 @@ LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
 	out.nrOfPlayers = lobbyInfo.playerCount;
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
 	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
-	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FreeForAll);
+	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FFA8P);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
 	out.lockedSettings = !isCustom; // unlocked if custom
 	return out;
@@ -44,8 +65,7 @@ private:
 	bool m_isSelected = false;
 
 private:
-	void scale() override {}
-	void update() override {}
+	void refreshUI() override {}
 	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
 
@@ -61,18 +81,29 @@ public:
 		m_text_players->setText(wstr_players);
 		std::wstring wstr_status;
 		if (!lobbyInfo.inLobby)
-			wstr_status = L"In Match";
+			wstr_status = Localization::getWString(L"ui.lobby.in_match");
 		else if (lobbyInfo.nrOfPlayers == lobbyInfo.nrOfMaxPlayers)
-			wstr_status = L"Full";
+			wstr_status = Localization::getWString(L"ui.lobby.full");
 		else
-			wstr_status = L"Open";
+			wstr_status = Localization::getWString(L"ui.lobby.open");
 		m_text_status->setText(wstr_status);
-		m_text_settings->setText(lobbyInfo.lockedSettings ? L"Default" : L"Custom");
-		std::wstring wstr_gamemode = L"None";
-		if (lobbyInfo.gamemode == GameModeType::FreeForAll)
-			wstr_gamemode = L"Free For All";
-		else if (lobbyInfo.gamemode == GameModeType::Teams)
-			wstr_gamemode = L"Teams";
+		m_text_settings->setText(lobbyInfo.lockedSettings ? Localization::getWString(L"ui.lobby.default") : Localization::getWString(L"ui.lobby.custom"));
+		std::wstring wstr_gamemode = Localization::getWString(L"ui.common.none");
+		switch (lobbyInfo.gamemode)
+		{
+		case GameModeType::FFA4P:
+			wstr_gamemode = Localization::getWString(L"ui.lobby.ffa_4p");
+			break;
+		case GameModeType::FFA8P:
+			wstr_gamemode = Localization::getWString(L"ui.lobby.ffa_8p");
+			break;
+		case GameModeType::Teams2:
+			wstr_gamemode = Localization::getWString(L"ui.lobby.teams_4v4");
+			break;
+		case GameModeType::Teams4:
+			wstr_gamemode = Localization::getWString(L"ui.lobby.teams_2v2v2v2");
+			break;
+		}
 		m_text_gamemode->setText(wstr_gamemode);
 	}
 	const LobbyListItemInfo& getLobbyInfo() const {
@@ -80,7 +111,7 @@ public:
 	}
 
 	LobbyListItem() {
-		std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+		std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 		generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
@@ -91,39 +122,39 @@ public:
 			float columnWidth = 310;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_name = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Name");
+			m_text_name = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.name"));
 			columnOffset += columnWidth;
 		}
 		{ // players
 			float columnWidth = 220;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_players = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Players");
+			m_text_players = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.lobby.players"));
 			columnOffset += columnWidth;
 		}
 		{ // status
 			float columnWidth = 150;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_status = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Status");
+			m_text_status = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.lobby.status"));
 			columnOffset += columnWidth;
 		}
 		{ // settings
 			float columnWidth = 170;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_settings = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Settings");
+			m_text_settings = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.settings"));
 			columnOffset += columnWidth;
 		}
 		{ // settings
 			float columnWidth = 200;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
-			m_text_gamemode = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, L"Game Mode");
+			m_text_gamemode = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.game_mode"));
 			columnOffset += columnWidth;
 		}
 
-		setGridPosition(GridPosition(float2(), float2(columnOffset, columnHeight), HorAlign::Left, VerAlign::Top));
+		setUIPosition(UIPosition(float2(), float2(columnOffset, columnHeight), HorAlign::Left, VerAlign::Top));
 		m_group = std::make_shared<UIGroup>();
 		m_group->setTranslation(0, columnHeight / 2); // vertical center
 
@@ -177,15 +208,15 @@ public:
 //	void onRectChange(const D2D1_RECT_F& rect) override {
 //		D2D1_RECT_F headerRect = D2D1::RectF(rect.left, rect.top - 50.f, rect.right, rect.top);
 //		D2D1_RECT_F bodyRect = D2D1::RectF(rect.left, rect.top - 50.f, rect.right, rect.bottom + 50.f);
-//		m_bodyBackground->setGridPosition(bodyRect);
-//		m_headerBackground->setGridPosition(headerRect);
-//		m_headerText->setGridPosition(headerRect);
-//		m_headerText_status->setGridPosition(headerRect);
-//		m_clipRegion->setGridPosition(rect);
+//		m_bodyBackground->setUIPosition(bodyRect);
+//		m_headerBackground->setUIPosition(headerRect);
+//		m_headerText->setUIPosition(headerRect);
+//		m_headerText_status->setUIPosition(headerRect);
+//		m_clipRegion->setUIPosition(rect);
 //		m_closeButton->setTranslation(headerRect.right - 25.f / 2 - 25.f, (headerRect.top + headerRect.bottom) / 2);
 //
 //		D2D1_RECT_F footerRect = D2D1::RectF(rect.left, rect.bottom, rect.right, rect.bottom + 50.f);
-//		m_footerBackground->setGridPosition(footerRect);
+//		m_footerBackground->setUIPosition(footerRect);
 //		m_footerBackground->getFillBrush().setLinearGradientPoints(float2(0, footerRect.top), float2(0, footerRect.bottom));
 //		//m_leaveGroupButton->setTranslation(rect.right - rect.left, rect.bottom - rect.top);
 //		m_leaveGroupButton->setTranslation(footerRect.right, footerRect.top);
@@ -234,7 +265,7 @@ public:
 //	}
 //
 //public:
-//	void updateInteraction(double dt) {
+//	void updateInteraction(float dt) {
 //		if (m_inGroup != Network::getInstance()->m_inGroup) {
 //			m_inGroup = Network::getInstance()->m_inGroup;
 //			m_noGroupSection->setVisibility(!m_inGroup);
@@ -261,7 +292,7 @@ public:
 //		//if (m_closeButton->checkMouseClick()) {
 //		//	m_open = !m_open;
 //		//}
-//		m_closeTimer = Clamp<float>(m_closeTimer + (float)dt * (m_open ? -1.f : 1.f), 0.f, CLOSING_DURATION);
+//		m_closeTimer = Clamp<float>(m_closeTimer + dt * (m_open ? -1.f : 1.f), 0.f, CLOSING_DURATION);
 //		D2D1_RECT_F rect = getLocalRect();
 //		float rectHeight = rect.bottom - rect.top;
 //		float closeAnimFactor = m_closeTimer / CLOSING_DURATION;
@@ -290,21 +321,21 @@ public:
 //		}
 //	}
 //
-//	PlayerGroupWidget(GridPosition position) {
-//		std::shared_ptr<TextFormat> headerTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+//	PlayerGroupWidget(UIPosition position) {
+//		std::shared_ptr<TextFormat> headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 //		headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 //		headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 //
-//		std::shared_ptr<TextFormat> headerTextFormat_rightAligned = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+//		std::shared_ptr<TextFormat> headerTextFormat_rightAligned = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 //		headerTextFormat_rightAligned->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
 //		headerTextFormat_rightAligned->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 //
 //
-//		std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+//		std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 //		descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 //		descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 //
-//		std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+//		std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 //		buttonTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 //		buttonTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 //
@@ -317,15 +348,15 @@ public:
 //		m_headerBackground->setVerticalFillGradient(UIPalette::GameUI::SectionHeaderFadeBegin, UIPalette::GameUI::SectionHeaderFadeEnd);
 //		m_headerBackground->setSolidOutline(0xffffff, 2.5);
 //		m_headerBackground->setRoundness(5.f);
-//		m_headerText = std::make_shared<Text>(GridPosition(), headerTextFormat, L"Group");
+//		m_headerText = std::make_shared<Text>(UIPosition(), headerTextFormat, L"Group");
 //		m_headerText->setTranslation(20, 0);
-//		m_headerText_status = std::make_shared<Text>(GridPosition(), headerTextFormat_rightAligned, L"(Status)");
+//		m_headerText_status = std::make_shared<Text>(UIPosition(), headerTextFormat_rightAligned, L"(Status)");
 //		m_headerText_status->setTranslation(-20, 0);
 //		m_headerText_status->setColor(Color(0x909090, 1.f));
-//		m_closeButton = std::make_shared<Button>(GridPosition(float2(), float2(25, 25)), buttonTextFormat, L"V");
+//		m_closeButton = std::make_shared<Button>(UIPosition(float2(), float2(25, 25)), buttonTextFormat, L"V");
 //		m_clipRegion = std::make_shared<UIClipRegion>();
 //
-//		m_footerBackground = std::make_shared<UIRectangle>(GridPosition());
+//		m_footerBackground = std::make_shared<UIRectangle>(UIPosition());
 //		m_footerBackground->setSolidOutline(UIPalette::White, 2.5f);
 //		m_footerBackground->setVerticalFillGradient(UIPalette::Purple, UIPalette::DarkPurple);
 //		m_footerBackground->setRoundness(5.f);
@@ -336,7 +367,7 @@ public:
 //			{ // create button
 //				float2 size(150, 50);
 //				float2 pos(0, offset);
-//				m_createGroupButton = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Top), buttonTextFormat, L"Create");
+//				m_createGroupButton = std::make_shared<Button>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Top), buttonTextFormat, L"Create");
 //				m_createGroupButton->setTranslation(pos);
 //				m_noGroupSection->addChild(m_createGroupButton);
 //				offset += size.y + 10;
@@ -344,7 +375,7 @@ public:
 //			{ // join button
 //				float2 size(150, 50);
 //				float2 pos(0, offset);
-//				m_joinGroupButton = std::make_shared<Button>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Top), buttonTextFormat, L"Join");
+//				m_joinGroupButton = std::make_shared<Button>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Top), buttonTextFormat, L"Join");
 //				m_joinGroupButton->setTranslation(pos);
 //				m_noGroupSection->addChild(m_joinGroupButton);
 //				offset += size.y + 10;
@@ -354,7 +385,7 @@ public:
 //				offset += padding;
 //				float2 size(300 - 20 * 2, 25 + 10 + 30 + padding * 2);
 //				float2 pos(0, offset - padding);
-//				std::shared_ptr<UIRectangle> outline = std::make_shared<UIRectangle>(GridPosition(float2(), size, HorAlign::Center, VerAlign::Top));
+//				std::shared_ptr<UIRectangle> outline = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Top));
 //				outline->setTranslation(pos);
 //				m_noGroupSection->addChild(outline);
 //				outline->getFillBrush().setSolidColor(UIPalette::Transparent);
@@ -364,7 +395,7 @@ public:
 //			{ // input descriptor text
 //				float2 size(100, 25);
 //				float2 pos(0, offset);
-//				m_groupInputText = std::make_shared<Text>(GridPosition(float2(), float2(100, 25), HorAlign::Center, VerAlign::Top), descriptiveTextFormat, L"Group ID");
+//				m_groupInputText = std::make_shared<Text>(UIPosition(float2(), float2(100, 25), HorAlign::Center, VerAlign::Top), descriptiveTextFormat, L"Group ID");
 //				m_groupInputText->setTranslation(pos);
 //				m_noGroupSection->addChild(m_groupInputText);
 //				offset += size.y + 10;
@@ -386,7 +417,7 @@ public:
 //			{ // players
 //				for (size_t i = 0; i < ARRAYSIZE(m_memberNameTexts); i++)
 //				{
-//					m_memberNameTexts[i] = std::make_shared<Text>(GridPosition(float2(), float2(300, 25), HorAlign::Left, VerAlign::Top), headerTextFormat, L"");
+//					m_memberNameTexts[i] = std::make_shared<Text>(UIPosition(float2(), float2(300, 25), HorAlign::Left, VerAlign::Top), headerTextFormat, L"");
 //					m_memberNameTexts[i]->setTranslation(20, 20.f + (25.f + 20.f) * i);
 //					m_inGroupSection->addChild(m_memberNameTexts[i]);
 //				}
@@ -397,18 +428,18 @@ public:
 //			{ // leave button
 //				float2 size(150, 30);
 //				float2 pos(-20, 25);
-//				m_leaveGroupButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Right, VerAlign::Center), buttonTextFormat, L"Leave");
+//				m_leaveGroupButton = std::make_shared<Button>(UIPosition(pos, size, HorAlign::Right, VerAlign::Center), buttonTextFormat, L"Leave");
 //				m_footerSection->addChild(m_leaveGroupButton);
 //			}
 //			{ // follow button
 //				float2 size(150, 30);
 //				float2 pos(20, 25);
-//				m_followGroupButton = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), buttonTextFormat, L"Follow");
+//				m_followGroupButton = std::make_shared<Button>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), buttonTextFormat, L"Follow");
 //				m_footerSection->addChild(m_followGroupButton);
 //			}
 //		}
 //
-//		setGridPosition(position);
+//		setUIPosition(position);
 //
 //		m_group = std::make_shared<UIGroup>();
 //		UINode::addChild(m_group);
@@ -473,11 +504,6 @@ void LobbyListUIState::updateLobbyListItems()
 			}
 		}
 
-		// check custom (true -> accepts all, false -> hide lobbies with unlocked settings)
-		if (!m_lobbyFilterSettings.showCustom && !lobbyInfo.lockedSettings) {
-			add = false;
-		}
-
 		// check open (true -> hide full and ongoing lobbies )
 		if (m_lobbyFilterSettings.showOpen && (lobbyInfo.nrOfPlayers >= lobbyInfo.nrOfMaxPlayers || !lobbyInfo.inLobby)) {
 			add = false;
@@ -497,7 +523,7 @@ void LobbyListUIState::updateLobbyListItems()
 	}
 
 	// update list selection to point at previous lobby id
-	if (selectedLobbyId != LOBBY_ID_NULL) {
+	if (selectedLobbyId != k_steamIDNil) {
 		for (size_t i = 0; i < m_lobbyListItems.size(); i++)
 		{
 			if (m_lobbyListItems[i]->getLobbyInfo().lobbyId == selectedLobbyId) {
@@ -513,19 +539,22 @@ void LobbyListUIState::updateLobbyListItems()
 
 LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 {
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 60.0f);
-	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 25.0f);
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 20.0f);
+	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
 	smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_buttonTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_generalTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
+	m_buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
 	m_generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), m_buttonTextFormat, L"BACK", 10.0f);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
 
 	// default settings
 	std::string name = Network::getInstance()->getName();
@@ -533,27 +562,32 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	if (name.size() > 0)
 		lobbyName = L"Lobby " + std::wstring(name.begin(), name.end());
 	m_lobbyCreationInfo.name = lobbyName;
-	m_lobbyCreationInfo.playerCapacity = MAX_PLAYER_COUNT;
 	m_lobbyCreationInfo.isCustom = true;
 	m_lobbyCreationInfo.isPrivate = false;
-	m_lobbyCreationInfo.gamemode = GameModeType::FreeForAll;
+	m_lobbyCreationInfo.isLockedSettings = false;
+	m_lobbyCreationInfo.gamemode = GameModeType::FFA8P;
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_mainSection = std::make_shared<UIGroup>();
+	m_mainSection->setDynamicScaling(true);
+	m_mainSection->setIsRootParent(true);
+	m_mainSection->setTranslation(screenSize * 0.5f);
+
 	float headerHeight = 50.f;
 	// Server List Section
 	{
 		float padding = 20;
-		float2 sectionPos(screenSize.x / 2, screenSize.y / 2);
+		float2 sectionPos(0, 0);
 		float2 sectionSize(310 + 220 + 150 + 170 + 200, 450);
 		m_serverListSectionPosition = sectionPos;
 		m_serverListSectionSize = sectionSize;
 		{ // Main Section
 			float2 pos = sectionPos;
-			m_serverListSection = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize), L"", headerHeight);
+			m_serverListSection = std::make_shared<WindowPanel>(UIPosition(float2(), sectionSize), L"", headerHeight);
 			m_serverListSection->setTranslation(pos);
+			m_mainSection->addChild(m_serverListSection);
 		}
 		{ // title
-			m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, L"Lobby list");
+			m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getWString(L"ui.lobby.list_title"));
 			m_title->setTranslation(0, -sectionSize.y / 2 - headerHeight - 25);
 			m_serverListSection->addChild(m_title);
 		}
@@ -569,7 +603,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 				float2 pos = columnPos + float2(padding, 0);
 				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"Name");
+				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.common.name"));
 				headerSection->addChild(shape);
 			}
 			{ // Player count
@@ -579,7 +613,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 				float2 pos = columnPos + float2(padding, 0);
 				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"Players");
+				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.lobby.column_players"));
 				headerSection->addChild(shape);
 			}
 			{ // Lobby Status (Open, Full, InMatch)
@@ -589,7 +623,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 				float2 pos = columnPos + float2(padding, 0);
 				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"Status");
+				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.lobby.column_status"));
 				headerSection->addChild(shape);
 			}
 			{ // Settings state? (Default, Custom)
@@ -599,7 +633,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 				float2 pos = columnPos + float2(padding, 0);
 				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"Settings");
+				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.common.settings"));
 				headerSection->addChild(shape);
 			}
 			{ // GameMode (free for all, teams)
@@ -609,13 +643,13 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 
 				float2 pos = columnPos + float2(padding, 0);
 				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, L"Game Mode");
+				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.lobby.column_game_mode"));
 				headerSection->addChild(shape);
 			}
 		}
 		{ // lobby list item container
 			m_serverList_scrollableList = std::make_shared<ScrollableList>();
-			m_serverList_scrollableList->setGridPosition(GridPosition(
+			m_serverList_scrollableList->setUIPosition(UIPosition(
 				float2(),
 				float2(sectionSize.x, sectionSize.y),
 				HorAlign::Center, VerAlign::Top));
@@ -627,13 +661,13 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 		{ // Join Button
 			float2 pos = float2(-sectionSize.x / 2 + +100, sectionSize.y / 2 + 50);
 			float2 size(150, 50);
-			m_serverList_joinButton = std::make_shared<Button>(GridPosition(float2(), size), m_buttonTextFormat, L"Join");
+			m_serverList_joinButton = std::make_shared<Button>(UIPosition(float2(), size), m_buttonTextFormat, Localization::getWString(L"ui.lobby.join"));
 			m_serverListSection->addChild(m_serverList_joinButton);
 			m_serverList_joinButton->setTranslation(pos);
 			m_serverList_joinButton->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			m_serverList_joinButton->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 			m_serverList_joinButton->setButtonOutlineThickness(2.5f);
-			m_serverList_joinButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos - float2(110, 0), size * 0.9f), L"Xbox_A.svg");
+			m_serverList_joinButtonSymbol = std::make_shared<SVGLoader>(UIPosition(pos - float2(110, 0), size * 0.9f), L"Xbox_A.svg");
 			m_serverListSection->addChild(m_serverList_joinButtonSymbol);
 		}
 	}
@@ -642,20 +676,21 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 		float2 sectionSize(300, m_serverListSectionSize.y);
 		float2 sectionPos = m_serverListSectionPosition - m_serverListSectionSize / 2 + float2(-sectionSize.x - 20, 0);
 		{ // Main Section
-			m_lobbyCreationSection = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize, HorAlign::Left, VerAlign::Top), L"Lobby Creation", headerHeight);
+			m_lobbyCreationSection = std::make_shared<WindowPanel>(UIPosition(float2(), sectionSize, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.lobby.creation_title"), headerHeight);
 			m_lobbyCreationSection->setTranslation(sectionPos);
+			m_mainSection->addChild(m_lobbyCreationSection);
 		}
 		{ // create button
 			float2 pos(0, 0);
 			float2 size(150, 50);
-			std::shared_ptr<Button> button = std::make_shared<Button>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonTextFormat, L"Create");
+			std::shared_ptr<Button> button = std::make_shared<Button>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), m_buttonTextFormat, Localization::getWString(L"ui.lobby.create"));
 			button->setTranslation(sectionSize.x / 2, sectionSize.y + 50);
 			button->setButtonColor(UIPalette::Purple, UIPalette::Purple, UIPalette::Purple);
 			button->setButtonOutlineColor(UIPalette::Transparent, UIPalette::White, UIPalette::CarrotOrange);
 			button->setButtonOutlineThickness(2.5f);
 			m_lobbyCreationSection->addChild(button);
 			m_lobbyCreation_createButton = button;
-			m_lobbyCreation_createButtonSymbol = std::make_shared<SVGLoader>(GridPosition(pos, size * 0.9f), L"Xbox_X.svg");
+			m_lobbyCreation_createButtonSymbol = std::make_shared<SVGLoader>(UIPosition(pos, size * 0.9f), L"Xbox_X.svg");
 			m_lobbyCreation_createButtonSymbol->setTranslation(sectionSize.x / 2 - 110, sectionSize.y + 50);
 			m_lobbyCreationSection->addChild(m_lobbyCreation_createButtonSymbol);
 		}
@@ -671,49 +706,40 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			{ // Name
 				float2 pos(0, 0);
 				float2 size(sectionSize.x - 10 * 2, 50);
-				m_lobbyCreation_name = std::make_shared<Input>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), L"Lobby Name");
+				m_lobbyCreation_name = std::make_shared<Input>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.common.name"));
 				m_lobbyCreation_name->setTranslation(10, itemOffset);
 				m_lobbyCreation_name->setInputLimit(20);
 				m_lobbyCreation_name->setInput(m_lobbyCreationInfo.name);
 				bodySection->addChild(m_lobbyCreation_name);
 				itemOffset += size.y;
 			}
-			itemOffset += itemPadding + 10;
-			{ // player capacity (doesnt hurt to have it)
-				float2 pos(150, 0);
-				float2 size(150 - 10 - 10, 30);
-				m_lobbyCreation_playerCapacity = std::make_shared<IntegerStepper>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, L"Players", (int)m_lobbyCreationInfo.playerCapacity, 1, MAX_PLAYER_COUNT, 150.f);
-				m_lobbyCreation_playerCapacity->setTranslation(10, itemOffset);
-				bodySection->addChild(m_lobbyCreation_playerCapacity);
-				itemOffset += size.y;
-			}
 			itemOffset += itemPadding;
 			{ // visibility (public, private) ? (Checkbox)
-				float2 pos(150, 0);
+				float2 pos(220, 0);
 				float2 size(25, 25);
-				m_lobbyCreation_visibility = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, L"Private", 150.f);
+				m_lobbyCreation_visibility = std::make_shared<Checkbox>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.private"), 150.f);
 				m_lobbyCreation_visibility->setTranslation(10, itemOffset);
 				m_lobbyCreation_visibility->setCheckedStatus(m_lobbyCreationInfo.isPrivate);
 				bodySection->addChild(m_lobbyCreation_visibility);
 				itemOffset += size.y;
 			}
 			itemOffset += itemPadding;
-			{ // Settings (Default, Custom) (Checkbox)
-				float2 pos(150, 0);
+			{ // Locked Settings (locked, unlocked) (Checkbox)
+				float2 pos(220, 0);
 				float2 size(25, 25);
-				m_lobbyCreation_customSettings = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, L"Custom", 150.f);
-				m_lobbyCreation_customSettings->setTranslation(10, itemOffset);
-				m_lobbyCreation_customSettings->setCheckedStatus(m_lobbyCreationInfo.isCustom);
-				bodySection->addChild(m_lobbyCreation_customSettings);
+				m_lobbyCreation_lockedSettings = std::make_shared<Checkbox>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.custom"), 150.f);
+				m_lobbyCreation_lockedSettings->setTranslation(10, itemOffset);
+				m_lobbyCreation_lockedSettings->setCheckedStatus(m_lobbyCreationInfo.isLockedSettings);
+				bodySection->addChild(m_lobbyCreation_lockedSettings);
 				itemOffset += size.y;
 			}
 			itemOffset += itemPadding;
 			{ // Game Mode (Free for all, Teams) (Dropdown)
 				float2 pos(150, 0);
 				float2 size(150 - 10 - 10, 40);
-				m_lobbyCreation_gamemode = std::make_shared<DropDownSelection>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, L"Game Mode", GAMEMODE_TYPE_STRING[1], 150.f);
+				m_lobbyCreation_gamemode = std::make_shared<DropDownSelection>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, Localization::getWString(L"ui.common.game_mode"), GAMEMODE_TYPE_STRING[1], 150.f);
 				m_lobbyCreation_gamemode->setTranslation(10, itemOffset);
-				for (size_t i = 2; i < ARRAYSIZE(GAMEMODE_TYPE_STRING); i++)
+				for (size_t i = 2; i < (uint8_t)GameModeType::LENGTH; i++)
 					m_lobbyCreation_gamemode->addDropDownOption(GAMEMODE_TYPE_STRING[i], smallDescriptiveTextFormat);
 				m_lobbyCreation_gamemode->setSelectedOption(GAMEMODE_TYPE_STRING[(uint8_t)m_lobbyCreationInfo.gamemode]);
 				bodySection->addChild(m_lobbyCreation_gamemode);
@@ -727,8 +753,9 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 		float2 sectionSize(300, m_serverListSectionSize.y);
 		float2 sectionPos = m_serverListSectionPosition + float2(m_serverListSectionSize.x / 2, -m_serverListSectionSize.y / 2) + float2(20, 0);
 		{ // Main Section
-			m_lobbyFilterSection = std::make_shared<WindowPanel>(GridPosition(float2(), sectionSize, HorAlign::Left, VerAlign::Top), L"Lobby Filtering", headerHeight);
+			m_lobbyFilterSection = std::make_shared<WindowPanel>(UIPosition(float2(), sectionSize, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.lobby.filter_title"), headerHeight);
 			m_lobbyFilterSection->setTranslation(sectionPos);
+			m_mainSection->addChild(m_lobbyFilterSection);
 		}
 		{ // Body Section
 			std::shared_ptr<UIGroup> bodySection = std::make_shared<UIGroup>();
@@ -741,24 +768,15 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			float itemOffset = 10;
 			{ // Search Name
 				float2 size(sectionSize.x - 20, 50);
-				m_lobbyFilter_nameSearch = std::make_shared<Input>(GridPosition(float2(), size, HorAlign::Left, VerAlign::Top), L"Search Name");
+				m_lobbyFilter_nameSearch = std::make_shared<Input>(UIPosition(float2(), size, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.lobby.search_name"));
 				m_lobbyFilter_nameSearch->setTranslation(10, itemOffset);
 				bodySection->addChild(m_lobbyFilter_nameSearch);
 				itemOffset += size.y + itemPadding + 20;
 			}
-			{ // Filter Settings (Default, Custom)
-				float2 pos(200.f, 0);
-				float2 size(25, 25);
-				m_lobbyFilter_showCustom = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, L"Show Custom", 200.f);
-				m_lobbyFilter_showCustom->setTranslation(10, itemOffset);
-				m_lobbyFilter_showCustom->setCheckedStatus(m_lobbyFilterSettings.showCustom);
-				bodySection->addChild(m_lobbyFilter_showCustom);
-				itemOffset += size.y + itemPadding;
-			}
 			{ // show only open lobbies (not ongoing and not full)
 				float2 pos(200.f, 0);
 				float2 size(25, 25);
-				m_lobbyFilter_showOpen = std::make_shared<Checkbox>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, L"Show Open", 200.f);
+				m_lobbyFilter_showOpen = std::make_shared<Checkbox>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, Localization::getWString(L"ui.lobby.show_open"), 200.f);
 				m_lobbyFilter_showOpen->setTranslation(10, itemOffset);
 				m_lobbyFilter_showOpen->setCheckedStatus(m_lobbyFilterSettings.showOpen);
 				bodySection->addChild(m_lobbyFilter_showOpen);
@@ -767,9 +785,9 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			{ // Filter Game Mode (Free for all, Teams)
 				float2 pos(150.f, 0);
 				float2 size(sectionSize.x - 20 - 150.f, 40);
-				m_lobbyFilter_gamemodes = std::make_shared<DropDownSelection>(GridPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, L"Game Modes", GAMEMODE_FILTER_STRING[0], 150.f);
+				m_lobbyFilter_gamemodes = std::make_shared<DropDownSelection>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), descriptiveTextFormat, smallDescriptiveTextFormat, Localization::getWString(L"ui.common.game_modes"), GAMEMODE_FILTER_STRING[0], 150.f);
 				m_lobbyFilter_gamemodes->setTranslation(10, itemOffset);
-				for (size_t i = 1; i < ARRAYSIZE(GAMEMODE_FILTER_STRING); i++)
+				for (size_t i = 1; i < (uint8_t)GameModeType::LENGTH; i++)
 					m_lobbyFilter_gamemodes->addDropDownOption(GAMEMODE_FILTER_STRING[i], smallDescriptiveTextFormat);
 				m_lobbyFilter_gamemodes->setSelectedOption(GAMEMODE_FILTER_STRING[(uint8_t)m_lobbyFilterSettings.gamemode]);
 				bodySection->addChild(m_lobbyFilter_gamemodes);
@@ -779,7 +797,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	}
 	//{ // Group Manager
 	//	float2 size(450, 20.f * 2 + MAX_PLAYERS_LOBBY * 25.f + (MAX_PLAYERS_LOBBY - 1) * 20.f);
-	//	m_groupManager = std::make_shared<PlayerGroupWidget>(GridPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
+	//	m_groupManager = std::make_shared<PlayerGroupWidget>(UIPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
 	//	m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	//}
 }
@@ -789,20 +807,32 @@ void LobbyListUIState::init()
 
 }
 
-void LobbyListUIState::update(double dt)
+void LobbyListUIState::destruct()
+{
+}
+
+void LobbyListUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
+	m_groupMatchmakingWidget->update(dt);
+	if (m_groupMatchmakingWidget->checkMouseIntersection())
+		m_serverList_scrollableList->setListSelectable(false);
+	else
+		m_serverList_scrollableList->setListSelectable(true);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		pop_one(false);
 	}
 
-	if (Network::getInstance()->getLobbyManager().isInLobby()) {
-		push<LobbyUIState>();
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
+	}
+
+	if (lobbyMan.isReadyToDisplayLobby()) {
+		push<LobbyV2UIState>();
 	}
 
 	// update server list
@@ -815,11 +845,12 @@ void LobbyListUIState::update(double dt)
 				newEntriesReceived = true;
 			}
 			// handle lobby refreshing
-			m_lobbyListAutoRefreshTimer += (float)dt;
+			m_lobbyListAutoRefreshTimer += dt;
 			if (m_lobbyListAutoRefreshTimer > m_lobbyListAutoRefreshTime) {
 				// reset timer
 				m_lobbyListAutoRefreshTimer = 0;
 				// refresh lobby search
+				m_lobbyListManager.addCustomLobbiesSearchFilters();
 				m_lobbyListManager.findLobbies();
 				m_lobbyListRefreshed = true;
 			}
@@ -843,11 +874,25 @@ void LobbyListUIState::update(double dt)
 			m_serverList_joinButton->setGamepadDown(false);
 			if (joinVisibility) {
 				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				Network::getInstance()->joinLobby(lobby.lobbyId);
+				lobbyMan.joinMatchLobby(lobby.lobbyId);
 				//if (lobby.inLobby)
 				//	Network::getInstance()->joinLobby(lobby.lobbyId);
 				//else
 				//	Network::getInstance()->spectateLobby(lobby.lobbyId);
+			}
+		}
+
+		// Handle double-click to join lobby
+		for (size_t i = 0; i < m_serverList_scrollableList->getItemCount(); i++)
+		{
+			auto item = m_serverList_scrollableList->getItem(i);
+			if (IO::get()->mouseDoubleClicked(IO::LEFT) && item->checkMouseIntersection())
+			{
+				const LobbyListItemInfo& lobby = m_lobbyListItems[i]->getLobbyInfo();
+				if (i != -1 && lobby.inLobby) 
+				{
+					lobbyMan.joinMatchLobby(lobby.lobbyId);
+				}
 			}
 		}
 
@@ -864,13 +909,9 @@ void LobbyListUIState::update(double dt)
 	// update Lobby Creation
 	{
 		// name
-		if (m_lobbyCreation_name->checkInput((float)dt)) {
+		if (m_lobbyCreation_name->checkInput(dt)) {
 			m_lobbyCreationInfo.name = m_lobbyCreation_name->getInput();
 		}
-
-		// player capacity
-		m_lobbyCreation_playerCapacity->updateInteraction();
-		m_lobbyCreationInfo.playerCapacity = m_lobbyCreation_playerCapacity->getValue();
 
 		// visibility checkbox
 		if (m_lobbyCreation_visibility->checkIfMouseChecked()) {
@@ -880,19 +921,19 @@ void LobbyListUIState::update(double dt)
 			m_lobbyCreationInfo.isPrivate = false;
 		}
 
-		// custom setting checkbox
-		if (m_lobbyCreation_customSettings->checkIfMouseChecked()) {
-			m_lobbyCreationInfo.isCustom = true;
+		// locked setting checkbox
+		if (m_lobbyCreation_lockedSettings->checkIfMouseChecked()) {
+			m_lobbyCreationInfo.isLockedSettings = true;
 		}
-		else if (m_lobbyCreation_customSettings->checkIfMouseUnchecked()) {
-			m_lobbyCreationInfo.isCustom = false;
+		else if (m_lobbyCreation_lockedSettings->checkIfMouseUnchecked()) {
+			m_lobbyCreationInfo.isLockedSettings = false;
 		}
 
 		// gamemode dropdown
 		if (m_lobbyCreation_gamemode->checkMouseClick()) {
 			GameModeType gamemode = GameModeType::None;
 			std::wstring str = m_lobbyCreation_gamemode->getSelectedTextOption();
-			for (size_t i = 0; i < ARRAYSIZE(GAMEMODE_TYPE_STRING); i++)
+			for (size_t i = 0; i < (uint8_t)GameModeType::LENGTH; i++)
 			{
 				if (GAMEMODE_TYPE_STRING[i] == str) {
 					gamemode = (GameModeType)i;
@@ -911,25 +952,16 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
 			m_lobbyCreation_createButton->setGamepadDown(false);
 			if (mayCreateLobby)
-				Network::getInstance()->createLobby(m_lobbyCreationInfo);
+				lobbyMan.createMatchLobby(m_lobbyCreationInfo);
 		}
 	}
 
 	// update lobby filtering
+	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		// name search
-		if (m_lobbyFilter_nameSearch->checkInput((float)dt)) {
+		if (m_lobbyFilter_nameSearch->checkInput(dt)) {
 			m_lobbyFilterSettings.nameSearch = m_lobbyFilter_nameSearch->getInput();
-			m_lobbyFilterSettingsUpdated = true;
-		}
-
-		// show custom
-		if (m_lobbyFilter_showCustom->checkIfMouseChecked()) {
-			m_lobbyFilterSettings.showCustom = true;
-			m_lobbyFilterSettingsUpdated = true;
-		}
-		else if (m_lobbyFilter_showCustom->checkIfMouseUnchecked()) {
-			m_lobbyFilterSettings.showCustom = false;
 			m_lobbyFilterSettingsUpdated = true;
 		}
 
@@ -947,7 +979,7 @@ void LobbyListUIState::update(double dt)
 		if (m_lobbyFilter_gamemodes->checkMouseClick()) {
 			GameModeType gamemode = GameModeType::None;
 			std::wstring str = m_lobbyFilter_gamemodes->getSelectedTextOption();
-			for (size_t i = 0; i < ARRAYSIZE(GAMEMODE_FILTER_STRING); i++)
+			for (size_t i = 0; i < (uint8_t)GameModeType::LENGTH; i++)
 			{
 				if (GAMEMODE_FILTER_STRING[i] == str) {
 					gamemode = (GameModeType)i;
@@ -958,8 +990,6 @@ void LobbyListUIState::update(double dt)
 			m_lobbyFilterSettingsUpdated = true;
 		}
 	}
-
-	//m_groupManager->updateInteraction(dt);
 }
 
 void LobbyListUIState::draw()
@@ -972,16 +1002,12 @@ void LobbyListUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	m_backButton->render();
+	
 
-	m_serverListSection->render();
+	m_mainSection->render();
 
-	m_lobbyCreationSection->render();
 
-	m_lobbyFilterSection->render();
-
-	//m_groupManager->render();
-
+	m_groupMatchmakingWidget->render();
 	CommonMenuFoundation::drawUI_cursor();
 
 	Graphics2D::EndDraw();
@@ -990,6 +1016,7 @@ void LobbyListUIState::drawUI()
 void LobbyListUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	m_lobbyListManager.addCustomLobbiesSearchFilters();
 	m_lobbyListManager.findLobbies();
 	m_lobbyListRefreshed = true;
 }

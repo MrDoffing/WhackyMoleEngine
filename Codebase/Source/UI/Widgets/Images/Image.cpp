@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Image.h"
+#include "Graphics2D.h"
 
 // Helper function so that we can fetch the correct filepath.
 std::wstring Image::getImageFilePath(std::wstring imageFile)
@@ -18,25 +19,11 @@ std::wstring Image::getImageFilePath(std::wstring imageFile)
 	return FilePath;
 }
 
-// To construct anything related to bitmaps we need a bitmap factory.
-// The function it uses "CoCreateInstance" is a generic function capable of creating several different types of windows objects.
-// In this case it is confiqured to create a single local instance of a bitMapFactory.
-bool Image::createBitMapFactory()
-{
-	HRESULT check = CoCreateInstance(CLSID_WICImagingFactory, NULL, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&m_bitMapFactory));
-	if (FAILED(check))
-	{
-		ErrorLogger::logError("(Image::createBitMapfactory) Failed creating the bitMapFactory!\n", check);
-		return false;
-	}
-	return true;
-}
-
 // To get a direct2D mipmap you first have to get a WICmipmap,
 // this function encodes the file into a WICmipmap which we will store and convert later.
 bool Image::encodeBitMapFile(PCWSTR filePath)
 {
-	HRESULT check = m_bitMapFactory->CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, &m_bitMapDecoder);
+	HRESULT check = Graphics2D::CreateDecoderFromFilename(filePath, NULL, GENERIC_READ, WICDecodeMetadataCacheOnLoad, m_bitMapDecoder.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::encodeBitMapfile) Failed to encode the file using the bitmapFactory!\n", check);
@@ -50,7 +37,7 @@ bool Image::encodeBitMapFile(PCWSTR filePath)
 // Currently it is hardcoded to only fetch the first frame.
 bool Image::fetchImageFrame()
 {
-	HRESULT check = m_bitMapDecoder->GetFrame(0, &m_bitMapSource);
+	HRESULT check = m_bitMapDecoder->GetFrame(0, m_bitMapSource.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::FetchImageFrame) Failed getting the frame from the bitmap source!\n", check);
@@ -64,7 +51,7 @@ bool Image::fetchImageFrame()
 // We will use it to convert the image format into 32bppPBGRA as that was direct2D bitmaps use.
 bool Image::createFormatConverter()
 {
-	HRESULT check = m_bitMapFactory->CreateFormatConverter(&m_bitMapConvert);
+	HRESULT check = Graphics2D::CreateFormatConverter(m_bitMapConvert.ReleaseAndGetAddressOf());
 	if (FAILED(check))
 	{
 		ErrorLogger::logError("(Image::createFormatConverter) Failed using the bitmapFactory to create the format converter!\n", check);
@@ -93,23 +80,51 @@ bool Image::createDirect2DBitMap(ID2D1Bitmap** bitmap)
 	return true;
 }
 
-Image::Image(GridPosition position, std::wstring imageFile) noexcept
+Image::Image(UIPosition position, std::wstring imageFile) noexcept
 {
-	std::wstring filePath = getImageFilePath(imageFile);
-	this->m_gridPosition = position;
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_UIPosition = position;
+	this->m_position = this->m_UIPosition.getRect();
 	this->m_opacity = 1.0f;
 
-	if (this->createBitMapFactory())
+	if (imageFile != L"")
+		load(imageFile);
+}
+
+bool Image::load(uint8* rawTextureRGBA, size_t width, size_t height)
+{
+	D2D1_SIZE_U size = D2D1::SizeU((UINT32)width, (UINT32)height);
+	UINT32 pitch = width * 4; // Calculated by: (the image width in pixels × the number of bytes per pixel) + memory padding
+	D2D1_BITMAP_PROPERTIES properties = D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT::DXGI_FORMAT_R8G8B8A8_UNORM, D2D1_ALPHA_MODE::D2D1_ALPHA_MODE_IGNORE));
+	HRESULT check = Graphics2D::CreateBitmap(size, rawTextureRGBA, pitch, properties, m_bitmap.ReleaseAndGetAddressOf());
+	if (FAILED(check))
 	{
-		if (this->encodeBitMapFile(filePath.c_str()))
+		ErrorLogger::logError("(Graphics2D::CreateBitmapp) Failed creating bitmap from raw texture data!\n", check);
+		return false;
+	}
+	return true;
+}
+
+void Image::load(std::wstring imageFile)
+{
+	std::wstring filePath = getImageFilePath(imageFile);
+	if (m_loadedFile == filePath)
+		return; // already loaded
+	if (imageFile == L"")
+		return; // invalid file
+	if (this->encodeBitMapFile(filePath.c_str()))
+	{
+		if (this->fetchImageFrame() && this->createFormatConverter())
 		{
-			if (this->fetchImageFrame() && this->createFormatConverter())
-			{
-				this->createDirect2DBitMap(&m_bitmap);
+			if (this->createDirect2DBitMap(m_bitmap.ReleaseAndGetAddressOf())) {
+				m_loadedFile = filePath;
 			}
 		}
 	}
+}
+
+std::wstring Image::getFileName() const
+{
+	return m_loadedFile;
 }
 
 void Image::setOpacity(float alpha)
@@ -117,24 +132,32 @@ void Image::setOpacity(float alpha)
 	this->m_opacity = alpha;
 }
 
-void Image::setGridPositionType(GRID_POSITION_TYPE positionType)
+void Image::keepResolutionRatio(bool state)
 {
-	this->m_gridPosition.setGridPositionType(positionType);
-}
-
-void Image::scale()
-{
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->update();
+	m_keepResolutionRatio = state;
 }
 
 // Updates the image based on the provided grid information
-void Image::update()
+void Image::refreshUI()
 {
-	this->m_position = this->m_gridPosition.getPosition();
+	this->m_position = this->m_UIPosition.getRect();
 }
 
 void Image::draw(const D2D1::Matrix3x2F& transform)
 {
-	Graphics2D::DrawBitmap(this->m_bitmap.Get(), this->m_position, this->m_opacity);
+	if (m_bitmap) {
+		D2D1_RECT_F rect = this->m_position;
+		if (m_keepResolutionRatio) {
+			D2D1_SIZE_F imageSize = m_bitmap->GetSize();
+			UIPosition pos = this->getUIPosition();
+			float rectAspectRatio = pos.getHeight() / pos.getWidth();
+			float resAspectRatio = imageSize.height / imageSize.width;
+			D2D1_POINT_2F center = { pos.getCenter().x, pos.getCenter().y};
+			D2D1_SIZE_F newSize = (resAspectRatio > rectAspectRatio ?
+				D2D1::SizeF(pos.getWidth() * (rectAspectRatio / resAspectRatio), pos.getHeight()) :
+				D2D1::SizeF(pos.getWidth(), pos.getHeight() * (resAspectRatio / rectAspectRatio)));
+			rect = D2D1::RectF(center.x - newSize.width / 2, center.y - newSize.height / 2, center.x + newSize.width / 2, center.y + newSize.height / 2);
+		}
+		Graphics2D::DrawBitmap(this->m_bitmap.Get(), rect, this->m_opacity);
+	}
 }

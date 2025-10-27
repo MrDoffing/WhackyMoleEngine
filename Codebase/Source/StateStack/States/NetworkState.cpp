@@ -19,8 +19,9 @@ NetworkState::~NetworkState()
 
 void NetworkState::init()
 {
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Back", 10.0f));
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_backButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
@@ -36,7 +37,11 @@ void NetworkState::init()
 	m_box->attachShape(*physics->createPlane(float4(0.0f, 0.0f, -1.0f, 5.0f), float3(0.5f, 0.5f, 0.9f)));
 }
 
-void NetworkState::update(double dt)
+void NetworkState::destruct()
+{
+}
+
+void NetworkState::update(float dt)
 {
 	IO* io = IO::get();
 
@@ -102,7 +107,7 @@ void NetworkState::update(double dt)
 		camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 	}
 
-	uint32_t seed = Network::getInstance()->getLobbySettings().seed;
+	uint32_t seed = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().seed;
 	if (seed != NULL && !m_cheeseInitialised)
 	{
 		srand(seed);
@@ -120,9 +125,9 @@ void NetworkState::update(double dt)
 	updateEnemies(dt);
 	updateBombs(dt);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::B))
+	if (Controls::controlDown(Controls::BACK))
 		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::B))
+	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
 	{
 		m_backButton->setGamepadDown(false);
 		pop_one(false);
@@ -168,13 +173,13 @@ void NetworkState::restart()
 {
 }
 
-void NetworkState::updateEnemies(double dt)
+void NetworkState::updateEnemies(float dt)
 {
 	//std::vector<Enemy>* enemies = &Network::getInstance()->m_enemies;
 
 	//for (int i = 0; i < enemies->size(); i++)
 	//{
-	//	enemies->at(i).pos += enemies->at(i).dir * 60.f * (float)dt;
+	//	enemies->at(i).pos += enemies->at(i).dir * 60.f * dt;
 
 	//	Graphics::getInstance()->debugDraw_model(
 	//		"sphere.fbx",
@@ -185,7 +190,7 @@ void NetworkState::updateEnemies(double dt)
 	//}
 }
 
-void NetworkState::updateBombs(double dt)
+void NetworkState::updateBombs(float dt)
 {
 	Physics* physics = Physics::get();
 	//std::vector<BombMovement>* bombs = Network::getInstance()->getBombPositions();

@@ -9,10 +9,11 @@
 
 TestingState::TestingState() : StateItem("TestingState")
 {
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 30.0f);
-	m_backButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y7, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Main menu", 10.0f));
-	m_networkButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y4, 200.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Network", 10.0f));
-	m_psButton = std::unique_ptr<Button>(new Button(GridPosition(GRID_X::X1, GRID_Y::Y1, 300.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_LEFT), textFormat, L"Particle Creation", 10.0f));
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_backButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 50.0f, screenSize.y - 50.0f), float2(200.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Main menu", 10.0f));
+	m_networkButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 300.0f, screenSize.y - 50.0f), float2(200.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Network", 10.0f));
+	m_psButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 650.0f, screenSize.y - 50.0f), float2(300.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Particle Creation", 10.0f));
 }
 
 TestingState::~TestingState()
@@ -83,7 +84,6 @@ void TestingState::init()
 	m_animation.renderOutline(true);
 	m_animation.setPosition(float3(0.f, -1.f, 0.f));
 	m_animation.setScale(1.0f);
-	m_animation.setPlayerSpecificImplementation(true);
 
 
 	float4x4 mat =
@@ -96,7 +96,6 @@ void TestingState::init()
 	m_animation2.setPosition(float3(1.5f, -1.f, 0.f));
 	m_animation2.setAnimation(10, 1.0f);
 	m_animation2.moveBone(12, mat); //  4 neck , 8 arm
-	m_animation2.setPlayerSpecificImplementation(true);
 
 	m_grapplingHookTest.load("grapplingHookAnimated.fbx");
 	m_grapplingHookTest.setPosition(float3(3.0f, -1.f, 0.f));
@@ -133,7 +132,7 @@ void TestingState::init()
 		// create mesh
 		Mesh* mesh = new Mesh();
 		mesh->setVertices(matTestmesh->getVertexBuffer());
-		mesh->setMaterials(matTestmesh->getMaterialVertexBuffer());
+		mesh->setVertexMaterials(matTestmesh->getMaterialVertexBuffer());
 		// set material
 		VertexBuffer<Mesh::Material>& materialBuffer = mesh->getMaterialVertexBuffer();
 		for (size_t i = 0; i < materialBuffer.size(); i++)
@@ -163,7 +162,11 @@ void TestingState::init()
 	m_matTestLights.push_back(PointLight(float3(0, 0, -3.5f) + float3(0.6f * (-3 + (float)m_matTestWidth / 2), 0.6f * (-3 + (float)m_matTestWidth / 2), 0), 5, float3(1.f)));
 }
 
-void TestingState::update(double dt)
+void TestingState::destruct()
+{
+}
+
+void TestingState::update(float dt)
 {
 	IO* io = IO::get();
 	Physics::get()->update(dt);
@@ -368,25 +371,35 @@ void TestingState::update(double dt)
 		ImGui::End();
 	}
 
-	if (m_backButton->checkMouseClick())
+	if (Controls::controlDown(Controls::BACK))
+		m_backButton->setGamepadDown(true);
+	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	{
+		m_backButton->setGamepadDown(false);
 		pop_one(false);
+	}
 
 	if (m_networkButton->checkMouseClick())
 		push<NetworkState>();
 
-	if (m_psButton->checkMouseClick())
+	if (m_psButton->checkMouseClick()) {
+
+		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
+
 		push<ParticleCreationState>();
+	}
+
 
 
 	float3 bonePos = m_animation.getBonePosition(8);
 	aThing.setPosition(bonePos);
 
 
-	m_animation.update((float)dt);
-	m_animation2.update((float)dt);
+	m_animation.update(dt);
+	m_animation2.update(dt);
 	m_grapplingHookTest.update(dt);
 
-	m_pickaxeAnimatedTest.update((float)dt);
+	m_pickaxeAnimatedTest.update(dt);
 
 }
 

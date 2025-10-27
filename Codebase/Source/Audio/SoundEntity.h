@@ -24,7 +24,7 @@ private:
 
 	void updateSound(Sound& sound, int itemIndex) const;
 
-	void update(double dt);
+	void update(float dt);
 
 public:
 

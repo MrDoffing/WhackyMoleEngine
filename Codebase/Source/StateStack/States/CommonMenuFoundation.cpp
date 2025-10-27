@@ -1,13 +1,20 @@
 #include "pch.h"
 #include "CommonMenuFoundation.h"
 #include "Controls.h"
+#include "Network.h"
 
 CommonMenuFoundation::CommonMenuFoundation()
 {
-	m_background = std::make_unique<Image>(GridPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"mine.png");
+	m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Cave.png");
+	//m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Blur.png");
 }
 
-void CommonMenuFoundation::update(double dt)
+void CommonMenuFoundation::loadBackgroundImage(std::wstring imageFile)
+{
+	m_background->load(imageFile);
+}
+
+void CommonMenuFoundation::update(float dt)
 {
 	if (GP::getInstance()->checkGamePadPress() != GamePadButton::EMPTY)
 		Controls::setUsingGamePad(true);
@@ -25,7 +32,7 @@ void CommonMenuFoundation::update(double dt)
 	float2 normMouseOffsetToCenter = float2(0.5f, 0.5f) - (mousePos / clientSize);
 
 	const float backgroundPanningScale = 0.01f;
-	m_background->setGridPosition(GridPosition(float2(0, 0), float2(x, y)));
+	m_background->setUIPosition(UIPosition(float2(0, 0), float2(x, y)));
 	m_background->setScale(float2(1.f) * (1.f + backgroundPanningScale));
 	m_background->setTranslation(clientSize / 2);
 	m_background->move(normMouseOffsetToCenter * clientSize * backgroundPanningScale);
@@ -33,7 +40,11 @@ void CommonMenuFoundation::update(double dt)
 
 void CommonMenuFoundation::drawUI_background()
 {
-	m_background->render();
+	// General solution to not draw menu background when in game, for example in settings. 
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	if (lobbyCom.getLobbyState() != LobbyState::InGame)
+		m_background->render();
 }
 
 void CommonMenuFoundation::drawUI_cursor()

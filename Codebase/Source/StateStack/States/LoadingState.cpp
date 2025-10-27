@@ -9,7 +9,11 @@ void LoadingState::init()
 {
 }
 
-void LoadingState::update(double dt)
+void LoadingState::destruct()
+{
+}
+
+void LoadingState::update(float dt)
 {
 }
 

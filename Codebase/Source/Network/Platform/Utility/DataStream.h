@@ -77,3 +77,50 @@ inline void DataStream::extract(STRUCT& val)
 {
 	extract(static_cast<void*>(&val), sizeof(STRUCT));
 }
+
+//Helper for Enums
+template<typename ENUM>
+inline DataStream& operator <<(DataStream& packet, ENUM& data)
+	requires std::is_enum_v<ENUM>
+{
+	packet << xtd::to_underlying(data);
+	return packet;
+}
+template<typename ENUM>
+inline DataStream& operator >>(DataStream& packet, ENUM& data)
+	requires std::is_enum_v<ENUM>
+{
+	std::underlying_type_t<ENUM> rawData;
+	packet >> rawData;
+	data = static_cast<ENUM>(rawData);
+	return packet;
+}
+
+//Operator for float3
+inline DataStream& operator <<(DataStream& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
+inline DataStream& operator >>(DataStream& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
+inline DataStream& operator <<(DataStream& packet, const DirectX::SimpleMath::Quaternion& q) { packet << q.x << q.y << q.z << q.w; return packet; }
+inline DataStream& operator >>(DataStream& packet, DirectX::SimpleMath::Quaternion& q) { packet >> q.x >> q.y >> q.z >> q.w; return packet; }
+
+//Operator for packing vector in packets
+template<class T>
+inline DataStream& operator <<(DataStream& packet, const std::vector<T>& vector)
+{
+	size_t size = vector.size();
+	packet << size;
+	for (size_t i = 0; i < vector.size(); i++)
+		packet << vector[i];
+	return packet;
+}
+
+//Operator for unpacking vector from packets
+template<class T>
+inline DataStream& operator >>(DataStream& packet, std::vector<T>& vector)
+{
+	size_t size;
+	packet >> size;
+	vector.resize(size);
+	for (size_t i = 0; i < size; i++)
+		packet >> vector[i];
+	return packet;
+}

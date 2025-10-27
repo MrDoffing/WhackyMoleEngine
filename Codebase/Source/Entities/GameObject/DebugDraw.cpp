@@ -21,7 +21,7 @@ bool DebugDrawModelBatch::load(std::string fbxName)
 	return true;
 }
 
-void DebugDrawModelBatch::add(float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, float3 color)
+void DebugDrawModelBatch::add(float3 position, DirectX::SimpleMath::Quaternion rotation, float3 scale, Color color)
 {
 	Transformation transformation;
 	transformation.setPosition(position);
@@ -30,7 +30,7 @@ void DebugDrawModelBatch::add(float3 position, DirectX::SimpleMath::Quaternion r
 	add(transformation.getMatrix(), color);
 }
 
-void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
+void DebugDrawModelBatch::add(const float4x4& worldMatrix, Color color)
 {
 	ModelInstanceBuffer* instanceBuffer = nullptr;
 	// get instance
@@ -50,7 +50,7 @@ void DebugDrawModelBatch::add(const float4x4& worldMatrix, float3 color)
 	// set instance
 	instanceBuffer->worldMatrix = worldMatrix.Transpose();
 	instanceBuffer->invTraWorldMatrix = worldMatrix.Invert(); // double transpose
-	instanceBuffer->color = color;
+	instanceBuffer->color = color.getRGBA();
 }
 
 void DebugDrawModelBatch::draw()
@@ -137,7 +137,7 @@ void DebugDrawSRVs::init()
 	m_vbuffer_quad.updateBuffer();
 }
 
-void DebugDrawSRVs::add(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV)
+void DebugDrawSRVs::addInfrontDeferred(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV)
 {
 	SRVInstance* instance = nullptr;
 	// get instance
@@ -151,6 +151,36 @@ void DebugDrawSRVs::add(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, fl
 		// create new instance
 		m_instances.push_back(SRVInstance());
 		instance = &m_instances.back();
+		instance->section = RenderingSection::LateRendering;
+		instance->m_cbuffer_screenCoords.init();
+		instance->m_pipeInstance->setConstantBuffer(0, instance->m_cbuffer_screenCoords, PipelineStage::Stage_Vertex);
+		instance->m_pipeInstance->setVertexBuffer(0, m_vbuffer_quad);
+		instance->m_pipeInstance->setVertexDrawCall(6, 0);
+	}
+	// increment call count
+	m_calls++;
+	// set instance
+	float4 rect = float4(topLeftUV.x, topLeftUV.y, bottomRightUV.x, bottomRightUV.y);
+	instance->m_cbuffer_screenCoords.set(rect);
+	instance->m_cbuffer_screenCoords.updateBuffer();
+	instance->m_pipeInstance->setShaderResourceView(0, srv, PipelineStage::Stage_Fragment);
+}
+
+void DebugDrawSRVs::addBehindDeferred(Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> srv, float2 topLeftUV, float2 bottomRightUV)
+{
+	SRVInstance* instance = nullptr;
+	// get instance
+	if (m_calls < m_instances.size())
+	{
+		// take instance reference
+		instance = &m_instances[m_calls];
+	}
+	else
+	{
+		// create new instance
+		m_instances.push_back(SRVInstance());
+		instance = &m_instances.back();
+		instance->section = RenderingSection::BackgroundRendering;
 		instance->m_cbuffer_screenCoords.init();
 		instance->m_pipeInstance->setConstantBuffer(0, instance->m_cbuffer_screenCoords, PipelineStage::Stage_Vertex);
 		instance->m_pipeInstance->setVertexBuffer(0, m_vbuffer_quad);
@@ -173,7 +203,7 @@ void DebugDrawSRVs::draw()
 
 	// push instances
 	for (size_t i = 0; i < m_calls; i++)
-		Graphics::getInstance()->pushPipelineInstance(m_instances[i].m_pipeInstance, RenderingSection::LateRendering);
+		Graphics::getInstance()->pushPipelineInstance(m_instances[i].m_pipeInstance, m_instances[i].section);
 
 	// Reset
 	m_calls = 0;

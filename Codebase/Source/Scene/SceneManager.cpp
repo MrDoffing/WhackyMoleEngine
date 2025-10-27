@@ -12,8 +12,13 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
-#include "Controls.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "DepositStation.h"
+#include "MineralShard.h"
+#include "MineralDrop.h"
 #include "MatchState.h"
+#include "PowerupDebugger.h"
 
 void SceneManager::gameModeUpdate(IO* io, float dt)
 {
@@ -29,7 +34,57 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		{
 			bool godMode = m_scene.getPlayer().getGodMode();
 			m_scene.getPlayer().setGodMode(!godMode);
+			m_cameraSpeedMin = 0.7f;
+			m_cameraSpeedMax = 1.0f;
+			m_cameraRotationSpeedMin = 0.4f;
+			m_cameraRotationSpeedMax = 1.0f;
 		}
+		if (io->keyDown(DirectX::Keyboard::Y))
+		{
+			m_cameraSteps.push_back(camera.getPosition());
+		}
+		if (io->keyDown(DirectX::Keyboard::U))
+		{
+			if (m_cameraSteps.size() > 0)
+			{
+				m_curCameraStepIndex = 0;
+				m_cameraTravel = true;
+			}
+		}
+		if (io->keyDown(DirectX::Keyboard::I))
+		{
+			m_cameraSteps.clear();
+			m_cameraMovementSpeed = 3.f;
+			m_cameraRotationSpeed = 0.0025f;
+			m_cameraRotationSpeedMin = 0.5f;
+			m_cameraSpeedMin = 0.7f;
+		}
+		if (io->keyDown(DirectX::Keyboard::N))
+		{
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin + float(dt) * 0.1f;
+		}
+		if (io->keyDown(DirectX::Keyboard::M))
+		{
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin - float(dt)* 0.1f;
+		}
+		if (io->keyDown(DirectX::Keyboard::V))
+		{
+			m_cameraSpeedMin = m_cameraSpeedMin + float(dt) * 0.1f;
+		}
+
+		if (io->keyDown(DirectX::Keyboard::B))
+		{
+			m_cameraSpeedMin = m_cameraSpeedMin - float(dt) * 0.1f;
+		}
+		if (io->keyDown(DirectX::Keyboard::L))
+		{
+			m_smoothCamera = true;
+		}
+		if (io->keyDown(DirectX::Keyboard::O))
+		{
+			m_smoothCamera = true;
+		}
+
 #endif
 
 		if (m_scene.getPlayer().getGodMode())
@@ -73,6 +128,61 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 			{
 				updateBenchmark(dt);
 			}
+			else if (m_cameraTravel)
+			{
+				float3 currentDir = camera.getForward();
+				float3 targetDir = m_cameraSteps.at(m_curCameraStepIndex) - camera.getPosition();
+				float3 newDir = currentDir + (targetDir / targetDir.Length()) * 1.0f * dt;
+				newDir.Normalize();
+
+				float3 rotation = VectorToEulerAngles(newDir);
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+				camera.setPosition(camera.getPosition() + newDir * 0.003f);
+
+				if (targetDir.Length() < 0.2f)
+				{
+					m_curCameraStepIndex++;
+					if (m_curCameraStepIndex >= m_cameraSteps.size())
+					{
+						m_curCameraStepIndex = 0;
+						m_cameraTravel = false;
+					}
+				}
+			}
+			else if (m_smoothCamera)
+			{
+				float3 forward = camera.getForward();
+				forward.y = 0;
+				forward.Normalize();
+				float3 right = camera.getRight();
+
+				// Movement
+				float3 movement = float3(
+					float(io->keyDown(DirectX::Keyboard::D) - io->keyDown(DirectX::Keyboard::A)),
+					float(io->keyDown(DirectX::Keyboard::Space) - io->keyDown(DirectX::Keyboard::LeftShift)),
+					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
+
+				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
+				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraSpeedMin : m_cameraSpeedMax);
+
+				camera.move(camera.getRight()* movement.x* camMoveSpeed* float(dt));
+				camera.move(camera.getUp()* movement.y* camMoveSpeed* float(dt));
+				camera.move(camera.getForward()* movement.z* camMoveSpeed* float(dt));
+
+				// Rotation (delta time should not be applied here)
+				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
+				float3 rotation = VectorToEulerAngles(camera.getForward());
+				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
+				rotation.y += (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraRotationSpeedMin : m_cameraRotationSpeedMax) * (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
+				rotation.x += (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraRotationSpeedMin : m_cameraRotationSpeedMax) * (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+
+				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
+				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
+
+				//Player movment - Player model moves after camera atm
+				m_scene.getPlayer().setPosition(camera.getPosition());
+			}
 			else
 			{
 				float3 forward = camera.getForward();
@@ -87,8 +197,8 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 					float(io->keyDown(DirectX::Keyboard::W) - io->keyDown(DirectX::Keyboard::S)));
 
 				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
-
 				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? 0.3f : 1.f);
+
 				camera.move(camera.getRight() * movement.x * camMoveSpeed * float(dt));
 				camera.move(camera.getUp() * movement.y * camMoveSpeed * float(dt));
 				camera.move(camera.getForward() * movement.z * camMoveSpeed * float(dt));
@@ -99,6 +209,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				float controllerRotationSpeed = float(dt) * 6.0f * gp->getControllerSensitivity();
 				rotation.y += (mouseMovement.x * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickX() * controllerRotationSpeed);
 				rotation.x += (mouseMovement.y * m_cameraRotationSpeed * io->getMouseSensitivity()) + (gp->rightStickY() * -controllerRotationSpeed);
+
 				rotation.x = Clamp(rotation.x, 0.999f * -DirectX::XM_PI / 2, 0.999f * DirectX::XM_PI / 2);
 				camera.setYawPitchRoll(rotation.y, rotation.x, rotation.z);
 
@@ -111,58 +222,6 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 	m_scene.m_mc->update(dt);
 }
 
-void SceneManager::updatePowerups(double dt)
-{
-	// Activate stored powerup
-	if (Controls::controlPressed(Controls::ControlFunction::ACTIVATEPOWERUP) && m_storedPowerups.size() > 0) {
-		PowerupType storedType = m_storedPowerups.front();
-		m_storedPowerups.erase(m_storedPowerups.begin());
-
-		// Create powerup effect instance
-		m_powerupEffectInstances.push_back(PowerupEffectInstance(storedType, m_powerupsDuration[storedType]));
-
-		// Dispatch event
-		Event_PowerupEffect powerupEvent;
-		powerupEvent.type = storedType;
-		powerupEvent.clientId = Network::getInstance()->getClientId();
-		powerupEvent.duration = m_powerupsDuration[storedType];
-		powerupEvent.isActivated = true;
-		powerupEvent.dispatch();
-
-		bool isLocalClient = true;
-		if (isLocalClient) {
-			// Play Sound
-			m_sound_powerupActivate.play();
-
-			// enable powerup pickup
-			m_scene.getPlayer().setPowerupPickUp(true);
-		}
-	}
-
-	// Update powerup effect instances
-	std::list<PowerupEffectInstance>::iterator iter = m_powerupEffectInstances.begin();
-	while (iter != m_powerupEffectInstances.end())
-	{
-		bool remove = false;
-		PowerupEffectInstance& instance = *iter;
-		if (instance.update(dt)) {
-			// dispatch event
-			Event_PowerupEffect powerupEvent;
-			powerupEvent.type = instance.type;
-			powerupEvent.clientId = Network::getInstance()->getClientId();
-			powerupEvent.duration = m_powerupsDuration[instance.type];
-			powerupEvent.isActivated = false;
-			powerupEvent.dispatch();
-			// remove powerup effect instance
-			remove = true;
-		}
-		if (remove)
-			iter = m_powerupEffectInstances.erase(iter); // dont need to increment if removing element in list
-		else
-			++iter;
-	}
-}
-
 Scene& SceneManager::getScene()
 {
 	return m_scene;
@@ -171,7 +230,7 @@ Scene& SceneManager::getScene()
 void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex)
 {
 
-	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobbySettings();
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
 
 	const float density = 130 / 20;
 	int size = (int)density * (int)scale;
@@ -193,7 +252,7 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 
 	// Create the deposit stations
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit stations
-		int nrOfStations = nrOfPlayers > 3 ? 2 : 1;
+		int nrOfStations = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().numberOfCarts;
 		for (size_t i = 0; i < nrOfStations; i++) {
 			std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_DepositStation, float3(-5.0f));
 			DepositStation* station = static_cast<DepositStation*>(obj.get());
@@ -215,19 +274,18 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
 	std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
 	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
-		for (int i = 0; i < mineralInitializers.size(); i++)
+		for (const auto& mineralData : mineralInitializers)
 		{
-			const MineralPlacer::MineralInitializer& mineralData = mineralInitializers[i];
 			std::shared_ptr<GameObject> mineral = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Mineral);
 			Mineral* mineralObj = static_cast<Mineral*>(mineral.get());
 			Mineral::InitParams params;
-			params.position = mineralInitializers[i].transform.getPosition();
-			params.rotation = mineralInitializers[i].transform.getRotation();
-			params.scale = mineralInitializers[i].transform.getScale();
-			params.mineralColor = mineralInitializers[i].mineralColor;
-			params.lightColor = mineralInitializers[i].lightColor;
-			params.setIndex = mineralInitializers[i].setIndex;
-			params.damage = mineralInitializers[i].damage;
+			params.position = mineralData.transform.getPosition();
+			params.rotation = mineralData.transform.getRotation();
+			params.scale = mineralData.transform.getScale();
+			params.mineralColor = mineralData.mineralColor;
+			params.lightColor = mineralData.lightColor;
+			params.setIndex = mineralData.setIndex;
+			params.damage = mineralData.damage;
 			mineralObj->init(params);
 		}
 	}
@@ -299,8 +357,8 @@ void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
 
 uint32_t SceneManager::getSeed() const
 {
-	const LobbySettings& lobbySettings = Network::getInstance()->getLobbySettings();
-	if (Network::getInstance()->getLobbyManager().isInLobby() && lobbySettings.seed != NULL)
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
+	if (lobbySettings.seed != NULL)
 		return lobbySettings.seed;
 	else
 		return rand();
@@ -310,6 +368,11 @@ void SceneManager::callSrand()
 {
 	uint32_t seed = getSeed() + m_srandTimesCalled++;
 	srand(seed);
+	// "warm up" the rand a bit so that the first calls are not always the same
+	for (int i = 0; i < 10000; i++)
+	{
+		rand();
+	}
 }
 
 void SceneManager::createWorms(size_t wormCount)
@@ -370,55 +433,41 @@ void SceneManager::drawUI_textAboveHeads()
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
 	// enemy player within radius
-	const std::vector<std::shared_ptr<EnemyPlayer>>* enemies = m_scene.getGameObjects<EnemyPlayer>();
-	if (enemies) {
-		for (size_t i = 0; i < enemies->size(); i++)
-		{
-			float distance = (enemies->at(i)->getPosition() - camera.getPosition()).Length();
+	const std::vector<std::shared_ptr<PlayerState>>& playerStates = *m_scene.getGameObjects<PlayerState>();
+	for (auto& playerState : playerStates)
+	{
+		PlayerObject* playerObject = playerState->getPlayerObject();
+		bool isLocalPlayer = (Network::getInstance()->getClientId() == playerObject->getClientId());
+		if (playerObject && !isLocalPlayer) {
+			float distance = (playerObject->getPosition() - camera.getPosition()).Length();
 			float3 rayPoint = camera.getPosition();
-			float3 rayDir = enemies->at(i)->getPosition() - rayPoint;
+			float3 rayDir = playerObject->getPosition() - rayPoint;
 			rayDir.Normalize();
 			float3 intersectionPoint, intersectionNormal;
 			float rayLength = distance;
 			bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
 			if (occluded)
 				continue;
-			if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
-				drawTextAboveEnemy(enemies->at(i));
-			float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-			if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-				drawTextAboveEnemy(enemies->at(i));
+
+			if (distance < m_hoveringText_visibleRadius) // is within radius and not occluded
+				drawTextAbovePlayer(*playerObject, playerState->getData().name);
+			else
+			{
+				float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
+				if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
+					drawTextAbovePlayer(*playerObject, playerState->getData().name);
+			}
 		}
 	}
-
-	// bot player within radius
-	const std::vector<std::shared_ptr<BotPlayer>>* bots = m_scene.getGameObjects<BotPlayer>();
-	for (size_t i = 0; i < bots->size(); i++)
-	{
-		float distance = (bots->at(i)->getPosition() - camera.getPosition()).Length();
-		float3 rayPoint = camera.getPosition();
-		float3 rayDir = bots->at(i)->getPosition() - rayPoint;
-		rayDir.Normalize();
-		float3 intersectionPoint, intersectionNormal;
-		float rayLength = distance;
-		bool occluded = m_scene.m_mc->raycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal) && rayLength < distance;
-		if (occluded)
-			continue;
-		if (distance < m_hoveringText_visibleRadius) // is withing radius and not occluded
-			drawTextAboveBot(bots->at(i));
-		float planeMappedDistance = tan(acos(rayDir.Dot(camera.getForward()))) * distance; // distance to target on plane
-		if (planeMappedDistance < m_hoveringText_lookAtVisibilityThreshold) // is looking at 
-			drawTextAboveBot(bots->at(i));
-	}
 }
 
-void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
+void SceneManager::drawTextAbovePlayer(PlayerObject& playerObject, std::wstring name)
 {
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 position = enemy->getPosition() + float3::Transform(m_hoveringText_offset, enemy->getRotationMatrix()) * 1;
+	float3 position = playerObject.getPosition() + float3::Transform(m_hoveringText_offset, playerObject.getRotationMatrix()) * 1;
 	float distance = (position - camera.getPosition()).Length();
 	// transform to screen coord
-	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
+	//float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
 	float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
 	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
 	if (hPos.w > 0)
@@ -431,36 +480,12 @@ void SceneManager::drawTextAboveEnemy(std::shared_ptr<EnemyPlayer> enemy)
 		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
 		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
 		m_UI_hoveringPlayerName->setScale(scale);
-		m_UI_hoveringPlayerName->setText(enemy->getPlayerName());
+		m_UI_hoveringPlayerName->setText(name);
 		m_UI_hoveringPlayerName->render();
 	}
 }
 
-void SceneManager::drawTextAboveBot(std::shared_ptr<BotPlayer> bot)
-{
-	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 position = bot->getPosition() + float3::Transform(m_hoveringText_offset_bot, bot->getRotationMatrix()) * 1;
-	float distance = (position - camera.getPosition()).Length();
-	// transform to screen coord
-	float4x4 viewMat = Graphics::getInstance()->getActiveCamera().getViewMatrix();
-	float4x4 perspectiveMat = Graphics::getInstance()->getActiveCamera().getPerspectiveMatrix();
-	float4 hPos = float4::Transform(float4(position.x, position.y, position.z, 1), perspectiveMat);
-	if (hPos.w > 0)
-	{
-		hPos /= hPos.w;
-		float2 uv = float2(Map(hPos.x, -1, 1, 0, 1), 1 - Map(hPos.y, -1, 1, 0, 1)); // transform [-1, 1] -> [0, 1]
-		float2 fSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
-		float2 screenCoord = uv * fSize;
-		m_UI_hoveringPlayerName->setTranslation(screenCoord.x, screenCoord.y);
-		float scale = Clamp<float>(distance, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y);
-		scale = Map(scale, m_hoveringText_distanceRange.x, m_hoveringText_distanceRange.y, m_hoveringText_scaleRange.y, m_hoveringText_scaleRange.x);
-		m_UI_hoveringPlayerName->setScale(scale);
-		m_UI_hoveringPlayerName->setText(toWideString(bot->getName()));
-		m_UI_hoveringPlayerName->render();
-	}
-}
-
-void SceneManager::update(double dt)
+void SceneManager::update(float dt)
 {
 	// DEBUG change intensity of all minerals
 	//if (ImGui::Begin("Light Debug")) {
@@ -493,11 +518,7 @@ void SceneManager::update(double dt)
 	Profiler::stop();
 
 	Profiler::start("GameMode");
-	gameModeUpdate(io, (float)dt);
-	Profiler::stop();
-
-	Profiler::start("Update network objects");
-	updatePowerups(dt);
+	gameModeUpdate(io, dt);
 	Profiler::stop();
 
 	Profiler::start("Update physics");
@@ -527,10 +548,14 @@ void SceneManager::update(double dt)
 
 #if DEV_MODE
 	static bool showSceneProperties = false;
+	static bool showCheatSheetProperties = false;
 	static bool showReverbSettings = false;
 	static bool showTerrainFlow = false;
 	static bool showBotMenu = false;
 	static bool showGlobalBuffer = false;
+	static bool showPowerupDebugger = false;
+	static bool showCreateObject = false;
+
 	if (IO::get()->getMouseMode() == DirectX::Mouse::Mode::MODE_ABSOLUTE)
 	{
 		if (ImGui::BeginMainMenuBar())
@@ -538,10 +563,13 @@ void SceneManager::update(double dt)
 			if (ImGui::BeginMenu("Scene"))
 			{
 				ImGui::Checkbox("Show Scene Properties", &showSceneProperties);
+				ImGui::Checkbox("Show Cheat Sheet Properties", &showCheatSheetProperties);
 				ImGui::Checkbox("Show Reverb Settings", &showReverbSettings);
 				ImGui::Checkbox("Show Terrain flow settings", &showTerrainFlow);
 				ImGui::Checkbox("Show Bot settings", &showBotMenu);
 				ImGui::Checkbox("Show global cbuffer settings", &showGlobalBuffer);
+				ImGui::Checkbox("Powerup Debugger", &showPowerupDebugger);
+				ImGui::Checkbox("Create object", &showCreateObject);
 				ImGui::EndMenu();
 			}
 			ImGui::EndMainMenuBar();
@@ -551,6 +579,12 @@ void SceneManager::update(double dt)
 	{
 		if (ImGui::Begin("Scene properties", &showSceneProperties, ImGuiWindowFlags_AlwaysAutoResize))
 			m_scene.imgui_properties();
+		ImGui::End();
+	}
+	if (showCheatSheetProperties)
+	{
+		if (ImGui::Begin("Cheat sheet properties", &showCheatSheetProperties, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.imgui_cheatSheet();
 		ImGui::End();
 	}
 	if (showReverbSettings)
@@ -591,6 +625,30 @@ void SceneManager::update(double dt)
 			m_scene.m_mc->displayImguiShaderSettings();
 
 		}
+	}
+	if (showPowerupDebugger) {
+		if (ImGui::Begin("Powerup debugger", &showPowerupDebugger, ImGuiWindowFlags_AlwaysAutoResize))
+			m_scene.m_powerupDebugger.imGuiProperties();
+		ImGui::End();
+	}
+	if (showCreateObject)
+	{
+		if (ImGui::Begin("Create object", &showCreateObject, ImGuiWindowFlags_AlwaysAutoResize))
+		{
+			if (ImGui::Button("Create drop bag"))
+			{
+				float3 forward = m_scene.getPlayer().getForward() * 2.f;
+				float3 pos = m_scene.getPlayer().getPosition();
+
+				std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_BagDrop, pos + forward);
+				MineralDrop* drop = dynamic_cast<MineralDrop*>(obj.get());
+				MineralDrop::InitParams params;
+				params.minerals = 10;
+				params.dropSource = m_scene.getPlayer().getClientId();
+				drop->init(params);
+			}
+		}
+
 	}
 #endif
 
@@ -638,66 +696,68 @@ void SceneManager::createCave()
 	m_mineralNetIDCount = 0;
 	m_srandTimesCalled = 0;
 
-	const LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
-	bool isInLobby = lobbyManager.isInLobby();
-	bool isLobbyOwner = lobbyManager.isLobbyOwner();
-	const std::vector<LobbyManager::LobbyPlayerInfo> players = lobbyManager.getLobbyPlayers();
-
-	// Get spawn index
-	int spawnIndex = 0; // default to zero
-	if (isInLobby) {
-		for (size_t i = 0; i < players.size(); i++)
-		{
-			const LobbyManager::LobbyPlayerInfo& player = players[i];
-			if (player.m_steamId == Network::getInstance()->getSteamId()) {
-				spawnIndex = (int)i;
-				break;
-			}
-		}
-	}
-
-	const LobbySettings& lobbySettings = lobbyManager.getLobbySettings();
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	const I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	const bool isLobbyOwner = lobbyCom.isLobbyOwner();
+	const std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
+	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
 	const size_t nrOfPlayers = players.size();
-	float caveScale = lobbySettings.mapsize;
+	const float caveScale = lobbySettings.mapsize;
+
+	// Setup scene
 	float3 sceneSize = float3::One * caveScale;
 	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
 	m_scene.init(sceneArea);
-	if (isInLobby && !m_syncedCaveCreated && lobbySettings.seed != NULL)
-	{
-		generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
-		// Create worms if host
+	// Get spawn index
+	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
+	int spawnIndex = (int)std::distance(players.begin(), playerIter);
+	// Setup cave
+	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
+
+	// Setup host specific objects
+	if (isLobbyOwner) {
+		// Create worms
+		size_t playerCount = players.size();
+		size_t wormCount = lobbySettings.wormCount;
+		createWorms(wormCount);
+
+		// Create bots
 		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
-			size_t playerCount = Network::getInstance()->getLobbyManager().getLobbyPlayers().size();
-			size_t wormCount = lobbySettings.wormCount * playerCount;
-			createWorms(wormCount);
+			const std::vector<std::shared_ptr<GameClientConnection>>& connections = Network::getInstance()->getGameServer()->getClients();
+			size_t playerIndex = 0;
+			for (auto connection : connections)
+			{
+				bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
+				if (isBot) {
+					// find free lobby bot
+					const LobbyPlayerInfo* lobbyPlayerRef = nullptr;
+					size_t lobbySlotIndex = 0;
+					for (size_t i = playerIndex; i < players.size(); i++)
+					{
+						const LobbyPlayerInfo& lobbyPlayer = players[i];
+						if (lobbyPlayer.m_isBot) {
+							lobbyPlayerRef = &lobbyPlayer;
+							lobbySlotIndex = i;
+							playerIndex = i + 1; // next loop will start at next player
+							break;
+						}
+					}
+					if (lobbyPlayerRef) {
+						// create bot
+						std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
+						m_scene.addGameObject(bot);
+						bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+					}
+					else {
+						// should not occur
+						LOG_ERROR("Failed creating bot for match!");
+					}
+				}
+			}
 		}
 
-		m_caveCreated = false;
-		m_syncedCaveCreated = true;
-	}
-	else if (!isInLobby && !m_caveCreated)
-	{
-#if !DEV_MODE
-		srand((unsigned int)time(NULL));
-#endif
-		srand((unsigned int)time(NULL));
-		if (IO::get()->keyDown(DirectX::Keyboard::R))
-			srand((unsigned int)time(NULL));
-
-		generateCave(caveScale, 8, rand(), spawnIndex);
-
-		createBots(4);
-
-		// Create Worms
-		//createWorms(10);
-
-		m_caveCreated = true;
-		m_syncedCaveCreated = false;
-	}
-
-	// create match state (host only)
-	if (isLobbyOwner) {
+		// create match state
 		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NOT_MatchState);
 		MatchState* state = static_cast<MatchState*>(obj.get());
 		state->init(lobbySettings);
@@ -711,17 +771,18 @@ SceneManager::SceneManager()
 	m_enemyHealthBars.link(&m_scene);
 
 	m_sound_terrainPickaxeHit.setSound("hitRock");
-	m_sound_powerupActivate.setSound("powerupActivate");
 
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(L"Gogono Cocoa Mochi", 50.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
+	m_UI_hoveringPlayerName = std::make_shared<Text>(UIPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<PlayerDeadEvent>();
+	attach<PlayerDisconnectedEvent>();
 	attach<Event_ClaimedPowerupShard>();
 	attach<Event_TerrainDestruction>();
 	attach<MoveDepositStation>();
 	attach<HotspotSpawnedEvent>();
 	attach<Event_PickedUpPowerup>();
+	attach<TutorialBotEvent>();
 
 	MeshRepository::waitForPreload();
 	AnimationRepository::waitForPreload();
@@ -730,21 +791,12 @@ SceneManager::SceneManager()
 void SceneManager::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	if (PlayerDeadEvent::getEventID() == id)
+	if (PlayerDisconnectedEvent::getEventID() == id)
 	{
-		const PlayerDeadEvent* v = static_cast<const PlayerDeadEvent*>(e);
-		if (v->dead && v->timer <= 0) {
-			// clear all local client effects
-			for (std::list<PowerupEffectInstance>::iterator iter = m_powerupEffectInstances.begin(); iter != m_powerupEffectInstances.end(); iter++) {
-				PowerupEffectInstance& instance = *iter;
-				bool isLocalClient = true;
-				if (isLocalClient) {
-					instance.timer = 0; // deletion and event dispatch will trigger next update call.
-				}
-			}
-		}
+		const PlayerDisconnectedEvent* v = static_cast<const PlayerDisconnectedEvent*>(e);
+		cleanSceneFromClientObjects(v->clientId);
 	}
-	if (Event_ClaimedPowerupShard::getEventID() == id) {
+	else if (Event_ClaimedPowerupShard::getEventID() == id) {
 		const Event_ClaimedPowerupShard* v = static_cast<const Event_ClaimedPowerupShard*>(e);
 		bool isLocalPlayer = (Network::getInstance()->getClientId() == v->clientId_claimer);
 		if (isLocalPlayer) {
@@ -757,7 +809,7 @@ void SceneManager::onEvent(const Event* e)
 			m_mineralPickupTimer.reset();
 		}
 	}
-	if (Event_TerrainDestruction::getEventID() == id) {
+	else if (Event_TerrainDestruction::getEventID() == id) {
 		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
 		m_scene.m_mc->damageSphere(data->position, data->radius, data->smoothingDataRange);
 		if ((NetShared::TerrainDestructionCause)data->destructionCause == NetShared::TerrainDestructionCause::Pickaxe) {
@@ -781,29 +833,22 @@ void SceneManager::onEvent(const Event* e)
 			}
 		}
 	}
-	if (MoveDepositStation::getEventID() == id)
+	else if (MoveDepositStation::getEventID() == id)
 	{
 		const MoveDepositStation* data = static_cast<const MoveDepositStation*>(e);
 		m_stationLocaliser.showStation(data->stationId);
 	}
-	if (HotspotSpawnedEvent::getEventID() == id)
+	else if (HotspotSpawnedEvent::getEventID() == id)
 	{
 		const HotspotSpawnedEvent* data = static_cast<const HotspotSpawnedEvent*>(e);
 
 		m_stationLocaliser.showHotspots();
 	}
-	if (Event_PickedUpPowerup::getEventID() == id) {
-		const Event_PickedUpPowerup* data = static_cast<const Event_PickedUpPowerup*>(e);
-
-		// Store powerup
-		bool isLocalClient = (data->clientId == Network::getInstance()->getClientId());
-		if (isLocalClient) {
-			if (m_storedPowerups.size() < m_powerupStorageCapacity) // if has capacity
-				m_storedPowerups.push_back((PowerupType)data->type);
-			bool hasCapacity = (m_storedPowerups.size() < m_powerupStorageCapacity);
-			m_scene.getPlayer().setPowerupPickUp(hasCapacity); // can only pickup powerups if have capacity
-		}
+	else if (TutorialBotEvent::getEventID() == id)
+	{
+		createBots(1);
 	}
+
 }
 
 void SceneManager::orbitPlayer(int id)
@@ -876,19 +921,43 @@ void SceneManager::startBenchmark()
 
 void SceneManager::createBots(size_t count)
 {
+	const std::vector<LobbyTeamInfo> lobbyTeamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	LobbyBasic tempLobby;
 	/*
 	* Note: This function is only used in offline mode.
 	*/
 	ClientID clientIdCounter = Network::getInstance()->getClientId() + 1; // use client ids after local player
-	TeamColors teamColors;
 	for (size_t i = 0; i < count; i++)
 	{
 		ClientID clientId = clientIdCounter++;
-		std::string name = "Bot " + std::to_string(i);
-		float3 color = teamColors.m_colorList[(i + 1) % teamColors.nrOfColors];
-		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(clientId, name, color);
+		std::wstring name = tempLobby.getRandomBotName();
+		int teamIndex = 1 + ((int)i % ((int)lobbyTeamInfo.size() - 1));
+
+		LobbyPlayerInfo botInfo;
+		botInfo.m_name = name;
+		botInfo.m_steamId = k_steamIDNil;
+		botInfo.m_isBot = true;
+		botInfo.m_readyState = true;
+		botInfo.m_teamIndex = teamIndex;
+		botInfo.m_playerColor = lobbyTeamInfo[botInfo.m_teamIndex].m_teamColor;
+
+		std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(botInfo, clientId);
 		m_scene.addGameObject(bot);
-		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[rand() % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+		bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[teamIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+	}
+}
+
+void SceneManager::cleanSceneFromClientObjects(ClientID clientId)
+{
+	if (clientId == CLIENT_ID_NULL)
+		return; // invalid id
+
+	const std::vector<std::shared_ptr<GameObject>>& objects = *m_scene.getGameObjects();
+	for (auto object : objects)
+	{
+		if (object->getOwner() == clientId) {
+			object->markForDeletion();
+		}
 	}
 }
 
@@ -908,7 +977,7 @@ void SceneManager::updateBenchmark(float dt)
 		float3 currentDir = camera.getForward();
 		float3 targetDir = m_benchmarkCameraSteps.at(m_benchmarkIndex) - camera.getPosition();
 
-		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * (float)dt;
+		float3 newDir = currentDir + (targetDir / targetDir.Length()) * 0.8f * dt;
 		newDir.Normalize();
 
 		float3 rotation = VectorToEulerAngles(newDir);

@@ -62,7 +62,7 @@ void GPUProfiler::stop(std::string name)
 		}
 	}
 }
-void GPUProfiler::update(double dt)
+void GPUProfiler::update(float dt)
 {
 	if (m_profiling)
 	{

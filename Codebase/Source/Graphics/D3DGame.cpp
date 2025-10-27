@@ -137,6 +137,13 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 	else
 		ErrorLogger::logError("Fatal Error: Steam must be running to play this game (SteamAPI_Init() failed).");
 	
+	// Initialize localization system
+	try {
+		Localization::getInstance().initialize();
+	}
+	catch (const std::exception& e) {
+		ErrorLogger::logError(e.what());
+	}
 
 	return true;
 }
@@ -166,6 +173,7 @@ int D3DGame::run()
 	bool showAudioLogger = false;
 	bool showAudioSystem = false;
 	bool showSoundEntityEditor = false;
+	bool showGroupManager = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -181,7 +189,7 @@ int D3DGame::run()
 			Profiler::start("Game Loop");
 			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
-			double dt = m_timer.getDt();
+			float dt = (float)m_timer.getDt();
 
 			//Steam API Callbacks
 			SteamAPI_RunCallbacks();
@@ -197,6 +205,7 @@ int D3DGame::run()
 			Profiler::stop();
 			IO::get()->update();
 			GP::getInstance()->update(dt);
+			m_notificationHandler.update(dt);
 
 #if DEV_MODE
 			Profiler::getInstance()->update(dt);
@@ -247,6 +256,17 @@ int D3DGame::run()
 						ImGui::Checkbox("Audio Logger", &showAudioLogger);
 						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::Checkbox("Sound Entity Editor", &showSoundEntityEditor);
+						ImGui::Checkbox("Group Manager", &showGroupManager);
+						ImGui::EndMenu();
+					}
+					if (ImGui::BeginMenu("Open State"))
+					{
+						if (ImGui::Button("Editor State")) {
+							m_stateStack.push<EditorState>();
+						}
+						if (ImGui::Button("Testing State")) {
+							m_stateStack.push<TestingState>();
+						}
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -325,7 +345,7 @@ int D3DGame::run()
 			{
 				if (ImGui::Begin("Audio System", &showAudioSystem, ImGuiWindowFlags_AlwaysAutoResize))
 				{
-					AudioController::getInstance()->imGuiProperties((float)dt);
+					AudioController::getInstance()->imGuiProperties(dt);
 				}
 				ImGui::End();
 			}
@@ -336,6 +356,15 @@ int D3DGame::run()
 				}
 				ImGui::End();
 			}
+			if (showGroupManager) {
+				if (ImGui::Begin("Group Manager", &showGroupManager, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					Network::getInstance()->getLobbyManager().imGuiProperties();
+					m_notificationHandler.imGuiWindow();
+				}
+				ImGui::End();
+			}
+			
 			Profiler::stop();
 #endif
 			Profiler::stop();
@@ -367,6 +396,7 @@ int D3DGame::run()
 			Profiler::start("Draw 2D");
 			Graphics::getInstance()->bindBackAndDepthBuffer(); // setup 2d rendering
 			m_stateStack.drawUI(); // draw 2d
+			m_notificationHandler.draw();
 			Profiler::stop();
 
 			/* -- Draw ImGui -- */

@@ -1,5 +1,7 @@
 #include "pch.h"
+#include "Scene.h"
 #include "Worm.h"
+#include "Mineral.h"
 #include "Graphics.h"
 #include "IOHandler.h"
 #include "Profiler.h"
@@ -253,29 +255,34 @@ void Worm::evaluateGoal()
 	std::shared_ptr<MineralShard> targetShard;
 	float bestScore = 0;
 	// players
-	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
-	for (auto playerState : playerStates) {
-		if (playerState->isInitialized()) {
-			PlayerObject* playerObj = playerState->getPlayerObject();
-			float3 position = playerObj->getPosition();
-			float distance = (position - getPosition()).Length();
-			float3 groundPosition;
-			bool validPosition = (m_state == WormState::HuntingPlayer ?
-				true :
-				onReachablePosition(position, groundPosition));
-			if (validPosition)
-			{
-				int mineralCount = playerObj->getBagScore();
-				float score = calcScore(position, mineralCount);
-				if (score != -1 && score > bestScore)
-				{
-					bestScore = score;
-					desiredWormState = WormState::HuntingPlayer;
-					targetPlayer = playerObj;
-				}
-			}
-		}
-	}
+	// TEMPORARY CODE!
+	// Disable aggro for GDC playtest
+	//const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+	//for (auto playerState : playerStates) {
+	//	if (playerState->isInitialized()) {
+	//		PlayerObject* playerObj = playerState->getPlayerObject();
+	//		bool isTargetable = !playerObj->hasTag(Taggable::Tag_ExcludeAsTargetForLarry);
+	//		if (isTargetable) {
+	//			float3 position = playerObj->getPosition();
+	//			float distance = (position - getPosition()).Length();
+	//			float3 groundPosition;
+	//			bool validPosition = (m_state == WormState::HuntingPlayer ?
+	//				true :
+	//				onReachablePosition(position, groundPosition));
+	//			if (validPosition)
+	//			{
+	//				int mineralCount = playerObj->getBagScore();
+	//				float score = calcScore(position, mineralCount);
+	//				if (score != -1 && score > bestScore)
+	//				{
+	//					bestScore = score;
+	//					desiredWormState = WormState::HuntingPlayer;
+	//					targetPlayer = playerObj;
+	//				}
+	//			}
+	//		}
+	//	}
+	//}
 	// shards
 	if (m_mineralCount < m_mineralCapacity) // worm isnt full of minerals
 	{
@@ -319,10 +326,10 @@ void Worm::evaluateGoal()
 	}
 }
 
-bool Worm::traversePathfinding(double dt)
+bool Worm::traversePathfinding(float dt)
 {
 	if (m_activePointIndex == -1 || m_pathfinding_active.size() == 0) {
-		m_velocity -= m_velocity * pow(m_deacceleration, (float)dt);
+		m_velocity -= m_velocity * pow(m_deacceleration, dt);
 	}
 	else {
 		float3 target = m_pathfinding_active[m_activePointIndex];
@@ -408,14 +415,14 @@ void Worm::setupWormParts(size_t pieceCount)
 	}
 }
 
-void Worm::updateWormParts(double dt)
+void Worm::updateWormParts(float dt)
 {
 	if (m_transformHistory.size() == 0)
 		return;
 
 	// simulate worm points
 	float partSize = 1.02f * m_wormScale;
-	float interpolation = (1 - pow(m_headSmoothFactor, (float)dt));
+	float interpolation = (1 - pow(m_headSmoothFactor, dt));
 	for (size_t i = 0; i < m_wormPieceCount + 1; i++)
 	{
 		float bodyDistance = i * partSize - m_transformHistory_distance;
@@ -466,7 +473,7 @@ void Worm::reevaluateScale(float newScale)
 		m_wormPieces[i]->setScale(m_wormScale);
 }
 
-void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
+void Worm::accelerateTowardsTarget(float3 target, float3 destination, float dt)
 {
 	float velSpeed = m_velocity.Length();
 	float3 velDir = m_velocity;
@@ -476,7 +483,7 @@ void Worm::accelerateTowardsTarget(float3 target, float3 destination, double dt)
 	desiredVelocity *= m_desiredVelocity; // desired speed
 	desiredVelocity *= Clamp<float>((getPosition() - destination).Length(), 0, 0.4f) / 0.4f; // slowdown speed at destination
 	float acceleration = (m_velocity.Length() < desiredVelocity.Length() ? m_acceleration : m_deacceleration); // deaccelerate faster than accelerate
-	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, (float)dt);
+	m_velocity += (desiredVelocity - m_velocity) * pow(acceleration, dt);
 }
 
 void Worm::updateDataFlowRotation()
@@ -720,7 +727,18 @@ DirectX::BoundingBox Worm::getLocalBoundingBox() const
 	return DirectX::BoundingBox();
 }
 
-void Worm::_update(double dt)
+bool Worm::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) const
+{
+	if (m_playDeathAnimation)
+		return false;
+
+	bool hit = false;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		hit |= m_wormPieces[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return hit;
+}
+
+void Worm::_update(float dt)
 {
 	if (!m_playDeathAnimation)
 	{
@@ -816,7 +834,7 @@ void Worm::_update(double dt)
 				break;
 			}
 			case Worm::EatingShard: {
-				m_eatingTimer += (float)dt;
+				m_eatingTimer += dt;
 				if (m_eatingTimer >= m_eatTime) {
 					static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1);
 					m_eatingTimer = 0;
@@ -853,7 +871,7 @@ void Worm::_update(double dt)
 				}
 
 				if (!validPosition) {
-					m_outOfReachTimer += (float)dt;
+					m_outOfReachTimer += dt;
 					if (m_outOfReachTimer > m_submissionTime)
 						changeState_idle();
 				}
@@ -924,12 +942,12 @@ void Worm::_update(double dt)
 		}
 
 		// Update scale animation
-		m_wormScale += (getDesiredScale() - m_wormScale) * (1 - pow(m_headSmoothFactor, (float)dt));
+		m_wormScale += (getDesiredScale() - m_wormScale) * (1 - pow(m_headSmoothFactor, dt));
 		reevaluateScale(m_wormScale);
 
 		// update attack timer
 		bool attackNotFinished = (m_attackTimer != 0);
-		m_attackTimer = max(m_attackTimer - (float)dt, 0);
+		m_attackTimer = max(m_attackTimer - dt, 0);
 		if (attackNotFinished && m_attackTimer == 0) {
 			static_cast<HeadPiece*>(m_wormPieces[0].get())->mesh.setAnimation((size_t)HeadPiece::BugAnimation::Idle, 1); // return to idle animation
 		}
@@ -938,7 +956,7 @@ void Worm::_update(double dt)
 		Profiler::start("traverse pathfinding");
 		traversePathfinding(dt);
 		Profiler::stop();
-		move(m_velocity * (float)dt);
+		move(m_velocity * dt);
 		// rotation
 		updateDataFlowRotation();
 
@@ -986,7 +1004,7 @@ void Worm::_update(double dt)
 		}
 
 		// Death Animation
-		m_deathAnimationTimer += (float)dt;
+		m_deathAnimationTimer += dt;
 		if (m_deathAnimationTimer >= m_deathAnimationDuration)
 		{
 			onDeath();
@@ -1090,6 +1108,61 @@ bool Worm::damageSphere(float3 spherePosition, float sphereRadius, float damage,
 	return false;
 }
 
+bool Worm::damageCylinder(float3 cylinderStartPos, float3 cylinderEndPos, float cylinderRadius, float damage, ClientID clientId)
+{
+	if (m_playDeathAnimation)
+		return false;
+
+	damage /= m_wormPieceCount; // scale damage
+
+	float3 cylinderDir = cylinderEndPos - cylinderStartPos;
+	cylinderDir.Normalize();
+
+	std::vector<int> bodyHits;
+	bool anyHit = false;
+	float damageSum = 0;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+	{
+		Transformation t = m_wormPieces[i]->getTransform();
+		float3 wormPiecePos = t.getPosition();
+		float bodyRadius = t.getScale().x;
+
+		if (SphereCylinderIntersection(cylinderStartPos, cylinderEndPos, cylinderRadius, wormPiecePos, bodyRadius))
+		{
+			bodyHits.push_back((int)i);
+			damageSum += damage;
+			anyHit = true;
+		}
+	}
+
+	if (anyHit)	///////////////////////////////////// Fix this /////////////////////////////////////
+	{
+		onBodySphereHit(bodyHits);
+
+		if (isHost())
+		{
+			// send damage message
+			ObjectMessage message = createInternalMessage(WM_DamageSphere, NetworkMessageDestination::Clients);
+			message << damageSum;
+			message << bodyHits;
+			message << clientId;
+			message.send();
+			// do damage and send death message if died
+			doDamage(damageSum);
+			aggroOnPlayer(clientId);
+		}
+		else {
+			ObjectMessage message = createInternalMessage(WM_ToHost_DamageSphere, NetworkMessageDestination::Clients);
+			message << damageSum;
+			message << bodyHits;
+			message << clientId;
+			message.send();
+		}
+	}
+
+	return anyHit;
+}
+
 void Worm::doDamage(float damage)
 {
 	if (m_playDeathAnimation)
@@ -1119,7 +1192,8 @@ void Worm::aggroOnPlayer(ClientID clientId)
 	for (auto playerState : playerStates) {
 		if (playerState->isInitialized()) {
 			PlayerObject* player = playerState->getPlayerObject();
-			if (player->getClientId() == clientId)
+			bool isTargetable = !player->hasTag(Taggable::Tag_ExcludeAsTargetForLarry);
+			if (isTargetable && player->getClientId() == clientId)
 			{
 				changeState_player(player);
 				m_aggro = true;
@@ -1134,7 +1208,14 @@ Worm::Worm() : GameObject(Identifier::GetClassID<Worm>(), PhysicsType::None, fal
 
 }
 
-void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+Worm::~Worm()
+{
+	m_sound_bugHiss.stop();
+	m_sound_bugWalking.stop();
+	m_sound_bugWalkingAngry.stop();
+}
+
+void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t i, float dt)
 {
 	mesh.update(dt);
 
@@ -1158,7 +1239,7 @@ void Worm::HeadPiece::update(const std::vector<Transformation>& skeleton, size_t
 		mesh.rotateByAxis(forward, angleOffset);
 	}
 
-	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	damageAnimation = min(damageAnimation + dt / damageAnimationLength, 1);
 	float animationFactor = (float)pow(damageAnimation - 1, 2);
 	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
 }
@@ -1168,8 +1249,6 @@ void Worm::HeadPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
-			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 	}
 
@@ -1207,7 +1286,7 @@ DirectX::BoundingSphere Worm::HeadPiece::getBoundingSphere() const
 	return DirectX::BoundingSphere(mesh.getPosition(), collisionRadius);
 }
 
-void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t i, float dt)
 {
 	// body position
 	size_t armatureIdx = i + 1;
@@ -1320,7 +1399,7 @@ void Worm::BodyPiece::update(const std::vector<Transformation>& skeleton, size_t
 		}
 	}
 
-	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	damageAnimation = min(damageAnimation + dt / damageAnimationLength, 1);
 	float animationFactor = (float)pow(damageAnimation - 1, 2);
 	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
 }
@@ -1330,8 +1409,6 @@ void Worm::BodyPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
-			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 		legs[0].leg.setRenderingSpace(renderingSpace);
 		legs[0].claw.setRenderingSpace(renderingSpace);
@@ -1383,7 +1460,7 @@ Transformation Worm::BodyPiece::getTransform()
 	return mesh;
 }
 
-void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t i, double dt)
+void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t i, float dt)
 {
 	// body position
 	size_t armatureIdx = i + 1;
@@ -1405,7 +1482,7 @@ void Worm::TailPiece::update(const std::vector<Transformation>& skeleton, size_t
 		mesh.rotateByAxis(forward, angleOffset);
 	}
 
-	damageAnimation = min(damageAnimation + (float)dt / damageAnimationLength, 1);
+	damageAnimation = min(damageAnimation + dt / damageAnimationLength, 1);
 	float animationFactor = (float)pow(damageAnimation - 1, 2);
 	mesh.setColor(Lerp(bodyColor, damagedBodyColor, animationFactor));
 }
@@ -1415,8 +1492,6 @@ void Worm::TailPiece::draw()
 	Scene* scene = SceneItem::getScene();
 	if (scene != nullptr) {
 		UINT renderingSpace = DrawableAnimation::RenderingSpace::WorldSpace;
-		if (scene->m_mc->isScannerActive() && scene->getPlayer().isPowerupActive(PowerupType::EnemyOnScanner))
-			renderingSpace |= DrawableAnimation::RenderingSpace::ScanningSpace;
 		mesh.setRenderingSpace(renderingSpace);
 	}
 

@@ -9,6 +9,10 @@ void ScannerUI::draw(const D2D1::Matrix3x2F& transform)
 	m_group->render(transform);
 }
 
+void ScannerUI::refreshUI()
+{
+}
+
 void ScannerUI::updateSegments()
 {
 	const float factor = m_normCharge;
@@ -41,7 +45,7 @@ void ScannerUI::updateSegments()
 			// empty
 			size.x = 0.f;
 		}
-		tick->setGridPosition(GridPosition(pos, size, HorAlign::Left, VerAlign::Center));
+		tick->setUIPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Center));
 	}
 
 }
@@ -76,14 +80,14 @@ void ScannerUI::setCharge(float charge, bool isActive, bool waitingForFullCharge
 	}
 }
 
-void ScannerUI::update(double dt)
+void ScannerUI::update(float dt)
 {
 	if (!m_enabled)
 		return;
 
 	// handle empty flashing
 	if (m_emptyFlashTimer != 0.f) {
-		m_emptyFlashTimer = max(m_emptyFlashTimer - (float)dt, 0.f);
+		m_emptyFlashTimer = max(m_emptyFlashTimer - dt, 0.f);
 		// update background ticks color
 		float factor = Clamp<float>(1.f - m_emptyFlashTimer / m_emptyFlashDuration, 0, 1);
 		factor = 0.5f - 0.5f * cos(factor * DirectX::XM_PI * 2.f * (float)m_emptyFlashCycles);
@@ -94,7 +98,7 @@ void ScannerUI::update(double dt)
 
 	// handle full flashing
 	if (m_fullFlashTimer != 0.f) {
-		m_fullFlashTimer = max(m_fullFlashTimer - (float)dt, 0.f);
+		m_fullFlashTimer = max(m_fullFlashTimer - dt, 0.f);
 		// update background ticks color
 		float factor = Clamp<float>(1.f - m_fullFlashTimer / m_fullFlashDuration, 0, 1);
 		factor = 0.5f - 0.5f * cos(factor * DirectX::XM_PI * 2.f * (float)m_fullFlashCycles);
@@ -106,7 +110,7 @@ void ScannerUI::update(double dt)
 	else {
 		Color desiredColor = (m_waitingForFullCharge ? m_tickColor_unavailable : m_tickColor_default);
 		Color currentColor = m_tickColor;
-		Color nextColor = currentColor.getRGBA() + (desiredColor.getRGBA() - currentColor.getRGBA()) * (1.f - pow(0.001f, (float)dt));
+		Color nextColor = currentColor.getRGBA() + (desiredColor.getRGBA() - currentColor.getRGBA()) * (1.f - pow(0.001f, dt));
 		m_tickColor = nextColor;
 		for (auto tick : m_ticks)
 			tick->setSolidFillColor(m_tickColor);
@@ -114,7 +118,7 @@ void ScannerUI::update(double dt)
 
 	// handle pulse effect
 	if (m_isActive || m_pulseTimer != 0.f) {
-		m_pulseTimer += (float)dt;
+		m_pulseTimer += dt;
 		if (m_pulseTimer > m_pulseDuration) {
 			m_pulseTimer = 0.f;
 		}
@@ -124,25 +128,25 @@ void ScannerUI::update(double dt)
 		m_pulseEllipse->getOutlineBrush().setSolidColor(pulseColor);
 		float2 pos(0, 0);
 		float2 size = float2::One * pulseRadius * 2.f;
-		m_pulseEllipse->setGridPosition(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_pulseEllipse->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 	}
 	else {
 		m_pulseEllipse->getOutlineBrush().setSolidColor(UIPalette::Transparent);
 	}
 
 	const float spinsPerSec = 1.f / 10.f;
-	m_scannerImage->rotate((float)dt * 360.f * spinsPerSec);
+	m_scannerImage->rotate(dt * 360.f * spinsPerSec);
 }
 
 ScannerUI::ScannerUI()
 {
 	m_group = std::make_shared<UIGroup>();
-	m_group->setGridPosition(GridPosition(float2(0, 0), float2(0, 0)));
+	m_group->setUIPosition(UIPosition(float2(0, 0), float2(0, 0)));
 
 	{ // Pulse ellipse
 		float2 pos(0, 0);
 		float2 size = float2::One * m_pulseRadius * 2.f;
-		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_group->addChild(shape);
 		shape->setSolidFillColor(UIPalette::Transparent);
 		shape->setSolidOutline(UIPalette::White, m_outlineThickness);
@@ -151,7 +155,7 @@ ScannerUI::ScannerUI()
 	{ // background circle fade
 		float2 pos(0, 0);
 		float2 size = float2::One * m_outerRadius * 2.f;
-		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_group->addChild(shape);
 		std::vector<D2D1_GRADIENT_STOP> gradientStops = {
 			D2D1::GradientStop(0.00f, D2D1::ColorF(0x4f4f4f, 0xc4)),
@@ -164,15 +168,15 @@ ScannerUI::ScannerUI()
 	{ // outline line outer
 		float2 pos(0, 0);
 		float2 size = float2::One * m_outerRadius * 2.f;
-		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_group->addChild(shape);
 		shape->setSolidFillColor(UIPalette::Transparent);
-		shape->setSolidOutline(UIPalette::White, m_outlineThickness);
+		//shape->setSolidOutline(UIPalette::White, m_outlineThickness);
 	}
 	{ // outline line inner
 		float2 pos(0, 0);
 		float2 size = float2::One * m_innerRadius * 2.f;
-		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		std::shared_ptr<UIEllipse> shape = std::make_shared<UIEllipse>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_group->addChild(shape);
 		shape->setSolidFillColor(UIPalette::Transparent);
 		shape->setSolidOutline(UIPalette::White, m_outlineThickness);
@@ -180,7 +184,7 @@ ScannerUI::ScannerUI()
 	{ // scanner icon
 		float2 pos(0, 0);
 		float2 size = float2::One * m_scannerSvgRadius * 2.f;
-		std::shared_ptr<Image> shape = std::make_shared<Image>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center), L"scan_shape.png");
+		std::shared_ptr<Image> shape = std::make_shared<Image>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"scan_shape.png");
 		m_group->addChild(shape);
 		m_scannerImage = shape;
 	}
@@ -201,7 +205,7 @@ ScannerUI::ScannerUI()
 			{ // background tick
 				float2 pos(0, 0);
 				float2 size(m_tickFilled, m_tickThickness);
-				std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center));
+				std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center));
 				m_group->addChild(shape);
 				shape->setTranslation(p);
 				shape->setRotation(RadianToDegree(rot));
@@ -211,7 +215,7 @@ ScannerUI::ScannerUI()
 			{ // front tick
 				float2 pos(0, 0);
 				float2 size(m_tickFilled, m_tickThickness);
-				std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Left, VerAlign::Center));
+				std::shared_ptr<UIRectangle> shape = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center));
 				m_group->addChild(shape);
 				shape->setTranslation(p);
 				shape->setRotation(RadianToDegree(rot));

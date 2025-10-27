@@ -2,6 +2,8 @@
 #include "JetpackTool.h"
 #include "Controls.h"
 #include "Events.h"
+#include "Scene.h"
+#include "Localization.h"
 
 void JetpackTool::_draw(const float4x4& matrix)
 {
@@ -9,9 +11,21 @@ void JetpackTool::_draw(const float4x4& matrix)
 	m_system_rightThruster.draw();
 	m_system_leftThrusterDash.draw();
 	m_system_rightThrusterDash.draw();
+
+	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
+	m_jetpackMesh.draw(toolMatrix);
 }
 
-void JetpackTool::_update(double dt)
+float4x4 JetpackTool::getDrawTransform(DrawableAnimation& player)
+{
+	const float3 toolOffset(0.f, 0.21f, -0.11f);
+	float4x4 boneMatrix = player.getBoneMatrix(0);
+	float4x4 toolMatrix = float4x4::CreateScale(0.1f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+
+	return toolMatrix;
+}
+
+void JetpackTool::_update(float dt)
 {
 	if (!m_system_leftThruster.isLinked() && SceneItem::isLinked()) {
 		m_system_leftThruster.link(SceneItem::getScene());
@@ -39,7 +53,7 @@ void JetpackTool::_update(double dt)
 	if (m_active) {
 		bool mayUse = (m_charge > 0);
 		if (mayUse && Controls::controlDown(Controls::JUMP)) {
-			m_charge = max(m_charge - (float)dt, 0.f);
+			m_charge = max(m_charge - dt, 0.f);
 
 			/*if (m_halfFuelWarningReady && m_charge / m_maxCharge <= m_fuelWarningPercentage)
 			{
@@ -76,7 +90,7 @@ void JetpackTool::_update(double dt)
 
 			float velY = getController().getVelocity().y;
 			if (velY < m_desiredVelY)
-				getController().addForce(float3::Up * m_force * (float)dt);
+				getController().addForce(float3::Up * m_force * dt);
 		}
 		else {
 			// stopped using thruster
@@ -91,7 +105,7 @@ void JetpackTool::_update(double dt)
 		}
 	}
 	else {
-		m_chargeDelayTimer = max(m_chargeDelayTimer - (float)dt, 0.f);
+		m_chargeDelayTimer = max(m_chargeDelayTimer - dt, 0.f);
 	}
 
 	/*if (m_charge / m_maxCharge > 0.5f)
@@ -100,12 +114,12 @@ void JetpackTool::_update(double dt)
 	}*/
 
 	if (!m_active && m_chargeDelayTimer == 0.f) {
-		float rechargeFrameStep = (m_maxCharge * (float)dt) / m_rechargeDuration;
+		float rechargeFrameStep = (m_maxCharge * dt) / m_rechargeDuration;
 		m_charge = min(m_charge + rechargeFrameStep, m_maxCharge);
 	}
 
 	if (m_dashTimer > 0) {
-		m_dashTimer = max(m_dashTimer - (float)dt, 0.f);
+		m_dashTimer = max(m_dashTimer - dt, 0.f);
 		getController().setVelocity(m_dashForceDir * Lerp<float>(1.f, 0.5f, 1.f - m_dashTimer / m_dashDuration));
 	}
 
@@ -135,14 +149,14 @@ void JetpackTool::_update(double dt)
 	}
 }
 
-void JetpackTool::updateInteraction(double dt)
+void JetpackTool::updateInteraction(float dt)
 {
 	// jetpack shall not be usable after player has jumped for a short duration
 	if (getController().isJumping()) {
 		m_jumpDelayTimer = m_jumpDelayDuration;
 	}
 	else {
-		m_jumpDelayTimer = max(m_jumpDelayTimer - (float)dt, 0.f);
+		m_jumpDelayTimer = max(m_jumpDelayTimer - dt, 0.f);
 	}
 
 	// Jetpack activation logic
@@ -157,7 +171,7 @@ void JetpackTool::updateInteraction(double dt)
 	}
 	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
-	if (IO::keyPressed(DirectX::Keyboard::LeftShift) || Controls::controlPressed(Controls::GRAPPLE)) {
+	if (IO::keyPressed(DirectX::Keyboard::LeftShift) || Controls::controlPressed(Controls::MOVEMENT)) {
 		if (m_dashChargeCost <= m_charge) {
 			m_charge -= m_dashChargeCost;
 
@@ -201,6 +215,11 @@ bool JetpackTool::isMovementActive() const
 	return m_active;
 }
 
+void JetpackTool::setColorAlpha(float alpha)
+{
+	m_jetpackMesh.setColorAlpha(alpha);
+}
+
 JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerState) :
 	MovementTool(MovementToolType::Jetpack, controller, playerState)
 {
@@ -215,21 +234,23 @@ JetpackTool::JetpackTool(CharacterController& controller, PlayerState& playerSta
 	m_lowFuelSputtering.setVolume(1.5f);
 	m_lowFuelSputtering.setEffects(true);
 
+	m_jetpackMesh.load("jetpack.fbx");
+
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MovementTool;
-	event.toolName = L"Jetpack";
+	event.toolName = Localization::getWString(L"ui.tools.jetpack");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"grapple.svg",
-			L"Boosters",
+		L"jetpack.svg",
+			Localization::getWString(L"ui.tools.controls.jetpack.boost"),
 			(int)Controls::ControlFunction::JUMP,
-			L"Propels you straight up."
+			Localization::getWString(L"ui.tools.controls.jetpack.boost_desc")
 	});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"grapple.svg",
-			L"Dash",
-			(int)Controls::ControlFunction::GRAPPLE,
-			L"Throws you in your directed direction."
+		L"jetpack.svg",
+			Localization::getWString(L"ui.tools.controls.jetpack.dash"),
+			(int)Controls::ControlFunction::MOVEMENT,
+			Localization::getWString(L"ui.tools.controls.jetpack.dash_desc")
 	});
 	event.dispatch();
 }

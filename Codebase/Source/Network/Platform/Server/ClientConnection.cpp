@@ -80,7 +80,8 @@ void ClientConnection::disconnect()
 	if (m_connected) {
 		m_connected = false;
 		if (m_hConn != k_HSteamNetConnection_Invalid) {
-			SteamNetworkingSockets()->CloseConnection(m_hConn, k_ESteamNetConnectionEnd_AppException_Generic, "Lost Connection", false);
+			if (SteamNetworkingSockets() != nullptr)
+				SteamNetworkingSockets()->CloseConnection(m_hConn, k_ESteamNetConnectionEnd_AppException_Generic, "Lost Connection", false);
 			m_hConn = k_HSteamNetConnection_Invalid;
 		}
 		//m_clientId.Clear(); // should clear it but might cause problem if code reads id before onDisconnect message is thrown.
@@ -88,6 +89,7 @@ void ClientConnection::disconnect()
 }
 
 ClientConnection::ClientConnection(CSteamID id, HSteamNetConnection hConn) :
+	I_Connection(ConnectorType::Client),
 	m_clientId(I_Connection::CreateClientID()),
 	m_steamId(id),
 	m_hConn(hConn),

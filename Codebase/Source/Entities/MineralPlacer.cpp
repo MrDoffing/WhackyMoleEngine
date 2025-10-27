@@ -258,9 +258,11 @@ std::vector<MineralPlacer::MineralInitializer> MineralPlacer::placeObjectsFromDa
 	// Distribute minerals
 	for (size_t i = 0; i < nrOfObjects; i++)
 	{
-		if (!possibleLocations.empty()) {
+		if (!possibleLocations.empty())
+		{
 			MineralInitializer mineralData;
-			if (i == mineralSetCounter) {
+			if (i == mineralSetCounter)
+			{
 				setIndex = rand() % nrOfSets;
 				int posIndex = rand() % possibleLocations.size();
 				pos = possibleLocations[posIndex];

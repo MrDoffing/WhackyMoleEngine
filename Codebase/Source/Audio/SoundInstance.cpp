@@ -58,7 +58,7 @@ void SoundInstance::applyMuffle(float& volume, float& pitch)
 	volume *= 1.0f - Map(obstruction, 0.0f, m_maxObstructionDistance, 0.0f, 1.0f - m_data.minObstructionPitch);
 }
 
-void SoundInstance::updateFadeInOut(double dt)
+void SoundInstance::updateFadeInOut(float dt)
 {
 	if (m_maxFadeInTime > 0.0)
 	{
@@ -83,11 +83,12 @@ void SoundInstance::updateFadeInOut(double dt)
 		{
 			m_currentFadeOutTime = 0.0;
 			m_maxFadeOutTime = 0.0;
+			stop();
 		}
 	}
 }
 
-bool SoundInstance::updateDeleteTimer(double dt)
+bool SoundInstance::updateDeleteTimer(float dt)
 {
 	bool timerFinished = false;
 
@@ -125,7 +126,7 @@ void SoundInstance::release()
 
 
 
-void SoundInstance::update(double dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume)
+void SoundInstance::update(float dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume)
 {
 	m_currentTimeOffset = getTimeOffset();
 

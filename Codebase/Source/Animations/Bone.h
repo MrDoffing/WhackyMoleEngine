@@ -12,22 +12,23 @@ private:
 	float4x4 m_currentTransform; //For moving bone with transform
 
 public:
-	Bone();
+	Bone() = default;
 	~Bone();
 
 	void setId(int id);
 	int getId();
 
 	void setIndex(int index);
-	int getIndex();
+	int getIndex() const;
 
 	void setName(std::string name);
 	std::string getName();
 	void addChild(Bone* child);
 	std::vector<Bone*>& getChildren();
 	Bone* getChild(int index);
-	Bone* searchChild(int index, Bone* parent);
-	int getNrOfChildren();
+	Bone* searchChild(int index);
+	Bone* searchChild(std::string name);
+	int getNrOfChildren() const;
 
 	void setParent(Bone * parent);
 	Bone* getParent();

@@ -2,15 +2,9 @@
 #include "PlainSquare.h"
 #include "GamePadHandler.h"
 
-void PlainSquare::scale()
+void PlainSquare::refreshUI()
 {
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->update();
-}
-
-void PlainSquare::update()
-{
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 }
 
 void PlainSquare::draw(const D2D1::Matrix3x2F& transform)
@@ -48,10 +42,10 @@ void PlainSquare::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
-PlainSquare::PlainSquare(GridPosition position) noexcept
+PlainSquare::PlainSquare(UIPosition position) noexcept
 {
-	this->m_gridPosition = position;
-	this->m_position = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_UIPosition = position;
+	this->m_position = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 	this->m_hitbox = this->m_position.rect;
 	this->m_color = WidgetColor(Color(0x905ea9, 1.0f), Color(0xa884f3, 1.0f), Color(0x6b3e75, 1.0f));
 	this->m_outlineColor = WidgetColor(Color(0xffffff, 1.0f), Color(0xffffff, 1.0f), Color(0xffffff, 1.0f));
@@ -61,7 +55,7 @@ bool PlainSquare::checkMouseHover()
 {
 	if (!isVisible())
 		return false;
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
 		&& relativeMP.x < rect.right
@@ -99,7 +93,7 @@ bool PlainSquare::checkMouseClick()
 void PlainSquare::setRoundness(float roundness)
 {
 	this->m_roundness = roundness;
-	this->update();
+	this->refreshUI();
 }
 
 void PlainSquare::setOutlineColor(WidgetColor color)

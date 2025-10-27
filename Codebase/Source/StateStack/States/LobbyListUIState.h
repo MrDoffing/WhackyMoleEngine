@@ -6,6 +6,8 @@
 #include "CommonMenuFoundation.h"
 #include "LobbyListManager.h"
 #include "isteamfriends.h"
+#include "Localization.h"
+#include "GroupMatchmakingWidget.h"
 
 class LobbyListItem;
 class PlayerGroupWidget;
@@ -19,7 +21,6 @@ private:
 
 	// Drawables
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
 
 	LobbyListManager m_lobbyListManager;
 	const float m_lobbyListAutoRefreshTime = 2; // time between refreshes
@@ -28,6 +29,8 @@ private:
 
 	std::vector<std::shared_ptr<LobbyListItem>> m_lobbyListItems;
 
+	std::shared_ptr<UIGroup> m_mainSection; // contains all UI for state
+
 	float2 m_serverListSectionPosition;
 	float2 m_serverListSectionSize;
 	std::shared_ptr<WindowPanel> m_serverListSection;
@@ -35,29 +38,31 @@ private:
 	std::shared_ptr<Button> m_serverList_joinButton;
 	std::shared_ptr<SVGLoader> m_serverList_joinButtonSymbol;
 
-	NetShared::LobbyCreationInfo m_lobbyCreationInfo;
+	LobbyCreationInfo m_lobbyCreationInfo;
 	std::shared_ptr<WindowPanel> m_lobbyCreationSection;
 	std::shared_ptr<Input> m_lobbyCreation_name;
-	std::shared_ptr<IntegerStepper> m_lobbyCreation_playerCapacity;
 	std::shared_ptr<Checkbox> m_lobbyCreation_visibility;
-	std::shared_ptr<Checkbox> m_lobbyCreation_customSettings;
+	std::shared_ptr<Checkbox> m_lobbyCreation_lockedSettings;
 	const std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH] = {
 		L"None",
-		L"Free For All",
-		L"Teams"
+		L"FFA 4P",
+		L"FFA 8P",
+		L"Teams 4v4",
+		L"Teams 2v2v2v2"
+	};
+	const std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH] = {
+		L"All",
+		L"FFA 4P",
+		L"FFA 8P",
+		L"Teams 4v4",
+		L"Teams 2v2v2v2"
 	};
 	std::shared_ptr<DropDownSelection> m_lobbyCreation_gamemode;
 	std::shared_ptr<Button> m_lobbyCreation_createButton;
 	std::shared_ptr<SVGLoader> m_lobbyCreation_createButtonSymbol;
 
-	const std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH] = {
-		L"All",
-		L"Free For All",
-		L"Teams"
-	};
 	struct LobbyFilter {
 		std::wstring nameSearch;
-		bool showCustom = true;
 		bool showOpen = false;
 		GameModeType gamemode = GameModeType::None; // None means to show all
 	};
@@ -65,11 +70,10 @@ private:
 	bool m_lobbyFilterSettingsUpdated = false;
 	std::shared_ptr<WindowPanel> m_lobbyFilterSection;
 	std::shared_ptr<Input> m_lobbyFilter_nameSearch;
-	std::shared_ptr<Checkbox> m_lobbyFilter_showCustom;
 	std::shared_ptr<Checkbox> m_lobbyFilter_showOpen;
 	std::shared_ptr<DropDownSelection> m_lobbyFilter_gamemodes;
-	
-	std::shared_ptr<PlayerGroupWidget> m_groupManager;
+
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Returns true if main string contains sub string.
 	static bool checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive);
@@ -79,7 +83,8 @@ public:
 	LobbyListUIState();
 
 	void init() override;
-	void update(double dt) override;
+	void destruct() override;
+	void update(float dt) override;
 	void draw() override;
 	void drawUI() override;
 	void play() override;

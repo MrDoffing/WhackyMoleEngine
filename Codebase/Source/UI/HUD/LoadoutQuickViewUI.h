@@ -3,7 +3,7 @@
 #include "UIGroup.h"
 #include "UIEllipse.h"
 #include "UIRectangle.h"
-#include "UIPalette.h"
+#include "Palette.h"
 #include "Text.h"
 #include "SVGLoader.h"
 #include "UIEvents.h"
@@ -33,6 +33,7 @@ private:
 	float m_animTimer = 0.f;
 
 private:
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 
 	void setupUI_ability(std::stack<UIGroup*>& groupQueue, float2 position, std::wstring svgIcon, std::wstring abilityName, Controls::ControlFunction function, std::wstring description);
@@ -44,7 +45,7 @@ public:
 
 	void activate();
 
-	void update(double dt);
+	void update(float dt);
 
-	LoadoutQuickViewUI(GridPosition gridPosition);
+	LoadoutQuickViewUI(UIPosition UIPosition);
 };

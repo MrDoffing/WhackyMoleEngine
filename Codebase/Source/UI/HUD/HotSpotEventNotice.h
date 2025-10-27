@@ -2,23 +2,23 @@
 #include "Text.h"
 #include "SoundEntity.h"
 
-class HotspotEventNotice : public EventListener
+class HotspotEventNotice : public UIComponent
 {
 private:
-	std::unique_ptr<Text> m_text;
+	std::shared_ptr<Text> m_text;
 	float m_timer;
 	float m_visibilityDuration;
 
 	SoundEntity m_hotspotSound;
 	bool m_played = false;
 
+	void refreshUI() override;
 public:
-	HotspotEventNotice(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text);
+	HotspotEventNotice(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text);
 	~HotspotEventNotice();
 
-	void update(double dt);
+	void update(float dt);
 	void setTimer(float time = 0.f);
 	void onEvent(const Event* e) override;
-	void render();
 };
 

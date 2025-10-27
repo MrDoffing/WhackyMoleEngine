@@ -17,7 +17,7 @@ public:
 	UITabManager(const D2D1_RECT_F& tabColumnStartPosition, float tabPadding = 20.0f);
 	~UITabManager();
 
-	void update(double dt);
+	void update(float dt);
 	void draw();
 	template<typename T> void push();
 };

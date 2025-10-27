@@ -32,7 +32,7 @@ private:
 	Transformation m_previousTransform;
 
 public:
-	void onMovement(const ParticleProperties& particle, const Transformation& transform, double dt);
+	void onMovement(const ParticleProperties& particle, const Transformation& transform, float dt);
 	void onDeath(const ParticleProperties& particle, const Transformation& transform);
 	void onCollision(const ParticleProperties& particle, const Transformation& transform);
 

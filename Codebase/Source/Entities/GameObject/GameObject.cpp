@@ -22,7 +22,7 @@ void GameObject::onTransformChange()
 	_onTransformChange();
 }
 
-void GameObject::update(double dt)
+void GameObject::update(float dt)
 {
 	NetworkObjectIdentifier::collectMessages();
 	_update(dt);

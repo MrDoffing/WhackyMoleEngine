@@ -1,10 +1,8 @@
 #pragma once
 #include "GameObject.h"
-#include "SpotLight.h"
-#include "DrawableMesh.h"
-#include "DrawableAnimation.h"
 #include "SoundEntity.h"
 #include "EventListener.h"
+#include "DepositStationSpotlight.h"
 
 class DepositStation : public GameObject , public EventListener
 {
@@ -17,8 +15,8 @@ private:
 	int m_stationId = -1; // Unique ID for each bank in a match. Used for network stuff.
 
 	int m_stationInventory = 0;
-	const int m_stationCapacity = 20;
-	float m_stationRadius;
+	int m_stationCapacity = 20;
+	const float m_stationRadius = 1.0f;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
 	const float m_maxDepositRate = 0.12f; // Interval between deposits in seconds
@@ -29,13 +27,18 @@ private:
 	bool m_depositing = false;
 
 	bool m_active = false;
+	bool m_isOpen = false;
 	bool m_activeEventSent = false;
 	const double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
+	
+	bool m_tutorialCart = false;
 
+	bool m_contested = false;
 	
 	const int m_shardsToDrop = 8; 
 	int m_nrOfDroppedShards = m_shardsToDrop; // Controls if station should spawn shards on ascension
+	float m_shardDropTimer = 0.4f;
 
 	Sound m_depositDeniedSound;
 	SoundEntity m_depositAvailableSound;
@@ -48,11 +51,7 @@ private:
 		"depositing_mineral_4"
 	};
 
-	DrawableMesh m_spotLightMesh[2];
-	Spotlight m_spotLight[2]; 
-	float3 m_animationDirEnd[2];
-	float3 m_animationDirStart[2];
-	float m_animationTime;
+	DepositStationSpotlight m_spotLights[2];
 
 	float m_mapHeight = 0;	// Height of map. (mc.scale.y) Used for creating chain into ceiling
 
@@ -80,23 +79,22 @@ private:
 	float m_foamUpdateTickrate = 0.25f/4;
 	bool m_foamActive = false;
 
-	void updateSpotlightAnimationDirections();
-	void updateSpotlights(double dt);
-	void updatePileAnimation(double dt);
+	void initSpotLights();
+	void updateSpotlights(float dt);
+	void updatePileAnimation(float dt);
 	void sendInteractUIEvent();
 	void startActiveAnimation();
 	void startInactiveAnimation();
-	void updateAnimation(double dt);
-	void updateFoam(double dt);
+	void updateAnimation(float dt);
+	void updateFoam(float dt);
 	void dropMineralShards();
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 	void onEvent(const Event* e);
 	void spawnPlatform();
 
 	BIND_MULTICAST1(onInventoryChange, int);
-	BIND_OWNER2(depositScore, int, ClientID);
-
+	
 	BIND_MULTICAST(closeStation);
 
 	BIND_MULTICAST1(onMoveStation, float3);
@@ -105,18 +103,25 @@ private:
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
-	void initSpotLights();
 	void updateSpotLightsPosition();
 	
 	bool getActive() const;
+	bool isOpen() const;
 	int getStationId() const;
 
+	//Return number of players and bots within deposit radius. Used by BotPlayer as well.
+	int getNrOfPlayersInStationRange();
+	// Return true if one player is within deposit radius and have minerals in bag.
+	bool isPlayerDepositing();
+	
 	std::wstring getInventoryPercentage();
 	void setTargetPosition(float3 target);
 
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 
 	BIND_MULTICAST2(init, float, int); // init: mapHeight, stationId
+
+	BIND_OWNER2(depositScore, int, ClientID);
 
 	DepositStation();
 	~DepositStation();

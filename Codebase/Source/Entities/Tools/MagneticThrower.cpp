@@ -3,6 +3,7 @@
 #include "MagneticBomb.h"
 #include "Controls.h"
 #include "Scene.h"
+#include "Localization.h"
 
 float3 MagneticThrower::calcThrowPos() const
 {
@@ -47,8 +48,15 @@ void MagneticThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 	if (heldDynamite.get() == nullptr)
 		return;
 
-	heldDynamite->setRotation(getRotation());
-	heldDynamite->setPosition(calcThrowPos());
+	float3 toolOffset{};
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(49);
+	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+	float3 scale, position;
+	Quaternion rotation;
+	toolMatrix.Decompose(scale, rotation, position);
+
+	heldDynamite->setRotation(rotation);
+	heldDynamite->setPosition(position);
 }
 
 void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
@@ -56,19 +64,25 @@ void MagneticThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	if (heldDynamite.get() == nullptr)
 		return;
 
+	float3 dynamitePos = calcThrowPos();
 	MagneticBomb* heldDynamitePtr = static_cast<MagneticBomb*>(heldDynamite.get());
 	float3 throwVec = getForward() + float3(0.0f, 0.2f, 0.0f);
 	throwVec.Normalize();
 	heldDynamitePtr->physicsActive(true);
 	heldDynamitePtr->setHeld(false);
 	heldDynamitePtr->setRotation(getRotation());
-	heldDynamitePtr->setPosition(calcThrowPos());
+	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 600.0f);
 	float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
 	heldDynamitePtr->setColor(color);
 
+	m_throwSound.setPosition(dynamitePos);
+	m_throwSound.play();
+
 	// Clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+
+	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Throwing, 2.f, RightArmAnimMode::Single);
 }
 
 void MagneticThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
@@ -87,7 +101,7 @@ void MagneticThrower::_draw(const float4x4& matrix)
 {
 }
 
-void MagneticThrower::_update(double dt)
+void MagneticThrower::_update(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -129,7 +143,7 @@ void MagneticThrower::onUnequipped()
 	}
 }
 
-void MagneticThrower::updateInteraction(double dt)
+void MagneticThrower::updateInteraction(float dt)
 {
 	if (!SceneItem::isLinked())
 		return;
@@ -176,16 +190,17 @@ MagneticThrower::MagneticThrower()
 	: ExplosionTool(ExplosionToolType::MagneticBomb)
 {
 	m_heldDynamiteInstanceID = createDynamite();
+	m_throwSound.setSound("bombThrow");
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = L"Magnetic Bomb";
+	event.toolName = Localization::getWString(L"ui.tools.magnetic");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"bomb.svg",
-			L"Throw",
+		L"dynamite.svg",
+			Localization::getWString(L"ui.tools.controls.magnetic.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
-			L"Throw magnetic bomb, damaging enemies and attracting minerals."
+			Localization::getWString(L"ui.tools.controls.magnetic.throw_desc")
 	});
 	event.dispatch();
 }

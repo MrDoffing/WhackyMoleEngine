@@ -13,7 +13,7 @@ namespace AnimationRepository
 
 	void preloadMeshes()
 	{
-		//g_repository.preloadMeshes(); // DEBUG. Readd when done debugging
+		g_repository.preloadMeshes(); // DEBUG. Readd when done debugging
 	}
 
 	void waitForPreload()

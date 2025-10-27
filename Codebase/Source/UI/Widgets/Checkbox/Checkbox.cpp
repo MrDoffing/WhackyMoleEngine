@@ -22,8 +22,8 @@ void Checkbox::createCheckObject()
 		else
 		{
 			m_sink->SetFillMode(D2D1_FILL_MODE_WINDING);
-			float width = this->m_gridPosition.getAbsolutePosition().m_width;
-			float height = this->m_gridPosition.getAbsolutePosition().m_height;
+			float width = this->m_UIPosition.getWidth();
+			float height = this->m_UIPosition.getHeight();
 
 			// Start with the most top right point
 			m_sink->BeginFigure(D2D1::Point2F(m_checkBoxPosition.rect.right + (width * 0.45f), m_checkBoxPosition.rect.top + (height * 0.05f)), D2D1_FIGURE_BEGIN_FILLED);
@@ -59,30 +59,29 @@ void Checkbox::createCheckObject()
 	}
 }
 
-Checkbox::Checkbox(GridPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textDistanceTocheckBox) noexcept
+Checkbox::Checkbox(UIPosition position, std::shared_ptr<TextFormat> format, std::wstring text, float textDistanceTocheckBox) noexcept
 {
 	this->m_roundness = 5.0f;
-	this->m_gridPosition = position;
+	this->m_UIPosition = position;
 	this->m_textDistance = textDistanceTocheckBox;
 	this->m_currentTextDistance = textDistanceTocheckBox;
 
-	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 	this->m_hitbox = this->m_checkBoxPosition.rect;
 	this->createCheckObject();
 
 	if (m_checkedSound.get() == nullptr) {
 		m_checkedSound = std::make_unique<Sound>();
-		m_checkedSound->setSound("check");
+		m_checkedSound->setSound("checkbox_check");
 		m_checkedSound->setEffects(false);
 	}
 	if (m_uncheckedSound.get() == nullptr) {
 		m_uncheckedSound = std::make_unique<Sound>();
-		m_uncheckedSound->setSound("check");
+		m_uncheckedSound->setSound("checkbox_uncheck");
 		m_uncheckedSound->setEffects(false);
-		m_uncheckedSound->setPitch(0.75f);
 	}
 
-	this->m_text = std::make_unique<Text>(GridPosition(
+	this->m_text = std::make_unique<Text>(UIPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.left - 10.0f,
@@ -103,7 +102,7 @@ bool Checkbox::checkMouseHover()
 {
 	if (!isVisible())
 		return false;
-	D2D1_RECT_F rect = getLocalRect();
+	D2D1_RECT_F rect = m_UIPosition.getRect();
 	float2 relativeMP = UIComponent::getRelativeMousePosition();
 	return relativeMP.x > rect.left
 		&& relativeMP.x < rect.right
@@ -155,6 +154,12 @@ void Checkbox::setText(std::wstring text)
 	this->m_text->setText(text);
 }
 
+void Checkbox::setText(std::string text)
+{
+	std::wstring wText = std::wstring(text.begin(), text.end());
+	setText(wText);
+}
+
 void Checkbox::setCheckBoxColor(Color baseColor, Color hoverColor, Color clickColor)
 {
 	this->m_checkBoxColor->setBaseColor(baseColor);
@@ -177,26 +182,19 @@ D2D1_RECT_F Checkbox::getPosition() const
 	return m_checkBoxPosition.rect;
 }
 
-void Checkbox::scale()
-{
-	this->m_gridPosition.scaleWidget(this->m_currentScale);
-	this->m_currentTextDistance = this->m_textDistance * this->m_currentScale;
-	this->update();
-}
-
 // Updates the checkbox based on the provided grid information
-void Checkbox::update()
+void Checkbox::refreshUI()
 {
 	// Create and calculate the checkbox
-	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_gridPosition.getPosition(), this->m_roundness * this->m_currentScale, this->m_roundness * this->m_currentScale);
+	this->m_checkBoxPosition = D2D1::RoundedRect(this->m_UIPosition.getRect(), this->m_roundness * this->m_globalScale, this->m_roundness * this->m_globalScale);
 
 	// Update the text
-	this->m_text->setAbsolutePosition(
+	this->m_text->setUIPosition(UIPosition(
 		m_checkBoxPosition.rect.left - this->m_currentTextDistance,
-		m_checkBoxPosition.rect.left - (10.0f * this->m_currentScale),
+		m_checkBoxPosition.rect.left - (10.0f * this->m_globalScale),
 		m_checkBoxPosition.rect.top,
 		m_checkBoxPosition.rect.bottom
-	);
+	));
 
 	// Recreate the new check object as they are both position based
 	this->createCheckObject();

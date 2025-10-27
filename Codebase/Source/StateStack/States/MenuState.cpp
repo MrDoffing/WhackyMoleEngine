@@ -28,8 +28,8 @@ MenuState::MenuState() : StateItem("MenuState")
 
 	m_menuMusic.setSound("in_game", SoundType::Music);
 
-	MeshRepository::preloadMeshes();
 	AnimationRepository::preloadMeshes();
+	MeshRepository::preloadMeshes();
 }
 
 MenuState::~MenuState()
@@ -42,7 +42,11 @@ void MenuState::init()
 		IO::get()->setMouseModeAbsolute();
 }
 
-void MenuState::update(double dt)
+void MenuState::destruct()
+{
+}
+
+void MenuState::update(float dt)
 {
 	/*if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
 		pop_one(false);*/
@@ -82,6 +86,8 @@ void MenuState::play()
 
 	m_menuMusic.setTimeOffset(0.0f);
 	m_menuMusic.play(true);
+
+	Graphics::getInstance()->setActiveCameraIndex(1);
 }
 
 void MenuState::pause()

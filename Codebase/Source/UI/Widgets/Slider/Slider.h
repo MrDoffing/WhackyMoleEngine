@@ -2,6 +2,7 @@
 #include "UIComponent.h"
 #include "Button.h"
 #include "Text.h"
+#include "CountDownTimer.h"
 
 // This is the slider class, it will create and manage any type of slider.
 // For now it works from 0-100%, but this can in theory be readjusted fairly easily.
@@ -43,10 +44,12 @@ private:
 	void updateButton();
 	void updateSliderText();
 
-	void scale() override;
+	// Sound
+	static std::unique_ptr<Sound> m_sliderTick;
+
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Slider(GridPosition position = GridPosition(),
+	Slider(UIPosition position = UIPosition(),
 		std::shared_ptr<TextFormat> descriptiveFormat = std::make_shared<TextFormat>(),
 		std::shared_ptr<TextFormat> sliderFormat = std::make_shared<TextFormat>(),
 		std::wstring text = L"Text holder", 
@@ -74,6 +77,6 @@ public:
 	float getSliderMaxValue() const;
 	float getSliderMinValue() const;
 
-	void update() override;
+	void refreshUI() override;
 };
 

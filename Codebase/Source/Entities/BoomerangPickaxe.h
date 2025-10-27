@@ -41,7 +41,7 @@ private:
 		float lifetime;
 	};
 	std::vector<LineParticle> m_linesParticles;
-	float m_lineSpawnRate = 100.f; // x per sec
+	const float m_lineSpawnRate = 100.f; // x per sec
 	float m_spawnTimer = 0.f;
 	const float m_lineLifetime = 0.25f;
 
@@ -54,7 +54,7 @@ private:
 	std::shared_ptr<ParticleSystem> m_diggingParticles;
 
 	float3 getPickHeadPos() {
-		return float3::Transform(float3(0, 11.5f, -7.4f) * 0.02f, m_mesh.getMatrix() * getMatrix());
+		return float3::Transform(float3(-0.166f, 0.f, -0.247f), m_mesh.getMatrix() * getMatrix());
 	}
 	float3 getSourcePosition() const {
 		return m_source ? m_source->getPosition() : getPosition();
@@ -68,7 +68,7 @@ private:
 
 private:
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void onInternalMessage(int type, DataStream& message) override;
 

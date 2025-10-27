@@ -4,7 +4,6 @@
 #include "NetworkUtility.h"
 #include "PlayerStateMessages.h"
 #include "I_Player.h"
-#include "EnemyPlayer.h"
 
 /*
 * The purpose of this class is to relay information between the client players. (Client -> Remote)
@@ -14,19 +13,6 @@
 */
 class PlayerState : public GameObject, public I_Player, private I_PlayerEvents
 {
-public: /* STRUCTS */
-	struct PlayerData {
-		ClientID clientId = CLIENT_ID_NULL;
-		CSteamID steamId = k_steamIDNil;
-		std::wstring name;
-		int teamIndex = -1;
-		float3 teamColor;
-		float maxHealth = 0;
-		float health = 0;
-		int scoreBag = 0;
-		int scoreBank = 0;
-	};
-
 private: /* VARIABLES */
 	// Player Info
 	bool m_isInitialized = false;
@@ -45,9 +31,11 @@ private: /* VARIABLES */
 private: /* FUNCTION */
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
+	void markForDeletion() override;
+
 	void onInternalMessage(int type, DataStream& message) override;
 	void _draw(const float4x4& matrix) override;
-	void _update(double dt) override;
+	void _update(float dt) override;
 
 	void setupEnemy(const PlayerData& data);
 
@@ -58,21 +46,23 @@ private: /* FUNCTION */
 	void setHealth(float health);
 	void setBag(int score);
 	void setBank(int score);
+	void setKills(int kills);
 
 	// Health Regeneration Methods
-	void regenerateHealth(double dt);
+	void regenerateHealth(float dt);
 	void resetRegen();
 
 	// Respawn Logic
-	void handleRespawning(double dt);
+	void handleRespawning(float dt);
 
 	/* I_PlayerEvents Interace */ // Forwards calls to playerObject and sync to other clients
 	void onHealthChanged(float previousHealth) override;
 	void onBagChanged(int previousBag) override;
 	void onBankChanged(int previousBank) override;
 	void onDeath() override;
-	void onRespawn() override;
+	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override;
+	void onKnockback(float3 knockback) override;
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override {}
 
 public: /* FUNCTION */
@@ -85,12 +75,18 @@ public: /* FUNCTION */
 	/* Message Function */
 
 	void updateEnemy(const UpdateEnemyData& data);
+	void syncAnimation(UINT64 animationEventId);
+	void syncRightArmAnim(int anim, float speed, int mode);
+	void syncRightArmReset();
 	void syncJetpackThruster(bool active);
 	void syncJetpackDash(float3 direction);
 	void syncDepositEffect(bool enabled, float3 target);
+	void syncGrappleStart(float3 pos, float3 dir);
+	void syncGrappleStop();
 
 	/* IPlayer Interface */
 	PlayerObject* getPlayerObject() const override;
+	const PlayerData& getPlayerData() const override;
 	ClientID getClientId() const override;
 	float getMaxHealth() const override;
 	float getHealth() const override;
@@ -99,21 +95,11 @@ public: /* FUNCTION */
 	int getBankScore() const override;
 	void giveBankScore(int score) override;
 	bool isAlive() const override;
+	void earnKill() override;
 	void dealDamage(float damage, ClientID sourceID, NetShared::DamageType damageType, float3 knockback) override;
 	/* ----------------- */
 
+	void imgui_cheatSheet();
+
 	PlayerState();
 };
-
-inline DataStream& operator>>(DataStream& packet, PlayerState::PlayerData& data)
-{
-	uint64 steamId;
-	packet >> data.clientId >> steamId >> data.name >> data.teamIndex >> data.teamColor >> data.maxHealth >> data.health >> data.scoreBag >> data.scoreBank;
-	data.steamId = CSteamID(steamId);
-	return packet;
-}
-inline DataStream& operator<<(DataStream& packet, const PlayerState::PlayerData& data)
-{
-	packet << data.clientId << data.steamId.ConvertToUint64() << data.name << data.teamIndex << data.teamColor << data.maxHealth << data.health << data.scoreBag << data.scoreBank;
-	return packet;
-}

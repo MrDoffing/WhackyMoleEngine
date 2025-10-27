@@ -102,13 +102,13 @@ void ParticleCache::refreshParticle(size_t idx, const ParticleProperties& partic
 	}
 }
 
-void ParticleCache::updateParticle(Particle* p, double dt)
+void ParticleCache::updateParticle(Particle* p, float dt)
 {
 	Scene* scene = (SceneItem::isLinked() ? SceneItem::getScene() : nullptr);
 
 	if (p->isAlive())
 	{
-		p->m_properties.timeleft = max(p->m_properties.timeleft - (float)dt, 0);
+		p->m_properties.timeleft = max(p->m_properties.timeleft - dt, 0);
 		if (!p->isAlive())
 		{
 			// died this update call
@@ -141,14 +141,14 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			}
 
 			// gravity
-			p->m_properties.velocity += m_description.gravity * (float)dt;
+			p->m_properties.velocity += m_description.gravity * dt;
 
 			// Orbit
 			if (m_description.useOrbiting)
 			{
 				float3 orbitDir = m_description.orbitOrigin - p->m_properties.position;
 				orbitDir.Normalize();
-				p->m_properties.velocity += orbitDir * m_description.orbitAcceleration * (float)dt;
+				p->m_properties.velocity += orbitDir * m_description.orbitAcceleration * dt;
 			}
 
 			// intersection
@@ -156,7 +156,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 			{
 				float3 rayPoint = p->m_properties.position, rayDir = p->m_properties.velocity;
 				rayDir.Normalize();
-				float rayLength = p->m_properties.velocity.Length() * (float)dt;
+				float rayLength = p->m_properties.velocity.Length() * dt;
 				float3 intersectionPoint, intersectionNormal;
 				bool killP = false;
 				if (scene->m_mc->shortRaycast(rayPoint, rayDir, rayLength, intersectionPoint, intersectionNormal))
@@ -179,7 +179,7 @@ void ParticleCache::updateParticle(Particle* p, double dt)
 				}
 			}
 			// movement
-			p->m_properties.position += p->m_properties.velocity * (float)dt;
+			p->m_properties.position += p->m_properties.velocity * dt;
 			p->m_properties.velocity += (float3(0.f) - p->m_properties.velocity) * (1 - (float)pow(1 - m_description.slowdown, dt));
 
 			// orbit despawning
@@ -238,7 +238,7 @@ void ParticleCache::fillBuffer()
 	m_vbuffer_particles.updateBuffer();
 }
 
-void ParticleCache::updateParticles(double dt)
+void ParticleCache::updateParticles(float dt)
 {
 	//size_t threads = ThreadPool::getInstance()->nrOfWorkerThreads();
 	//size_t perThread = (int)m_particles.size() / threads;
@@ -350,7 +350,7 @@ void ParticleCache::emit(const ParticleProperties& particle, const Transformatio
 	m_mlock.unlock();
 }
 
-void ParticleCache::update(double dt)
+void ParticleCache::update(float dt)
 {
 	updateParticles(dt);
 }

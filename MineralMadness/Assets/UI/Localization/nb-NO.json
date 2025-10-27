@@ -1,0 +1,344 @@
+{
+  "ui": {
+    "bag": "Veske",
+    "benchmark": {
+      "run_again": "Kjør igjen",
+      "show_graph": "Vis graf",
+      "table_header": "Gjennomsnitt og 1 % laveste"
+    },
+    "common": {
+      "all": "Alle",
+      "back": "Tilbake",
+      "cancel": "Avbryt",
+      "confirm": "Bekreft",
+      "continue": "Fortsett",
+      "deposit": "Sett inn",
+      "description": "Beskrivelse",
+      "disabled": "Deaktivert",
+      "enabled": "Aktivert",
+      "exit": "Avslutt",
+      "exit_prompt": "Er du sikker på at du vil forlate lobbyen?",
+      "game_mode": "Spillmodus",
+      "game_modes": "Spillmoduser",
+      "high": "Høy",
+      "leave": "Gå",
+      "loading": "Laster...",
+      "low": "Lav",
+      "medium": "Medium",
+      "minimal": "Minimal",
+      "minimum": "Minimum",
+      "name": "Navn",
+      "next": "Neste",
+      "no": "Nei",
+      "none": "Ingen",
+      "off": "Av",
+      "ok": "OK",
+      "play": "Spill",
+      "players": "Spillere",
+      "reset": "Tilbakestill",
+      "settings": "Innstillinger",
+      "status": "Status",
+      "title": "Tittel",
+      "windowed": "Vindusmodus",
+      "yes": "Ja"
+    },
+    "controls": {
+      "actions": "Handlinger",
+      "controls": "Kontroller",
+      "deposit_station": "Innskuddsstasjon",
+      "how_to_play": "Hvordan spille",
+      "instructions": "Bruk hakken og bombene dine til å ødelegge og samle mineraler.\n\nFor å gjøre det enklere å navigere i hulene har entreprenøren din utstyrt deg med en gripekrok og en terrengskanner, siden de tror sterkt på effektivitet.\n\nFor å oppbevare mineralene dine trygt, kan du lagre dem i en av de ulike vognene som er plassert ut på kartet. De andre muldvarpene har korte armer og vil ikke kunne nå inn i den.\n\nHvis du støter på en annen muldvarp, kan du prøve å slå den ut med bombene dine for å få den til å slippe mineralene sine. Du kan også bruke hakken din på nært hold.\n\nHold utkikk etter powerups. De finnes spredt over hele banen og inneholder noen svært nyttige oppgraderinger.\n\nDen første muldvarpen som deponerer nok mineraler, eller den som har flest mineraler når tiden er ute, har vunnet!",
+      "keyboard": "Tastatur",
+      "mineral_hotspot": "Hotspot for mineraler",
+      "nintendo_controller": "Nintendo-kontroller",
+      "playstation_controller": "PlayStation-kontroller",
+      "scanner_icons": "Skanner-ikoner",
+      "xbox_controller": "Xbox-kontroller"
+    },
+    "credits": {
+      "audio": "Lyd",
+      "developers": "Utviklere",
+      "marketing": "Markedsføring",
+      "music": "Musikk",
+      "special_thanks": "En spesiell takk",
+      "title": "Medvirkende"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Samle mineraler til innskudd.",
+      "defeat": "Nederlag",
+      "depositing": "Setter inn...",
+      "disconnected_message": "Serverforbindelsen er brutt, du har blitt koblet fra kampen.",
+      "disconnected_title": "Frakoblet fra spillet.",
+      "drill_rocket_launcher_picked_up": "Rakettbor!",
+      "hotspot_spawned": "En hotspot har dukket opp!",
+      "inventory": "Inventar",
+      "loading": "Laster...",
+      "mineral_magnet_picked_up": "Mineralmagnet plukket opp!",
+      "minerals": "Mineraler",
+      "nuclear_bomb_picked_up": "Atombombe plukket opp!",
+      "protocol": "Protokoll",
+      "respawning_in": "Gjenoppstår om:",
+      "station_contested": "Innskuddsstasjonen bestrides!",
+      "tips": {
+        "deposit_stations": "Depotstasjoner brukes til å lagre alle mineraler som muldvarpene samler inn!",
+        "global_warming": "På grunn av den globale oppvarmingen kan ustabile mineralforekomster eksplodere og skape en boble av mineraler med høy tetthet!",
+        "moles_competitive": "På grunn av føflekkens konkurranseinstinkt har de vanskelig for å dele med andre!",
+        "moles_digging": "Muldvarper kan grave opptil 18 meter på én time!",
+        "moles_insectivores": "Muldvarper er insektetere, og spiser 70-100 % av vekten sin i mark, larver og insekter hver dag!",
+        "moles_miners": "Med en gripekrok og et par dynamitter blir muldvarper til livsfarlige gruvearbeidere!",
+        "moles_mystery": "Muldvarpens begjær etter mineraler har alltid vært et av verdens største mysterier!",
+        "moles_pets": "Selv om de ser bedårende ut, bør muldvarper dessverre ikke holdes som kjæledyr!",
+        "moles_stress": "Muldvarper er stressømfintlige dyr, og det er derfor gruvedrift gjøres med korte intervaller!",
+        "moles_underground": "Dypt under jorden lever muldvarpene stort sett av blod, svette og tårer fra sine fiender!",
+        "power_ups": "Power-ups som gir muldvarpene ulike boost, finner du i geoder under bakken!"
+      },
+      "victory": "Seier",
+      "waiting_for_players": "Venter på spillere...",
+      "you_are_dead": "Du er død!"
+    },
+    "group": {
+      "create_group": "Opprett en gruppe",
+      "group": "Gruppe",
+      "idle": "Venter på gruppevert",
+      "in_match_lobby": "I en kamplobby",
+      "leave": "Forlate gruppen",
+      "matchmaking": "På leting etter en match ...",
+      "no_friends_online": "Ingen venner på nettet",
+      "toggle": "Venner/Gruppe"
+    },
+    "lobby": {
+      "add_bot": "Legg til bot",
+      "column_game_mode": "Spillmodus",
+      "column_players": "Spillere",
+      "column_status": "Status",
+      "create": "Opprett",
+      "creation_title": "Opprett lobby",
+      "custom": "Tilpasset",
+      "default": "Standard",
+      "ffa_4p": "Alle mot alle (4 spillere)",
+      "ffa_8p": "Alle mot alle (8 spillere)",
+      "filter_title": "Lobbyfilter",
+      "full": "Full",
+      "game_time": "Spilletid",
+      "hotspots": "Hotspots",
+      "in_match": "I kamp",
+      "invite": "Inviter",
+      "join": "Bli med",
+      "kick": "Kast ut",
+      "larry_count": "Antall mark",
+      "list_title": "Lobbyliste",
+      "map_size": "Kartstørrelse",
+      "minerals": "Mineraler",
+      "name_prefix": "Muldvarp",
+      "number_of_carts": "Antall innskuddsstasjoner",
+      "open": "Åpen",
+      "players": "Spillere",
+      "points_per_cart": "Kapasitet per stasjon",
+      "points_to_win": "Poeng for å vinne",
+      "powerups": "Powerups",
+      "private": "Privat",
+      "ready": "Klar",
+      "search_name": "Søk etter navn",
+      "show_custom": "Vis tilpassede",
+      "show_open": "Vis kun åpne",
+      "status": "Status",
+      "teams_2v2v2v2": "Lag (2v2v2v2)",
+      "teams_4v4": "Lag (4v4)",
+      "unready": "Ikke klar"
+    },
+    "main_menu": {
+      "contributers": "Medvirkende",
+      "more_fun_with_friends": "Mer moro med venner!",
+      "multiplayer": "Flerspiller",
+      "options": "Alternativer",
+      "play": "Spill",
+      "press_to_start": "Trykk hvor som helst for å starte tutorial",
+      "singleplayer": "Enspiller",
+      "title": "Mineralsk galskap"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Kobler til lobbyen...",
+      "estimatedwaittime": "Beregnet ventetid",
+      "searchingforlobbies": "Søker etter lobbyer",
+      "startingmatch": "Starter kampen...",
+      "waitingforplayers": "Venter på spillere ..."
+    },
+    "notifications": {
+      "msg_kicked": "Verten har sparket deg ut av lobbyen.",
+      "msg_prohibited_group_action": "Du gjorde en forbudt handling i en gruppe.",
+      "msg_prohibited_join_request_to_group": "Kan ikke bli med i en gruppe når du er i kamp.",
+      "title_kicked": "Sparket ut av lobbyen",
+      "title_prohibited_group_action": "Forlater gruppen!",
+      "title_prohibited_join_request_to_group": "Forespørsel om å bli med mislyktes!"
+    },
+    "pause": {
+      "how_to_play": "Hvordan spille",
+      "leave": "Gå fra kampen"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Bli med i eller opprett kamper med egendefinerte innstillinger, og spill så mye du vil",
+        "title": "Lobbyliste"
+      },
+      "quickplay": {
+        "description": "Bli raskt med i en kamp og spill med standard kampinnstillinger",
+        "title": "Hurtigspill"
+      },
+      "sandbox": {
+        "description": "Gå inn alene i sandkassemodus og utforsk i ditt eget tempo",
+        "title": "Sandkassemodus"
+      },
+      "title": "Spillmodus"
+    },
+    "position": "Plassering",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Dødsfall",
+        "eliminations": "Elimineringer",
+        "inventory": "Inventar",
+        "score": "Poengsum"
+      },
+      "title": "Resultattavle"
+    },
+    "quickplay": {
+      "auto_requeue": "Automatisk pågående kø",
+      "expected_time": "Estimert ventetid:",
+      "find_match": "Finn kamp",
+      "game_modes": {
+        "armageddon": {
+          "description": "Lag (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Gratis for alle (4 spillere)",
+          "title": "Slagsmål"
+        },
+        "mayhem": {
+          "description": "Gratis for alle (8 spillere)",
+          "title": "Kaos"
+        },
+        "war": {
+          "description": "Lag (2v2v2v2v2)",
+          "title": "Total krig"
+        }
+      },
+      "searching": "Søker...",
+      "stop_searching": "Stopp søkingen",
+      "time": "Tid i kø:",
+      "title": "Hurtigspill"
+    },
+    "settings": {
+      "audio": "Lyd",
+      "benchmark": "Ytelsestest",
+      "borderless_fullscreen": "Fullskjerm uten rammer",
+      "controller_sensitivity": "Kontrollerfølsomhet",
+      "controls": "Kontroller",
+      "customize_controls": "Tilpass kontrollene",
+      "display_mode": "Visningsmodus",
+      "effects_volume": "Lydeffekter",
+      "fullscreen": "Fullskjerm",
+      "master_volume": "Hovedvolum",
+      "moss_quality": "Mossekvalitet",
+      "mouse_sensitivity": "Musesensitivitet",
+      "music_volume": "Musikkvolum",
+      "resolution": "Oppløsning",
+      "vibration": "Vibrasjon",
+      "video": "Video",
+      "windowed": "Vindu"
+    },
+    "start": {
+      "connection_lost": "Forbindelsen mistet",
+      "connection_lost_title": "Kan ikke koble til Steam",
+      "error": "Feil",
+      "feedback_prompt": "Vil du gi oss tilbakemelding?",
+      "how_to_play": "Hvordan spille",
+      "multiplayer_ununavailable": "Flerspiller er ikke tilgjengelig.",
+      "play": "Spill",
+      "play_modes": "Spillemodus",
+      "steam_not_connected_title": "Damp ikke tilkoblet",
+      "tutorial_prompt": "Har du lyst til å spille tutorialen?"
+    },
+    "tools": {
+      "controls": {
+        "dynamite": {
+          "detonate": "Detonere",
+          "detonate_desc": "Detonerer alle bomber som kastes.",
+          "throw": "Kast",
+          "throw_desc": "Kast en eksplosiv bombe som eksploderer etter en kort forsinkelse."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Utfør en rask dash i bevegelsesretningen.",
+          "hook": "Gripekrok",
+          "hook_desc": "Skyt ut gripekroken og trekk deg mot festet terreng."
+        },
+        "pickaxe": {
+          "swing": "Sving",
+          "swing_desc": "Nærkampvåpen på kort hold.",
+          "throw": "Kast",
+          "throw_desc": "Kast hakken som en bumerang for å treffe mål langt unna."
+        },
+        "rocket": {
+          "fire": "Fyr løs",
+          "fire_desc": "Avfyr en målsøkende rakett som eksploderer ved nedslag."
+        },
+        "shovel": {
+          "dig": "Grave",
+          "dig_desc": "Kraftig slagkraft i nærkamp"
+        }
+      },
+      "descriptions": {
+        "drill": "Primitive verktøy har sine fordeler, men med den industrielle tidsalderen – hvorfor ikke bruke en drill? Den har overlegen gravekraft, men er sårbar i en duell.",
+        "dynamite": "Alle sprengstoffers mor! Den aller første som prydet en muldvarps hånd. Med dens kraft ble en ny, overlegen art født. Bruk den til å dominere alle som står i veien for deg.",
+        "grapple": "For de som synes armene deres er for korte. Det er ikke din feil, det er dine forfedre. Men med disse trenger det ikke å være slik. Ta tak og dra deg dit hjertet ditt ønsker. Vær fri som en Larry!",
+        "jetpack": "Noen syntes raketter var veldig kule og kom på ideen om å klistre den på seg selv. Vi har ikke sett ham siden, men han hadde noen ekstra liggende. Morsomt? Ja! Trygt? Kanskje.",
+        "magnetic": "Det finnes noen muldvarper som våger å gå bort fra eksplosiver og tukle med krefter utenfor muldvarpsamfunnet. De kaller det magnetisme, og det er meningen at det skal trekke alle mineraler i nærheten. Dette er blasfemi og skal ikke brukes under noen omstendigheter.",
+        "pickaxe": "Muldvarpens beste venn. Muldvarper må lære seg å bruke hakken mens de bare er unger, før de blir sendt ut i gruvene.",
+        "rocket": "Noen ganger trenger du litt armslag, men vil fortsatt ikke gå glipp av å samhandle med favorittmuldvarpene dine. Fyr av disse fargerike kjærlighetserklæringene, så glemmer de deg aldri.",
+        "shovel": "Noen muldvarper synes rett og slett at hakken er feil verktøy for jobben, siden det mest logiske verktøyet å bruke når man graver er en spade. Den er også perfekt til å slå muldvarper i hodet med."
+      },
+      "drill": "Drill",
+      "dynamite": "Dynamitt",
+      "grapple": "Gripekrok",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetisk",
+      "pickaxe": "Hakke",
+      "rocket": "Rakett",
+      "shovel": "Spade",
+      "stats": {
+        "arc": "Bue",
+        "damage": "Skade",
+        "detonation": "Detonasjon",
+        "explosive": "Eksplosiv",
+        "homing": "Søkende",
+        "impact": "Støt",
+        "magnetic": "Magnetisk",
+        "movement": "Bevegelse",
+        "timer": "Timer",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Sett inn mineralene på innskuddsstasjonen.",
+        "kill_bots": "Eliminere en motstander",
+        "mine_minerals": "Utvinn mineraler med hakken.",
+        "pick_up_shards": "Plukk opp skår fra knuste mineraler.",
+        "switch_to_bomb": "Bytt til bombe med:",
+        "use_grappling_hook": "Bruk gripekroken din:",
+        "use_scanner": "Bruk skanneren din:"
+      },
+      "play_tutorial": "Spill tutorial",
+      "task": {
+        "deposit_minerals": "Sett inn mineraler",
+        "kill_bots": "Eliminere motstanderen",
+        "mine_minerals": "Gruvedrift av mineraler",
+        "pick_up_shards": "Plukk opp skår",
+        "use_grappling_hook": "Bruk gripekrok",
+        "use_scanner": "Bruk skanner"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

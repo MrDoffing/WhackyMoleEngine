@@ -1,5 +1,6 @@
 #pragma once
 #include "TypedEvent.h"
+#include "ClientID.h" // I generally dont want to include stuff here but this is more helpful than hurtful.
 
 // This header file is where all gameplay related events will be stored.
 
@@ -25,20 +26,23 @@ struct StartMatchEvent : TypedEvent<StartMatchEvent>
 
 };
 
+struct PlayerDisconnectedEvent : TypedEvent<PlayerDisconnectedEvent>
+{
+	ClientID clientId = CLIENT_ID_NULL;
+};
+
 struct StartEditorEvent : TypedEvent<StartEditorEvent> {};
 
 struct Event_PickedUpPowerup : TypedEvent<Event_PickedUpPowerup>
 {
 	int type = -1; //PowerupType 
-	uint64_t clientId = UINT64_MAX; // player claimer
+	ClientID clientId = CLIENT_ID_NULL; // player claimer
 };
 
-struct Event_PowerupEffect : TypedEvent<Event_PowerupEffect>
+struct Event_PowerupActivated : TypedEvent<Event_PowerupActivated>
 {
 	int type = -1; //PowerupType 
-	uint64_t clientId = UINT64_MAX; // effect claimer
-	float duration = 0;
-	bool isActivated = true; // true = powerup activated, false = powerup duration ended.
+	ClientID clientId = CLIENT_ID_NULL; // player activating it
 };
 
 struct BenchmarkEvent : TypedEvent<BenchmarkEvent>
@@ -55,14 +59,14 @@ struct BenchmarkFinishedEvent : TypedEvent<BenchmarkFinishedEvent>
 struct PlayerDamagedEvent : TypedEvent<PlayerDamagedEvent>
 {
 	float damage = 0;
-	uint64_t sourceId = UINT64_MAX; // ClientId
-	uint64_t targetId = UINT64_MAX; // ClientId
+	ClientID sourceId = CLIENT_ID_NULL;
+	ClientID targetId = CLIENT_ID_NULL;
 	int damageType = -1; // NetShared::DamageType
 };
 
 struct Event_ClaimedPowerupShard : TypedEvent<Event_ClaimedPowerupShard>
 {
-	uint64_t clientId_claimer = UINT64_MAX; // ClientId
+	ClientID clientId_claimer = CLIENT_ID_NULL;
 	int nrOfMinerals = 0;
 };
 
@@ -93,6 +97,31 @@ struct KnockBackEvent : TypedEvent<KnockBackEvent>
 
 struct BotKnockBackEvent : TypedEvent<BotKnockBackEvent>
 {
-	uint64_t botID = UINT64_MAX;
+	ClientID botID = CLIENT_ID_NULL;
 	float3 knockback;
+};
+
+struct HitMineralEvent : TypedEvent<HitMineralEvent>
+{
+	
+};
+
+struct TutorialStationEvent : TypedEvent<TutorialStationEvent>
+{
+
+};
+
+struct TutorialBotEvent : TypedEvent<TutorialBotEvent>
+{
+
+};
+
+struct LobbyCountdownStartedEvent : TypedEvent<LobbyCountdownStartedEvent>
+{
+
+};
+
+struct ForceLeaveScoreboardStateEvent : TypedEvent<ForceLeaveScoreboardStateEvent>
+{
+
 };

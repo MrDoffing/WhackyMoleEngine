@@ -29,22 +29,12 @@ void MineralShard::_draw(const float4x4& matrix)
 	if (!m_initialized)
 		return; // dont draw if not initialized
 
-	Transformation transform;
-	if (m_targetAquired)
-	{
-		float3 targetPosition = (m_clientPlayerLocked ? getScene()->getPlayer().getPosition() : m_targetEnemyPlayer->getPosition());
-		float distance = (getPosition() - targetPosition).Length();
-		float linScaleFactor = Clamp<float>(Map(distance, m_grabDistance, m_pullDistance, 1, 0), 0, 1);
-		float mappedScaleFactor = 1 - (float)pow(linScaleFactor, 2);
-		transform.setScale(mappedScaleFactor);
-	}
-	else
-		transform.setScale(1.f);
-	DrawableObject::updateMatrixBuffer(transform.getMatrix() * matrix);
+	DrawableObject::updateMatrixBuffer(matrix);
 
 	if (m_objectBuffer.isInitilized()) {
-		float3 c = m_mesh.getColor();
-		m_objectBuffer.cb_color = float4(c.x, c.y, c.z, 1);
+		m_objectBuffer.cb_topColor = m_mesh.getColor().getRGBA();
+		m_objectBuffer.cb_bottomColor = m_mesh.getColor().getRGBA();
+		m_objectBuffer.cb_shineColor = m_mesh.getColor().getRGBA();
 		m_objectBuffer.updateBuffer();
 	}
 
@@ -84,11 +74,11 @@ bool MineralShard::raycastWorld(float3 rayPosition, float3 rayDirection, float& 
 	return collision;
 }
 
-void MineralShard::updatePhysics(double dt)
+void MineralShard::updatePhysics(float dt)
 {
 	if (!m_sleeping)
 	{
-		m_velocity += float3(0, -1, 0) * m_gravity * (float)dt;
+		m_velocity += float3(0, -1, 0) * m_gravity * dt;
 
 		m_dtAccumulation += dt;
 		if ((m_velocity * (float)m_dtAccumulation).Length() > 0.001f)
@@ -114,7 +104,7 @@ void MineralShard::updatePhysics(double dt)
 					m_sleeping = true;
 				}
 				else
-					horVel += -horDir * frictionForce * (float)dt;
+					horVel += -horDir * frictionForce * dt;
 
 				// update velocity
 				m_velocity = horVel + intersectionNormal * 0.01f;
@@ -148,7 +138,7 @@ void MineralShard::attemptToClaimForPlayer(I_Player* player, float3 position)
 		return; // already claimed (waiting to be deleted)
 
 	float distanceToPlayer = (position - getPosition()).Length();
-	if (distanceToPlayer < m_grabDistance)
+	if (player->isAlive() && distanceToPlayer < m_grabDistance)
 	{
 		// send event to clients
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Claim, NetworkMessageDestination::Clients);
@@ -240,7 +230,7 @@ DirectX::BoundingBox MineralShard::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
-void MineralShard::_update(double dt)
+void MineralShard::_update(float dt)
 {
 	Scene* scene = getScene();
 	if (scene == nullptr)
@@ -251,7 +241,7 @@ void MineralShard::_update(double dt)
 			updatePhysics(dt);
 
 			if (!m_sleeping) { // sync position
-				m_syncTimer += (float)dt;
+				m_syncTimer += dt;
 				if (m_syncTimer >= m_syncInterval) {
 					m_syncTimer -= m_syncInterval;
 
@@ -270,7 +260,7 @@ void MineralShard::_update(double dt)
 			}
 
 			// Handle claim logic
-			{
+			if (m_claimableTimer >= m_claimableDelay) {
 				const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
 				for (std::shared_ptr<PlayerState> playerState : playerStates)
 				{
@@ -281,6 +271,8 @@ void MineralShard::_update(double dt)
 					}
 				}
 			}
+			else
+				m_claimableTimer += dt;
 		}
 	}
 	else { // is client
@@ -302,7 +294,7 @@ void MineralShard::_update(double dt)
 		}
 
 		// update light params
-		m_lightTimer += (float)dt;
+		m_lightTimer += dt;
 		m_light.setIntensity(Map(cos((m_lightTimer + m_lightTimerOffset) * DirectX::XM_2PI * m_lightWavesPerSec), -1, 1, m_lightIntensityRange.x, m_lightIntensityRange.y));
 		m_light.setPosition(getPosition() + float3(0, 0.1f, 0));
 	}
@@ -328,6 +320,11 @@ void MineralShard::setVelocity(float3 velocity)
 	wakeUp();
 }
 
+float3 MineralShard::getVelocity() const
+{
+	return m_velocity;
+}
+
 void MineralShard::setModel(std::string modelName)
 {
 	m_mesh.load(modelName);
@@ -336,11 +333,11 @@ void MineralShard::setModel(std::string modelName)
 	m_objectBuffer.cb_refractionSetting = float4(0.2f, 0.f, 0.f, 0.f);
 }
 
-void MineralShard::setColor(float3 color)
+void MineralShard::setColor(Color color)
 {
 	m_mesh.setColor(color);
 
-	m_light.setColor(color);
+	m_light.setColor(color.getRGB());
 }
 
 std::string MineralShard::getModelName() const
@@ -348,7 +345,7 @@ std::string MineralShard::getModelName() const
 	return m_modelName;
 }
 
-float3 MineralShard::getColor() const
+Color MineralShard::getColor() const
 {
 	return m_mesh.getColor();
 }
@@ -398,6 +395,11 @@ bool MineralShard::isTargetForBug() const
 void MineralShard::markAsBugTarget(bool state)
 {
 	m_bugTarget = state;
+}
+
+void MineralShard::setClaimableDelay(float delay)
+{
+	m_claimableDelay = delay;
 }
 
 
