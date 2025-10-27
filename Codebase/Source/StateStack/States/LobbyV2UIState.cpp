@@ -1202,6 +1202,18 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
 			m_damageToolDescriptions.push_back(desc);
 		}
+		{ // Detonable Bomb
+			DamageToolDescription desc;
+			desc.type = ExplosionToolType::DetonableSticky;
+			desc.name = Localization::getWString(L"Detonable");
+			desc.iconName = "icon_dynamite.png";
+			desc.description = Localization::getWString(L"Detonable");
+			desc.damageStat = 2;
+			desc.statType = Localization::getWString(L"Detonable");
+			desc.statMovement = Localization::getWString(L"Detonable");
+			desc.statDetonation = Localization::getWString(L"Detonable");
+			m_damageToolDescriptions.push_back(desc);
+		}
 	}
 	{ // Movement
 		{ // Grappling Hook
