@@ -43,7 +43,7 @@ void Lobby_Sandbox::update(float dt)
 	case Countdown: {
 		if (m_lobby.isMembersReady()) {
 			m_countdownTimer -= dt;
-			if (m_countdownTimer <= 0.f) {
+			if (m_countdownTimer <= -1.f) {
 				// Update seed for next match
 				srand((unsigned int)time(NULL));
 				m_lobby.m_lobbySettings.seed = rand();

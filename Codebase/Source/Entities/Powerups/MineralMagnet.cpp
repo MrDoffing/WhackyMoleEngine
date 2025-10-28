@@ -276,9 +276,16 @@ void MineralMagnet::init(ClientID clientIdOwner)
 	m_owner = clientIdOwner;
 }
 
+DirectX::BoundingBox MineralMagnet::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
 
 
-MineralMagnet::MineralMagnet() : PowerupItem(PowerupType::Magnet)
+
+MineralMagnet::MineralMagnet() : 
+	PowerupItem(PowerupType::Magnet),
+	GameObject(Identifier::GetClassID<MineralMagnet>(), PhysicsType::None)
 {
 	m_magnet.load("Magnet.fbx");
 	m_magnet.setScale(0.2f);
@@ -475,6 +482,11 @@ void MineralMagnet::stop()
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Stop, NetworkMessageDestination::Clients);
 		msg.send();
 	}
+}
+
+void MineralMagnet::onRemove()
+{
+	markForDeletion();
 }
 
 void MineralMagnet::setOrientation(const float3& forwardDir, const float3& rightDir)

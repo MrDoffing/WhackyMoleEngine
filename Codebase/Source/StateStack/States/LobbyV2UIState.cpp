@@ -238,6 +238,8 @@ PlayerUI::PlayerUI(UIPosition position) {
 
 void LobbyV2UIState::updateReadyButton(float dt)
 {
+	static int previousCount = MAXINT;
+
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
@@ -250,6 +252,20 @@ void LobbyV2UIState::updateReadyButton(float dt)
 
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
+
+	if (lobbyCom.isCountdownActive())
+	{
+		if (previousCount != lobbyCom.getCountdown())
+		{
+			previousCount = lobbyCom.getCountdown();
+			if (lobbyCom.getCountdown() == 0)
+				AudioController::getInstance()->quickPlay("lobby_countdown_start", 0.7f);
+			else
+				AudioController::getInstance()->quickPlay("lobby_countdown_count", 0.7f);
+		}
+	}
+	else
+		previousCount = MAXINT;
 
 	// Check if local player is the last one not ready
 	bool shouldOscillate = false;
@@ -912,6 +928,7 @@ void LobbyV2UIState::updateSetupTab_damage(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_explosionToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
 	}
 }
@@ -971,6 +988,7 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_movementToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
 	}
 }
@@ -1030,6 +1048,7 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_meleeToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 	}
 }
@@ -1099,38 +1118,19 @@ void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
 	m_settingsTab.numberOfCarts->setValue(lobbySettings.numberOfCarts);
 	m_settingsTab.pointsPerCart->setValue(lobbySettings.pointsPerCart);
 	m_settingsTab.larryCount->setValue(lobbySettings.wormCount);
-	{ // mineral density
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.minerals;
-		const std::vector<MineralDensityValue>& options = m_lobbySettings_mineralDensityValues;
-		auto compareValue = lobbySettings.mineralDensity;
 
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
+	{
+		auto setSelectedIdx = [&] <typename Option> (const std::shared_ptr<UIFlipSelector>&elementUI, const std::vector<Option>&options, const auto& compareValue) {
+			// in options, find index where option.value == compareValue
+			auto iter = std::ranges::find(options, compareValue, &Option::value);
+			elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
+		};
+		setSelectedIdx(m_settingsTab.minerals, m_lobbySettings_mineralDensityValues, lobbySettings.mineralDensity);
+		setSelectedIdx(m_settingsTab.mapSize, m_lobbySettings_mapSizeValues, lobbySettings.mapsize);
+		setSelectedIdx(m_settingsTab.hotspots, m_lobbySettings_hotspotFrequencyValues, lobbySettings.hotSpotFrequency);
+		setSelectedIdx(m_settingsTab.powerups, m_lobbySettings_powerupFrequencyValues, lobbySettings.powerUpFrequency);
 	}
-	{ // map size
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.mapSize;
-		const std::vector<MapSizeValue>& options = m_lobbySettings_mapSizeValues;
-		auto compareValue = lobbySettings.mapsize;
 
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
-	}
-	{ // hotspot frequency
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.hotspots;
-		const std::vector<HotspotFrequencyValue>& options = m_lobbySettings_hotspotFrequencyValues;
-		auto compareValue = lobbySettings.hotSpotFrequency;
-
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
-	}
-	{ // powerup frequency
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.powerups;
-		const std::vector<PowerupFrequencyValue>& options = m_lobbySettings_powerupFrequencyValues;
-		auto compareValue = lobbySettings.powerUpFrequency;
-
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
-	}
 }
 
 void LobbyV2UIState::setVisibleDamageTool(size_t index)
@@ -1174,7 +1174,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_backgroundTexture = TextureRepository::getInstance()->get("Background_Empty.jpg", false);
 
-
+	m_toolSelectSound.setSound("toolSelect");
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
 	m_groupMatchmakingWidget->setIsRootParent();
