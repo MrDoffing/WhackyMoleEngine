@@ -411,6 +411,9 @@ void LobbyV2UIState::setupLobbyStateUI()
 	const size_t teamCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].teamCapacity;
 	const size_t playerPerTeam = playerCapacity / teamCapacity;
 
+	if (teamCapacity != teamInfos.size())
+		return; // invalid team info
+
 	const float outlineSize = 3.f;
 	const int cellColumnCount = 2;
 	const int cellRowCount = (int)lobbySettings.isTeams() ?
@@ -565,7 +568,6 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
-	const std::vector<LobbyTeamInfo> teamInfos = lobbyCom.getLobbyTeams();
 	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
