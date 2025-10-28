@@ -700,6 +700,7 @@ void Lobby_Online::writeSettingsToLobbyData(const LobbySettings& settings) const
 	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.pointsGoal", std::to_string(settings.pointsGoal).c_str()); // int
 	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.numberOfCarts", std::to_string(settings.numberOfCarts).c_str()); // int
 	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.pointsPerCart", std::to_string(settings.pointsPerCart).c_str()); // int
+	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.cartRespawnTime", std::to_string(settings.cartRespawnTime).c_str()); // int
 	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.wormCount", std::to_string(settings.wormCount).c_str()); // int
 	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.mineralDensity", std::to_string(settings.mineralDensity).c_str()); // int
 	SteamMatchmaking()->SetLobbyData(m_lobbyId, "settings.mapsize", std::to_string(settings.mapsize).c_str()); // float
@@ -717,6 +718,7 @@ LobbySettings Lobby_Online::readSettingsFromLobbyData(const DataDictionary& dict
 	settings.pointsGoal = dict.getValueFromKey_asInt("settings.pointsGoal", settings.pointsGoal);
 	settings.numberOfCarts = dict.getValueFromKey_asInt("settings.numberOfCarts", settings.numberOfCarts);
 	settings.pointsPerCart = dict.getValueFromKey_asInt("settings.pointsPerCart", settings.pointsPerCart);
+	settings.cartRespawnTime = dict.getValueFromKey_asInt("settings.cartRespawnTime", settings.cartRespawnTime);
 	settings.wormCount = dict.getValueFromKey_asInt("settings.wormCount", settings.wormCount);
 	settings.mineralDensity = dict.getValueFromKey_asInt("settings.mineralDensity", settings.mineralDensity);
 	settings.mapsize = dict.getValueFromKey_asFloat("settings.mapsize", settings.mapsize);

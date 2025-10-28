@@ -443,6 +443,7 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_depositCloseSound.setSound("depositClose");
 
 	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
+	m_inactiveDuration = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().cartRespawnTime;
 
 	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Tutorial;
 }

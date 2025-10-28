@@ -835,6 +835,9 @@ void LobbyV2UIState::updateSetupTab_settings(float dt)
 		if (m_settingsTab.pointsPerCart->updateInteraction(dt)) {
 			newLobbySettings.pointsPerCart = m_settingsTab.pointsPerCart->getValue();
 		}
+		if (m_settingsTab.cartRespawnTime->updateInteraction(dt)) {
+			newLobbySettings.cartRespawnTime = m_settingsTab.cartRespawnTime->getValue();
+		}
 		if (m_settingsTab.larryCount->updateInteraction(dt)) {
 			newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
 		}
@@ -1117,6 +1120,7 @@ void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
 	m_settingsTab.pointToWin->setValue(lobbySettings.pointsGoal);
 	m_settingsTab.numberOfCarts->setValue(lobbySettings.numberOfCarts);
 	m_settingsTab.pointsPerCart->setValue(lobbySettings.pointsPerCart);
+	m_settingsTab.cartRespawnTime->setValue(lobbySettings.cartRespawnTime);
 	m_settingsTab.larryCount->setValue(lobbySettings.wormCount);
 
 	{
@@ -1582,7 +1586,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					contentGroup->addChild(contentList);
 					const float itemHeight = 75.f;
 					const float itemVerOffset = 10.f;
-					const int numberOfItems = 12;
+					const int numberOfItems = 13;
 					contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
 					m_settingsTab_contentList = contentList;
 					{ // items
@@ -1751,6 +1755,32 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								node->setRange(1, 100);
 								itemGroup->addChild(node);
 								m_settingsTab.pointsPerCart = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Cart respawn Time
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									Localization::getWString(L"ui.lobby.cart_respawn_time"));
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float textPadding = 50.f;
+								const float2 size(500.f - textPadding - 100.f, 50.f);
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(UIPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setRange(1, 60);
+								itemGroup->addChild(node);
+								m_settingsTab.cartRespawnTime = node;
 							}
 						}
 						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
