@@ -563,6 +563,13 @@ public:
 //	}
 //};
 
+void LobbyListUIState::requestPasswordQuery(CLobbyID lobbyId, const std::string& expectedPassword)
+{
+	m_passwordWindowPopup_querying = true;
+	m_passwordWindowPopup_queriedLobby = lobbyId;
+	m_passwordWindowPopup_expectedPassword = expectedPassword;
+}
+
 bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive)
 {
 	if (subStr.length() == 0 || mainStr.length() == 0)
@@ -1054,16 +1061,10 @@ void LobbyListUIState::update(float dt)
 					const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
 					if (lobby.passwordProtected) {
 						// Request password
-						m_passwordWindowPopup_querying = true;
-						m_passwordWindowPopup_queriedLobby = lobby.lobbyId;
-						m_passwordWindowPopup_expectedPassword = lobby.password;
+						requestPasswordQuery(lobby.lobbyId, lobby.password);
 					}
 					else {
 						lobbyMan.joinMatchLobby(lobby.lobbyId);
-						//if (lobby.inLobby)
-						//	Network::getInstance()->joinLobby(lobby.lobbyId);
-						//else
-						//	Network::getInstance()->spectateLobby(lobby.lobbyId);
 					}
 				}
 			}
@@ -1077,7 +1078,13 @@ void LobbyListUIState::update(float dt)
 					const LobbyListItemInfo& lobby = m_lobbyListItems[i]->getLobbyInfo();
 					if (i != -1 && lobby.inLobby)
 					{
-						lobbyMan.joinMatchLobby(lobby.lobbyId);
+						if (lobby.passwordProtected) {
+							// Request password
+							requestPasswordQuery(lobby.lobbyId, lobby.password);
+						}
+						else {
+							lobbyMan.joinMatchLobby(lobby.lobbyId);
+						}
 					}
 				}
 			}
