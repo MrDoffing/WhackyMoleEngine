@@ -41,7 +41,7 @@ private:
 	float m_currentCharge = 0.0f;
 	float m_chargeSpeed = 1.0f;
 	float m_damageRadius = 0.75f;
-	float m_pullRadius = 1.0f;
+	float m_pullRadius = 2.0f;
 
 	const float m_mineraldDamage = 10.0f;
 	const float m_maxPullForce = 20.0f;

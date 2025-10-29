@@ -153,8 +153,13 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 				if (players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
 				{
 					players[i]->giveBagScore(-1);
-					shardPos = playerPos - m_forwardDir * 0.5f;
+
+					// Create mineral shard
+					shardPos = playerPos - m_forwardDir * 0.5f + players[i]->getUp() * 0.5f;
 					std::shared_ptr<MineralShard> shard = std::static_pointer_cast<MineralShard>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardPos));
+					float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+					std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+					shard->init(particleMeshName, color);
 					shard->setClaimableDelay(0.5f);
 				}
 			}
@@ -256,13 +261,17 @@ void MineralMagnet::_update(float dt)
 	}
 
 	float3 scale;
-	float3 downDir = m_rightDir.Cross(m_forwardDir);
-	downDir.Normalize();
-	float3 dir = downDir * 0.15f + m_forwardDir * 0.3f;
+	float3 upDir = m_forwardDir.Cross(m_rightDir);
+	upDir.Normalize();
+	float3 dir = upDir * 0.15f + m_forwardDir * 0.3f;
 	float3 endPos;
 	float coneRadius = 0.0f;
 
 	m_magnetSound.setPosition(getPosition() + dir);
+	m_magnetField.setPosition(dir);
+	m_magnetField.lookTo(m_forwardDir);
+	m_magnet.setPosition(dir);
+	m_magnet.lookTo(m_forwardDir);
 
 	switch (m_currentState)
 	{
@@ -270,12 +279,7 @@ void MineralMagnet::_update(float dt)
 		//ErrorLogger::logWarning("Current State: Activating");
 
 		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * dt, 0.0f, 1.0f);
-
 		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
-		m_magnetField.setPosition(dir);
-		m_magnetField.lookTo(m_forwardDir);
-		m_magnet.setPosition(dir);
-		m_magnet.lookTo(m_forwardDir);
 
 		endPos = shoot(dt);
 		endPos -= getPosition() + dir;
@@ -295,10 +299,6 @@ void MineralMagnet::_update(float dt)
 		//ErrorLogger::log("Current State: Fiering");
 
 		m_currentCharge = 1.0f;
-		m_magnetField.setPosition(dir);
-		m_magnetField.lookTo(m_forwardDir);
-		m_magnet.setPosition(dir);
-		m_magnet.lookTo(m_forwardDir);
 
 		endPos = shoot(dt);
 		endPos -= getPosition() + dir;
@@ -320,10 +320,6 @@ void MineralMagnet::_update(float dt)
 		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * dt, 0.0f, 1.0f);
 
 		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
-		m_magnetField.setPosition(dir);
-		m_magnetField.lookTo(m_forwardDir);
-		m_magnet.setPosition(dir);
-		m_magnet.lookTo(m_forwardDir);
 
 		endPos = shoot(dt);
 		endPos -= getPosition() + dir;
