@@ -33,8 +33,6 @@ private:
 		std::shared_ptr<MineralDepositEffect> effect;
 	};
 
-	//std::vector<MineralStealEffect> m_stealEffects;
-
 	MagnetState m_currentState = MagnetState::Inactive;
 	float3 m_forwardDir;
 	float3 m_rightDir;
@@ -62,7 +60,6 @@ private:
 	DrawableMesh m_magnetField;
 	DrawableMesh m_magnet;
 
-	SoundEntity m_mineralStolen;
 	Sound m_magnetSound;
 	float m_minPitch = 0.4f;
 	float m_maxPitch = 0.75f;
@@ -72,7 +69,6 @@ private:
 	void _draw(const float4x4& matrix) override;
 	void _update(float dt) override;
 
-	int getEffectIndex(const std::shared_ptr<PlayerState>& player);
 	float3 getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
 	void damageMinerals(const float3& startPos, const float3& endPos, float radius);
 	void pullInShards(const float3& startPos, const float3& endPos, float radius, float dt);
