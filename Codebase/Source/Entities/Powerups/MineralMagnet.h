@@ -23,7 +23,6 @@ private:
 		Activate,
 		Deactivate,
 		Stop,
-		Damage,
 		Transform
 	};
 
@@ -37,24 +36,20 @@ private:
 	float3 m_forwardDir;
 	float3 m_rightDir;
 
-	float m_range = 4.0f;
+	float m_range = 10.0f;
 	float m_currentCharge = 0.0f;
 	float m_chargeSpeed = 1.0f;
-	float m_damageRadius = 0.75f;
+	float m_damageRadius = 1.75f;
 	float m_pullRadius = 2.0f;
 
 	const float m_mineraldDamage = 10.0f;
-	const float m_maxPullForce = 20.0f;
+	const float m_maxPullForce = 50.0f;
 	const float m_desiredMineralSpeed = 5.0f;
 
-	const float m_syncInterval = 1.f / 15.f;
-	CountdownTimer m_syncTimer{ m_syncInterval, true, true };
-	const float m_fireRate = 0.2f;
-	CountdownTimer m_fireTimer{ m_fireRate, true, true };
-	const float m_stealMineral = 0.25f;
-	CountdownTimer m_stealMineralTimer{ m_stealMineral, true, true };
-	const float m_powerupDurration = 8.0f;
-	CountdownTimer m_powerEffectTimer{ m_powerupDurration, true, true };
+	CountdownTimer m_syncTimer{ 1.f / 15.f, true, true };
+	CountdownTimer m_fireTimer{ 0.1f, true, true };
+	CountdownTimer m_stealMineralTimer{ 0.1f, true, true };
+	CountdownTimer m_powerEffectTimer{ 10.0f, true, true };
 
 	float3 m_magnetFieldColor = float3(0.2f, 0.2f, 0.8f);
 	DrawableMesh m_magnetField;
@@ -72,7 +67,7 @@ private:
 	float3 getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
 	void damageMinerals(const float3& startPos, const float3& endPos, float radius);
 	void pullInShards(const float3& startPos, const float3& endPos, float radius, float dt);
-	void stealMinerals(const float3& startPos, const float3& endPos, float radius, float dt);
+	void stealMinerals(const float3& startPos, const float3& endPos, float radius);
 	float3 shoot(float dt);
 
 public:

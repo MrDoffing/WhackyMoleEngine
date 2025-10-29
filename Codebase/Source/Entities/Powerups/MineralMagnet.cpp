@@ -35,13 +35,6 @@ void MineralMagnet::onInternalMessage(int type, DataStream& message)
 		stop();
 		break;
 	}
-	case InternalMessage::Damage: {
-		float3 starPos, endPos;
-		float charge;
-		message >> starPos >> endPos >> charge;
-		damageMinerals(starPos, endPos, charge * m_damageRadius);
-		break;
-	}
 	case InternalMessage::Transform: {
 		float3 position, forwardDir, rightDir;
 		message >> position >> forwardDir >> rightDir;
@@ -87,17 +80,20 @@ float3 MineralMagnet::getPullDir(const float3& startPos, const float3& endPos, f
 
 void MineralMagnet::damageMinerals(const float3& startPos, const float3& endPos, float radius)
 {
-	Scene* scene = getScene();
-
 	if (isHost())
 	{
-		// Check minerals
-		const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
-		for (int i = 0; i < minerals.size(); i++)
+		if (m_fireTimer.update())
 		{
-			if (SphereCylinderIntersection(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
+			Scene* scene = getScene();
+
+			// Check minerals
+			const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
+			for (int i = 0; i < minerals.size(); i++)
 			{
-				minerals[i]->takeDamage(m_mineraldDamage, CLIENT_ID_NULL);
+				if (SphereCylinderIntersection(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
+				{
+					minerals[i]->takeDamage(m_mineraldDamage, CLIENT_ID_NULL);
+				}
 			}
 		}
 	}
@@ -116,9 +112,8 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 		{
 			shardPos = shards[i]->getPosition();
 
-			if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) {
-				shards[i]->wakeUp();
-
+			if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) 
+			{
 				desiredVelocity = getPullDir(startPos, endPos, radius, shardPos) * m_desiredMineralSpeed;
 				shardVelocity = shards[i]->getVelocity();
 				force = (desiredVelocity - shardVelocity);
@@ -135,32 +130,34 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 	}
 }
 
-void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, float radius, float dt)
+void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, float radius)
 {
-	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
-	PlayerClient& player = getScene()->getPlayer();
-	float3 playerPos;
-	float3 shardPos;
-	bool stealMineral = m_stealMineralTimer.update();
-
-	for (int i = 0; i < players.size(); i++)
+	if (isHost())
 	{
-		playerPos = players[i]->getPlayerObject()->getPosition();
-		if (SphereCylinderIntersection(startPos, endPos, radius, playerPos, 0.5f))
+		if (m_stealMineralTimer.update())
 		{
-			if (stealMineral)
-			{
-				if (players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
-				{
-					players[i]->giveBagScore(-1);
+			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+			PlayerClient& player = getScene()->getPlayer();
+			float3 playerPos;
+			float3 shardPos;
 
-					// Create mineral shard
-					shardPos = playerPos - m_forwardDir * 0.5f + players[i]->getUp() * 0.5f;
-					std::shared_ptr<MineralShard> shard = std::static_pointer_cast<MineralShard>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardPos));
-					float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
-					std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
-					shard->init(particleMeshName, color);
-					shard->setClaimableDelay(0.5f);
+			for (int i = 0; i < players.size(); i++)
+			{
+				playerPos = players[i]->getPlayerObject()->getPosition();
+				if (SphereCylinderIntersection(startPos, endPos, radius, playerPos, 0.5f))
+				{
+					if (players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
+					{
+						players[i]->giveBagScore(-1);
+
+						// Create mineral shard
+						shardPos = playerPos - m_forwardDir * 0.5f + players[i]->getUp() * 0.5f;
+						std::shared_ptr<MineralShard> shard = std::static_pointer_cast<MineralShard>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardPos));
+						float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+						std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+						shard->init(particleMeshName, color);
+						shard->setClaimableDelay(0.5f);
+					}
 				}
 			}
 		}
@@ -173,29 +170,14 @@ float3 MineralMagnet::shoot(float dt)
 	float3 endPos;
 	float3 intersectionNormal;
 	float distance = m_range;
-
 	bool laserHit = getScene()->m_mc->raycast_worldSpace(startPos, m_forwardDir, distance, endPos, intersectionNormal);
 	if (!laserHit)
 	{
 		endPos = startPos + m_forwardDir * distance;
 	}
 
-	if (isHost())
-	{
-		if (m_fireTimer.update())
-		{
-			damageMinerals(startPos, endPos, m_currentCharge * m_damageRadius);
-
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, NetworkMessageDestination::Clients);
-			msg << startPos;
-			msg << endPos;
-			msg << m_currentCharge;
-			msg.send();
-		}
-
-		stealMinerals(startPos, endPos, m_currentCharge * m_damageRadius, dt);
-	}
-
+	damageMinerals(startPos, endPos, m_currentCharge * m_damageRadius);
+	stealMinerals(startPos, endPos, m_currentCharge * m_damageRadius);
 	pullInShards(startPos, endPos, m_currentCharge * m_pullRadius, dt);
 
 	return endPos;
@@ -289,9 +271,7 @@ void MineralMagnet::_update(float dt)
 		m_magnetField.setScale(scale);
 
 		if (m_currentCharge >= 1.0f)
-		{
 			m_currentState = MineralMagnet::Firing;
-		}
 
 		break;
 
@@ -308,9 +288,7 @@ void MineralMagnet::_update(float dt)
 		m_magnetField.setScale(scale);
 
 		if (m_powerEffectTimer.update())
-		{
 			deactivate();
-		}
 
 		break;
 
@@ -329,17 +307,15 @@ void MineralMagnet::_update(float dt)
 		m_magnetField.setScale(scale);
 
 		if (m_currentCharge <= 0.0f)
-		{
 			stop();
-		}
+
 		break;
 
 	case MineralMagnet::Inactive:
 
 		if (m_magnetSound.isPlaying())
-		{
 			m_magnetSound.stop();
-		}
+
 		break;
 	}
 }
