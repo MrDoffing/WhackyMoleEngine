@@ -339,6 +339,8 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	EventListener::attach<LobbyCountdownStartedEvent>();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
+	m_settings = std::make_shared<SettingsUI>();
+
 	m_UIRoot= std::make_shared<UIGroup>();
 	m_UIRoot->setIsRootParent();
 
@@ -463,7 +465,7 @@ void SettingsUIState::destruct()
 void SettingsUIState::update(float dt)
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-
+	m_settings->update(dt);
 	m_groupMatchmakingWidget->update(dt);
 	CommonMenuFoundation::update(dt);
 

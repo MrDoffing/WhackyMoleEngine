@@ -39,6 +39,10 @@ SettingsUI::SettingsUI() noexcept {
 	m_root = std::make_shared<UIGroup>();
 	UINode::addChild(m_root);
 	m_root->setIsRootParent(true);
+
+	m_background = std::make_shared<UIRectangle>();
+
+	refreshUI();
 }
 
 void SettingsUI::addDropdown()
@@ -59,4 +63,8 @@ void SettingsUI::addSlider()
 
 void SettingsUI::addKeybind()
 {
+}
+
+void SettingsUI::update(float dt) {
+
 }

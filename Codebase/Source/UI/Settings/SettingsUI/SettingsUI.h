@@ -34,5 +34,7 @@ public:
 	void addFlipSelector();
 	void addSlider();
 	void addKeybind();
+
+	void update(float dt);
 };
 
