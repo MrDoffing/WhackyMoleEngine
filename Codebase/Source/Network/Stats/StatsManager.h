@@ -11,6 +11,7 @@ public:
 		start_game,
 		kills_1000, // linked to stat 'kills'
 		first_mineral, // linked to stat 'minerals'
+		completed_tutorial,
 		LENGTH
 	};
 	/* List of User Stats */
@@ -26,13 +27,18 @@ private:
 	float m_storeStatsTimer = 0;
 	const float m_storeStatsCycleDuration = 1.f; // in seconds
 
+	bool m_earnedStartGameAchievement = false;
+
 private:
 	std::string getApiName(Achievement achievement) const;
 	std::string getApiName(UserStat stat) const;
 
 public:
 
+	// Request stats for user. Has to be called once during init.
 	void requestCurrentStats();
+	// Needs to be true before calling any stat changing method.
+	bool isInterfaceAvailable() const;
 
 	void earnAchievement(Achievement achievement);
 	void userStat_earnKill();

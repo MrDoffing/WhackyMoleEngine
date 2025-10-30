@@ -11,8 +11,10 @@ std::string StatsManager::getApiName(Achievement achievement) const
 		return "kills_1000";
 	case StatsManager::Achievement::first_mineral:
 		return "first_mineral";
+	case StatsManager::Achievement::completed_tutorial:
+		return "completed_tutorial";
 	default:
-		return "";
+		return "<none>";
 	}
 }
 
@@ -25,7 +27,7 @@ std::string StatsManager::getApiName(UserStat stat) const
 	case StatsManager::UserStat::minerals:
 		return "minerals";
 	default:
-		return "";
+		return "<none>";
 	}
 }
 
@@ -34,9 +36,14 @@ void StatsManager::requestCurrentStats()
 	m_ioStats.requestCurrentStats();
 }
 
+bool StatsManager::isInterfaceAvailable() const
+{
+	return m_ioStats.isUserStatsReceived();
+}
+
 void StatsManager::earnAchievement(Achievement achievement)
 {
-	if (!m_ioStats.isUserStatsReceived())
+	if (!isInterfaceAvailable())
 		return;
 
 	m_ioStats.setAchievement(getApiName(achievement));
@@ -45,7 +52,7 @@ void StatsManager::earnAchievement(Achievement achievement)
 
 void StatsManager::userStat_earnKill()
 {
-	if (!m_ioStats.isUserStatsReceived())
+	if (!isInterfaceAvailable())
 		return;
 
 	const std::string apiName = getApiName(UserStat::kills);
@@ -59,7 +66,7 @@ void StatsManager::userStat_earnKill()
 
 void StatsManager::userStat_collectedMinerals(int count)
 {
-	if (!m_ioStats.isUserStatsReceived())
+	if (!isInterfaceAvailable())
 		return;
 
 	const std::string apiName = getApiName(UserStat::minerals);
@@ -84,6 +91,12 @@ void StatsManager::update(float dt)
 	}
 	else {
 		m_storeStatsTimer = 0.f; // reset
+	}
+
+	// handle start game achievement
+	if (!m_earnedStartGameAchievement && isInterfaceAvailable()) {
+		m_earnedStartGameAchievement = true;
+		earnAchievement(Achievement::start_game);
 	}
 }
 

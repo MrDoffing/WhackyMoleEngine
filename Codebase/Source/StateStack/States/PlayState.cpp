@@ -851,6 +851,7 @@ void PlayState::update(float dt)
 				{
 					pop_one(false);
 					lobbyManager.leaveMatchLobby();
+					Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::completed_tutorial);
 					return;
 				}
 				else {
