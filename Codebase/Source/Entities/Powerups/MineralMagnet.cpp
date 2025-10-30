@@ -35,6 +35,12 @@ void MineralMagnet::onInternalMessage(int type, DataStream& message)
 		stop();
 		break;
 	}
+	case InternalMessage::PlayStealSound: {
+		ClientID clientID;
+		message >> clientID;
+		playStealSound(clientID);
+		break;
+	}
 	case InternalMessage::Transform: {
 		float3 position, forwardDir, rightDir;
 		message >> position >> forwardDir >> rightDir;
@@ -55,6 +61,21 @@ void MineralMagnet::_draw(const float4x4& matrix)
 }
 
 
+
+void MineralMagnet::playStealSound(ClientID clientID)
+{
+	if (Network::getInstance()->getClientId() == clientID)
+	{
+		AudioController::getInstance()->quickPlay("mineral_steal");
+	}
+
+	if (isHost())
+	{
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::PlayStealSound, NetworkMessageDestination::Clients);
+		msg << clientID;
+		msg.send();
+	}
+}
 
 float3 MineralMagnet::getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos)
 {
@@ -149,6 +170,9 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 					if (players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
 					{
 						players[i]->giveBagScore(-1);
+
+						if (!players[i]->hasTag(Tag::Tag_IsBot))
+							playStealSound(players[i]->getClientId());
 
 						// Create mineral shard
 						shardPos = playerPos - m_forwardDir * 0.5f + players[i]->getUp() * 0.5f;

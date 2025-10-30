@@ -23,6 +23,7 @@ private:
 		Activate,
 		Deactivate,
 		Stop,
+		PlayStealSound,
 		Transform
 	};
 
@@ -47,7 +48,7 @@ private:
 	const float m_desiredMineralSpeed = 5.0f;
 
 	CountdownTimer m_syncTimer{ 1.f / 15.f, true, true };
-	CountdownTimer m_fireTimer{ 0.1f, true, true };
+	CountdownTimer m_fireTimer{ 0.25f, true, true };
 	CountdownTimer m_stealMineralTimer{ 0.1f, true, true };
 	CountdownTimer m_powerEffectTimer{ 10.0f, true, true };
 
@@ -64,6 +65,7 @@ private:
 	void _draw(const float4x4& matrix) override;
 	void _update(float dt) override;
 
+	void playStealSound(ClientID clientID);
 	float3 getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos);
 	void damageMinerals(const float3& startPos, const float3& endPos, float radius);
 	void pullInShards(const float3& startPos, const float3& endPos, float radius, float dt);
