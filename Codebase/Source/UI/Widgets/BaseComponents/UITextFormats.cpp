@@ -11,7 +11,7 @@ namespace UITextFormats
 		switch (formatType)
 		{
 		case Button:
-			return CreateFormat(UIFonts::GameUI::General, 30.0f);
+			return CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
 		case TitleText:
 			return CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
 		case GeneralText:

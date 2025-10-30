@@ -238,18 +238,34 @@ PlayerUI::PlayerUI(UIPosition position) {
 
 void LobbyV2UIState::updateReadyButton(float dt)
 {
+	static int previousCount = MAXINT;
+
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
 	bool isLocalPlayerReady = false;
-	LobbyPlayerInfo* localPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (localPlayerInfo)
-		isLocalPlayerReady = localPlayerInfo->m_readyState;
+	LobbyPlayerInfo localPlayerInfo;
+	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
+		isLocalPlayerReady = localPlayerInfo.m_readyState;
 	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
 	m_UIReadyButton->updateText(isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
 
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
+
+	if (lobbyCom.isCountdownActive())
+	{
+		if (previousCount != lobbyCom.getCountdown())
+		{
+			previousCount = lobbyCom.getCountdown();
+			if (lobbyCom.getCountdown() == 0)
+				AudioController::getInstance()->quickPlay("lobby_countdown_start", 0.7f);
+			else
+				AudioController::getInstance()->quickPlay("lobby_countdown_count", 0.7f);
+		}
+	}
+	else
+		previousCount = MAXINT;
 
 	// Check if local player is the last one not ready
 	bool shouldOscillate = false;
@@ -351,9 +367,9 @@ void LobbyV2UIState::updateColorPicker(float dt)
 		}
 	}
 	// update mole color
-	LobbyPlayerInfo* localLobbyPlayerInfo = lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (localLobbyPlayerInfo) {
-		int lobbyPlayerColor = (int)localLobbyPlayerInfo->m_playerColor;
+	LobbyPlayerInfo localLobbyPlayerInfo;
+	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localLobbyPlayerInfo)) {
+		int lobbyPlayerColor = (int)localLobbyPlayerInfo.m_playerColor;
 		if (lobbyPlayerColor != m_colorPicker_selected) {
 			m_colorSelectSound.play();
 			m_colorPicker_selected = lobbyPlayerColor;
@@ -366,11 +382,11 @@ void LobbyV2UIState::updateColorPicker(float dt)
 
 void LobbyV2UIState::updateCharacterOverview(float dt)
 {
-	m_characterPreview.lockCameraOrbit( m_groupMatchmakingWidget->checkMouseIntersection() );
+	m_characterPreview.lockCameraOrbit(m_groupMatchmakingWidget->checkMouseIntersection());
 	m_characterPreview.update(dt);
 
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
-	
+
 	for (int i = 0; i < m_damageToolDescriptions.size(); i++)
 	{
 		if (loadoutInfo.m_explosionToolType == m_damageToolDescriptions[i].type &&
@@ -410,6 +426,9 @@ void LobbyV2UIState::setupLobbyStateUI()
 	const size_t playerCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].playerCapacity;
 	const size_t teamCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].teamCapacity;
 	const size_t playerPerTeam = playerCapacity / teamCapacity;
+
+	if (teamCapacity != teamInfos.size())
+		return; // invalid team info
 
 	const float outlineSize = 3.f;
 	const int cellColumnCount = 2;
@@ -548,14 +567,27 @@ void LobbyV2UIState::setupLobbyStateUI()
 	}
 }
 
+void LobbyV2UIState::updateLobbyStateUI()
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	const std::vector<LobbyTeamInfo>& teamInfos = lobbyCom.getLobbyTeams();
+	const bool infoChanged = !(m_previousTeamsInfo == teamInfos);
+	if (infoChanged) {
+		m_previousTeamsInfo = teamInfos;
+		setupLobbyStateUI();
+	}
+}
+
 void LobbyV2UIState::updateLobbyPlayers(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 	const std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
-	const std::vector<LobbyTeamInfo> teamInfos = lobbyCom.getLobbyTeams();
 	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
 	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	const bool isTeams = lobbySettings.isTeams();
 
 	const bool localPlayerIsLobbyOwner = (lobbyCom.getLobbyOwner() == Network::getInstance()->getSteamId());
 
@@ -563,16 +595,26 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 	const size_t teamCapacity = GAME_MODE_INFO[(int)lobbySettings.gamemode].teamCapacity;
 	const size_t playerPerTeam = playerCapacity / teamCapacity;
 
+	std::array<bool, MAX_PLAYERS_LOBBY> playerUIUpdated = { 0 };
 	std::vector<size_t> headCount;
 	for (size_t i = 0; i < teamCapacity; i++)
 		headCount.push_back(0);
 	for (size_t iPlayer = 0; iPlayer < playerInfos.size(); iPlayer++)
 	{
 		const LobbyPlayerInfo& playerInfo = playerInfos[iPlayer];
-		bool validPlayer = (playerInfo.m_teamIndex >= 0);
+		const bool validPlayer = (playerInfo.m_teamIndex >= 0 && playerInfo.m_teamIndex < teamCapacity);
 		if (validPlayer) {
-			size_t playerUIIdx = playerInfo.m_teamIndex * playerPerTeam + headCount[playerInfo.m_teamIndex];
+			size_t playerUIIdx = 0;
+			if (isTeams) {
+				playerUIIdx = playerInfo.m_teamIndex * playerPerTeam + headCount[playerInfo.m_teamIndex];
+			}
+			else {
+				playerUIIdx = iPlayer;
+			}
+			if (playerUIIdx >= MAX_PLAYERS_LOBBY)
+				continue; // invalid index. Team is probably overflowing.
 			headCount[playerInfo.m_teamIndex]++;
+			playerUIUpdated[playerUIIdx] = true; // is updated
 			PlayerUI& playerUI = *m_playerUIs[playerUIIdx];
 			bool isLocalPlayer = (playerInfo.m_steamId == Network::getInstance()->getSteamId());
 			if (playerInfo.m_isBot)
@@ -633,34 +675,31 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 	}
 	// reset empty player slots
 	bool firstEmpty = true;
-	for (size_t iTeam = 0; iTeam < teamCapacity; iTeam++)
-	{
-		size_t remaining = playerPerTeam - headCount[iTeam];
-		for (size_t iPlayer = 0; iPlayer < remaining; iPlayer++)
-		{
-			PlayerUI& playerUI = *m_playerUIs[iTeam * playerPerTeam + headCount[iTeam] + iPlayer];
-			playerUI.setState(PlayerUI::State::Empty);
+	for (size_t i = 0; i < playerUIUpdated.size(); i++) {
+		if (playerUIUpdated[i])
+			continue; // has player in slot
+		PlayerUI& playerUI = *m_playerUIs[i];
+		playerUI.setState(PlayerUI::State::Empty);
 
-			if (firstEmpty) {
-				firstEmpty = false;
-				playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
-				playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
-				playerUI.kickButton->setVisibility(false);
-				playerUI.loadoutSetGroup->setVisibility(false);
-				playerUI.setHostIcon(false);
+		if (firstEmpty) {
+			firstEmpty = false;
+			playerUI.addBotButton->setVisibility(true); // first empty shall have add bot button
+			playerUI.addBotButtonSymbol->setVisibility(Controls::usingGamePad());
+			playerUI.kickButton->setVisibility(false);
+			playerUI.loadoutSetGroup->setVisibility(false);
+			playerUI.setHostIcon(false);
 
-				if (!m_groupMatchmakingWidget->checkMouseIntersection())
-				{
-					playerUI.addBotButton->updateInteraction(dt);
-					if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
-						lobbyCom.requestBot();
-					}
+			if (!m_groupMatchmakingWidget->checkMouseIntersection())
+			{
+				playerUI.addBotButton->updateInteraction(dt);
+				if (playerUI.addBotButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) {
+					lobbyCom.requestBot();
 				}
 			}
-			else {
-				playerUI.addBotButton->setVisibility(false);
-				playerUI.addBotButtonSymbol->setVisibility(false);
-			}
+		}
+		else {
+			playerUI.addBotButton->setVisibility(false);
+			playerUI.addBotButtonSymbol->setVisibility(false);
 		}
 	}
 
@@ -796,6 +835,9 @@ void LobbyV2UIState::updateSetupTab_settings(float dt)
 		if (m_settingsTab.pointsPerCart->updateInteraction(dt)) {
 			newLobbySettings.pointsPerCart = m_settingsTab.pointsPerCart->getValue();
 		}
+		if (m_settingsTab.cartRespawnTime->updateInteraction(dt)) {
+			newLobbySettings.cartRespawnTime = m_settingsTab.cartRespawnTime->getValue();
+		}
 		if (m_settingsTab.larryCount->updateInteraction(dt)) {
 			newLobbySettings.wormCount = m_settingsTab.larryCount->getValue();
 		}
@@ -889,6 +931,7 @@ void LobbyV2UIState::updateSetupTab_damage(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_explosionToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
 	}
 }
@@ -948,6 +991,7 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_movementToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
 	}
 }
@@ -1007,6 +1051,7 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 	}
 
 	if (currentlySelectedType != loadoutInfo.m_meleeToolType) {
+		m_toolSelectSound.play();
 		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 	}
 }
@@ -1075,39 +1120,21 @@ void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
 	m_settingsTab.pointToWin->setValue(lobbySettings.pointsGoal);
 	m_settingsTab.numberOfCarts->setValue(lobbySettings.numberOfCarts);
 	m_settingsTab.pointsPerCart->setValue(lobbySettings.pointsPerCart);
+	m_settingsTab.cartRespawnTime->setValue(lobbySettings.cartRespawnTime);
 	m_settingsTab.larryCount->setValue(lobbySettings.wormCount);
-	{ // mineral density
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.minerals;
-		const std::vector<MineralDensityValue>& options = m_lobbySettings_mineralDensityValues;
-		auto compareValue = lobbySettings.mineralDensity;
 
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
+	{
+		auto setSelectedIdx = [&] <typename Option> (const std::shared_ptr<UIFlipSelector>&elementUI, const std::vector<Option>&options, const auto& compareValue) {
+			// in options, find index where option.value == compareValue
+			auto iter = std::ranges::find(options, compareValue, &Option::value);
+			elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
+		};
+		setSelectedIdx(m_settingsTab.minerals, m_lobbySettings_mineralDensityValues, lobbySettings.mineralDensity);
+		setSelectedIdx(m_settingsTab.mapSize, m_lobbySettings_mapSizeValues, lobbySettings.mapsize);
+		setSelectedIdx(m_settingsTab.hotspots, m_lobbySettings_hotspotFrequencyValues, lobbySettings.hotSpotFrequency);
+		setSelectedIdx(m_settingsTab.powerups, m_lobbySettings_powerupFrequencyValues, lobbySettings.powerUpFrequency);
 	}
-	{ // map size
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.mapSize;
-		const std::vector<MapSizeValue>& options = m_lobbySettings_mapSizeValues;
-		auto compareValue = lobbySettings.mapsize;
 
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
-	}
-	{ // hotspot frequency
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.hotspots;
-		const std::vector<HotspotFrequencyValue>& options = m_lobbySettings_hotspotFrequencyValues;
-		auto compareValue = lobbySettings.hotSpotFrequency;
-
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
-	}
-	{ // powerup frequency
-		const std::shared_ptr<UIFlipSelector>& elementUI = m_settingsTab.powerups;
-		const std::vector<PowerupFrequencyValue>& options = m_lobbySettings_powerupFrequencyValues;
-		auto compareValue = lobbySettings.powerUpFrequency;
-
-		auto iter = std::find_if(options.begin(), options.end(), [=](const auto& option) { return compareValue == option.value; });
-		elementUI->setSelectedIdx(iter == options.end() ? 0 : iter - options.begin());
-	}
 }
 
 void LobbyV2UIState::setVisibleDamageTool(size_t index)
@@ -1151,7 +1178,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 	m_backgroundTexture = TextureRepository::getInstance()->get("Background_Empty.jpg", false);
 
-
+	m_toolSelectSound.setSound("toolSelect");
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(UIPosition());
 	m_groupMatchmakingWidget->setIsRootParent();
@@ -1281,7 +1308,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			m_UIRoot->addChild(background);
 			background->addChild(m_playerLoadoutDamageIcon);
 		}
-		
+
 		{
 			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
 			background->setTranslation(float2((screenSize.x * 0.75), screenSize.y - m_playerLoadoutIconScreenOffset));
@@ -1290,7 +1317,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			background->setDynamicScaling(true);
 			background->setIsRootParent(true);
 
-			m_playerLoadoutMovementIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding),L"icon_grappling.png");
+			m_playerLoadoutMovementIcon = std::make_shared<Image>(UIRect(background->getUIPosition().getRect()).inset(m_playerLoadoutIconInternalPadding), L"icon_grappling.png");
 			m_UIRoot->addChild(background);
 			background->addChild(m_playerLoadoutMovementIcon);
 		}
@@ -1502,7 +1529,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		parent->setDynamicScaling(true);
 		parent->setIsRootParent(true);
 		const float2 bodySize(1088, 520);
-		parent->setTranslation(screenSize* float2(600, 1080 - bodySize.y - 150) / float2(1920.f, 1080.f));
+		parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 150) / float2(1920.f, 1080.f));
 		//parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));
 		const float indent = 25.f;
 		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
@@ -1559,7 +1586,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					contentGroup->addChild(contentList);
 					const float itemHeight = 75.f;
 					const float itemVerOffset = 10.f;
-					const int numberOfItems = 12;
+					const int numberOfItems = 13;
 					contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
 					m_settingsTab_contentList = contentList;
 					{ // items
@@ -1612,7 +1639,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.common.game_mode"));
+									Localization::getWString(L"ui.common.game_mode"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1640,7 +1667,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.game_time"));
+									Localization::getWString(L"ui.lobby.game_time"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1666,7 +1693,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.points_to_win"));
+									Localization::getWString(L"ui.lobby.points_to_win"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1692,7 +1719,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.number_of_carts"));
+									Localization::getWString(L"ui.lobby.number_of_carts"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1718,7 +1745,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.points_per_cart"));
+									Localization::getWString(L"ui.lobby.points_per_cart"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1728,6 +1755,32 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								node->setRange(1, 100);
 								itemGroup->addChild(node);
 								m_settingsTab.pointsPerCart = node;
+							}
+						}
+						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						{ // Cart respawn Time
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							contentList->addItem(itemGroup);
+							{ // Background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
+								node->setRoundness(10.f);
+								node->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
+								itemGroup->addChild(node);
+							}
+							{ // Text
+								std::shared_ptr<Text> node = std::make_shared<Text>(
+									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									Localization::getWString(L"ui.lobby.cart_respawn_time"));
+								itemGroup->addChild(node);
+							}
+							{ // element
+								const float textPadding = 50.f;
+								const float2 size(500.f - textPadding - 100.f, 50.f);
+								std::shared_ptr<UISlider> node = std::make_shared<UISlider>(UIPosition(float2(itemRect.right - 25.f - textPadding, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
+								node->setRange(1, 60);
+								itemGroup->addChild(node);
+								m_settingsTab.cartRespawnTime = node;
 							}
 						}
 						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
@@ -1744,7 +1797,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.larry_count"));
+									Localization::getWString(L"ui.lobby.larry_count"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1770,7 +1823,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.minerals"));
+									Localization::getWString(L"ui.lobby.minerals"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1799,7 +1852,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.map_size"));
+									Localization::getWString(L"ui.lobby.map_size"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1828,7 +1881,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.hotspots"));
+									Localization::getWString(L"ui.lobby.hotspots"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1857,7 +1910,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.lobby.powerups"));
+									Localization::getWString(L"ui.lobby.powerups"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -1886,7 +1939,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-								Localization::getWString(L"ui.common.reset"));
+									Localization::getWString(L"ui.common.reset"));
 								itemGroup->addChild(node);
 							}
 							{ // element
@@ -2711,6 +2764,9 @@ void LobbyV2UIState::update(float dt)
 
 	// color picker shards interaction
 	updateColorPicker(dt);
+
+	// update Lobby State UI if changed
+	updateLobbyStateUI();
 
 	// update lobby players
 	updateLobbyPlayers(dt);

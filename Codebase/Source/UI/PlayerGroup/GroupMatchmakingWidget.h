@@ -35,6 +35,7 @@ private:
 	std::shared_ptr<UIRectangle> m_strip;
 	std::shared_ptr<UIRectangle> m_playerBorder;
 	std::shared_ptr<SVGLoader> m_playerIcon;
+	std::shared_ptr<Image> m_playerAvatar;
 	std::shared_ptr<UIButton> m_leaveGroup;
 	std::shared_ptr<UIButton> m_createGroup;
 	std::shared_ptr<SVGLoader> m_inviteIcon;
@@ -54,8 +55,11 @@ private:
 
 	struct GroupMember
 	{
+		std::shared_ptr<UIGroup> group; // contains all subcomponents
 		std::shared_ptr<FriendInfo> friendInfo;
+		std::shared_ptr<Image> avatar;
 		std::shared_ptr<SVGLoader> picture;
+		std::shared_ptr<UIRectangle> avatarHitbox;
 		std::shared_ptr<UIRectangle> background;
 		std::shared_ptr<Text> name;
 		std::shared_ptr<UIButton> kickButton;

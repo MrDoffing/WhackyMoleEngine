@@ -18,43 +18,33 @@ bool FriendInfo::isOnline() {
 	return isPlayingSameGame;
 }
 
-std::shared_ptr<Image> FriendInfo::getFriendAvatar()
+bool FriendInfo::loadFriendAvatar(CSteamID steamId, const std::shared_ptr<Image>& avatar) 
 {
-	std::shared_ptr<Image> avatar = std::make_shared<Image>();
-	int avatar_id = SteamFriends()->GetMediumFriendAvatar(m_steamId);
-	uint32 width;
-	uint32 height;
+	if (avatar.get() == nullptr)
+		return false; // no image
 
-	if (!SteamUtils()->GetImageSize(avatar_id, &width, &height) && width > 0 && height > 0) {
+	int avatar_id = SteamFriends()->GetMediumFriendAvatar(steamId);
+	if (avatar_id == 0)
+		return false; // empty avatar
 
-		/*
-		byte[] image = new byte[4 * (int)Width * (int)Height];
-		SteamUtils()->GetImageRGBA(avatar_id, &image, (int)(width * height * 4));
+	uint32 avatarWidth;
+	uint32 avatarHeight;
+	if (!SteamUtils()->GetImageSize(avatar_id, &avatarWidth, &avatarHeight) && avatarWidth > 0 && avatarHeight > 0)
+		return false; // call failed
 
-		avatar = new Texture2D((int)width, (int)height, TextureFormat.RGBA32, false, true);
-		avatar.LoadRawTextureData(image);
-		*/
-	}
-	/*
-	// See docs for when this is valid. Also for other sizes.
-    int avatar_id = SteamFriends.GetMediumFriendAvatar(id);
-    Texture2D avatar = null;
-    if (!SteamUtils.GetImageSize(avatar_id, out uint width, out uint height)
-            && width > 0
-            && height > 0)
-    {
-        var image = new byte[width * height * 4];
-        SteamUtils.GetImageRGBA(avatar_id, image, (int)(width * height * 4));
-        avatar = new Texture2D((int)width, (int)height, TextureFormat.RGBA32, false, true);
-        avatar.LoadRawTextureData(image);
-        // Unity expects texture data to start from "bottom", so avatar
-        // will be upside down. You could change the pixels here to fix it.
+	std::vector<uint8> avatarImageRaw;
+	avatarImageRaw.resize(4 * avatarWidth * avatarHeight);
+	if (!SteamUtils()->GetImageRGBA(avatar_id, avatarImageRaw.data(), avatarImageRaw.size()))
+		return false; // call failed
 
-        avatar.Apply();
-    }
-    return avatar;
-	*/
+	if (!avatar->load(avatarImageRaw.data(), avatarWidth, avatarHeight))
+		return false; // failed loading raw texture
+	return true; // success
+}
 
+bool FriendInfo::loadFriendAvatar(const std::shared_ptr<Image>& avatar)
+{
+	return loadFriendAvatar(m_steamId, avatar);
 }
 
 std::wstring FriendInfo::getName() {

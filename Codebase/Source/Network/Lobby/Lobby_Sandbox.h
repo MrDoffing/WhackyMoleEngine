@@ -14,15 +14,13 @@ private:
 
 	LobbyState m_lobbyState = LobbyState::Setup;
 
-	const float m_countdownDuration = 4.f;
+	const float m_countdownDuration = 3.f;
 	float m_countdownTimer = m_countdownDuration;
 
 private:
 	void clear();
 
 	void startMatch();
-
-	void fixPlayerTeams();
 
 	void onEvent(const Event* e) override;
 
@@ -38,7 +36,7 @@ public:
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
-	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
+	bool getLobbyPlayer(CSteamID steamId, LobbyPlayerInfo& player) const override;
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
 
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;

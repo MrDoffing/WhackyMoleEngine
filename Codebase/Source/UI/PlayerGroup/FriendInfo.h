@@ -11,7 +11,8 @@ public:
 	FriendInfo(std::wstring name);
 	FriendInfo(CSteamID steamId);
 	bool isOnline();
-	std::shared_ptr<Image> getFriendAvatar();
+	static bool loadFriendAvatar(CSteamID steamId, const std::shared_ptr<Image>& avatar);
+	bool loadFriendAvatar(const std::shared_ptr<Image>& avatar);
 	std::wstring getName();
 	CSteamID getSteamId() const;
 };

@@ -1,0 +1,18 @@
+{
+	"culling" : null,
+	"effect" : null,
+	"isLooping" : false,
+	"items" : 
+	[
+		{
+			"pitch" : 
+			{
+				"max" : 0.89999997615814209,
+				"min" : 0.69999998807907104
+			},
+			"sound" : "weapon_swap_medium",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}

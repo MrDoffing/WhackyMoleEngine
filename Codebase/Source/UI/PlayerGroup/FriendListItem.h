@@ -21,6 +21,7 @@ private:
 	const float m_textPadding = 7.5f;
 	std::shared_ptr<UIRectangle> m_background;
 	std::shared_ptr<SVGLoader> m_icon;
+	std::shared_ptr<Image> m_avatar;
 	std::shared_ptr<Text> m_name;
 	std::shared_ptr<Text> m_status;
 	std::shared_ptr<SVGLoader> m_inviteSent;

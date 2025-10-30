@@ -258,17 +258,14 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::onInitilization()
 {
-	LobbyPlayerInfo* playerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (playerInfo == nullptr) {
-		LOG_ERROR("PlayerClient didnt find lobby player info.");
-	}
-	else {
+	LobbyPlayerInfo playerInfo;
+	if(Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId(), playerInfo)) {
 		PlayerData data;
 		data.clientId = Network::getInstance()->getClientId();
-		data.steamId = playerInfo->m_steamId;
-		data.name = playerInfo->m_name;
-		data.teamIndex = playerInfo->m_teamIndex;
-		data.teamColor = TeamVariables::getTeamColor(playerInfo->m_playerColor).getRGB();
+		data.steamId = playerInfo.m_steamId;
+		data.name = playerInfo.m_name;
+		data.teamIndex = playerInfo.m_teamIndex;
+		data.teamColor = TeamVariables::getTeamColor(playerInfo.m_playerColor).getRGB();
 		data.maxHealth = 100.f;
 		data.health = 100.f;
 		data.scoreBank = 0;
@@ -281,6 +278,9 @@ void PlayerClient::onInitilization()
 		I_PlayerForwarder::setPlayerInterface(m_playerState);
 
 		m_animated_character.setColor(data.teamColor);
+	}
+	else {
+		LOG_ERROR("PlayerClient didnt find lobby player info.");
 	}
 
 	Graphics::getInstance()->setActiveCameraIndex(2);
@@ -330,12 +330,9 @@ void PlayerClient::updatePowerups(float dt)
 		m_powerups.back()->activate();
 	}
 
-	m_powerupBlockingMovement = false;
 	m_riding = false;
 	for (std::shared_ptr<PowerupItem>& powerup : m_powerups)
 	{
-		m_powerupBlockingMovement |= powerup->isBlockingMovement();
-
 		if (powerup->getPowerupType() == PowerupType::Drill)
 			if (std::static_pointer_cast<DrillRocketThrower>(powerup)->playerAttachedToRocket())
 				m_riding = true;
@@ -346,13 +343,11 @@ void PlayerClient::updatePowerups(float dt)
 	{
 		if (it->get()->isFinished())
 		{
-			it->get()->markForDeletion();
+			it->get()->onRemove();
 			it = m_powerups.erase(it);
 		}
 		else
-		{
 			++it;
-		}
 	}
 }
 
@@ -433,8 +428,8 @@ void PlayerClient::handleRegeneration()
 	{
 	case RegenerateState::Begin: {
 		m_regenerateState = RegenerateState::Active;
-		m_regenHealthSound.fadeIn(1.0);
-		m_regenHealthSound.play();
+		m_regenHealthSound.play(true);
+		m_regenHealthSound.fadeIn(0.1f);
 		break;
 	}
 	case RegenerateState::Active: {
@@ -443,7 +438,7 @@ void PlayerClient::handleRegeneration()
 		event.healthPercentage = percentage;
 		event.dispatch();
 
-		m_regenHealthSound.setPitch(percentage);
+		m_regenHealthSound.setPitch(percentage * 0.8);
 		break;
 	}
 	case RegenerateState::End: {
@@ -537,7 +532,7 @@ void PlayerClient::_update(float dt)
 		// Only update input if mousemode is relative (i.e. not in pause menu)
 		if (io->getMouseMode() == DirectX::Mouse::MODE_RELATIVE)
 		{
-			if (!m_powerupBlockingMovement)
+			if (!m_riding)
 			{
 				horizontalMovement = Controls::getHorizontalMovementInput();
 				jump = Controls::controlDown(Controls::JUMP);
@@ -801,6 +796,7 @@ void PlayerClient::_update(float dt)
 	{
 		Camera& thirdPersonCam = Graphics::getInstance()->getCamera(2);
 
+		const float3 drivingThirdPersonCamOffset(0.25f, 0.2f, -1.5f);
 		const float3 aliveThirdPersonCamOffset(0.25f, 0.2f, -0.8f);
 		const float3 deadThirdPersonCamOffset(0.0f, 0.0f, -1.5f);
 		const float cameraSpeed = 5.0f;
@@ -812,9 +808,9 @@ void PlayerClient::_update(float dt)
 		static float3 currentThirdPersonCamOffset = maxThirdPersonCamOffset;
 
 		if (!isAlive())
-		{
 			maxThirdPersonCamOffset = deadThirdPersonCamOffset;
-		}
+		else if (m_riding)
+			maxThirdPersonCamOffset = drivingThirdPersonCamOffset;
 
 		float3 desiredThirdPersonCamPos = float3::Transform(maxThirdPersonCamOffset, camera.getViewMatrix().Invert());
 
@@ -846,11 +842,17 @@ void PlayerClient::_update(float dt)
 		if (Graphics::getInstance()->getActiveCameraIndex() == CameraMode::thirdPerson)
 			updateVisibility(rayDist);
 
-		m_animated_character.setPosition(getPosition() + float3(0.f, -0.15f - 0.1f, 0.f));
+		if (m_riding)
+			m_animated_character.setPosition(getPosition());
+		else
+			m_animated_character.setPosition(getPosition() + float3(0.f, -0.15f - 0.1f, 0.f));
 		if (isAlive())
 		{
 			const float3 camEuler = VectorToEulerAngles(camera.getForward());
-			m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
+			if (m_riding)
+				m_animated_character.setRotation(getRotation());
+			else
+				m_animated_character.setYawPitchRoll(camEuler.y, 0.f, camEuler.z);
 
 			{ // head anim
 				float3 headEuler = camEuler;

@@ -29,7 +29,7 @@ private:
 	bool m_active = false;
 	bool m_isOpen = false;
 	bool m_activeEventSent = false;
-	const double m_inactiveDuration = 30.0;
+	double m_inactiveDuration = 30.0;
 	double m_inactiveTimer = 0.0;
 	
 	bool m_tutorialCart = false;

@@ -34,9 +34,21 @@ void NuclearBombThrower::init(ClientID clientIdOwner)
 	m_owner = clientIdOwner;
 }
 
+DirectX::BoundingBox NuclearBombThrower::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void NuclearBombThrower::onRemove()
+{
+	markForDeletion();
+}
 
 
-NuclearBombThrower::NuclearBombThrower() : PowerupItem(PowerupType::Nuke)
+
+NuclearBombThrower::NuclearBombThrower() : 
+	PowerupItem(PowerupType::Nuke),
+	GameObject(Identifier::GetClassID<NuclearBombThrower>(), PhysicsType::None)
 {
 }
 
