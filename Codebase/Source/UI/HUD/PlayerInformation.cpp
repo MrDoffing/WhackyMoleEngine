@@ -149,8 +149,8 @@ void PlayerInformation::setExplosionTool(ExplosionToolType tool)
 		m_explosionMiniIcon->load(L"Playerinfo_Bomb.svg");
 		break;
 	case ExplosionToolType::MagneticBomb:
-		m_explosionIcon->load(L"Playerinfo_Bomb.svg");
-		m_explosionMiniIcon->load(L"Playerinfo_Bomb.svg");
+		m_explosionIcon->load(L"Playerinfo_Magnetic.svg");
+		m_explosionMiniIcon->load(L"Playerinfo_Magnetic.svg");
 		break;
 	}
 }

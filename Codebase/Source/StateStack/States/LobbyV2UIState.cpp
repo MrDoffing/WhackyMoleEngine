@@ -1218,7 +1218,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			DamageToolDescription desc;
 			desc.type = ExplosionToolType::MagneticBomb;
 			desc.name = Localization::getWString(L"ui.tools.magnetic");
-			desc.iconName = "icon_dynamite.png";
+			desc.iconName = "icon_magnetic.png";
 			desc.description = Localization::getWString(L"ui.tools.descriptions.magnetic");
 			desc.damageStat = 1;
 			desc.statType = Localization::getWString(L"ui.tools.stats.magnetic");
