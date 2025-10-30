@@ -291,6 +291,20 @@
         "shovel": {
           "dig": "Dig",
           "dig_desc": "Heavy-hitting melee swing"
+        },
+        "magnetic": {
+          "throw": "Throw",
+          "throw_desc": "Throws magnetic bomb that deals damage in an area, pulling mineral shards towards it."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Quickly burrows through terrain."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propel user in given direction allowing for temporary flight.",
+          "dash": "Dash",
+          "dash_desc": "Perform a quick dash in your movement direction."
         }
       },
       "descriptions": {
@@ -307,7 +321,7 @@
       "dynamite": "Dynamite",
       "grapple": "Grappling Hook",
       "jetpack": "Jetpack",
-      "magnetic": "Magnetic",
+      "magnetic": "Magnetic Bomb",
       "pickaxe": "Pickaxe",
       "rocket": "Rocket",
       "shovel": "Shovel",
