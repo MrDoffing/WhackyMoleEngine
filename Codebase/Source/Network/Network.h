@@ -3,6 +3,7 @@
 #include "GameServer.h"
 #include "GameServerConnection.h"
 #include "LobbyManager.h"
+#include "StatsManager.h"
 
 // Note: Online if non-zero.
 enum class GameConnectionType {
@@ -20,6 +21,8 @@ private:
 	~Network();
 
 	LobbyManager m_lobbyManager;
+
+	StatsManager m_statsManager;
 
 	/* Network Connection */
 	std::unique_ptr<GameServer> m_gameServer;
@@ -44,6 +47,7 @@ public:
 	static GameServer* getGameServer();
 
 	LobbyManager& getLobbyManager() { return m_lobbyManager; }
+	StatsManager& getStatsManager() { return m_statsManager; }
 
 	ClientID getClientId() const;
 	CSteamID getSteamId() const;

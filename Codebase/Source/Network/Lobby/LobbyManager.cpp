@@ -566,6 +566,9 @@ bool LobbyManager::isReadyToDisplayLobby() const
 	else if (m_lobbyGroup->isInLobby()) {
 		return this->isConnectedToMatchLobby() && m_lobbyGroup->getGroupState() == GroupState::InMatchLobby;
 	}
+	else if (m_type == LobbyMatchType::Tutorial) {
+		return false; // skip lobby for tutorial
+	}
 	else {
 		return this->isConnectedToMatchLobby();
 	}
