@@ -7,7 +7,7 @@
 
 float3 StickyThrower::calcThrowPos() const
 {
-	float3 dynamitePos = getPosition() + getUp() * -0.12f;
+	float3 dynamitePos = getPosition() +getUp() * -0.06f;
 	float3 intersectionPoint;
 	float3 intersectionNormal;
 	float dynamiteHoldRange = 0.301f;
@@ -83,6 +83,7 @@ void StickyThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	heldDynamitePtr->setRotation(getRotation());
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->addForce(throwVec * 500.0f);
+	heldDynamitePtr->addTorque(RandomFloat3(-10.f, 10.f));
 	heldDynamitePtr->ignite();
 
 	m_throwSound.setPosition(dynamitePos);
@@ -122,14 +123,13 @@ void StickyThrower::_update(float dt)
 	}
 
 	// Dispatch throw cooldown
-	const bool bombActive = (m_state != BombState::Inactive);
+	const bool holdingDynamite = (m_heldDynamiteInstanceID != INSTANCE_ID_NULL);
 	BombCooldownEvent event;
-	event.percentage = (bombActive ? 1.f : m_throwTimer / m_throwCooldown);
+	event.percentage = (holdingDynamite ? 1.f : m_throwTimer / m_throwCooldown);
 	event.dispatch();
 
 	if (!m_detonateBombs && mayThrow() && m_activeDynamites.size() < m_maxNrOfDynamites && m_heldDynamiteInstanceID == INSTANCE_ID_NULL) {
 		m_heldDynamiteInstanceID = createDynamite();
-		m_activeDynamites.push_back(m_heldDynamiteInstanceID);
 	}
 
 	std::shared_ptr<GameObject> heldDynamite = getScene()->getGameObject(m_heldDynamiteInstanceID);
@@ -166,6 +166,7 @@ void StickyThrower::updateInteraction(float dt)
 	{
 		if (m_heldDynamiteInstanceID != INSTANCE_ID_NULL && mayThrow())
 		{
+			m_activeDynamites.push_back(m_heldDynamiteInstanceID);
 			std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
 			throwDynamite(heldDynamite);
 			m_state = BombState::Alive;
@@ -173,7 +174,7 @@ void StickyThrower::updateInteraction(float dt)
 
 		m_buttonDownTimer = m_buttonDownExplodeTimeOriginal;
 	}
-
+	
 	if (m_activeDynamites.size() > 0 && Controls::controlPressed(Controls::PRIMARY_SPECIAL))
 	{
 		m_detonateBombs = true;
@@ -186,10 +187,10 @@ void StickyThrower::updateInteraction(float dt)
 		if (m_buttonDownTimer > m_buttonDownExplodeTime)
 		{
 			std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_activeDynamites.front());
-			explodeDynamite(heldDynamite);
 			m_activeDynamites.erase(m_activeDynamites.begin());
 			m_buttonDownExplodeTime += m_explosionIntervalTime;
 			m_explosionIntervalTime *= 0.92;
+			explodeDynamite(heldDynamite);
 
 			if (m_activeDynamites.size() == 0)
 			{
