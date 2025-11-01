@@ -258,17 +258,14 @@ void PlayerClient::initPhysicsFilter()
 
 void PlayerClient::onInitilization()
 {
-	LobbyPlayerInfo* playerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
-	if (playerInfo == nullptr) {
-		LOG_ERROR("PlayerClient didnt find lobby player info.");
-	}
-	else {
+	LobbyPlayerInfo playerInfo;
+	if(Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId(), playerInfo)) {
 		PlayerData data;
 		data.clientId = Network::getInstance()->getClientId();
-		data.steamId = playerInfo->m_steamId;
-		data.name = playerInfo->m_name;
-		data.teamIndex = playerInfo->m_teamIndex;
-		data.teamColor = TeamVariables::getTeamColor(playerInfo->m_playerColor).getRGB();
+		data.steamId = playerInfo.m_steamId;
+		data.name = playerInfo.m_name;
+		data.teamIndex = playerInfo.m_teamIndex;
+		data.teamColor = TeamVariables::getTeamColor(playerInfo.m_playerColor).getRGB();
 		data.maxHealth = 100.f;
 		data.health = 100.f;
 		data.scoreBank = 0;
@@ -281,6 +278,9 @@ void PlayerClient::onInitilization()
 		I_PlayerForwarder::setPlayerInterface(m_playerState);
 
 		m_animated_character.setColor(data.teamColor);
+	}
+	else {
+		LOG_ERROR("PlayerClient didnt find lobby player info.");
 	}
 
 	Graphics::getInstance()->setActiveCameraIndex(2);
@@ -428,8 +428,8 @@ void PlayerClient::handleRegeneration()
 	{
 	case RegenerateState::Begin: {
 		m_regenerateState = RegenerateState::Active;
-		m_regenHealthSound.fadeIn(1.0);
-		m_regenHealthSound.play();
+		m_regenHealthSound.play(true);
+		m_regenHealthSound.fadeIn(0.1f);
 		break;
 	}
 	case RegenerateState::Active: {
@@ -438,7 +438,7 @@ void PlayerClient::handleRegeneration()
 		event.healthPercentage = percentage;
 		event.dispatch();
 
-		m_regenHealthSound.setPitch(percentage);
+		m_regenHealthSound.setPitch(percentage * 0.8);
 		break;
 	}
 	case RegenerateState::End: {

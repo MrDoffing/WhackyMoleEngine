@@ -157,7 +157,7 @@ void DrillTool::onInitilization()
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
 	event.toolName = Localization::getWString(L"ui.tools.drill");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"pickaxe.svg",
+		L"drill.svg",
 			Localization::getWString(L"ui.tools.controls.drill.excavate"),
 			(int)Controls::ControlFunction::PRIMARY,
 			Localization::getWString(L"ui.tools.controls.drill.excavate_desc")

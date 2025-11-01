@@ -6,7 +6,7 @@
 	[
 		{
 			"pitch" : 1.0,
-			"sound" : "mineral_pickup_5",
+			"sound" : "powerup_pickup",
 			"volume" : 1.0
 		}
 	],

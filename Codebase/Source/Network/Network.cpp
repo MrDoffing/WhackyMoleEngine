@@ -224,6 +224,8 @@ void Network::update(float dt)
 {
 	m_lobbyManager.update(dt);
 
+	m_statsManager.update(dt);
+
 	if (m_gameServer)
 		m_gameServer->update(dt);
 	if (m_serverConnection) {

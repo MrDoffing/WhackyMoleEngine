@@ -23,6 +23,12 @@ void LoadoutQuickViewUI::setupUI_ability(std::stack<UIGroup*>& groupQueue, float
 	iconGroup->setTranslation(position);
 	group->addChild(iconGroup);
 
+	float2 iconSize;
+	{
+		std::shared_ptr<keyIcon> icon = std::make_shared<keyIcon>(float2(), keyIcon::ButtonSize::SMALL, function, ConsoleType::DYNAMIC);
+		iconSize = icon->getIconSize();
+	}
+
 	groupQueue.push(iconGroup.get());
 	group = groupQueue.top();
 	{ // background
@@ -41,20 +47,17 @@ void LoadoutQuickViewUI::setupUI_ability(std::stack<UIGroup*>& groupQueue, float
 		std::shared_ptr<SVGLoader> shape = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Right, VerAlign::Top), svgIcon);
 		group->addChild(shape);
 	}
-	{ // Name text
-		float2 pos(0, 0);
+	{ // Ability Name text
+		float2 pos = float2(20 + iconSize.x, 0);
 		float2 size(300, 30);
 		std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_textFormat_medium, abilityName);
 		group->addChild(shape);
 		shape->setColor(Color(0x03a5fc, 1.f));
 	}
-	{ // Control text
-		float2 pos(0, 35);
-		float2 size(300, 20);
+	{ // Control Icon
+		float2 pos = float2(10 + iconSize.x / 2.0f, 35);
 		std::shared_ptr<keyIcon> shape = std::make_shared<keyIcon>(pos, keyIcon::ButtonSize::SMALL, function, ConsoleType::DYNAMIC);
-		//std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_textFormat_small, Controls::getBinding(function));
 		group->addChild(shape);
-		//shape->setColor(Color(0x7a7979, 1.f));
 	}
 	{ // Description text
 		float2 pos(0, 35 + 25);

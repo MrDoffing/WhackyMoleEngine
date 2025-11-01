@@ -10,6 +10,7 @@
 #include "GroupMatchmakingWidget.h"
 
 class LobbyListItem;
+class PasswordWindowPopup;
 class PlayerGroupWidget;
 
 class LobbyListUIState : public StateItem, public CommonMenuFoundation
@@ -27,6 +28,13 @@ private:
 	float m_lobbyListAutoRefreshTimer = 0;
 	bool m_lobbyListRefreshed = false;
 
+	bool m_passwordWindowPopup_querying = false; // is waiting for popup answer
+	CLobbyID m_passwordWindowPopup_queriedLobby;
+	std::string m_passwordWindowPopup_expectedPassword;
+	std::shared_ptr<UIGroup> m_passwordWindowPopup_group;
+	std::shared_ptr<PasswordWindowPopup> m_passwordWindowPopup;
+	void requestPasswordQuery(CLobbyID lobbyId, const std::string& expectedPassword);
+
 	std::vector<std::shared_ptr<LobbyListItem>> m_lobbyListItems;
 
 	std::shared_ptr<UIGroup> m_mainSection; // contains all UI for state
@@ -41,6 +49,7 @@ private:
 	LobbyCreationInfo m_lobbyCreationInfo;
 	std::shared_ptr<WindowPanel> m_lobbyCreationSection;
 	std::shared_ptr<Input> m_lobbyCreation_name;
+	std::shared_ptr<Input> m_lobbyCreation_password;
 	std::shared_ptr<Checkbox> m_lobbyCreation_visibility;
 	std::shared_ptr<Checkbox> m_lobbyCreation_lockedSettings;
 	const std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH] = {

@@ -5,6 +5,7 @@
 #include "GamePadHandler.h"
 #include "Localization.h"
 #include "IOHandler.h"
+#include "UITextFormats.h"
 #include <algorithm> // transform wstring to lowercase
 
 // Static game mode strings
@@ -34,7 +35,8 @@ struct LobbyListItemInfo
 	int nrOfPlayers = 0;
 	int nrOfMaxPlayers = 0;
 	//int nrOfSpectators = 0;
-	bool lockedSettings = false;
+	bool passwordProtected = false;
+	std::string password;
 	GameModeType gamemode = GameModeType::None;
 };
 LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
@@ -45,9 +47,10 @@ LobbyListItemInfo createLobbyInfo(const LobbyInfo& lobbyInfo)
 	out.nrOfPlayers = lobbyInfo.playerCount;
 	out.name = str2wstr(lobbyInfo.dataDictionary.getValueFromKey("name"));
 	out.inLobby = !lobbyInfo.dataDictionary.getValueFromKey_asBool("inMatch");
+	out.passwordProtected = lobbyInfo.dataDictionary.getValueFromKey_asBool("passwordRequired", false);
+	out.password = lobbyInfo.dataDictionary.getValueFromKey("password");
 	out.gamemode = (GameModeType)lobbyInfo.dataDictionary.getValueFromKey_asInt("gamemode", (int)GameModeType::FFA8P);
 	bool isCustom = lobbyInfo.dataDictionary.getValueFromKey_asBool("isCustom", true);
-	out.lockedSettings = !isCustom; // unlocked if custom
 	return out;
 }
 
@@ -56,10 +59,10 @@ class LobbyListItem : public UIComponent
 private:
 	LobbyListItemInfo m_lobbyInfo;
 	std::shared_ptr<UIGroup> m_group;
+	std::shared_ptr<SVGLoader> m_svg_passwordLock;
 	std::shared_ptr<Text> m_text_name;
 	std::shared_ptr<Text> m_text_players;
 	std::shared_ptr<Text> m_text_status;
-	std::shared_ptr<Text> m_text_settings;
 	std::shared_ptr<Text> m_text_gamemode;
 
 	bool m_isSelected = false;
@@ -72,6 +75,7 @@ public:
 	void set(const LobbyListItemInfo& lobbyInfo) {
 		m_lobbyInfo = lobbyInfo;
 
+		m_svg_passwordLock->setVisibility(lobbyInfo.passwordProtected);
 		std::wstring wname = std::wstring(lobbyInfo.name.begin(), lobbyInfo.name.end());
 		m_text_name->setText(wname);
 		std::wstring wstr_players;
@@ -87,7 +91,6 @@ public:
 		else
 			wstr_status = Localization::getWString(L"ui.lobby.open");
 		m_text_status->setText(wstr_status);
-		m_text_settings->setText(lobbyInfo.lockedSettings ? Localization::getWString(L"ui.lobby.default") : Localization::getWString(L"ui.lobby.custom"));
 		std::wstring wstr_gamemode = Localization::getWString(L"ui.common.none");
 		switch (lobbyInfo.gamemode)
 		{
@@ -115,11 +118,20 @@ public:
 		generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 		generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
+
 		float padding = 20;
 		float columnOffset = 0;
 		float columnHeight = 25;
+		{ // password lock
+			float localPadding = 10.f;
+			float svgSize = 23;
+			float2 pos(localPadding, 0);
+			float2 size(svgSize, svgSize);
+			m_svg_passwordLock = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), L"Lobby_Lock.svg");
+			columnOffset += svgSize + localPadding * 2.f;
+		}
 		{ // name
-			float columnWidth = 310;
+			float columnWidth = 410;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
 			m_text_name = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.name"));
@@ -140,14 +152,7 @@ public:
 			columnOffset += columnWidth;
 		}
 		{ // settings
-			float columnWidth = 170;
-			float2 pos(columnOffset + padding, 0);
-			float2 size(columnWidth - padding, columnHeight);
-			m_text_settings = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.settings"));
-			columnOffset += columnWidth;
-		}
-		{ // settings
-			float columnWidth = 200;
+			float columnWidth = 270;
 			float2 pos(columnOffset + padding, 0);
 			float2 size(columnWidth - padding, columnHeight);
 			m_text_gamemode = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), generalTextFormat, Localization::getWString(L"ui.common.game_mode"));
@@ -159,11 +164,114 @@ public:
 		m_group->setTranslation(0, columnHeight / 2); // vertical center
 
 		UINode::addChild(m_group);
+		m_group->addChild(m_svg_passwordLock);
 		m_group->addChild(m_text_name);
 		m_group->addChild(m_text_players);
 		m_group->addChild(m_text_status);
-		m_group->addChild(m_text_settings);
 		m_group->addChild(m_text_gamemode);
+	}
+};
+
+class PasswordWindowPopup : public UIComponent {
+public:
+	enum class PopupReponse {
+		None,
+		Enter,
+		Close
+	};
+private:
+	std::shared_ptr<UIGroup> m_group;
+	std::shared_ptr<UIGroup> m_contentGroup;
+	std::shared_ptr<WindowPanel> m_window;
+	std::shared_ptr<UIButton> m_btn_close;
+	std::shared_ptr<UIButton> m_btn_enter;
+	std::shared_ptr<Input> m_input_password;
+	PopupReponse m_response = PopupReponse::None;
+	std::wstring m_passwordInput;
+
+public:
+
+	void update(float dt) {
+		m_response = PopupReponse::None; // reset to default
+		m_window->updateinteraction();
+		m_btn_enter->updateInteraction(dt);
+		m_btn_close->updateInteraction(dt);
+
+		if (m_btn_enter->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
+			m_response = PopupReponse::Enter;
+			m_passwordInput = m_input_password->getInput();
+			m_input_password->setInput(L""); // clear input
+		}
+		if (m_btn_close->isHovered() && Controls::controlReleased(Controls::CONFIRM) || Controls::controlReleased(Controls::BACK)) {
+			m_response = PopupReponse::Close;
+			m_input_password->setInput(L""); // clear input
+		}
+		if (m_input_password->checkInput(dt)) {
+			// do nothing on finish
+		}
+	}
+
+	PopupReponse getReponse() const {
+		return m_response;
+	}
+	std::wstring getPasswordInput() const {
+		return m_passwordInput;
+	}
+
+	PasswordWindowPopup() {
+
+		const float windowWidth = 340.f;
+		const float2 windowHeaderSize(windowWidth, 50.f);
+
+		float paddingX = 20.f;
+		float paddingY = 20.f;
+		float offsetX = paddingX;
+		float offsetY = paddingY;
+		{ // Window Content
+			m_contentGroup = std::make_shared<UIGroup>();
+			{ // Input
+				float2 pos = float2(offsetX, offsetY);
+				float2 size(300, 50);
+				m_input_password = std::make_shared<Input>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), L"Password");
+				m_contentGroup->addChild(m_input_password);
+				offsetY += size.y + paddingY + 20.f;
+			}
+			const float buttonCenteringOffsetX = (windowWidth - (100.f * 2 + paddingX * 3)) / 2.f;
+			{ // enter button
+				float2 size(100, 40);
+				float2 pos = float2(offsetX + buttonCenteringOffsetX, offsetY);
+				m_btn_enter = std::make_shared<UIButton>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+				m_btn_enter->setEdgeRoundess(8.f, 8);
+				m_btn_enter->setShadowOffset(5.f);
+				m_btn_enter->setText(UITextFormats::GetFormat(UITextFormats::Formats::Button), L"Enter");
+				m_btn_enter->setColor(UIPalette::Button::Invite::Base, UIPalette::Button::Invite::Shadow, UIPalette::Button::Invite::Text);
+				m_btn_enter->init();
+				m_contentGroup->addChild(m_btn_enter);
+			}
+			{ // close button
+				float2 size(100, 40);
+				float2 pos = float2(offsetX + 100 + paddingX + buttonCenteringOffsetX, offsetY);
+				m_btn_close = std::make_shared<UIButton>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+				m_btn_close->setEdgeRoundess(8.f, 8);
+				m_btn_close->setShadowOffset(5.f);
+				m_btn_close->setText(UITextFormats::GetFormat(UITextFormats::Formats::Button), L"Close");
+				m_btn_close->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
+				m_btn_close->init();
+				m_contentGroup->addChild(m_btn_close);
+				offsetY += size.y + paddingY;
+			}
+		}
+		{ // window
+			float2 pos(0, 0);
+			float2 size(windowWidth, offsetY);
+			m_window = std::make_shared<WindowPanel>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), Localization::getWString(L"ui.lobby.enter_password"));
+		}
+		m_contentGroup->setTranslation(-windowWidth / 2, -offsetY / 2);
+
+		m_group = std::make_shared<UIGroup>();
+		UINode::addChild(m_group);
+		m_group->addChild(m_window);
+		m_group->addChild(m_contentGroup);
 	}
 };
 
@@ -455,6 +563,13 @@ public:
 //	}
 //};
 
+void LobbyListUIState::requestPasswordQuery(CLobbyID lobbyId, const std::string& expectedPassword)
+{
+	m_passwordWindowPopup_querying = true;
+	m_passwordWindowPopup_queriedLobby = lobbyId;
+	m_passwordWindowPopup_expectedPassword = expectedPassword;
+}
+
 bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subStr, bool caseSensitive)
 {
 	if (subStr.length() == 0 || mainStr.length() == 0)
@@ -577,7 +692,7 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	{
 		float padding = 20;
 		float2 sectionPos(0, 0);
-		float2 sectionSize(310 + 220 + 150 + 170 + 200, 450);
+		float2 sectionSize(43 + 410 + 220 + 150 + 270, 450);
 		m_serverListSectionPosition = sectionPos;
 		m_serverListSectionSize = sectionSize;
 		{ // Main Section
@@ -596,8 +711,19 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			m_serverListSection->addChild(headerSection);
 			headerSection->setTranslation(0, -sectionSize.y / 2 - headerHeight / 2);
 			float2 columnPosOffset = float2(-sectionSize.x / 2, 0);
+			{ // Password Lock
+				float svgSize = 23.f;
+				float2 columnSize(43, headerHeight);
+				float2 columnPos = columnPosOffset;
+				columnPosOffset.x += columnSize.x;
+
+				float2 pos = columnPos + float2(columnSize.x / 2, 0.f);
+				float2 size = float2(svgSize, svgSize);
+				std::shared_ptr<SVGLoader> shape = std::make_shared<SVGLoader>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+				headerSection->addChild(shape);
+			}
 			{ // Lobby Name
-				float2 columnSize(310, headerHeight);
+				float2 columnSize(410, headerHeight);
 				float2 columnPos = columnPosOffset;
 				columnPosOffset.x += columnSize.x;
 
@@ -626,18 +752,8 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.lobby.column_status"));
 				headerSection->addChild(shape);
 			}
-			{ // Settings state? (Default, Custom)
-				float2 columnSize(170, headerHeight);
-				float2 columnPos = columnPosOffset;
-				columnPosOffset.x += columnSize.x;
-
-				float2 pos = columnPos + float2(padding, 0);
-				float2 size = columnSize - float2(padding, 0);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), m_generalTextFormat, Localization::getWString(L"ui.common.settings"));
-				headerSection->addChild(shape);
-			}
 			{ // GameMode (free for all, teams)
-				float2 columnSize(200, headerHeight);
+				float2 columnSize(270, headerHeight);
 				float2 columnPos = columnPosOffset;
 				columnPosOffset.x += columnSize.x;
 
@@ -703,6 +819,14 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 			*/
 			float itemPadding = 20;
 			float itemOffset = 10;
+			{ // Name Text
+				float2 pos(0, 0);
+				float2 size(sectionSize.x - 10 * 2, 35);
+				std::shared_ptr<Text> obj = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalTextFormat, Localization::getWString(L"ui.common.name"));
+				obj->setTranslation(10, itemOffset);
+				bodySection->addChild(obj);
+				itemOffset += size.y;
+			}
 			{ // Name
 				float2 pos(0, 0);
 				float2 size(sectionSize.x - 10 * 2, 50);
@@ -711,6 +835,25 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 				m_lobbyCreation_name->setInputLimit(20);
 				m_lobbyCreation_name->setInput(m_lobbyCreationInfo.name);
 				bodySection->addChild(m_lobbyCreation_name);
+				itemOffset += size.y;
+			}
+			itemOffset += itemPadding;
+			{ // Password Text
+				float2 pos(0, 0);
+				float2 size(sectionSize.x - 10 * 2, 35);
+				std::shared_ptr<Text> obj = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), m_generalTextFormat, Localization::getWString(L"ui.common.password"));
+				obj->setTranslation(10, itemOffset);
+				bodySection->addChild(obj);
+				itemOffset += size.y;
+			}
+			{ // Password
+				float2 pos(0, 0);
+				float2 size(sectionSize.x - 10 * 2, 50);
+				m_lobbyCreation_password = std::make_shared<Input>(UIPosition(pos, size, HorAlign::Left, VerAlign::Top), Localization::getWString(L"ui.common.password"));
+				m_lobbyCreation_password->setTranslation(10, itemOffset);
+				m_lobbyCreation_password->setInputLimit(20);
+				m_lobbyCreation_password->setInput(L"");
+				bodySection->addChild(m_lobbyCreation_password);
 				itemOffset += size.y;
 			}
 			itemOffset += itemPadding;
@@ -800,6 +943,19 @@ LobbyListUIState::LobbyListUIState() : StateItem("LobbyListUIState")
 	//	m_groupManager = std::make_shared<PlayerGroupWidget>(UIPosition(float2(), size, HorAlign::Right, VerAlign::Bottom));
 	//	m_groupManager->setTranslation(screenSize.x - 300, screenSize.y - 50.f);
 	//}
+
+	{ // Password Window Popup
+		// Group
+		m_passwordWindowPopup_group = std::make_shared<UIGroup>();
+		m_mainSection->addChild(m_passwordWindowPopup_group);
+		// Black screen
+		std::shared_ptr<UIRectangle> blackScreenShape = std::make_shared<UIRectangle>(UIPosition(float2(), screenSize, HorAlign::Center, VerAlign::Center));
+		blackScreenShape->setSolidFillColor(Color(float3::Zero, 0.5f));
+		m_passwordWindowPopup_group->addChild(blackScreenShape);
+		// Popup
+		m_passwordWindowPopup = std::make_shared<PasswordWindowPopup>();
+		m_passwordWindowPopup_group->addChild(m_passwordWindowPopup);
+	}
 }
 
 void LobbyListUIState::init()
@@ -814,180 +970,222 @@ void LobbyListUIState::destruct()
 void LobbyListUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
-	m_groupMatchmakingWidget->update(dt);
-	if (m_groupMatchmakingWidget->checkMouseIntersection())
-		m_serverList_scrollableList->setListSelectable(false);
-	else
-		m_serverList_scrollableList->setListSelectable(true);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
-	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
-	{
-		pop_one(false);
-	}
-
-	//Settings button
-	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
-		push<SettingsUIState>();
-	}
-
 	if (lobbyMan.isReadyToDisplayLobby()) {
 		push<LobbyV2UIState>();
 	}
 
-	// update server list
-	{
-		//const std::vector<NetShared::LobbyInfo>& lobbyInfo = Network::getInstance()->m_lobbies;
-		if (!m_lobbyListManager.isSearchingForLobbies()) {
-			bool newEntriesReceived = false;
-			if (m_lobbyListRefreshed) {
-				m_lobbyListRefreshed = false;
-				newEntriesReceived = true;
-			}
-			// handle lobby refreshing
-			m_lobbyListAutoRefreshTimer += dt;
-			if (m_lobbyListAutoRefreshTimer > m_lobbyListAutoRefreshTime) {
-				// reset timer
-				m_lobbyListAutoRefreshTimer = 0;
-				// refresh lobby search
-				m_lobbyListManager.addCustomLobbiesSearchFilters();
-				m_lobbyListManager.findLobbies();
-				m_lobbyListRefreshed = true;
-			}
-			// update lobby items
-			const std::vector<LobbyInfo>& lobbiesData = m_lobbyListManager.getLobbies();
-			bool filterUpdated = (lobbiesData.size() > 0 && m_lobbyFilterSettingsUpdated);
-			if (newEntriesReceived || filterUpdated) {
-				m_lobbyFilterSettingsUpdated = false;
-				updateLobbyListItems();
-			}
-		}
-
-		// update join button
-		int lobbySelection = m_serverList_scrollableList->getSelectedIndex();
-		bool joinVisibility = (lobbySelection != -1 && m_lobbyListItems[lobbySelection]->getLobbyInfo().inLobby);
-		m_serverList_joinButton->setVisibility(joinVisibility);
-		m_serverList_joinButtonSymbol->setVisibility(joinVisibility && Controls::usingGamePad());
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_serverList_joinButton->setGamepadDown(true);
-		if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
-			m_serverList_joinButton->setGamepadDown(false);
-			if (joinVisibility) {
-				const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
-				lobbyMan.joinMatchLobby(lobby.lobbyId);
-				//if (lobby.inLobby)
-				//	Network::getInstance()->joinLobby(lobby.lobbyId);
-				//else
-				//	Network::getInstance()->spectateLobby(lobby.lobbyId);
-			}
-		}
-
-		// Handle double-click to join lobby
-		for (size_t i = 0; i < m_serverList_scrollableList->getItemCount(); i++)
+	// Handle password popup query
+	m_passwordWindowPopup_group->setVisibility(m_passwordWindowPopup_querying);
+	if (m_passwordWindowPopup_querying) {
+		m_passwordWindowPopup->update(dt);
+		switch (m_passwordWindowPopup->getReponse())
 		{
-			auto item = m_serverList_scrollableList->getItem(i);
-			if (IO::get()->mouseDoubleClicked(IO::LEFT) && item->checkMouseIntersection())
+		case PasswordWindowPopup::PopupReponse::Enter:
+			m_passwordWindowPopup_querying = false;
+			if (m_passwordWindowPopup_expectedPassword == wstr2str(m_passwordWindowPopup->getPasswordInput()))
+				lobbyMan.joinMatchLobby(m_passwordWindowPopup_queriedLobby);
+			else {
+				NotificationEvent notiEvent;
+				notiEvent.type = NotificationEvent::NotificationType::Info;
+				notiEvent.title = Localization::getWString(L"ui.notifications.title_wrong_password");
+				notiEvent.message = Localization::getWString(L"ui.notifications.msg_wrong_password");
+				notiEvent.dispatch();
+			}
+			break;
+		case PasswordWindowPopup::PopupReponse::Close:
+			m_passwordWindowPopup_querying = false;
+			break;
+		default:
+			break;
+		}
+	}
+	else {
+		// Handle group matchmaking widget
+		m_groupMatchmakingWidget->update(dt);
+		if (m_groupMatchmakingWidget->checkMouseIntersection())
+			m_serverList_scrollableList->setListSelectable(false);
+		else
+			m_serverList_scrollableList->setListSelectable(true);
+
+		if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
+		{
+			pop_one(false);
+		}
+
+		//Settings button
+		if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+			push<SettingsUIState>();
+		}
+
+		// update server list
+		{
+			//const std::vector<NetShared::LobbyInfo>& lobbyInfo = Network::getInstance()->m_lobbies;
+			if (!m_lobbyListManager.isSearchingForLobbies()) {
+				bool newEntriesReceived = false;
+				if (m_lobbyListRefreshed) {
+					m_lobbyListRefreshed = false;
+					newEntriesReceived = true;
+				}
+				// handle lobby refreshing
+				m_lobbyListAutoRefreshTimer += dt;
+				if (m_lobbyListAutoRefreshTimer > m_lobbyListAutoRefreshTime) {
+					// reset timer
+					m_lobbyListAutoRefreshTimer = 0;
+					// refresh lobby search
+					m_lobbyListManager.addCustomLobbiesSearchFilters();
+					m_lobbyListManager.findLobbies();
+					m_lobbyListRefreshed = true;
+				}
+				// update lobby items
+				const std::vector<LobbyInfo>& lobbiesData = m_lobbyListManager.getLobbies();
+				bool filterUpdated = (lobbiesData.size() > 0 && m_lobbyFilterSettingsUpdated);
+				if (newEntriesReceived || filterUpdated) {
+					m_lobbyFilterSettingsUpdated = false;
+					updateLobbyListItems();
+				}
+			}
+
+			// update join button
+			int lobbySelection = m_serverList_scrollableList->getSelectedIndex();
+			bool joinVisibility = (lobbySelection != -1 && m_lobbyListItems[lobbySelection]->getLobbyInfo().inLobby);
+			m_serverList_joinButton->setVisibility(joinVisibility);
+			m_serverList_joinButtonSymbol->setVisibility(joinVisibility && Controls::usingGamePad());
+			if (GP::getInstance()->gamePadPressed(GamePadButton::A))
+				m_serverList_joinButton->setGamepadDown(true);
+			if (m_serverList_joinButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::A)) {
+				m_serverList_joinButton->setGamepadDown(false);
+				if (joinVisibility) {
+					// check if password protected
+					const LobbyListItemInfo& lobby = m_lobbyListItems[lobbySelection]->getLobbyInfo();
+					if (lobby.passwordProtected) {
+						// Request password
+						requestPasswordQuery(lobby.lobbyId, lobby.password);
+					}
+					else {
+						lobbyMan.joinMatchLobby(lobby.lobbyId);
+					}
+				}
+			}
+
+			// Handle double-click to join lobby
+			for (size_t i = 0; i < m_serverList_scrollableList->getItemCount(); i++)
 			{
-				const LobbyListItemInfo& lobby = m_lobbyListItems[i]->getLobbyInfo();
-				if (i != -1 && lobby.inLobby) 
+				auto item = m_serverList_scrollableList->getItem(i);
+				if (IO::get()->mouseDoubleClicked(IO::LEFT) && item->checkMouseIntersection())
 				{
-					lobbyMan.joinMatchLobby(lobby.lobbyId);
+					const LobbyListItemInfo& lobby = m_lobbyListItems[i]->getLobbyInfo();
+					if (i != -1 && lobby.inLobby)
+					{
+						if (lobby.passwordProtected) {
+							// Request password
+							requestPasswordQuery(lobby.lobbyId, lobby.password);
+						}
+						else {
+							lobbyMan.joinMatchLobby(lobby.lobbyId);
+						}
+					}
 				}
+			}
+
+			if (Controls::usingGamePad() && m_serverList_scrollableList->getSelectedIndex() < 0)
+				m_serverList_scrollableList->setSelectedIndex(0);
+
+			m_serverList_scrollableList->updateInteraction();
+			if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
+				m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() - 1);
+			if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
+				m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() + 1);
+		}
+
+		// update Lobby Creation
+		{
+			// name
+			if (m_lobbyCreation_name->checkInput(dt)) {
+				m_lobbyCreationInfo.name = m_lobbyCreation_name->getInput();
+			}
+			// password
+			if (m_lobbyCreation_password->checkInput(dt)) {
+				m_lobbyCreationInfo.password = m_lobbyCreation_password->getInput();
+			}
+
+			// visibility checkbox
+			if (m_lobbyCreation_visibility->checkIfMouseChecked()) {
+				m_lobbyCreationInfo.isPrivate = true;
+			}
+			else if (m_lobbyCreation_visibility->checkIfMouseUnchecked()) {
+				m_lobbyCreationInfo.isPrivate = false;
+			}
+
+			// locked setting checkbox
+			if (m_lobbyCreation_lockedSettings->checkIfMouseChecked()) {
+				m_lobbyCreationInfo.isLockedSettings = true;
+			}
+			else if (m_lobbyCreation_lockedSettings->checkIfMouseUnchecked()) {
+				m_lobbyCreationInfo.isLockedSettings = false;
+			}
+
+			// gamemode dropdown
+			if (m_lobbyCreation_gamemode->checkMouseClick()) {
+				GameModeType gamemode = GameModeType::None;
+				std::wstring str = m_lobbyCreation_gamemode->getSelectedTextOption();
+				for (size_t i = 0; i < (uint8_t)GameModeType::LENGTH; i++)
+				{
+					if (GAMEMODE_TYPE_STRING[i] == str) {
+						gamemode = (GameModeType)i;
+						break;
+					}
+				}
+				m_lobbyCreationInfo.gamemode = gamemode;
+			}
+
+			// create button
+			bool mayCreateLobby = (m_lobbyCreationInfo.name.length() > 0);
+			m_lobbyCreation_createButton->setVisibility(mayCreateLobby);
+			m_lobbyCreation_createButtonSymbol->setVisibility(mayCreateLobby && Controls::usingGamePad());
+			if (GP::getInstance()->gamePadPressed(GamePadButton::X))
+				m_lobbyCreation_createButton->setGamepadDown(true);
+			if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
+				m_lobbyCreation_createButton->setGamepadDown(false);
+				if (mayCreateLobby)
+					lobbyMan.createMatchLobby(m_lobbyCreationInfo);
 			}
 		}
 
-		if (Controls::usingGamePad() && m_serverList_scrollableList->getSelectedIndex() < 0)
-			m_serverList_scrollableList->setSelectedIndex(0);
-
-		m_serverList_scrollableList->updateInteraction();
-		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP))
-			m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() - 1);
-		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN))
-			m_serverList_scrollableList->setSelectedIndex(m_serverList_scrollableList->getSelectedIndex() + 1);
-	}
-
-	// update Lobby Creation
-	{
-		// name
-		if (m_lobbyCreation_name->checkInput(dt)) {
-			m_lobbyCreationInfo.name = m_lobbyCreation_name->getInput();
-		}
-
-		// visibility checkbox
-		if (m_lobbyCreation_visibility->checkIfMouseChecked()) {
-			m_lobbyCreationInfo.isPrivate = true;
-		}
-		else if (m_lobbyCreation_visibility->checkIfMouseUnchecked()) {
-			m_lobbyCreationInfo.isPrivate = false;
-		}
-
-		// locked setting checkbox
-		if (m_lobbyCreation_lockedSettings->checkIfMouseChecked()) {
-			m_lobbyCreationInfo.isLockedSettings = true;
-		}
-		else if (m_lobbyCreation_lockedSettings->checkIfMouseUnchecked()) {
-			m_lobbyCreationInfo.isLockedSettings = false;
-		}
-
-		// gamemode dropdown
-		if (m_lobbyCreation_gamemode->checkMouseClick()) {
-			GameModeType gamemode = GameModeType::None;
-			std::wstring str = m_lobbyCreation_gamemode->getSelectedTextOption();
-			for (size_t i = 0; i < (uint8_t)GameModeType::LENGTH; i++)
-			{
-				if (GAMEMODE_TYPE_STRING[i] == str) {
-					gamemode = (GameModeType)i;
-					break;
-				}
+		// update lobby filtering
+		if (!m_groupMatchmakingWidget->checkMouseIntersection())
+		{
+			// name search
+			if (m_lobbyFilter_nameSearch->checkInput(dt)) {
+				m_lobbyFilterSettings.nameSearch = m_lobbyFilter_nameSearch->getInput();
+				m_lobbyFilterSettingsUpdated = true;
 			}
-			m_lobbyCreationInfo.gamemode = gamemode;
-		}
 
-		// create button
-		bool mayCreateLobby = (m_lobbyCreationInfo.name.length() > 0);
-		m_lobbyCreation_createButton->setVisibility(mayCreateLobby);
-		m_lobbyCreation_createButtonSymbol->setVisibility(mayCreateLobby && Controls::usingGamePad());
-		if (GP::getInstance()->gamePadPressed(GamePadButton::X))
-			m_lobbyCreation_createButton->setGamepadDown(true);
-		if (m_lobbyCreation_createButton->checkMouseClick() || GP::getInstance()->gamePadReleased(GamePadButton::X)) {
-			m_lobbyCreation_createButton->setGamepadDown(false);
-			if (mayCreateLobby)
-				lobbyMan.createMatchLobby(m_lobbyCreationInfo);
-		}
-	}
-
-	// update lobby filtering
-	if (!m_groupMatchmakingWidget->checkMouseIntersection())
-	{
-		// name search
-		if (m_lobbyFilter_nameSearch->checkInput(dt)) {
-			m_lobbyFilterSettings.nameSearch = m_lobbyFilter_nameSearch->getInput();
-			m_lobbyFilterSettingsUpdated = true;
-		}
-
-		// show open
-		if (m_lobbyFilter_showOpen->checkIfMouseChecked()) {
-			m_lobbyFilterSettings.showOpen = true;
-			m_lobbyFilterSettingsUpdated = true;
-		}
-		else if (m_lobbyFilter_showOpen->checkIfMouseUnchecked()) {
-			m_lobbyFilterSettings.showOpen = false;
-			m_lobbyFilterSettingsUpdated = true;
-		}
-
-		// gamemodes
-		if (m_lobbyFilter_gamemodes->checkMouseClick()) {
-			GameModeType gamemode = GameModeType::None;
-			std::wstring str = m_lobbyFilter_gamemodes->getSelectedTextOption();
-			for (size_t i = 0; i < (uint8_t)GameModeType::LENGTH; i++)
-			{
-				if (GAMEMODE_FILTER_STRING[i] == str) {
-					gamemode = (GameModeType)i;
-					break;
-				}
+			// show open
+			if (m_lobbyFilter_showOpen->checkIfMouseChecked()) {
+				m_lobbyFilterSettings.showOpen = true;
+				m_lobbyFilterSettingsUpdated = true;
 			}
-			m_lobbyFilterSettings.gamemode = gamemode;
-			m_lobbyFilterSettingsUpdated = true;
+			else if (m_lobbyFilter_showOpen->checkIfMouseUnchecked()) {
+				m_lobbyFilterSettings.showOpen = false;
+				m_lobbyFilterSettingsUpdated = true;
+			}
+
+			// gamemodes
+			if (m_lobbyFilter_gamemodes->checkMouseClick()) {
+				GameModeType gamemode = GameModeType::None;
+				std::wstring str = m_lobbyFilter_gamemodes->getSelectedTextOption();
+				for (size_t i = 0; i < (uint8_t)GameModeType::LENGTH; i++)
+				{
+					if (GAMEMODE_FILTER_STRING[i] == str) {
+						gamemode = (GameModeType)i;
+						break;
+					}
+				}
+				m_lobbyFilterSettings.gamemode = gamemode;
+				m_lobbyFilterSettingsUpdated = true;
+			}
 		}
 	}
 }
@@ -1002,7 +1200,7 @@ void LobbyListUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	
+
 
 	m_mainSection->render();
 

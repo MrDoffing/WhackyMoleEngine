@@ -108,7 +108,9 @@ private:
 	std::shared_ptr<LobbyStateUI> m_lobbyStateUI;
 	std::shared_ptr<UIGroup> m_lobbyStateContentGroup;
 	std::shared_ptr<UIButton> m_lobbyState_inviteButton;
+	std::vector<LobbyTeamInfo> m_previousTeamsInfo;
 	void setupLobbyStateUI();
+	void updateLobbyStateUI();
 	void updateLobbyPlayers(float dt);
 
 	enum class SetupTabs {
@@ -173,6 +175,7 @@ private:
 		std::shared_ptr<UISlider> pointToWin;
 		std::shared_ptr<UISlider> numberOfCarts;
 		std::shared_ptr<UISlider> pointsPerCart;
+		std::shared_ptr<UISlider> cartRespawnTime;
 		std::shared_ptr<UISlider> larryCount;
 		std::shared_ptr<UIFlipSelector> minerals;
 		std::shared_ptr<UIFlipSelector> mapSize;

@@ -1329,10 +1329,10 @@ void BotPlayer::onInitilization()
 	m_meshMineralBag.renderOutline(true);
 
 	// Teammate
-	const LobbyPlayerInfo* localPlayerInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId());
 	bool isTeammate = false;
-	if (localPlayerInfo)
-		isTeammate = (m_playerState->getData().teamIndex == localPlayerInfo->m_teamIndex);
+	LobbyPlayerInfo localPlayerInfo;
+	if (Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
+		isTeammate = (m_playerState->getData().teamIndex == localPlayerInfo.m_teamIndex);
 	setTeammate(isTeammate);
 
 	// Sounds

@@ -222,7 +222,7 @@ DynamiteThrower::DynamiteThrower()
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
 	event.toolName = Localization::getWString(L"ui.tools.dynamite");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"dynamite.svg",
+		L"bomb.svg",
 			Localization::getWString(L"ui.tools.controls.dynamite.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
 			Localization::getWString(L"ui.tools.controls.dynamite.throw_desc")

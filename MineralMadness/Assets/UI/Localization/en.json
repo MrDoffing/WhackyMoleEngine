@@ -33,6 +33,7 @@
       "none": "None",
       "off": "Off",
       "ok": "OK",
+      "password":  "Password",
       "play": "Play",
       "players": "Players",
       "reset": "Reset",
@@ -116,6 +117,7 @@
       "creation_title": "Create lobby",
       "custom": "Custom",
       "default": "Default",
+      "enter_password":  "Enter Password",
       "ffa_4p": "Free for all (4 players)",
       "ffa_8p": "Free for all (8 players)",
       "filter_title": "Lobby filter",
@@ -135,6 +137,7 @@
       "open": "Open",
       "players": "Players",
       "points_per_cart": "Depositstation Mineral Capacity",
+      "cart_respawn_time": "Depositstation Respawn Time",
       "points_to_win": "Points To Win",
       "powerups": "Powerups",
       "private": "Private",
@@ -168,9 +171,11 @@
       "msg_kicked": "The host has kicked you from the lobby.",
       "msg_prohibited_group_action": "You did a forbidden action when in a group.",
       "msg_prohibited_join_request_to_group": "Cannot join a group when in match.",
+      "msg_wrong_password": "Wrong password.",
       "title_kicked": "Kicked from lobby",
       "title_prohibited_group_action": "Leaving Group!",
-      "title_prohibited_join_request_to_group": "Join Request Failed!"
+      "title_prohibited_join_request_to_group": "Join Request Failed!",
+      "title_wrong_password": "Lobby Password"
     },
     "pause": {
       "how_to_play": "How to play",
@@ -286,6 +291,20 @@
         "shovel": {
           "dig": "Dig",
           "dig_desc": "Heavy-hitting melee swing"
+        },
+        "magnetic": {
+          "throw": "Throw",
+          "throw_desc": "Throws magnetic bomb that deals damage in an area, pulling mineral shards towards it."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Quickly burrows through terrain."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propel user in given direction allowing for temporary flight.",
+          "dash": "Dash",
+          "dash_desc": "Perform a quick dash in your movement direction."
         }
       },
       "descriptions": {
@@ -302,7 +321,7 @@
       "dynamite": "Dynamite",
       "grapple": "Grappling Hook",
       "jetpack": "Jetpack",
-      "magnetic": "Magnetic",
+      "magnetic": "Magnetic Bomb",
       "pickaxe": "Pickaxe",
       "rocket": "Rocket",
       "shovel": "Shovel",
