@@ -525,7 +525,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	m_fpsText->setDynamicScaling(true);
 	m_fpsText->setIsRootParent(true);
 	//m_fpsText->setColor(0xd5e04b, 1.0f);
-	m_protocolText = std::make_unique<Text>(UIPosition(float2(0.0f, 80.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
+	m_protocolText = std::make_unique<Text>(UIPosition(float2(0.0f, 20.0f), float2(150.0f, 80.0f), HorAlign::Left, VerAlign::Top), textNetworkProtocol, Localization::getWString(L"ui.game.protocol"));
 	m_protocolText->setDynamicScaling(true);
 	m_protocolText->setIsRootParent(true);
 	//m_protocolText->setColor(0xd5e04b, 1.0f);
