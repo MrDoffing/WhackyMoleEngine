@@ -762,12 +762,10 @@ void PlayState::update(float dt)
 				Color color = TeamVariables::getTeamColor(lobbyTeams[sortedStats.at(i).teamIndex].m_teamColor);
 				int ping = (int)std::ceil(sortedStats.at(i).ping);
 
-				if (m_leaderboardUI->getSize() == sortedStats.size()) {
-					m_leaderboardUI->updateLeaderboard(i, id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+				if (m_leaderboardUI->getSize() < sortedStats.size()) {
+					m_leaderboardUI->createPlayerEntry();
 				}
-				else {
-					m_leaderboardUI->createPlayerEntry(id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
-				}
+				m_leaderboardUI->updateLeaderboard(i, id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
 			}
 		}
 		m_leaderboardUI->update(dt);
@@ -1043,7 +1041,10 @@ void PlayState::play()
 	if (m_leaderboardUI) {
 		I_LobbyMatchCom& lobbyCom = Network::getInstance()->getLobbyManager().getLobby();
 		if (lobbyCom.getLobbySettings().isTeams() && m_leaderboardUI->getSize() == 0)
-			m_leaderboardUI->createPlayerEntry(CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), 0, 0, 0xffffff, 0);
+		{
+			m_leaderboardUI->createPlayerEntry();
+			m_leaderboardUI->updateLeaderboard(0, CLIENT_ID_NULL, 0, str2wstr(Network::getInstance()->getName()), 0, 0, 0xffffff, 0);
+		}
 	}
 
 }
