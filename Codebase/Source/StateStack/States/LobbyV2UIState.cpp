@@ -1229,13 +1229,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // Detonable Bomb
 			DamageToolDescription desc;
 			desc.type = ExplosionToolType::DetonableSticky;
-			desc.name = Localization::getWString(L"Detonable");
+			desc.name = Localization::getWString(L"ui.tools.detonable");
 			desc.iconName = "icon_dynamite.png";
-			desc.description = Localization::getWString(L"Detonable");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.detonable");
 			desc.damageStat = 2;
-			desc.statType = Localization::getWString(L"Detonable");
-			desc.statMovement = Localization::getWString(L"Detonable");
-			desc.statDetonation = Localization::getWString(L"Detonable");
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.controlled");
 			m_damageToolDescriptions.push_back(desc);
 		}
 	}

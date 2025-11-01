@@ -230,18 +230,18 @@ StickyThrower::StickyThrower()
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
-	event.toolName = Localization::getWString(L"ui.tools.sticky");
+	event.toolName = Localization::getWString(L"ui.tools.detonable");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo{
-		L"sticky.svg",
-			Localization::getWString(L"ui.tools.controls.sticky.throw"),
+		L"detonable.svg",
+			Localization::getWString(L"ui.tools.controls.detonable.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
-			Localization::getWString(L"ui.tools.controls.sticky.throw_desc")
+			Localization::getWString(L"ui.tools.controls.detonable.throw_desc")
 		});
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo{
-		L"bomb.svg",
-			Localization::getWString(L"ui.tools.controls.sticky.detonate"),
+		L"detonable.svg",
+			Localization::getWString(L"ui.tools.controls.detonable.detonate"),
 			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
-			Localization::getWString(L"ui.tools.controls.sticky.detonate_desc")
+			Localization::getWString(L"ui.tools.controls.detonable.detonate_desc")
 		});
 	event.dispatch();
 }
