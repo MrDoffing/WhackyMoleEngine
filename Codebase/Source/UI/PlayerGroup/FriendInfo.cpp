@@ -23,6 +23,9 @@ bool FriendInfo::loadFriendAvatar(CSteamID steamId, const std::shared_ptr<Image>
 	if (avatar.get() == nullptr)
 		return false; // no image
 
+	if (!Network::getInstance()->m_steamConnected)
+		return false; // steam not connected
+
 	int avatar_id = SteamFriends()->GetMediumFriendAvatar(steamId);
 	if (avatar_id == 0)
 		return false; // empty avatar
