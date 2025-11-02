@@ -170,7 +170,7 @@ void JetpackTool::updateInteraction(float dt)
 	}
 	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
-	if (IO::keyPressed(DirectX::Keyboard::LeftShift) || Controls::controlPressed(Controls::MOVEMENT)) {
+	if (Controls::controlPressed(Controls::MOVEMENT)) {
 		if (m_dashChargeCost <= m_charge) {
 			m_charge -= m_dashChargeCost;
 
