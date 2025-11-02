@@ -1,4 +1,5 @@
 {
+  "language": "Nederlands",
   "ui": {
     "bag": "Tas",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Geen",
       "off": "Uit",
       "ok": "OK",
+      "password": "Wachtwoord",
       "play": "Spelen",
       "players": "Spelers",
       "reset": "Reset",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Bot toevoegen",
+      "cart_respawn_time": "Depositstation respawn tijd",
       "column_game_mode": "Spelmodus",
       "column_players": "Spelers",
       "column_status": "Status",
@@ -116,6 +119,7 @@
       "creation_title": "Lobby maken",
       "custom": "Aangepast",
       "default": "Standaard",
+      "enter_password": "Voer wachtwoord in",
       "ffa_4p": "Free-for-all (4 spelers)",
       "ffa_8p": "Free-for-all (8 spelers)",
       "filter_title": "Lobbyfilter",
@@ -168,9 +172,11 @@
       "msg_kicked": "De gastheer heeft je uit de lobby geschopt.",
       "msg_prohibited_group_action": "Je deed een verboden handeling in een groep.",
       "msg_prohibited_join_request_to_group": "Kan geen lid worden van een groep bij een wedstrijd.",
+      "msg_wrong_password": "Verkeerd wachtwoord.",
       "title_kicked": "Uit de lobby geschopt",
       "title_prohibited_group_action": "Groep verlaten!",
-      "title_prohibited_join_request_to_group": "Aanvraag mislukt!"
+      "title_prohibited_join_request_to_group": "Aanvraag mislukt!",
+      "title_wrong_password": "Lobby Wachtwoord"
     },
     "pause": {
       "how_to_play": "Hoe speel je",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Ontsteek",
+          "detonate_desc": "Geplaatste explosieven tot ontploffing brengen.",
+          "throw": "Werpen",
+          "throw_desc": "Gooi het kleverige explosief."
+        },
+        "drill": {
+          "excavate": "Opgraven",
+          "excavate_desc": "Graaft snel door terrein."
+        },
         "dynamite": {
           "detonate": "Ontsteek",
           "detonate_desc": "Laat alle gegooide bommen ontploffen.",
@@ -272,6 +288,16 @@
           "dash_desc": "Voer een snelle dash uit in je bewegingsrichting.",
           "hook": "Grijphaak",
           "hook_desc": "Werp de grijphaak uit en trek jezelf naar het bevestigde terrein."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Stuwt de gebruiker in een bepaalde richting waardoor hij tijdelijk kan vliegen.",
+          "dash": "Dash",
+          "dash_desc": "Voer een snelle sprint uit in je bewegingsrichting."
+        },
+        "magnetic": {
+          "throw": "Werpen",
+          "throw_desc": "Werpt een magnetische bom die schade aanricht in een gebied en mineraalscherven naar zich toe trekt."
         },
         "pickaxe": {
           "swing": "Sla",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfect voor de mol die controle en precisie verlangt. Plaats explosieven en breng ze snel tot ontploffing met één druk op de knop!",
         "drill": "Primitief gereedschap heeft zo z’n voordelen, maar met de komst van het industriële tijdperk – waarom geen boormachine? Superieure graafkracht, maar kwetsbaar in een duel.",
         "dynamite": "De moeder van alle explosieven! De allereerste die een mollenhand sierde. Met zijn kracht is een nieuwe superieure soort geboren. Gebruik het om iedereen te domineren die je in de weg staat.",
         "grapple": "Voor degenen die denken dat hun armen te kort zijn. Het is niet jouw schuld, het zijn je voorouders. Maar met deze hoeft het niet zo te zijn. Grijp en trek jezelf waar je hart je begeert. Wees vrij als een Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Bij sommige gelegenheden heb je echt je persoonlijke ruimte nodig, maar toch wil je de interactie met je favoriete mollen niet missen. Vuur deze kleurrijke uitingen van genegenheid af en ze zullen je nooit vergeten.",
         "shovel": "Sommige mollen vinden het pikhouweel gewoon het verkeerde gereedschap, omdat het meest logische gereedschap om te graven natuurlijk een schop is. Ook geweldig om mollen een klap voor hun kop te geven."
       },
+      "detonable": "Ontsteekbaar",
       "drill": "Boor",
       "dynamite": "Dynamiet",
       "grapple": "Grijphaak",
@@ -308,6 +336,7 @@
       "shovel": "Schop",
       "stats": {
         "arc": "Boog",
+        "controlled": "Gecontroleerd",
         "damage": "Schade",
         "detonation": "Ontploffing",
         "explosive": "Explosief",

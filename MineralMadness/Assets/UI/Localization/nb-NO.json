@@ -1,4 +1,5 @@
 {
+  "language": "Norsk Bokmål",
   "ui": {
     "bag": "Veske",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Ingen",
       "off": "Av",
       "ok": "OK",
+      "password": "Passord",
       "play": "Spill",
       "players": "Spillere",
       "reset": "Tilbakestill",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Legg til bot",
+      "cart_respawn_time": "Innskuddsstasjonens respawn-tid",
       "column_game_mode": "Spillmodus",
       "column_players": "Spillere",
       "column_status": "Status",
@@ -116,6 +119,7 @@
       "creation_title": "Opprett lobby",
       "custom": "Tilpasset",
       "default": "Standard",
+      "enter_password": "Skriv inn passord",
       "ffa_4p": "Alle mot alle (4 spillere)",
       "ffa_8p": "Alle mot alle (8 spillere)",
       "filter_title": "Lobbyfilter",
@@ -168,9 +172,11 @@
       "msg_kicked": "Verten har sparket deg ut av lobbyen.",
       "msg_prohibited_group_action": "Du gjorde en forbudt handling i en gruppe.",
       "msg_prohibited_join_request_to_group": "Kan ikke bli med i en gruppe når du er i kamp.",
+      "msg_wrong_password": "Feil passord.",
       "title_kicked": "Sparket ut av lobbyen",
       "title_prohibited_group_action": "Forlater gruppen!",
-      "title_prohibited_join_request_to_group": "Forespørsel om å bli med mislyktes!"
+      "title_prohibited_join_request_to_group": "Forespørsel om å bli med mislyktes!",
+      "title_wrong_password": "Lobby Passord"
     },
     "pause": {
       "how_to_play": "Hvordan spille",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonere",
+          "detonate_desc": "Detonere utplasserte eksplosiver.",
+          "throw": "Kast",
+          "throw_desc": "Kast det klissete sprengstoffet."
+        },
+        "drill": {
+          "excavate": "Grave ut",
+          "excavate_desc": "Graver seg raskt gjennom terrenget."
+        },
         "dynamite": {
           "detonate": "Detonere",
           "detonate_desc": "Detonerer alle bomber som kastes.",
@@ -272,6 +288,16 @@
           "dash_desc": "Utfør en rask dash i bevegelsesretningen.",
           "hook": "Gripekrok",
           "hook_desc": "Skyt ut gripekroken og trekk deg mot festet terreng."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Driver brukeren i en gitt retning, noe som gjør det mulig å fly midlertidig.",
+          "dash": "Dash",
+          "dash_desc": "Utfør en rask sprint i din bevegelsesretning."
+        },
+        "magnetic": {
+          "throw": "Kast",
+          "throw_desc": "Kaster en magnetisk bombe som gjør skade i et område og trekker mineralskår mot den."
         },
         "pickaxe": {
           "swing": "Sving",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfekt for muldvarpen som ønsker kontroll og presisjon. Plasser eksplosiver og detoner dem i rask rekkefølge med et klikk på en knapp!",
         "drill": "Primitive verktøy har sine fordeler, men med den industrielle tidsalderen – hvorfor ikke bruke en drill? Den har overlegen gravekraft, men er sårbar i en duell.",
         "dynamite": "Alle sprengstoffers mor! Den aller første som prydet en muldvarps hånd. Med dens kraft ble en ny, overlegen art født. Bruk den til å dominere alle som står i veien for deg.",
         "grapple": "For de som synes armene deres er for korte. Det er ikke din feil, det er dine forfedre. Men med disse trenger det ikke å være slik. Ta tak og dra deg dit hjertet ditt ønsker. Vær fri som en Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Noen ganger trenger du litt armslag, men vil fortsatt ikke gå glipp av å samhandle med favorittmuldvarpene dine. Fyr av disse fargerike kjærlighetserklæringene, så glemmer de deg aldri.",
         "shovel": "Noen muldvarper synes rett og slett at hakken er feil verktøy for jobben, siden det mest logiske verktøyet å bruke når man graver er en spade. Den er også perfekt til å slå muldvarper i hodet med."
       },
+      "detonable": "Detonerbar",
       "drill": "Drill",
       "dynamite": "Dynamitt",
       "grapple": "Gripekrok",
@@ -308,6 +336,7 @@
       "shovel": "Spade",
       "stats": {
         "arc": "Bue",
+        "controlled": "Kontrollert",
         "damage": "Skade",
         "detonation": "Detonasjon",
         "explosive": "Eksplosiv",

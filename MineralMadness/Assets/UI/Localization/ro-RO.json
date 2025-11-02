@@ -1,4 +1,5 @@
 {
+  "language": "Română",
   "ui": {
     "bag": "Geantă",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Niciuna",
       "off": "Oprit",
       "ok": "OK",
+      "password": "Parolă",
       "play": "Joacă",
       "players": "Jucători",
       "reset": "Resetare",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Adaugă bot",
+      "cart_respawn_time": "Timpul de respawn al depozitării",
       "column_game_mode": "Modul de joc",
       "column_players": "Jucători",
       "column_status": "Statut",
@@ -116,6 +119,7 @@
       "creation_title": "Creează lobby",
       "custom": "Personalizat",
       "default": "Implicit",
+      "enter_password": "Introduceți parola",
       "ffa_4p": "Liber pentru toți (4 jucători)",
       "ffa_8p": "Toți contra toți (8 jucători)",
       "filter_title": "Filtru de lobby",
@@ -168,9 +172,11 @@
       "msg_kicked": "Gazda v-a dat afară din hol.",
       "msg_prohibited_group_action": "Ați făcut o acțiune interzisă în cadrul unui grup.",
       "msg_prohibited_join_request_to_group": "Nu vă puteți alătura unui grup când sunteți în meci.",
+      "msg_wrong_password": "Parolă greșită.",
       "title_kicked": "Dat afară din hol",
       "title_prohibited_group_action": "Părăsirea grupului!",
-      "title_prohibited_join_request_to_group": "Cererea de aderare a eșuat!"
+      "title_prohibited_join_request_to_group": "Cererea de aderare a eșuat!",
+      "title_wrong_password": "Parola Lobby"
     },
     "pause": {
       "how_to_play": "Cum să joci",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonare",
+          "detonate_desc": "Detonarea explozivilor plantați.",
+          "throw": "Aruncați",
+          "throw_desc": "Aruncați explozivul lipicios."
+        },
+        "drill": {
+          "excavate": "Excavați",
+          "excavate_desc": "Sapă rapid prin teren."
+        },
         "dynamite": {
           "detonate": "Detonare",
           "detonate_desc": "Detonează orice bombă aruncată.",
@@ -272,6 +288,16 @@
           "dash_desc": "Execută un dash rapid în direcția de mișcare.",
           "hook": "Cârlig de prindere",
           "hook_desc": "Trage cârligul și apropie-te de terenul unde s-a prins."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propulsează utilizatorul în direcția dorită, permițându-i să zboare temporar.",
+          "dash": "Dash",
+          "dash_desc": "Execută o cursă rapidă în direcția ta de mișcare."
+        },
+        "magnetic": {
+          "throw": "Aruncați",
+          "throw_desc": "Aruncă o bombă magnetică care produce daune într-o zonă, atrăgând cioburi de minerale spre ea."
         },
         "pickaxe": {
           "swing": "Lovitură",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfect pentru cârtița care dorește control și precizie. Plantează explozibili și detonează-i în succesiune rapidă cu un clic pe un buton!",
         "drill": "Uneltele primitive au avantajele lor, dar când epoca industrială a intrat în vigoare. De ce să nu folosiți un burghiu? Are o putere de săpare superioară, dar este slabă într-un duel.",
         "dynamite": "Mama tuturor explozivilor! Primul care a împodobit mâna unei cârtițe. Cu puterea sa, s-a născut o nouă specie superioară. Folosește-l pentru a domina pe oricine îți stă în cale.",
         "grapple": "Pentru cei care cred că brațele lor sunt prea scurte. Nu este vina voastră, ci a strămoșilor voștri. Dar cu acestea nu trebuie să fie așa. Prindeți-vă și trageți oriunde vă dorește inima. Fii liber ca un Larry!",
@@ -298,6 +325,7 @@
         "rocket": "În unele ocazii chiar ai nevoie de spațiul tău personal, dar totuși nu vrei să ratezi interacțiunea cu cârtițele tale preferate. Aprindeți aceste mostre colorate de afecțiune și nu vă vor uita niciodată.",
         "shovel": "Unele cârtițe cred pur și simplu că târnăcopul este unealta nepotrivită pentru această sarcină, deoarece cea mai logică unealtă de folosit la săpat este, desigur, lopata. Ideală și pentru a lovi cârtițele în cap."
       },
+      "detonable": "Detonabil",
       "drill": "Burgiu",
       "dynamite": "Dinamită",
       "grapple": "Cârlig de prindere",
@@ -308,6 +336,7 @@
       "shovel": "Lopata",
       "stats": {
         "arc": "Arc",
+        "controlled": "Controlat",
         "damage": "Daune",
         "detonation": "Detonarea",
         "explosive": "Exploziv",

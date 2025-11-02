@@ -1,4 +1,5 @@
 {
+  "language": "Français",
   "ui": {
     "bag": "Sac",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Aucun",
       "off": "Désactivé",
       "ok": "OK",
+      "password": "Mot de passe",
       "play": "Jouer",
       "players": "Joueurs",
       "reset": "Réinitialiser",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Ajouter un bot",
+      "cart_respawn_time": "Temps de réapparition du poste de dépôt",
       "column_game_mode": "Mode de jeu",
       "column_players": "Joueurs",
       "column_status": "Statut",
@@ -116,6 +119,7 @@
       "creation_title": "Créer un lobby",
       "custom": "Personnalisé",
       "default": "Défaut",
+      "enter_password": "Saisir le mot de passe",
       "ffa_4p": "Chacun pour soi (4 joueurs)",
       "ffa_8p": "Chacun pour soi (8 joueurs)",
       "filter_title": "Filtre de lobby",
@@ -168,9 +172,11 @@
       "msg_kicked": "L'hôte vous a expulsé du hall d'entrée.",
       "msg_prohibited_group_action": "Vous avez fait une action interdite en groupe.",
       "msg_prohibited_join_request_to_group": "Impossible de rejoindre un groupe lors d'un match.",
+      "msg_wrong_password": "Mauvais mot de passe.",
       "title_kicked": "Expulsé du hall d'entrée",
       "title_prohibited_group_action": "Quitter le groupe !",
-      "title_prohibited_join_request_to_group": "Échec de la demande d'adhésion !"
+      "title_prohibited_join_request_to_group": "Échec de la demande d'adhésion !",
+      "title_wrong_password": "Mot de passe du hall d'entrée"
     },
     "pause": {
       "how_to_play": "Comment jouer",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Détoner",
+          "detonate_desc": "Déclencher les explosifs posés.",
+          "throw": "Lancer",
+          "throw_desc": "Lancez l'explosif collant."
+        },
+        "drill": {
+          "excavate": "Excavation",
+          "excavate_desc": "S'enfonce rapidement dans le sol."
+        },
         "dynamite": {
           "detonate": "Détoner",
           "detonate_desc": "Déclenche toutes les bombes lancées.",
@@ -272,6 +288,16 @@
           "dash_desc": "Effectue une ruée rapide dans ta direction de déplacement.",
           "hook": "Grappin",
           "hook_desc": "Lance le grappin et te tire vers le terrain accroché."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propulse l'utilisateur dans une direction donnée, ce qui lui permet de voler temporairement.",
+          "dash": "Tiret",
+          "dash_desc": "Effectuez une course rapide dans la direction de votre mouvement."
+        },
+        "magnetic": {
+          "throw": "Lancer",
+          "throw_desc": "Lance une bombe magnétique qui inflige des dégâts dans une zone et attire les éclats de minéraux vers elle."
         },
         "pickaxe": {
           "swing": "Coup",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Parfait pour la taupe qui souhaite contrôler et préciser son action. Plantez des explosifs et faites-les exploser en succession rapide en cliquant sur un bouton !",
         "drill": "Les outils primitifs ont leurs avantages, mais avec l'ère industrielle, pourquoi ne pas utiliser une perceuse ? Elle offre une puissance de creusage supérieure, mais reste fragile en duel.",
         "dynamite": "La mère de tous les explosifs ! Le premier à être utilisé par les taupes. Avec son pouvoir, une nouvelle espèce supérieure est née. Utilisez-le pour dominer tous ceux qui se trouvent sur votre chemin.",
         "grapple": "Pour ceux qui pensent que leurs bras sont trop courts. Ce n'est pas votre faute, ce sont vos ancêtres. Mais avec ceci, il n'y a pas de raison que ce soit ainsi. Saisissez et tirez où vous voulez. Soyez libre comme un Larry !",
@@ -298,6 +325,7 @@
         "rocket": "Parfois, tu as besoin d'espace, sans rater une occasion d'interagir avec tes taupes préférées. Tire ces fusées colorées et on ne t'oubliera pas.",
         "shovel": "Certaines taupes pensent simplement que la pioche n'est pas l'outil adéquat, car l'outil le plus logique à utiliser pour creuser est bien sûr la pelle. Cet outil est également idéal pour frapper les taupes à la tête."
       },
+      "detonable": "Détonable",
       "drill": "Perceuse",
       "dynamite": "Dynamite",
       "grapple": "Grappin",
@@ -308,6 +336,7 @@
       "shovel": "Pelle",
       "stats": {
         "arc": "Arc",
+        "controlled": "Contrôlé",
         "damage": "Dégâts",
         "detonation": "Détonation",
         "explosive": "Explosif",

@@ -1,4 +1,5 @@
 {
+  "language": "한국어",
   "ui": {
     "bag": "가방",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "없음",
       "off": "꺼짐",
       "ok": "확인",
+      "password": "비밀번호",
       "play": "플레이",
       "players": "플레이어",
       "reset": "초기화",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "봇 추가",
+      "cart_respawn_time": "예금소 부활 시간",
       "column_game_mode": "게임 모드",
       "column_players": "플레이어",
       "column_status": "상태",
@@ -116,6 +119,7 @@
       "creation_title": "로비 만들기",
       "custom": "사용자 지정",
       "default": "기본값",
+      "enter_password": "비밀번호 입력",
       "ffa_4p": "자유 난투 (4인)",
       "ffa_8p": "자유 난투 (8인)",
       "filter_title": "로비 필터",
@@ -168,9 +172,11 @@
       "msg_kicked": "호스트가 로비에서 여러분을 쫓아냈습니다.",
       "msg_prohibited_group_action": "그룹에 있을 때 금지된 행동을 했습니다.",
       "msg_prohibited_join_request_to_group": "매치 중일 때는 그룹에 참여할 수 없습니다.",
+      "msg_wrong_password": "비밀번호가 잘못되었습니다.",
       "title_kicked": "로비에서 쫓겨남",
       "title_prohibited_group_action": "그룹을 떠납니다!",
-      "title_prohibited_join_request_to_group": "가입 요청이 실패했습니다!"
+      "title_prohibited_join_request_to_group": "가입 요청이 실패했습니다!",
+      "title_wrong_password": "로비 비밀번호"
     },
     "pause": {
       "how_to_play": "플레이 방법",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "폭발",
+          "detonate_desc": "설치한 폭발물을 폭발시키세요.",
+          "throw": "던지기",
+          "throw_desc": "끈적끈적한 폭발물을 던지세요."
+        },
+        "drill": {
+          "excavate": "발굴",
+          "excavate_desc": "지형을 빠르게 파고들 수 있습니다."
+        },
         "dynamite": {
           "detonate": "폭발",
           "detonate_desc": "던진 폭탄을 폭발시킵니다.",
@@ -272,6 +288,16 @@
           "dash_desc": "이동 방향으로 빠르게 대시합니다.",
           "hook": "그래플링 훅",
           "hook_desc": "훅을 발사해 걸린 지형으로 몸을 끌어당깁니다."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "주어진 방향으로 사용자를 추진하여 일시적으로 비행할 수 있습니다.",
+          "dash": "Dash",
+          "dash_desc": "이동 방향으로 빠른 대시를 수행합니다."
+        },
+        "magnetic": {
+          "throw": "던지기",
+          "throw_desc": "자기 폭탄을 던져 일정 지역에 피해를 입히고 광물 파편을 끌어당깁니다."
         },
         "pickaxe": {
           "swing": "베기",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "통제력과 정확성을 원하는 두더지에게 딱 맞습니다. 버튼 클릭 한 번으로 폭발물을 심고 빠르게 연속으로 폭발시키세요!",
         "drill": "원시 도구에는 장점이 있지만 산업 시대가 도래하면서 그 장점이 사라졌습니다. 드릴을 사용하지 않으시겠습니까? 굴착력은 뛰어나지만 결투에서는 어설프기만 합니다.",
         "dynamite": "모든 폭발물의 어머니! 두더지의 손에 최초로 은혜를 베풀었습니다. 그 힘으로 새로운 우월한 종족이 탄생했습니다. 이를 사용하여 방해하는 모든 사람을 제압하세요.",
         "grapple": "팔이 너무 짧다고 생각하는 분들을 위해. 여러분의 잘못이 아니라 조상 탓입니다. 하지만 이것만 있으면 꼭 이렇게 될 필요는 없습니다. 마음 가는 곳이면 어디든 잡고 당겨보세요. 래리처럼 자유로워지세요!",
@@ -298,6 +325,7 @@
         "rocket": "개인 공간이 꼭 필요한 경우도 있지만, 좋아하는 두더지와의 상호작용을 놓치고 싶지 않을 때가 있습니다. 이 다채로운 애정 표현을 발사하면 두더지는 당신을 절대 잊지 않을 것입니다.",
         "shovel": "땅을 파는 데 가장 합리적인 도구는 당연히 삽이기 때문에 곡괭이는 작업에 부적합한 도구라고 생각하는 두더지들도 있습니다. 두더지의 머리를 때리는 데도 좋습니다."
       },
+      "detonable": "폭발성",
       "drill": "드릴",
       "dynamite": "다이너마이트",
       "grapple": "그래플링 후크",
@@ -308,6 +336,7 @@
       "shovel": "삽",
       "stats": {
         "arc": "Arc",
+        "controlled": "제어",
         "damage": "대미지",
         "detonation": "폭발",
         "explosive": "폭발성",

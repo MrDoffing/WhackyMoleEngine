@@ -1,4 +1,5 @@
 {
+  "language": "Suomi",
   "ui": {
     "bag": "Laukku",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Ei mitään",
       "off": "Pois",
       "ok": "OK",
+      "password": "Salasana",
       "play": "Pelaa",
       "players": "Pelaajat",
       "reset": "Nollaa",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Lisää robotti",
+      "cart_respawn_time": "Talletusaseman respawn-aika",
       "column_game_mode": "Pelitila",
       "column_players": "Pelaajat",
       "column_status": "Tila",
@@ -116,6 +119,7 @@
       "creation_title": "Luo lobby",
       "custom": "Mukautettu",
       "default": "Oletusarvo",
+      "enter_password": "Anna salasana",
       "ffa_4p": "Jokainen kaikkia vastaan (4 pelaajaa)",
       "ffa_8p": "Jokainen kaikkia vastaan (8 pelaajaa)",
       "filter_title": "Lobbyn suodatin",
@@ -168,9 +172,11 @@
       "msg_kicked": "Isäntä on potkaissut sinut ulos aulasta.",
       "msg_prohibited_group_action": "Teit kielletyn teon ryhmässä.",
       "msg_prohibited_join_request_to_group": "Ryhmään ei voi liittyä, kun ottelu on käynnissä.",
+      "msg_wrong_password": "Väärä salasana.",
       "title_kicked": "Potkittiin ulos aulasta",
       "title_prohibited_group_action": "Lähtevä ryhmä!",
-      "title_prohibited_join_request_to_group": "Liittymispyyntö epäonnistui!"
+      "title_prohibited_join_request_to_group": "Liittymispyyntö epäonnistui!",
+      "title_wrong_password": "Aulan salasana"
     },
     "pause": {
       "how_to_play": "Kuinka pelata",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonoi",
+          "detonate_desc": "Räjäyttää sijoitetut räjähteet.",
+          "throw": "Heitto",
+          "throw_desc": "Heitä tahmea räjähde."
+        },
+        "drill": {
+          "excavate": "Kaiva",
+          "excavate_desc": "Kaivautuu nopeasti maaston läpi."
+        },
         "dynamite": {
           "detonate": "Räjäytä",
           "detonate_desc": "Räjäyttää kaikki heitetyt pommit.",
@@ -272,6 +288,16 @@
           "dash_desc": "Suorita nopea syöksy liikkumissuuntaasi.",
           "hook": "Tarttumiskoukku",
           "hook_desc": "Laukaisee tarttumakoukun ja vetää sinut kiinnittyneeseen maastoon."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Kuljettaa käyttäjää tiettyyn suuntaan, mikä mahdollistaa tilapäisen lennon.",
+          "dash": "Dash",
+          "dash_desc": "Suorita nopea syöksy liikkumissuuntaasi."
+        },
+        "magnetic": {
+          "throw": "Heitto",
+          "throw_desc": "Heittää magneettisen pommin, joka aiheuttaa vahinkoa alueella ja vetää mineraalisirpaleita puoleensa."
         },
         "pickaxe": {
           "swing": "Lyönti",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Täydellinen myyrä, joka haluaa kontrollia ja tarkkuutta. Aseta räjähteitä ja räjäytä ne nopeasti peräkkäin napin painalluksella!",
         "drill": "Alkeellisilla työkaluilla on etunsa, mutta teollisen aikakauden myötä – miksi et käyttäisi poraa? Se tarjoaa ylivoimaista kaivuvoimaa, mutta on heikko kaksintaistelussa.",
         "dynamite": "Kaikkien räjähteiden äiti! Ensimmäinen, joka on ollut myyrän kädessä. Sen voimalla syntyi uusi ylivoimainen laji. Käytä sitä hallitsemaan kaikkia tielläsi olevia.",
         "grapple": "Niille, joiden mielestä heidän kätensä ovat liian lyhyet. Se ei ole teidän vikanne, vaan esi-isienne. Mutta näiden kanssa sen ei tarvitse olla näin. Tartu ja vedä itsesi minne sydämesi haluaa. Ole vapaa kuin Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Joskus tarvitset omaa tilaa, mutta et halua jäädä paitsi suosikkimyyriesi seurasta. Ammu nämä värikkäät raketit, eikä sinua unohdeta.",
         "shovel": "Jotkut myyrät ovat yksinkertaisesti sitä mieltä, että piikki on väärä työkalu työhön, sillä loogisin työkalu kaivamiseen on tietysti lapio. Se sopii myös loistavasti myyrän lyömiseen päähän."
       },
+      "detonable": "Räjähtävä",
       "drill": "Pora",
       "dynamite": "Dynamiitti",
       "grapple": "Tarttumiskoukku",
@@ -308,6 +336,7 @@
       "shovel": "Lapio",
       "stats": {
         "arc": "Kaari",
+        "controlled": "Valvottu",
         "damage": "Vaurio",
         "detonation": "Räjähdys",
         "explosive": "Räjähdysaltis",

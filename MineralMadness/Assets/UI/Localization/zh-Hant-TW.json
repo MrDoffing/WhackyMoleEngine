@@ -1,4 +1,5 @@
 {
+  "language": "繁體中文（台灣）",
   "ui": {
     "bag": "袋子",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "无",
       "off": "关闭",
       "ok": "確定",
+      "password": "密码",
       "play": "開始",
       "players": "玩家",
       "reset": "重置",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "添加机器人",
+      "cart_respawn_time": "存储空间重生时间",
       "column_game_mode": "游戏模式",
       "column_players": "玩家",
       "column_status": "狀態",
@@ -116,6 +119,7 @@
       "creation_title": "建立房間",
       "custom": "自訂",
       "default": "預設",
+      "enter_password": "输入密码",
       "ffa_4p": "人人混戰（4 人）",
       "ffa_8p": "人人混戰（8 人）",
       "filter_title": "大廳篩選",
@@ -168,9 +172,11 @@
       "msg_kicked": "主人把你赶出了大厅。",
       "msg_prohibited_group_action": "你在群体中做了一个禁止的动作。",
       "msg_prohibited_join_request_to_group": "匹配时无法加入组。",
+      "msg_wrong_password": "密码错误。",
       "title_kicked": "被踢出大厅",
       "title_prohibited_group_action": "离队！",
-      "title_prohibited_join_request_to_group": "加入请求失败！"
+      "title_prohibited_join_request_to_group": "加入请求失败！",
+      "title_wrong_password": "大厅密码"
     },
     "pause": {
       "how_to_play": "如何玩",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "引爆",
+          "detonate_desc": "引爆埋设的炸药。",
+          "throw": "投掷",
+          "throw_desc": "扔粘性炸药。"
+        },
+        "drill": {
+          "excavate": "挖掘",
+          "excavate_desc": "快速钻过地形"
+        },
         "dynamite": {
           "detonate": "引爆",
           "detonate_desc": "引爆所有投掷的炸弹。",
@@ -272,6 +288,16 @@
           "dash_desc": "向你的移动方向快速冲刺。",
           "hook": "抓斗",
           "hook_desc": "弹出抓斗臂，拉向附着地形。"
+        },
+        "jetpack": {
+          "boost": "提升",
+          "boost_desc": "将用户推向指定方向，实现临时飞行。",
+          "dash": "短跑",
+          "dash_desc": "向你的移动方向快速冲刺。"
+        },
+        "magnetic": {
+          "throw": "投掷",
+          "throw_desc": "投掷磁性炸弹，在一定区域内造成伤害，并将矿物碎片吸向炸弹。"
         },
         "pickaxe": {
           "swing": "摇摆",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "非常适合渴望控制和精确的鼹鼠。只需点击一下按钮，就能埋设炸药并迅速引爆！",
         "drill": "原始工具有它的好处，但当工业时代到来时。为什么不用钻头呢？它具有超强的挖掘能力，但在决斗中却显得微不足道。",
         "dynamite": "炸药之母鼹鼠手中的第一颗炸弹凭借它的威力，一个新的高级物种诞生了。用它来统治任何阻碍你的人。",
         "grapple": "对于那些认为自己胳膊太短的人来说。这不是你的错，是你祖先的错。但有了这些，就不必这样了。抓住并拉动自己，随心所欲。像拉里一样自由！",
@@ -298,6 +325,7 @@
         "rocket": "在某些场合，你确实需要个人空间，但你仍然不想错过与你最喜欢的鼹鼠互动。发射这些色彩斑斓的示爱弹吧，它们将永远不会忘记你。",
         "shovel": "有些鼹鼠认为镐是错误的工具，因为挖掘时最合理的工具当然是铲子。这也是敲打鼹鼠头部的好帮手。"
       },
+      "detonable": "可引爆",
       "drill": "钻孔",
       "dynamite": "炸药",
       "grapple": "抓钩",
@@ -308,6 +336,7 @@
       "shovel": "铲子",
       "stats": {
         "arc": "弧形",
+        "controlled": "受控",
         "damage": "损坏",
         "detonation": "引爆",
         "explosive": "爆炸性",

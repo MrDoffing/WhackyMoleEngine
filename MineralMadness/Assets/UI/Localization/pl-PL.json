@@ -1,4 +1,5 @@
 {
+  "language": "Polski",
   "ui": {
     "bag": "Torba",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Brak",
       "off": "Wyłączone",
       "ok": "OK",
+      "password": "Hasło",
       "play": "Graj",
       "players": "Gracze",
       "reset": "Resetuj",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Dodaj bota",
+      "cart_respawn_time": "Czas odradzania się stacji depozytowej",
       "column_game_mode": "Tryb gry",
       "column_players": "Gracze",
       "column_status": "Status",
@@ -116,6 +119,7 @@
       "creation_title": "Utwórz lobby",
       "custom": "Niestandardowe",
       "default": "Domyślny",
+      "enter_password": "Wprowadź hasło",
       "ffa_4p": "Każdy na każdego (4 graczy)",
       "ffa_8p": "Każdy na każdego (8 graczy)",
       "filter_title": "Filtr lobby",
@@ -168,9 +172,11 @@
       "msg_kicked": "Gospodarz wyrzucił cię z lobby.",
       "msg_prohibited_group_action": "Wykonałeś zakazaną czynność w grupie.",
       "msg_prohibited_join_request_to_group": "Nie można dołączyć do grupy podczas meczu.",
+      "msg_wrong_password": "Błędne hasło.",
       "title_kicked": "Wyrzucony z lobby",
       "title_prohibited_group_action": "Opuszczanie grupy!",
-      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!"
+      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!",
+      "title_wrong_password": "Hasło do lobby"
     },
     "pause": {
       "how_to_play": "Jak grać",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonacja",
+          "detonate_desc": "Detonacja podłożonych ładunków wybuchowych.",
+          "throw": "Rzut",
+          "throw_desc": "Rzuć lepki materiał wybuchowy."
+        },
+        "drill": {
+          "excavate": "Wykop",
+          "excavate_desc": "Szybko przebija się przez teren."
+        },
         "dynamite": {
           "detonate": "Detonacja",
           "detonate_desc": "Detonuje wszystkie rzucone bomby.",
@@ -272,6 +288,16 @@
           "dash_desc": "Wykonaj szybki dash w kierunku ruchu.",
           "hook": "Lina z hakiem",
           "hook_desc": "Wystrzel linę z hakiem i przyciągnij się do zaczepionego terenu."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Napędza użytkownika w określonym kierunku, umożliwiając tymczasowy lot.",
+          "dash": "Kreska",
+          "dash_desc": "Wykonaj szybki skok w kierunku, w którym się poruszasz."
+        },
+        "magnetic": {
+          "throw": "Rzut",
+          "throw_desc": "Rzuca bombą magnetyczną, która zadaje obrażenia na danym obszarze, przyciągając do siebie odłamki minerałów."
         },
         "pickaxe": {
           "swing": "Zamach",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Idealny dla kreta, który pragnie kontroli i precyzji. Podkładaj ładunki wybuchowe i detonuj je w szybkim tempie za pomocą jednego przycisku!",
         "drill": "Prymitywne narzędzia mają swoje zalety, ale wraz z nadejściem ery przemysłowej — czemu nie użyć wiertarki? Ma świetną moc kopania, ale w pojedynku jest krucha.",
         "dynamite": "Matka wszystkich materiałów wybuchowych! Pierwszy, który uświetnił ręce kretów. Dzięki jego mocy narodził się nowy, wyższy gatunek. Użyj jej, by zdominować każdego, kto stanie ci na drodze.",
         "grapple": "Dla tych, którzy uważają, że ich ramiona są za krótkie. To nie twoja wina, tylko twoich przodków. Ale z tymi nie musi tak być. Chwyć i pociągnij się, gdziekolwiek zapragnie twoje serce. Bądź wolny jak Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Czasami naprawdę potrzebujesz swojej osobistej przestrzeni, ale nadal nie chcesz przegapić interakcji ze swoimi ulubionymi kretami. Odpal te kolorowe przejawy uczuć, a nigdy o tobie nie zapomną.",
         "shovel": "Niektóre krety po prostu uważają, że kilof jest złym narzędziem do pracy, ponieważ najbardziej logicznym narzędziem do kopania jest oczywiście łopata. Świetnie nadaje się również do uderzania kretów w głowę."
       },
+      "detonable": "Wybuchowy",
       "drill": "Wiertarka",
       "dynamite": "Dynamit",
       "grapple": "Hak do chwytania",
@@ -308,6 +336,7 @@
       "shovel": "Łopata",
       "stats": {
         "arc": "Łuk",
+        "controlled": "Kontrolowany",
         "damage": "Uszkodzenie",
         "detonation": "Detonacja",
         "explosive": "Wybuchowy",

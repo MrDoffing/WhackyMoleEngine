@@ -1,4 +1,5 @@
 {
+  "language": "Español (México)",
   "ui": {
     "bag": "Bolsa",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Ninguno",
       "off": "Desactivado",
       "ok": "OK",
+      "password": "Contraseña",
       "play": "Jugar",
       "players": "Jugadores",
       "reset": "Restablecer",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Añadir bot",
+      "cart_respawn_time": "Tiempo de reaparición del depósito",
       "column_game_mode": "Modo de juego",
       "column_players": "Jugadores",
       "column_status": "Estado",
@@ -116,6 +119,7 @@
       "creation_title": "Crear lobby",
       "custom": "Personalizado",
       "default": "Por defecto",
+      "enter_password": "Introducir contraseña",
       "ffa_4p": "Todos contra todos (4 jugadores)",
       "ffa_8p": "Todos contra todos (8 jugadores)",
       "filter_title": "Filtro de lobby",
@@ -168,9 +172,11 @@
       "msg_kicked": "El anfitrión te ha echado del vestíbulo.",
       "msg_prohibited_group_action": "Has realizado una acción prohibida estando en grupo.",
       "msg_prohibited_join_request_to_group": "No se puede entrar en un grupo estando en partido.",
+      "msg_wrong_password": "Contraseña incorrecta.",
       "title_kicked": "Expulsado del vestíbulo",
       "title_prohibited_group_action": "¡Dejando el Grupo!",
-      "title_prohibited_join_request_to_group": "Solicitud de registro fallida."
+      "title_prohibited_join_request_to_group": "Solicitud de registro fallida.",
+      "title_wrong_password": "Contraseña del vestíbulo"
     },
     "pause": {
       "how_to_play": "Cómo jugar",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonar",
+          "detonate_desc": "Detonar explosivos colocados.",
+          "throw": "Lanzar",
+          "throw_desc": "Lanza el explosivo pegajoso."
+        },
+        "drill": {
+          "excavate": "Excavar",
+          "excavate_desc": "Se adentra rápidamente en el terreno."
+        },
         "dynamite": {
           "detonate": "Detonar",
           "detonate_desc": "Detona las bombas lanzadas.",
@@ -272,6 +288,16 @@
           "dash_desc": "Realiza una embestida rápida en la dirección de tu movimiento.",
           "hook": "Garfio",
           "hook_desc": "Lanza el garfio y te jala hacia el terreno enganchado."
+        },
+        "jetpack": {
+          "boost": "Aumentar",
+          "boost_desc": "Propulsa al usuario en una dirección determinada permitiéndole volar temporalmente.",
+          "dash": "Dash",
+          "dash_desc": "Realiza una carrera rápida en la dirección de tu movimiento."
+        },
+        "magnetic": {
+          "throw": "Lanzar",
+          "throw_desc": "Lanza una bomba magnética que inflige daño en una zona, atrayendo fragmentos de mineral hacia ella."
         },
         "pickaxe": {
           "swing": "Golpe",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfecto para el topo que desea control y precisión. Coloca explosivos y detónalos en rápida sucesión con solo pulsar un botón.",
         "drill": "Las herramientas primitivas tienen sus ventajas, pero con la llegada de la era industrial, ¿por qué no usar un taladro? Ofrece una potencia de excavación superior, pero es endeble en un duelo.",
         "dynamite": "¡La madre de todos los explosivos! El primero en adornar la mano de un topo. Con su poder, ha nacido una nueva especie superior. Úsala para dominar a cualquiera que se interponga en tu camino.",
         "grapple": "Para quienes piensan que sus brazos son demasiado cortos. No es culpa tuya, es de tus antepasados. Pero con esto no tiene por qué ser así. Agárrate y lánzate donde te lleve el corazón. ¡Sé libre como Larry!",
@@ -298,6 +325,7 @@
         "rocket": "A veces necesitas tu espacio personal, pero no quieres perderte la interacción con tus lunares favoritos. Dispara estas coloridas muestras de afecto y nunca se olvidarán de ti.",
         "shovel": "Algunos topos simplemente piensan que el pico no es la herramienta adecuada para el trabajo, ya que la herramienta más lógica para cavar es, por supuesto, una pala. También es ideal para golpear a los topos en la cabeza."
       },
+      "detonable": "Detonable",
       "drill": "Taladro",
       "dynamite": "Dinamita",
       "grapple": "Gancho de agarre",
@@ -308,6 +336,7 @@
       "shovel": "Pala",
       "stats": {
         "arc": "Arco",
+        "controlled": "Controlado",
         "damage": "Daño",
         "detonation": "Detonación",
         "explosive": "Explosivo",

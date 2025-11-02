@@ -1,4 +1,5 @@
 {
+  "language": "Deutsch",
   "ui": {
     "bag": "Beutel",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Keine",
       "off": "Aus",
       "ok": "OK",
+      "password": "Passwort",
       "play": "Spielen",
       "players": "Spieler",
       "reset": "Zurücksetzen",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "KI hinzufügen",
+      "cart_respawn_time": "Depositstation Respawn-Zeit",
       "column_game_mode": "Spielmodus",
       "column_players": "Spieler",
       "column_status": "Status",
@@ -116,6 +119,7 @@
       "creation_title": "Lobby erstellen",
       "custom": "Benutzerdefiniert",
       "default": "Standard",
+      "enter_password": "Passwort eingeben",
       "ffa_4p": "Frei für alle (4 Spieler)",
       "ffa_8p": "Jeder gegen jeden (8 Spieler)",
       "filter_title": "Lobby-Filter",
@@ -168,9 +172,11 @@
       "msg_kicked": "Der Gastgeber hat Sie aus der Lobby geworfen.",
       "msg_prohibited_group_action": "Du hast in einer Gruppe eine verbotene Handlung durchgeführt.",
       "msg_prohibited_join_request_to_group": "Kann einer Gruppe nicht beitreten, wenn ein Spiel läuft.",
+      "msg_wrong_password": "Falsches Passwort.",
       "title_kicked": "Aus der Lobby geworfen",
       "title_prohibited_group_action": "Verlassen der Gruppe!",
-      "title_prohibited_join_request_to_group": "Beitrittsanfrage fehlgeschlagen!"
+      "title_prohibited_join_request_to_group": "Beitrittsanfrage fehlgeschlagen!",
+      "title_wrong_password": "Lobby-Passwort"
     },
     "pause": {
       "how_to_play": "Spielanleitung",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonieren",
+          "detonate_desc": "Zünden von platziertem Sprengstoff.",
+          "throw": "Werfen",
+          "throw_desc": "Wirf den klebrigen Sprengstoff."
+        },
+        "drill": {
+          "excavate": "Ausgraben",
+          "excavate_desc": "Wühlt sich schnell durch das Gelände."
+        },
         "dynamite": {
           "detonate": "Detonieren",
           "detonate_desc": "Detoniert alle geworfenen Bomben.",
@@ -272,6 +288,16 @@
           "dash_desc": "Führe einen schnellen Sprung in deine Bewegungsrichtung aus.",
           "hook": "Enterhaken",
           "hook_desc": "Schieße den Enterhaken und zieht dich zum Ankerpunkt."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Der Benutzer wird in eine bestimmte Richtung geschleudert und kann vorübergehend fliegen.",
+          "dash": "Gedankenstrich",
+          "dash_desc": "Führe einen schnellen Sprint in deine Bewegungsrichtung aus."
+        },
+        "magnetic": {
+          "throw": "Werfen",
+          "throw_desc": "Wirft eine magnetische Bombe, die in einem Gebiet Schaden anrichtet und Mineralsplitter zu sich zieht."
         },
         "pickaxe": {
           "swing": "Schwingen",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfekt für den Maulwurf, der Kontrolle und Präzision wünscht. Bringen Sie Sprengstoff an und zünden Sie ihn mit einem Knopfdruck in schneller Folge!",
         "drill": "Primitive Werkzeuge haben ihre Vorteile, aber mit dem Einzug des Industriezeitalters: Warum nicht einen Bohrer benutzen? Er gräbt schneller, ist im Nahkampf jedoch schwach.",
         "dynamite": "Die Mutter aller Sprengstoffe! Die allererste, die die Hand eines Maulwurfs ziert. Mit ihrer Kraft wurde eine neue, überlegene Spezies geboren. Benutze sie, um jeden zu dominieren, der sich dir in den Weg stellt.",
         "grapple": "Für diejenigen, die denken, dass ihre Arme zu kurz sind. Es ist nicht deine Schuld, sondern die deiner Vorfahren. Aber es muss nicht so sein: Greife zu und ziehe dich hin, wohin dein Herz begehrt. Sei frei wie Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Es gibt Gelegenheiten, bei denen du wirklich deinen persönlichen Freiraum brauchst, aber du trotzdem nicht auf die Interaktion mit deinen Lieblingsmaulwürfen verzichten willst. Feuere dazu diese farbenfrohen Zeichen der Zuneigung ab, und sie werden dich nie vergessen.",
         "shovel": "Manche Maulwürfe halten die Spitzhacke einfach für das falsche Werkzeug, denn das logischste Werkzeug zum Graben ist natürlich die Schaufel. Sie eignet sich auch hervorragend, um Maulwürfen auf den Kopf zu hauen."
       },
+      "detonable": "Sprengbar",
       "drill": "Bohrer",
       "dynamite": "Dynamit",
       "grapple": "Enterhaken",
@@ -308,6 +336,7 @@
       "shovel": "Schaufel",
       "stats": {
         "arc": "Bogen",
+        "controlled": "Kontrolliert",
         "damage": "Schaden",
         "detonation": "Detonation",
         "explosive": "Explosiv",

@@ -1,4 +1,5 @@
 {
+  "language": "Magyar",
   "ui": {
     "bag": "Táska",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Nincs",
       "off": "Ki",
       "ok": "OK",
+      "password": "Jelszó",
       "play": "Játszás",
       "players": "Játékosok",
       "reset": "Visszaállítás",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Robot hozzáadása",
+      "cart_respawn_time": "Letétállomás respawn ideje",
       "column_game_mode": "Játékmód",
       "column_players": "Játékosok",
       "column_status": "Állapot",
@@ -116,6 +119,7 @@
       "creation_title": "Lobby létrehozása",
       "custom": "Egyéni",
       "default": "Alapértelmezett",
+      "enter_password": "Jelszó megadása",
       "ffa_4p": "Mindenki mindenki ellen (4 játékos)",
       "ffa_8p": "Mindenki mindenki ellen (8 játékos)",
       "filter_title": "Lobby szűrő",
@@ -168,9 +172,11 @@
       "msg_kicked": "A házigazda kirúgta önt az előcsarnokból.",
       "msg_prohibited_group_action": "Tiltott cselekedetet hajtottál végre, amikor egy csoportban voltál.",
       "msg_prohibited_join_request_to_group": "Nem lehet csatlakozni egy csoporthoz, amikor a mérkőzésen van.",
+      "msg_wrong_password": "Rossz jelszó.",
       "title_kicked": "Kirúgták az előcsarnokból",
       "title_prohibited_group_action": "Elhagyjuk a csoportot!",
-      "title_prohibited_join_request_to_group": "Csatlakozási kérelem sikertelen!"
+      "title_prohibited_join_request_to_group": "Csatlakozási kérelem sikertelen!",
+      "title_wrong_password": "Lobby jelszó"
     },
     "pause": {
       "how_to_play": "Hogyan kell játszani",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonálni",
+          "detonate_desc": "Elhelyezett robbanóanyagok felrobbantása.",
+          "throw": "Dobás",
+          "throw_desc": "Dobd el a ragacsos robbanóanyagot."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Gyorsan átfúrja magát a terepen."
+        },
         "dynamite": {
           "detonate": "Robbants",
           "detonate_desc": "Felrobbantja az eldobott bombákat.",
@@ -272,6 +288,16 @@
           "dash_desc": "Végezz egy gyors rohanást a mozgásod irányába.",
           "hook": "Csáklya",
           "hook_desc": "Kilövi a csáklyát, és a rögzített ponthoz húz."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "A felhasználót adott irányba hajtja, lehetővé téve az ideiglenes repülést.",
+          "dash": "Dash",
+          "dash_desc": "Végezz egy gyors rohanást a mozgásod irányába."
+        },
+        "magnetic": {
+          "throw": "Dobás",
+          "throw_desc": "Mágneses bombát dob, amely sebzést okoz egy területen, és ásványi szilánkokat húz maga felé."
         },
         "pickaxe": {
           "swing": "Csapás",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Tökéletes a vakondok számára, aki kontrollra és precizitásra vágyik. Helyezz el robbanóanyagokat, és robbantsd fel őket gyors egymásutánban egy gombnyomással!",
         "drill": "A primitív eszközöknek megvannak az előnyei, de az ipari kor eljöttével – miért ne használnánk fúrót? Kiváló ásóerővel rendelkezik, de párbajban gyenge.",
         "dynamite": "A robbanóanyagok anyja! Az első, amely a vakond kezét díszítette. Hatalmával egy új, felsőbbrendű faj született. Használd, hogy uralj mindenkit, aki az utadba áll.",
         "grapple": "Azoknak, akik szerint túl rövid a karjuk. Nem a te hibád, az őseidé. De ezzel már nem kell így lennie. Kapaszkodj és húzd magad oda, ahová a szíved kívánja. Légy szabad, mint Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Van, amikor tényleg kell egy kis személyes tér, de nem akarsz kimaradni a kedvenc vakondjaiddal való mókából. Lődd ki ezeket a színes rakétákat, és nem felejtenek el.",
         "shovel": "Egyes vakondok szerint a csákány nem a megfelelő eszköz, hiszen ásáshoz a leglogikusabb az ásó. A vakondok fejbe koccanásához is kiváló."
       },
+      "detonable": "Detonálható",
       "drill": "Fúró",
       "dynamite": "Dinamit",
       "grapple": "Csáklya",
@@ -308,6 +336,7 @@
       "shovel": "Lapát",
       "stats": {
         "arc": "Ív",
+        "controlled": "Ellenőrzött",
         "damage": "Sebzés",
         "detonation": "Detonáció",
         "explosive": "Robbanó",

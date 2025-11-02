@@ -1,4 +1,5 @@
 {
+  "language": "Türkçe",
   "ui": {
     "bag": "Çanta",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Hiçbiri",
       "off": "Kapalı",
       "ok": "Tamam",
+      "password": "Şifre",
       "play": "Oyna",
       "players": "Oyuncular",
       "reset": "Sıfırla",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Bot ekle",
+      "cart_respawn_time": "Depositstation yeniden doğma süresi",
       "column_game_mode": "Oyun modu",
       "column_players": "Oyuncular",
       "column_status": "Durum",
@@ -116,6 +119,7 @@
       "creation_title": "Lobi oluştur",
       "custom": "Özel",
       "default": "Varsayılan",
+      "enter_password": "Şifre Girin",
       "ffa_4p": "Herkes herkese karşı (4 oyuncu)",
       "ffa_8p": "Herkes herkese karşı (8 oyuncu)",
       "filter_title": "Lobi filtresi",
@@ -168,9 +172,11 @@
       "msg_kicked": "Ev sahibi sizi lobiden kovdu.",
       "msg_prohibited_group_action": "Bir grup içindeyken yasak bir eylemde bulundunuz.",
       "msg_prohibited_join_request_to_group": "Maçtayken bir gruba katılamıyorum.",
+      "msg_wrong_password": "Yanlış şifre.",
       "title_kicked": "Lobiden atıldı",
       "title_prohibited_group_action": "Gruptan ayrılıyorum!",
-      "title_prohibited_join_request_to_group": "Katılma Talebi Başarısız!"
+      "title_prohibited_join_request_to_group": "Katılma Talebi Başarısız!",
+      "title_wrong_password": "Lobi Şifresi"
     },
     "pause": {
       "how_to_play": "Nasıl oynanır",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Patlatmak",
+          "detonate_desc": "Yerleştirilen patlayıcıları patlatın.",
+          "throw": "Atmak",
+          "throw_desc": "Yapışkan patlayıcıyı fırlat."
+        },
+        "drill": {
+          "excavate": "Kazı",
+          "excavate_desc": "Arazide hızla ilerler."
+        },
         "dynamite": {
           "detonate": "Patlatmak",
           "detonate_desc": "Atılan tüm bombaları patlatır.",
@@ -272,6 +288,16 @@
           "dash_desc": "Hareket yönünüze doğru hızlı bir sıçrama yapın.",
           "hook": "Kıskaç",
           "hook_desc": "Kıskaç kolunu çıkarır ve bağlı araziye çeker."
+        },
+        "jetpack": {
+          "boost": "Güçlendirme",
+          "boost_desc": "Kullanıcıyı belirli bir yöne doğru iterek geçici uçuş sağlar.",
+          "dash": "Dash",
+          "dash_desc": "Hareket yönünüze doğru hızlı bir sıçrama yapın."
+        },
+        "magnetic": {
+          "throw": "Atmak",
+          "throw_desc": "Bir alana hasar veren manyetik bomba fırlatır ve mineral parçalarını kendisine doğru çeker."
         },
         "pickaxe": {
           "swing": "Savur",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Kontrol ve hassasiyet isteyen köstebekler için mükemmeldir. Patlayıcıları yerleştirin ve bir düğmeye tıklayarak hızlı bir şekilde patlatın!",
         "drill": "İlkel aletlerin de avantajı var; ama sanayi çağı gelmişken neden matkap kullanmayalım? Kazmada üstün, düelloda kırılgan.",
         "dynamite": "Tüm patlayıcıların anası! Bir köstebeğin elini süsleyen ilk şey. Onun gücüyle yeni bir üstün tür doğdu. Yolunuza çıkan herkese hükmetmek için kullanın.",
         "grapple": "Kollarının çok kısa olduğunu düşünenler için. Bu sizin suçunuz değil, atalarınızın suçu. Ama bunlarla böyle olmak zorunda değil. Tutun ve kalbinizin istediği yere çekin kendinizi. Bir Larry gibi özgür olun!",
@@ -298,6 +325,7 @@
         "rocket": "Bazı durumlarda kişisel alanınıza gerçekten ihtiyaç duyarsınız ama yine de en sevdiğiniz benlerle etkileşimi kaçırmak istemezsiniz. Bu renkli sevgi gösterilerini ateşleyin ve sizi asla unutmasınlar.",
         "shovel": "Bazı köstebekler kazmanın bu iş için yanlış bir alet olduğunu düşünür, çünkü kazarken kullanılacak en mantıklı alet elbette kürektir. Köstebeklerin kafasına vurmak için de harikadır."
       },
+      "detonable": "Patlatılabilir",
       "drill": "Matkap",
       "dynamite": "Dinamit",
       "grapple": "Kıskaçlı Kanca",
@@ -308,6 +336,7 @@
       "shovel": "Kürek",
       "stats": {
         "arc": "Ark",
+        "controlled": "Kontrollü",
         "damage": "Hasar",
         "detonation": "Patlama",
         "explosive": "Patlayıcı",

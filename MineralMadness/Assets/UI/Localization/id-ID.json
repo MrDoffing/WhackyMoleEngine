@@ -1,4 +1,5 @@
 {
+  "language": "Bahasa Indonesia",
   "ui": {
     "bag": "Tas",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Tidak ada",
       "off": "Mati",
       "ok": "OK",
+      "password": "Kata sandi",
       "play": "Main",
       "players": "Pemain",
       "reset": "Setel ulang",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Tambahkan bot",
+      "cart_respawn_time": "Waktu respawn stasiun penyimpanan",
       "column_game_mode": "Mode permainan",
       "column_players": "Pemain",
       "column_status": "Status",
@@ -116,6 +119,7 @@
       "creation_title": "Buat lobi",
       "custom": "Kustom",
       "default": "Default",
+      "enter_password": "Masukkan Kata Sandi",
       "ffa_4p": "Free-for-all (4 pemain)",
       "ffa_8p": "Free-for-all (8 pemain)",
       "filter_title": "Filter lobi",
@@ -168,9 +172,11 @@
       "msg_kicked": "Tuan rumah telah mengusir Anda dari lobi.",
       "msg_prohibited_group_action": "Anda melakukan tindakan terlarang saat berada di dalam grup.",
       "msg_prohibited_join_request_to_group": "Tidak dapat bergabung dengan grup ketika dalam pertandingan.",
+      "msg_wrong_password": "Kata sandi salah.",
       "title_kicked": "Ditendang dari lobi",
       "title_prohibited_group_action": "Meninggalkan Grup!",
-      "title_prohibited_join_request_to_group": "Permintaan Bergabung Gagal!"
+      "title_prohibited_join_request_to_group": "Permintaan Bergabung Gagal!",
+      "title_wrong_password": "Kata Sandi Lobi"
     },
     "pause": {
       "how_to_play": "Cara bermain",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Meledakkan",
+          "detonate_desc": "Meledakkan bahan peledak yang ditanam.",
+          "throw": "Lempar",
+          "throw_desc": "Lemparkan bahan peledak yang lengket."
+        },
+        "drill": {
+          "excavate": "Menggali",
+          "excavate_desc": "Dengan cepat menggali medan."
+        },
         "dynamite": {
           "detonate": "Detonasi",
           "detonate_desc": "Meledakkan bom apa pun yang dilemparkan.",
@@ -272,6 +288,16 @@
           "dash_desc": "Lakukan dash cepat ke arah gerakan Anda.",
           "hook": "Kait",
           "hook_desc": "Luncurkan kait dan tarik diri Anda ke permukaan yang terkait."
+        },
+        "jetpack": {
+          "boost": "Meningkatkan",
+          "boost_desc": "Mendorong pengguna ke arah tertentu yang memungkinkan penerbangan sementara.",
+          "dash": "Dash",
+          "dash_desc": "Lakukan lari cepat ke arah gerakan Anda."
+        },
+        "magnetic": {
+          "throw": "Lempar",
+          "throw_desc": "Melempar bom magnet yang memberikan kerusakan di suatu area, menarik pecahan mineral ke arahnya."
         },
         "pickaxe": {
           "swing": "Tebas",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Sempurna untuk para mol yang menginginkan kontrol dan presisi. Tanam bahan peledak dan ledakkan dengan cepat dengan sekali klik tombol!",
         "drill": "Alat-alat primitif memiliki kelebihannya, tetapi ketika era industri tiba, mengapa tidak memakai bor? Daya galinya unggul, meski lemah dalam duel.",
         "dynamite": "Induk dari semua bahan peledak! Yang pertama menghiasi tangan tahi lalat. Dengan kekuatannya, lahirlah spesies baru yang lebih unggul. Gunakan untuk mendominasi siapa pun yang menghalangi jalanmu.",
         "grapple": "Untuk mereka yang merasa lengannya terlalu pendek. Bukan salahmu, itu warisan nenek moyang. Namun dengan ini, tidak harus begitu. Raih dan tarik dirimu ke mana pun yang kau mau. Bebaslah seperti Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Kadang kamu butuh ruang pribadi, tapi tetap ingin berinteraksi dengan sesama tahi lalat favorit. Tembakkan kembang api penuh warna ini dan mereka tak akan melupakanmu.",
         "shovel": "Sebagian tahi lalat menganggap beliung bukan alat yang tepat, karena untuk menggali tentu yang paling logis adalah sekop. Juga ampuh untuk mengetuk kepala tahi lalat."
       },
+      "detonable": "Dapat diledakkan",
       "drill": "Bor",
       "dynamite": "Dinamit",
       "grapple": "Pengait",
@@ -308,6 +336,7 @@
       "shovel": "Sekop",
       "stats": {
         "arc": "Busur",
+        "controlled": "Terkendali",
         "damage": "Kerusakan",
         "detonation": "Detonasi",
         "explosive": "Peledak",

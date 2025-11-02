@@ -1,4 +1,5 @@
 {
+  "language": "Português (Portugal)",
   "ui": {
     "bag": "Saco",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Nenhum",
       "off": "Desligado",
       "ok": "OK",
+      "password": "Palavra-passe",
       "play": "Jogar",
       "players": "Jogadores",
       "reset": "Reiniciar",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Adicionar bot",
+      "cart_respawn_time": "Tempo de ressurgimento da estação de depósito",
       "column_game_mode": "Modo de jogo",
       "column_players": "Jogadores",
       "column_status": "Estado",
@@ -116,6 +119,7 @@
       "creation_title": "Criar lobby",
       "custom": "Personalizado",
       "default": "Predefinição",
+      "enter_password": "Introduzir palavra-passe",
       "ffa_4p": "Livre para todos (4 jogadores)",
       "ffa_8p": "Livre para todos (8 jogadores)",
       "filter_title": "Filtro do lobby",
@@ -168,9 +172,11 @@
       "msg_kicked": "O anfitrião expulsou-o do átrio.",
       "msg_prohibited_group_action": "Praticou uma ação proibida quando estava em grupo.",
       "msg_prohibited_join_request_to_group": "Não é possível juntar-se a um grupo quando se está numa partida.",
+      "msg_wrong_password": "Palavra-passe errada.",
       "title_kicked": "Expulso do átrio",
       "title_prohibited_group_action": "Grupo de partida!",
-      "title_prohibited_join_request_to_group": "O pedido de adesão falhou!"
+      "title_prohibited_join_request_to_group": "O pedido de adesão falhou!",
+      "title_wrong_password": "Palavra-passe do átrio"
     },
     "pause": {
       "how_to_play": "Como jogar",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonar",
+          "detonate_desc": "Detonar explosivos plantados.",
+          "throw": "Atirador",
+          "throw_desc": "Atirar o explosivo pegajoso."
+        },
+        "drill": {
+          "excavate": "Escavar",
+          "excavate_desc": "Escava rapidamente o terreno."
+        },
         "dynamite": {
           "detonate": "Detonar",
           "detonate_desc": "Detona as bombas lançadas.",
@@ -272,6 +288,16 @@
           "dash_desc": "Executa um dash rápido na direção do movimento.",
           "hook": "Gancho",
           "hook_desc": "Dispara o gancho e puxa-te até ao terreno onde ficou preso."
+        },
+        "jetpack": {
+          "boost": "Impulso",
+          "boost_desc": "Impulsiona o utilizador numa determinada direção, permitindo um voo temporário.",
+          "dash": "Traço",
+          "dash_desc": "Executar uma corrida rápida na direção do seu movimento."
+        },
+        "magnetic": {
+          "throw": "Atirador",
+          "throw_desc": "Lança uma bomba magnética que causa dano numa área, puxando fragmentos de minerais para ela."
         },
         "pickaxe": {
           "swing": "Golpe",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfeito para a toupeira que deseja controlo e precisão. Coloca explosivos e detona-os em rápida sucessão com o clique de um botão!",
         "drill": "As ferramentas primitivas têm as suas vantagens, mas quando a era industrial se tornou realidade. Porque não usar um berbequim? Tem um poder de escavação superior, mas é frágil num duelo.",
         "dynamite": "A mãe de todos os explosivos! O primeiro a agraciar a mão de uma toupeira. Com o seu poder, nasceu uma nova espécie superior. Usa-o para dominar todos os que se atravessarem no teu caminho.",
         "grapple": "Para aqueles que acham que os seus braços são demasiado curtos. A culpa não é vossa, é dos vossos antepassados. Mas com estes não tem de ser assim. Agarrem-se e puxem-se para onde o vosso coração desejar. Sê livre como um Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Nalgumas ocasiões, precisas mesmo do teu espaço pessoal, mas não queres deixar de interagir com as tuas toupeiras preferidas. Dispara estas demonstrações coloridas de afeto e elas nunca se esquecerão de ti.",
         "shovel": "Algumas toupeiras pensam simplesmente que a picareta é a ferramenta errada para o trabalho, uma vez que a ferramenta mais lógica para escavar é, obviamente, a pá. Também é óptima para bater na cabeça das toupeiras."
       },
+      "detonable": "Detonável",
       "drill": "Broca",
       "dynamite": "Dinamite",
       "grapple": "Gancho",
@@ -308,6 +336,7 @@
       "shovel": "Pá",
       "stats": {
         "arc": "Arco",
+        "controlled": "Controlado",
         "damage": "Danos",
         "detonation": "Detonação",
         "explosive": "Explosivo",

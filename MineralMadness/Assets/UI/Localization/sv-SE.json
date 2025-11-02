@@ -1,4 +1,5 @@
 {
+  "language": "Svenska",
   "ui": {
     "bag": "Väska",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Ingen",
       "off": "Av",
       "ok": "OK",
+      "password": "Lösenord",
       "play": "Spela",
       "players": "Spelare",
       "reset": "Återställ",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Lägg till bot",
+      "cart_respawn_time": "Insättningsstationens respawn-tid",
       "column_game_mode": "Spelläge",
       "column_players": "Spelare",
       "column_status": "Status",
@@ -116,6 +119,7 @@
       "creation_title": "Skapa lobby",
       "custom": "Anpassad",
       "default": "Standard",
+      "enter_password": "Ange lösenord",
       "ffa_4p": "Alla mot alla (4 spelare)",
       "ffa_8p": "Alla mot alla (8 spelare)",
       "filter_title": "Lobbyfilter",
@@ -168,9 +172,11 @@
       "msg_kicked": "Värden har sparkat ut dig från lobbyn.",
       "msg_prohibited_group_action": "Du gjorde en förbjuden handling när du var i en grupp.",
       "msg_prohibited_join_request_to_group": "Det går inte att gå med i en grupp när du är i match.",
+      "msg_wrong_password": "Fel lösenord.",
       "title_kicked": "Utsparkad från lobbyn",
       "title_prohibited_group_action": "Lämnar gruppen!",
-      "title_prohibited_join_request_to_group": "Join Request misslyckades!"
+      "title_prohibited_join_request_to_group": "Join Request misslyckades!",
+      "title_wrong_password": "Lobby Lösenord"
     },
     "pause": {
       "how_to_play": "Hur man spelar",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonera",
+          "detonate_desc": "Detonera utplacerade sprängämnen.",
+          "throw": "Kasta",
+          "throw_desc": "Kasta det klibbiga sprängämnet."
+        },
+        "drill": {
+          "excavate": "Gräva",
+          "excavate_desc": "Gräver sig snabbt fram i terrängen."
+        },
         "dynamite": {
           "detonate": "Detonera",
           "detonate_desc": "Detonerar alla bomber som kastas.",
@@ -272,6 +288,16 @@
           "dash_desc": "Gör en snabb språngmarsch i din rörelseriktning.",
           "hook": "Änterhake",
           "hook_desc": "Skjuter ut änterhaken och drar till ansluten terräng."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Driva användaren i en given riktning så att denne kan flyga tillfälligt.",
+          "dash": "Dash",
+          "dash_desc": "Gör en snabb språngmarsch i din rörelseriktning."
+        },
+        "magnetic": {
+          "throw": "Kasta",
+          "throw_desc": "Kastar en magnetisk bomb som skadar ett område och drar till sig mineralskärvor."
         },
         "pickaxe": {
           "swing": "Svinga",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfekt för mullvaden som vill ha kontroll och precision. Placera ut sprängämnen och detonera dem i snabb följd med ett klick på en knapp!",
         "drill": "Primitiva verktyg har sina fördelar, men när den industriella tidsåldern kom till sin rätt. Varför inte använda en borr? Den kommer med överlägsen grävkraft men är obetydlig i en duell.",
         "dynamite": "Alla sprängämnens moder! Den allra första att pryda en mullvads hand. Med dess kraft föddes en ny överlägsen art. Använd den för att dominera alla som står i din väg.",
         "grapple": "För dem som tycker att deras armar är för korta. Det är inte ditt fel, det är dina förfäders. Men med dessa behöver det inte vara så. Ta tag och dra dig dit ditt hjärta önskar. Var fri som en Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Vid vissa tillfällen behöver du verkligen ditt personliga utrymme, men du vill ändå inte missa att interagera med dina favoritmullvadar. Avfyra dessa färgglada kärleksförklaringar och de kommer aldrig att glömma dig.",
         "shovel": "Vissa mullvadar tycker helt enkelt att hackan är fel verktyg för jobbet eftersom det mest logiska verktyget att använda när man gräver naturligtvis är en spade. Perfekt för att slå mullvadar i huvudet med också."
       },
+      "detonable": "Sprängbar",
       "drill": "Borr",
       "dynamite": "Dynamit",
       "grapple": "Änterhake",
@@ -308,6 +336,7 @@
       "shovel": "Spade",
       "stats": {
         "arc": "Båge",
+        "controlled": "Kontrollerad",
         "damage": "Skada",
         "detonation": "Detonation",
         "explosive": "Explosiv",

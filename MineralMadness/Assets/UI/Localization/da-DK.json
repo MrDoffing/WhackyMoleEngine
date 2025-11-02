@@ -1,4 +1,5 @@
 {
+  "language": "Dansk",
   "ui": {
     "bag": "Taske",
     "benchmark": {
@@ -33,6 +34,7 @@
       "none": "Ingen",
       "off": "Fra",
       "ok": "OK",
+      "password": "Adgangskode",
       "play": "Spil",
       "players": "Spillere",
       "reset": "Nulstil",
@@ -109,6 +111,7 @@
     },
     "lobby": {
       "add_bot": "Tilføj bot",
+      "cart_respawn_time": "Depositstationens respawn-tid",
       "column_game_mode": "Spiltilstand",
       "column_players": "Spillere",
       "column_status": "Status",
@@ -116,6 +119,7 @@
       "creation_title": "Opret lobby",
       "custom": "Brugerdefineret",
       "default": "Standard",
+      "enter_password": "Indtast adgangskode",
       "ffa_4p": "Alle mod alle (4 spillere)",
       "ffa_8p": "Alle mod alle (8 spillere)",
       "filter_title": "Lobbyfilter",
@@ -168,9 +172,11 @@
       "msg_kicked": "Værten har smidt dig ud af lobbyen.",
       "msg_prohibited_group_action": "Du foretog en forbudt handling, når du var i en gruppe.",
       "msg_prohibited_join_request_to_group": "Kan ikke deltage i en gruppe, når man er i kamp.",
+      "msg_wrong_password": "Forkert adgangskode.",
       "title_kicked": "Sparket ud af lobbyen",
       "title_prohibited_group_action": "Forlader gruppen!",
-      "title_prohibited_join_request_to_group": "Anmodning om tilslutning mislykkedes!"
+      "title_prohibited_join_request_to_group": "Anmodning om tilslutning mislykkedes!",
+      "title_wrong_password": "Adgangskode til lobbyen"
     },
     "pause": {
       "how_to_play": "Sådan spiller du",
@@ -261,6 +267,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonér",
+          "detonate_desc": "Detonere anbragte sprængstoffer.",
+          "throw": "Kast",
+          "throw_desc": "Kast det klæbrige sprængstof."
+        },
+        "drill": {
+          "excavate": "Grave ud",
+          "excavate_desc": "Graver sig hurtigt gennem terrænet."
+        },
         "dynamite": {
           "detonate": "Detonér",
           "detonate_desc": "Detonerer alle bomber, der kastes.",
@@ -272,6 +288,16 @@
           "dash_desc": "Udfør et hurtigt sprint i din bevægelsesretning.",
           "hook": "Gribekrog",
           "hook_desc": "Skyder gribekrogen ud og trækker til det fastgjorte terræn."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Driver brugeren i en given retning og giver mulighed for midlertidig flyvning.",
+          "dash": "Dash",
+          "dash_desc": "Udfør et hurtigt sprint i din bevægelsesretning."
+        },
+        "magnetic": {
+          "throw": "Kast",
+          "throw_desc": "Kaster en magnetisk bombe, der gør skade i et område og trækker mineralskår til sig."
         },
         "pickaxe": {
           "swing": "Sving",
@@ -289,6 +315,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfekt til muldvarpen, der ønsker kontrol og præcision. Plant sprængstoffer og detoner dem i hurtig rækkefølge med et klik på en knap!",
         "drill": "Primitivt værktøj har sine fordele, men da den industrielle tidsalder kom til, var der ingen tvivl. Hvorfor ikke bruge et bor? Den har en overlegen gravekraft, men er spinkel i en duel.",
         "dynamite": "Alle sprængstoffers moder! Den allerførste, der prydede en muldvarps hånd. Med dens kraft blev en ny overlegen art født. Brug den til at dominere alle, der står i vejen for dig.",
         "grapple": "Til dem, der synes, at deres arme er for korte. Det er ikke din skyld, det er dine forfædres. Men med disse behøver det ikke at være sådan. Grib og træk dig selv derhen, hvor dit hjerte ønsker. Vær fri som en Larry!",
@@ -298,6 +325,7 @@
         "rocket": "Ved nogle lejligheder har du virkelig brug for dit personlige rum, men du vil stadig ikke gå glip af at interagere med dine yndlingsmuldvarpe. Affyr disse farverige udstillinger af kærlighed, og de vil aldrig glemme dig.",
         "shovel": "Nogle muldvarpe synes simpelthen, at hakken er det forkerte værktøj til opgaven, da det mest logiske værktøj at bruge, når man graver, selvfølgelig er en spade. Den er også god til at slå muldvarpe i hovedet med."
       },
+      "detonable": "Detonerbar",
       "drill": "Bor",
       "dynamite": "Dynamit",
       "grapple": "Gribekrog",
@@ -308,6 +336,7 @@
       "shovel": "Spade",
       "stats": {
         "arc": "Bue",
+        "controlled": "Kontrolleret",
         "damage": "Skade",
         "detonation": "Detonation",
         "explosive": "Eksplosiv",
