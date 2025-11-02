@@ -293,7 +293,7 @@
           "boost": "Boost",
           "boost_desc": "Napędza użytkownika w określonym kierunku, umożliwiając tymczasowy lot.",
           "dash": "Kreska",
-          "dash_desc": "Wykonaj szybki skok w kierunku, w którym się poruszasz."
+          "dash_desc": "Wykonaj szybki doskok w kierunku ruchu."
         },
         "magnetic": {
           "throw": "Rzut",
@@ -353,7 +353,7 @@
         "deposit_minerals": "Zdeponuj swoje minerały w stacji depozytowej.",
         "kill_bots": "Wyeliminuj przeciwnika",
         "mine_minerals": "Wydobywaj minerały za pomocą kilofa.",
-        "pick_up_shards": "Podnieś odłamki z rozbitych minerałów.",
+        "pick_up_shards": "Rozbijaj minerały za pomocą bomby, aby tworzyć odłamki. Podnieś odłamki, aby je zebrać.",
         "switch_to_bomb": "Przełącz na bombę:",
         "use_grappling_hook": "Użyj haka:",
         "use_scanner": "Użyj skanera:"

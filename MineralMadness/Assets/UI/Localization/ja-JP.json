@@ -353,7 +353,7 @@
         "deposit_minerals": "ミネラルをデポジット・ステーションに預ける。",
         "kill_bots": "対戦相手を排除する",
         "mine_minerals": "ツルハシを使って鉱物を採掘する。",
-        "pick_up_shards": "粉々になった鉱物の破片を拾う。",
+        "pick_up_shards": "爆弾で鉱物を爆破して破片を作る。破片を拾って集めよう。",
         "switch_to_bomb": "で爆弾に切り替える：",
         "use_grappling_hook": "グラップリングフックを使う：",
         "use_scanner": "スキャナーを使う："

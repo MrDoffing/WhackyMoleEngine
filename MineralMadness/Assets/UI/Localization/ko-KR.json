@@ -353,7 +353,7 @@
         "deposit_minerals": "입금 스테이션에 광물을 입금합니다.",
         "kill_bots": "상대 제거",
         "mine_minerals": "곡괭이를 사용하여 광물을 채굴하세요.",
-        "pick_up_shards": "부서진 광물에서 파편을 수집합니다.",
+        "pick_up_shards": "폭탄으로 광물을 폭발시켜 파편을 만드세요. 파편을 주워 수집하세요.",
         "switch_to_bomb": "폭탄으로 전환합니다:",
         "use_grappling_hook": "그래플링 훅을 사용합니다:",
         "use_scanner": "스캐너를 사용합니다:"

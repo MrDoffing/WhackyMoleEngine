@@ -293,7 +293,7 @@
           "boost": "Boost",
           "boost_desc": "Driva användaren i en given riktning så att denne kan flyga tillfälligt.",
           "dash": "Dash",
-          "dash_desc": "Gör en snabb språngmarsch i din rörelseriktning."
+          "dash_desc": "Gör en snabb rusning i din rörelseriktning."
         },
         "magnetic": {
           "throw": "Kasta",
@@ -353,7 +353,7 @@
         "deposit_minerals": "Sätt in dina mineraler i insättningsstationen.",
         "kill_bots": "Eliminera en motståndare",
         "mine_minerals": "Bryt mineraler med hjälp av hackan.",
-        "pick_up_shards": "Plocka upp skärvor från krossade mineraler.",
+        "pick_up_shards": "Spräng mineraler med din bomb för att skapa skärvor. Plocka upp skärvorna för att samla in dem.",
         "switch_to_bomb": "Växla till bomb med:",
         "use_grappling_hook": "Använd din änterhake:",
         "use_scanner": "Använd din scanner:"

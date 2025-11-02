@@ -353,7 +353,7 @@
         "deposit_minerals": "将您的矿石存入存款站。",
         "kill_bots": "消灭对手",
         "mine_minerals": "使用镐开采矿物。",
-        "pick_up_shards": "从破碎的矿物中拾取碎片。",
+        "pick_up_shards": "用炸弹爆破矿物，产生碎片。捡起碎片，收集它们。",
         "switch_to_bomb": "切换到炸弹：",
         "use_grappling_hook": "使用抓钩",
         "use_scanner": "使用扫描仪"

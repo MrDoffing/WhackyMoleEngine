@@ -353,7 +353,7 @@
         "deposit_minerals": "Stash yer minerals in th' stash station.",
         "kill_bots": "Eliminate an opponent",
         "mine_minerals": "Mine minerals wit' pickaxe.",
-        "pick_up_shards": "Pick up shards from shattered minerals.",
+        "pick_up_shards": "Arrr, blast them shiny rocks with yer bomb to make sparkly shards! Then snatch up the shards to claim yer loot, ye scallywag!",
         "switch_to_bomb": "Switch t' bomb wit':",
         "use_grappling_hook": "Use yer grapplin' hook:",
         "use_scanner": "Use yer scanner:"
@@ -371,5 +371,3 @@
     }
   }
 }
-
-

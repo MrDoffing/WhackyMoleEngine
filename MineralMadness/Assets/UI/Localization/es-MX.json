@@ -353,7 +353,7 @@
         "deposit_minerals": "Deposita tus minerales en la estación de depósito.",
         "kill_bots": "Eliminar a un adversario",
         "mine_minerals": "Extrae minerales con el pico.",
-        "pick_up_shards": "Recoge fragmentos de minerales rotos.",
+        "pick_up_shards": "Explota minerales con tu bomba para crear fragmentos. Recoge los fragmentos para coleccionarlos.",
         "switch_to_bomb": "Cambia a bomba con:",
         "use_grappling_hook": "Usa tu gancho de agarre:",
         "use_scanner": "Usa tu escáner:"

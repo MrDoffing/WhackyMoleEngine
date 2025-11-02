@@ -353,7 +353,7 @@
         "deposit_minerals": "Deposit your minerals in the deposit station.",
         "kill_bots": "Eliminate an opponent",
         "mine_minerals": "Mine minerals using pickaxe.",
-        "pick_up_shards": "Pick up shards from shattered minerals.",
+        "pick_up_shards": "Blast minerals with your bomb to create shards. Pick up the shards to collect them.",
         "switch_to_bomb": "Switch to bomb with:",
         "use_grappling_hook": "Use your grappling hook:",
         "use_scanner": "Use your scanner:"

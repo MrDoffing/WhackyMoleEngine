@@ -291,9 +291,9 @@
         },
         "jetpack": {
           "boost": "提升",
-          "boost_desc": "将用户推向指定方向，实现临时飞行。",
+          "boost_desc": "將使用者朝指定方向推進，允許短暫飛行。",
           "dash": "短跑",
-          "dash_desc": "向你的移动方向快速冲刺。"
+          "dash_desc": "朝移動方向快速衝刺。"
         },
         "magnetic": {
           "throw": "投掷",
@@ -353,7 +353,7 @@
         "deposit_minerals": "将您的矿物存入存款站。",
         "kill_bots": "消灭对手",
         "mine_minerals": "使用镐开采矿物。",
-        "pick_up_shards": "从破碎的矿物中拾取碎片。",
+        "pick_up_shards": "用炸弹爆破矿物，产生碎片。捡起碎片，收集它们。",
         "switch_to_bomb": "切换到炸弹：",
         "use_grappling_hook": "使用抓钩",
         "use_scanner": "使用扫描仪"
