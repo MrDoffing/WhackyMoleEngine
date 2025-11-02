@@ -233,7 +233,7 @@ bool CharacterPreviewer::setExplosionTool(ExplosionToolType type)
 	case ExplosionToolType::Dynamite:
 		toolLoaded = m_explosionTool.mesh.load("Bomb.fbx");
 		m_explosionTool.boneId = 49;
-		m_explosionTool.drawMatrix = float4x4::CreateScale(0.6f);
+		m_explosionTool.drawMatrix = float4x4::CreateScale(0.6f) * float4x4::CreateTranslation(float3(-0.05f, 0.03f, 0.02f));
 		break;
 	case ExplosionToolType::RocketLauncher:
 		toolLoaded = m_explosionTool.mesh.load("Firework.fbx");
