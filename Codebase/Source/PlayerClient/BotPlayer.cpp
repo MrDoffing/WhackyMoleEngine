@@ -1260,7 +1260,7 @@ void BotPlayer::setTeammate(bool state)
 	m_isTeammate = state;
 	m_animated_character.getOutline()->setColor(m_playerState->getData().teamColor);
 	m_animated_character.getOutline()->setThickness(0.005f);
-	m_animated_character.getOutline()->hideBehindDepth(!state);
+	m_animated_character.getOutline()->hideBehindDepth(!state && !m_tutorialBot);
 	m_animated_character.getOutline()->setFilledState(false);
 	m_hat.getOutline()->setColor(m_playerState->getData().teamColor);
 	m_hat.getOutline()->setThickness(0.005f);
