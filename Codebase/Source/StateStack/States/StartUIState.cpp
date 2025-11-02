@@ -518,6 +518,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
 	m_groupMatchmakingWidget->setIsRootParent();
+	m_groupMatchmakingWidget->setBackButtonText(Localization::getWString(L"ui.common.exit"));
 
 	if (!Network::getInstance()->m_steamConnected)
 	{

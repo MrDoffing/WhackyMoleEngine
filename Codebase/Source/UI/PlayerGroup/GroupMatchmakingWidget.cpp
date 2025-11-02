@@ -313,6 +313,11 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	setUIPosition(position);
 }
 
+void GroupMatchmakingWidget::setBackButtonText(std::wstring text)
+{
+	m_backButton->setText(m_buttonTextFormat, text);
+}
+
 void GroupMatchmakingWidget::setBackButtonVisibility(bool visible)
 {
 	m_backButton->setVisibility(visible);

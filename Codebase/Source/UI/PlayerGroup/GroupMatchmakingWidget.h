@@ -109,6 +109,7 @@ private:
 
 public:
 	GroupMatchmakingWidget(UIPosition position = UIPosition());
+	void setBackButtonText(std::wstring text);
 	void setBackButtonVisibility(bool visible);
 	void setSettingsButtonVisibility(bool visible);
 	bool backButtonPressed();
