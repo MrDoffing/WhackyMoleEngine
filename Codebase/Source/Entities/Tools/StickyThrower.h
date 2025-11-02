@@ -6,7 +6,8 @@ class StickyThrower : public ExplosionTool
 {
 private:
 	float m_throwTimer = 0.f;
-	const float m_throwCooldown = 1.5f;
+	const float m_throwCooldown = 0.4f;
+	const int m_maxNrOfDynamites = 5;
 
 	enum class BombState {
 		Inactive, // no bomb exists
@@ -14,7 +15,15 @@ private:
 		Alive // bomb in world but not held
 	};
 	BombState m_state = BombState::Inactive;
+	std::vector<InstanceID> m_activeDynamites;
 	InstanceID m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
+	
+	const double m_explosionIntervalTimeOriginal = 0.16;
+	const double m_buttonDownExplodeTimeOriginal = 0.8;
+	double m_explosionIntervalTime = m_explosionIntervalTimeOriginal;
+	double m_buttonDownExplodeTime = m_buttonDownExplodeTimeOriginal;
+	double m_buttonDownTimer = 0.0;
+	bool m_detonateBombs = false;
 
 	SoundEntity m_throwSound;
 

@@ -233,16 +233,19 @@ void UIButton::setOutlineThickness(float thickness)
 
 void UIButton::setPressed(bool state)
 {
+	bool changedToPressed = (state && !m_pressed);
 	m_pressed = state;
 	if (m_pressed)
 	{
-		if (m_clickSound->isPlaying())
+		if (changedToPressed)
 		{
-			m_clickSound->stop();
+			if (m_clickSound->isPlaying())
+			{
+				m_clickSound->stop();
+			}
+			m_clickSound->play();
 		}
-		m_clickSound->play();
 	}
-	m_pressed = state;
 }
 
 bool UIButton::isPressed() const

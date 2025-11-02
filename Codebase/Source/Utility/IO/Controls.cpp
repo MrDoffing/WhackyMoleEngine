@@ -192,10 +192,10 @@ std::wstring Controls::getControllerType(ControlFunction function)
 	}
 	else
 	{
-		if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
-			controllerType = L"Mouse";
-		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1))
+		if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1))
 			controllerType = L"Keyboard";
+		else if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
+			controllerType = L"Mouse";
 	}
 
 	return controllerType;
@@ -224,10 +224,10 @@ std::wstring Controls::getBinding(ControlFunction function)
 		// Find the right string depending on function and whether keyboard, mouse or both are used
 		if (m_this.m_bindings[function].m_keyboardKey == DirectX::Keyboard::Keys(-1) && m_this.m_bindings[function].m_mouseButton == IO::MouseButton(-1))
 			keyBinding = L"NA";
-		else if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
-			keyBinding = m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
 		else if (m_this.m_bindings[function].m_keyboardKey != DirectX::Keyboard::Keys(-1))
 			keyBinding = m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey];
+		else if (m_this.m_bindings[function].m_mouseButton != IO::MouseButton(-1))
+			keyBinding = m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
 		//else
 			//keyBinding = m_this.m_keyboardKeys[m_this.m_bindings[function].m_keyboardKey] + L" or " + m_this.m_mouseButtons[m_this.m_bindings[function].m_mouseButton];
 	}

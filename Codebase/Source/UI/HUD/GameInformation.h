@@ -103,7 +103,7 @@ public:
 
 
 	void updateLeaderboard(int i, ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping);
-	void createPlayerEntry(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping);
+	void createPlayerEntry();
 	void clearEntries();
 
 	void update(float dt);

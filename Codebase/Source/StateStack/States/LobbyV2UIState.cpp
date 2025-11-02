@@ -1218,12 +1218,24 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			DamageToolDescription desc;
 			desc.type = ExplosionToolType::MagneticBomb;
 			desc.name = Localization::getWString(L"ui.tools.magnetic");
-			desc.iconName = "icon_dynamite.png";
+			desc.iconName = "icon_magnetic.png";
 			desc.description = Localization::getWString(L"ui.tools.descriptions.magnetic");
 			desc.damageStat = 1;
 			desc.statType = Localization::getWString(L"ui.tools.stats.magnetic");
 			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
 			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
+			m_damageToolDescriptions.push_back(desc);
+		}
+		{ // Detonable Bomb
+			DamageToolDescription desc;
+			desc.type = ExplosionToolType::DetonableSticky;
+			desc.name = Localization::getWString(L"ui.tools.detonable");
+			desc.iconName = "icon_detonable.png";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.detonable");
+			desc.damageStat = 2;
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.controlled");
 			m_damageToolDescriptions.push_back(desc);
 		}
 	}

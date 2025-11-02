@@ -257,6 +257,8 @@ void GameInformation::refreshUI()
 		m_leaderboard.at(i)->setFormat(m_scoreboardPositionFormat, m_playerNameFormat, m_pingFormat, m_itemFormat);
 		m_leaderboard.at(i)->refreshUI();
 	}
+	m_localPlayer->setFormat(m_scoreboardPositionFormat, m_playerNameFormat, m_pingFormat, m_itemFormat);
+	m_localPlayer->refreshUI();
 }
 
 GameInformation::GameInformation() noexcept
@@ -277,10 +279,13 @@ GameInformation::GameInformation() noexcept
 	m_depositIcon = std::make_shared<SVGLoader>(UIPosition(), L"LeaderboardDeposit.svg");
 
 	m_leaderboardInput = std::make_shared<keyIcon>(float2(0.0f, 0.0f), keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::SCOREBOARD, ConsoleType::DYNAMIC);
-
+	m_localPlayer = std::make_shared<PlayerInfo>(m_scoreboardPositionFormat, m_playerNameFormat, m_pingFormat, m_itemFormat);
+	m_localPlayer->setIsRootParent();
+	
 	m_root->addChild(m_bagIcon);
 	m_root->addChild(m_depositIcon);
 	m_root->addChild(m_leaderboardInput);
+	m_root->addChild(m_localPlayer);
 	refreshUI();
 }
 
@@ -294,6 +299,7 @@ void GameInformation::update(float dt) {
 
 	if (Controls::controlDown(Controls::SCOREBOARD)) {
 		m_leaderboardRoot->setVisibility(true);
+		m_localPlayer->setVisibility(false);
 		for (size_t i = 0; i < m_leaderboard.size(); i++)
 		{
 			m_leaderboard.at(i)->setTranslation(float2(0.0f, -calculateTranslation((float)m_leaderboard.at(i)->getLeaderboardPosition())) * scale);
@@ -304,6 +310,7 @@ void GameInformation::update(float dt) {
 	}
 	else {
 		m_leaderboardRoot->setVisibility(false);
+		m_localPlayer->setVisibility(true);
 		float depositIconX = m_localPlayer->getBackgroundSize().x - m_localPlayer->getItemPadding() - m_localPlayer->getItemSize().x;
 		float bagIconX = depositIconX - m_localPlayer->getItemPaddingInternal() - m_localPlayer->getItemSize().x;
 
@@ -334,36 +341,30 @@ void GameInformation::updateLeaderboard(int i, ClientID id, int leaderboardPosit
 	m_leaderboard.at(i)->updateDeposit(deposit);
 	m_leaderboard.at(i)->updatePlayerColor(color);
 	m_leaderboard.at(i)->updatePing(ping);
-}
-
-// gets called at the start of the game only
-void GameInformation::createPlayerEntry(ClientID id, int leaderboardPosition, std::wstring name, int bag, int deposit, UINT32 color, int ping)
-{
-	int positon = (int)m_leaderboard.size();
-	m_leaderboard.push_back(std::make_shared<PlayerInfo>(m_scoreboardPositionFormat, m_playerNameFormat, m_pingFormat, m_itemFormat));
-	m_leaderboardRoot->addChild(m_leaderboard.at(positon));
-
-	m_leaderboard.at(positon)->updateID(id);
-	m_leaderboard.at(positon)->updatePosition(leaderboardPosition + 1);
-	m_leaderboard.at(positon)->updateName(name);
-	m_leaderboard.at(positon)->updateBag(bag);
-	m_leaderboard.at(positon)->updateDeposit(deposit);
-	m_leaderboard.at(positon)->updatePlayerColor(color);
-	m_leaderboard.at(positon)->updatePing(ping);
-	m_leaderboard.at(positon)->setIsRootParent();
 
 	if (id == Network::getInstance()->getClientId()) {
-		m_localPlayer = m_leaderboard.at(positon);
-		m_root->addChild(m_localPlayer);
+		m_localPlayer->updateID(id);
+		m_localPlayer->updatePosition(leaderboardPosition + 1);
+		m_localPlayer->updateName(name);
+		m_localPlayer->updateBag(bag);
+		m_localPlayer->updateDeposit(deposit);
+		m_localPlayer->updatePlayerColor(color);
+		m_localPlayer->updatePing(ping);
 	}
-	std::cout << "Created player entry for ID: " << id << "\n";
-	std::cout << "Total entries: " << m_leaderboard.size() << "\n";
+}
+
+void GameInformation::createPlayerEntry()
+{
+	m_leaderboard.push_back(std::make_shared<PlayerInfo>(m_scoreboardPositionFormat, m_playerNameFormat, m_pingFormat, m_itemFormat));
+	m_leaderboardRoot->addChild(m_leaderboard.back());
+	m_leaderboard.back()->setIsRootParent();
 }
 
 void GameInformation::clearEntries()
 {
+	for (size_t i = 0; i < m_leaderboard.size(); i++)
+		m_leaderboardRoot->removeChild(m_leaderboard[i]);
 	m_leaderboard.clear();
-	m_localPlayer.reset();
 }
 
 void GameInformation::bagChange(int change, float timer)

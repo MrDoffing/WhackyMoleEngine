@@ -33,9 +33,9 @@ PauseMenu::PauseMenu()
 	m_mainGroup->setDynamicScaling(true);
 	m_mainGroup->setIsRootParent(true);
 	m_mainGroup->setTranslation(screenSize / 2.f);
-	m_settingsButton = std::make_shared<Button>(UIPosition(float2(0.f, -50.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
+	m_settingsButton = std::make_shared<Button>(UIPosition(float2(0.f, -30.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.settings"), 10.0f);
 	m_mainGroup->addChild(m_settingsButton);
-	m_exitButton = std::make_shared<Button>(UIPosition(float2(0.f, 50.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.pause.leave"), 10.0f);
+	m_exitButton = std::make_shared<Button>(UIPosition(float2(0.f, 30.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.pause.leave"), 10.0f);
 	m_mainGroup->addChild(m_exitButton);
 }
 
