@@ -6,7 +6,7 @@ private:
 	static Settings m_this;
 
 	bool m_showTutorialPrompt = true;
-	bool m_showFeedbackPrompt = true;
+	bool m_showFeedbackPrompt = false;
 
 	Settings();
 
