@@ -274,7 +274,6 @@ private:
 		std::wstring name;
 		std::string iconName;
 		std::wstring description;
-		std::string specialDescription;
 		bool isLocked = false;
 	};
 	struct HatDescComponents {

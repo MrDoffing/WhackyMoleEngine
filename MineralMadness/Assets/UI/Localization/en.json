@@ -348,6 +348,16 @@
         "type": "Type"
       }
     },
+    "hats": {
+      "mininghelmet": "Mining Helmet",
+      "tophat": "Top Hat",
+      "partyhat": "Party Hat",
+      "descriptions": {
+        "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
+        "tophat": "Digging through caves might be hard, sweaty work, but that doesn’t mean you can’t look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses.",
+        "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included."
+      }
+    },
     "tutorial": {
       "objective": {
         "deposit_minerals": "Deposit your minerals in the deposit station.",
