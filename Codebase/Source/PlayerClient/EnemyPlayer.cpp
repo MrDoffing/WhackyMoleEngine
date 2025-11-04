@@ -78,7 +78,6 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_animated_character.renderOutline(true);
 	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
 	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
-	m_hat.load("Mole_Hat_Mining.fbx");
 	m_hat.setColor(m_color);
 	m_hat.renderOutline(true);
 	m_meshMineralBag.setColor(m_color);
@@ -335,6 +334,9 @@ void EnemyPlayer::initialize(Scene* sc)
 	}
 	m_sound_jetpackThruster.setSound("jetpackThruster");
 	m_sound_jetpackDash.setSound("jetpackDash");
+
+	const PlayerData& playerData = I_PlayerForwarder::getPlayerData();
+	m_hat.load(hatModelNames[(int)playerData.loadoutInfo.m_hatType]);
 }
 
 void EnemyPlayer::_update(float dt)

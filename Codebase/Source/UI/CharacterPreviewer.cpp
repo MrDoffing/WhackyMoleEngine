@@ -86,7 +86,7 @@ CharacterPreviewer::CharacterPreviewer()
 	m_hat.boneId = 13;
 
 	setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
-	setHat("Mole_Hat_Mining.fbx");
+	//setHat("Mole_Hat_Mining.fbx");
 
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -296,9 +296,9 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 	return toolLoaded;
 }
 
-bool CharacterPreviewer::setHat(const std::string& fbxName)
+bool CharacterPreviewer::setHat(HatType type)
 {
-	return m_hat.mesh.load(fbxName);;
+	return m_hat.mesh.load(hatModelNames[(int)type]);
 }
 
 void CharacterPreviewer::setColor(Color color)

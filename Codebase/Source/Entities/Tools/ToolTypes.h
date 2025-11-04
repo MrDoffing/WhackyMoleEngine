@@ -26,3 +26,16 @@ enum class ScannerToolType : UINT8 {
 	TerrainScanner,
 	LENGTH
 };
+
+enum class HatType : UINT8 {
+	MiningHelmet,
+	TopHat,
+	PartyHat,
+	LENGTH
+};
+
+const std::vector<std::string> hatModelNames = {
+	"Mole_Hat_Mining.fbx",
+	"Mole_Hat_TopHat.fbx",
+	"Mole_Hat_PartyHat.fbx"
+};

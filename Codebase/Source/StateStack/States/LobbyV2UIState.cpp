@@ -779,6 +779,9 @@ void LobbyV2UIState::updateSetupTabLogic(float dt)
 		case LobbyV2UIState::SetupTabs::Melee:
 			updateSetupTab_melee(dt);
 			break;
+		case LobbyV2UIState::SetupTabs::Hats:
+			updateSetupTab_hats(dt);
+			break;
 		}
 	}
 }
@@ -1056,6 +1059,66 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 	}
 }
 
+void LobbyV2UIState::updateSetupTab_hats(float dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	HatType currentlySelectedType = loadoutInfo.m_hatType;
+
+	auto iterTool = std::find_if(m_hatDescriptions.begin(), m_hatDescriptions.end(), [&](const HatDescription& desc) {
+		return desc.type == loadoutInfo.m_hatType;
+		});
+	const size_t hatSelected = (iterTool == m_hatDescriptions.end() ? 0 : iterTool - m_hatDescriptions.begin());
+
+	bool isHoveringAnyHat = false;
+	for (size_t i = 0; i < m_hat_listComponents.size(); i++)
+	{
+		const HatDescription& description = m_hatDescriptions[i];
+		ToolListComponents& components = m_hat_listComponents[i];
+		bool isSelected = (hatSelected == i);
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
+		if (isHovering) {
+			isHoveringAnyHat = true;
+			setVisibleHat(i);
+		}
+		if (isHovering && IO::mousePressed(IO::LEFT)) {
+			loadoutInfo.m_hatType = description.type;
+		}
+		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color selectedColor = Color(0xf79617, 1.f);
+		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+		{ // handle icon hovering animation
+			float scale = components.icon->getScale().x;
+			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+			components.icon->setScale(scale);
+		}
+	}
+	if (!isHoveringAnyHat)
+		setVisibleHat(hatSelected);
+	m_hatList->updateInteraction(dt);
+
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (iterTool != m_hatDescriptions.begin()) {
+			auto nextIter = --iterTool;
+			loadoutInfo.m_hatType = nextIter->type;
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		auto nextIter = ++iterTool;
+		if (nextIter != m_hatDescriptions.end()) {
+			loadoutInfo.m_hatType = nextIter->type;
+		}
+	}
+
+	if (currentlySelectedType != loadoutInfo.m_hatType) {
+		m_toolSelectSound.play();
+		m_characterPreview.setHat(loadoutInfo.m_hatType);
+	}
+}
+
 void LobbyV2UIState::updateLobbySettings(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -1169,6 +1232,19 @@ void LobbyV2UIState::setVisibleMovementTool(size_t index)
 		m_movementTools_descComponents.title->setText(desc.name);
 		m_movementTools_descComponents.description->setText(desc.description);
 		m_movementTools_descComponents.icon->load(str2wstr(desc.iconName));
+	}
+}
+
+void LobbyV2UIState::setVisibleHat(size_t index)
+{
+	if (index >= m_hatDescriptions.size())
+		return;
+	if (m_hatsVisible != index) {
+		m_hatsVisible = index;
+		HatDescription desc = m_hatDescriptions[index];
+		m_hats_descComponents.title->setText(desc.name);
+		m_hats_descComponents.description->setText(desc.description);
+		m_hats_descComponents.icon->load(str2wstr(desc.iconName));
 	}
 }
 
@@ -1290,6 +1366,33 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.speedStat = 4;
 			desc.specialDescription = "";
 			m_meleeToolDescriptions.push_back(desc);
+		}
+	}
+	{ // Hats
+		{ // Mining Helmet
+			HatDescription desc;
+			desc.type = HatType::MiningHelmet;
+			desc.name = Localization::getWString(L"ui.hats.mininghelmet");
+			desc.iconName = "icon_mininghelmet.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.mininghelmet");
+			m_hatDescriptions.push_back(desc);
+
+		}
+		{ // Top Hat
+			HatDescription desc;
+			desc.type = HatType::TopHat;
+			desc.name = Localization::getWString(L"ui.hats.tophat");
+			desc.iconName = "icon_tophat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.tophat");
+			m_hatDescriptions.push_back(desc);
+		}
+		{ // Party Hat
+			HatDescription desc;
+			desc.type = HatType::PartyHat;
+			desc.name = Localization::getWString(L"ui.hats.partyhat");
+			desc.iconName = "icon_partyhat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.partyhat");
+			m_hatDescriptions.push_back(desc);
 		}
 	}
 
@@ -2575,6 +2678,139 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					}
 				}
 			}
+			{ // Hats Tab
+				HatDescComponents& descComponents = m_hats_descComponents;
+				std::vector<ToolListComponents>& listComponents = m_hat_listComponents;
+				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				contentGroup->setVisibility(false);
+				m_setupTabContent[4] = contentGroup;
+				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
+				D2D1_RECT_F hatInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
+				D2D1_RECT_F hatDescRect = insetRect(D2D1::RectF(hatInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
+				D2D1_RECT_F hatListRect = insetRect(D2D1::RectF(hatInfoRect.right + 15.f, hatDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				{ // tool info
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::White);
+					}
+
+					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)), 10.f);
+					{ // background for icon
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x2b212a, 1.f));
+						node->setSolidOutline(UIPalette::V2::LightPurple, 15.f);
+						node->setRoundness(15.f);
+					}
+					{ // icon
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
+						contentGroup->addChild(node);
+						m_hats_descComponents.icon = node;
+					}
+				}
+				{ // tool description
+					//visualizeRect(contentGroup, toolListRect, UIPalette::CarrotOrange); // DEBUG
+					D2D1_RECT_F rectHatHeader = D2D1::RectF(hatDescRect.left, hatDescRect.top, hatDescRect.right, hatDescRect.top + 50);
+					D2D1_RECT_F rectHatDesc = D2D1::RectF(hatDescRect.left, rectHatHeader.bottom, hatDescRect.right, hatDescRect.bottom);
+					{ // tool name
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectHatHeader),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"HAT NAME");
+						contentGroup->addChild(node);
+						node->setColor(Color(0xf79617, 1.f));
+						descComponents.title = node;
+					}
+					{ // description
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectHatDesc),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							L"Hat description");
+						contentGroup->addChild(node);
+						node->setColor(UIPalette::White);
+						descComponents.description = node;
+					}
+				}
+				{ // hat picker
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::Black);
+					}
+
+					std::shared_ptr<ScrollableContentList> hatList = std::make_shared<ScrollableContentList>(UIPosition(hatListRect));
+					contentGroup->addChild(hatList);
+					m_hatList = hatList;
+					const size_t itemCap = 10;
+					const size_t itemCount = m_hatDescriptions.size();
+					const int itemsPerRow = 4;
+					const float edgePadding = 20.f;
+					const float itemPadding = 30.f;
+					const float itemSize = ((hatListRect.right - hatListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
+					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					hatList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
+					{ // items
+						m_hat_listComponents.resize(itemCount);
+						for (size_t i = 0; i < itemCap; i++)
+						{
+							HatDescription desc;
+							if (i < itemCount)
+								desc = m_hatDescriptions[i];
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setTranslation(
+								hatListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
+								hatListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
+							m_hatList->addItem(itemGroup);
+							{ // bounding area
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								if (i < itemCount)
+									m_hat_listComponents[i].boundingArea = node;
+							}
+							{ // background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(Color(0x2b212a, 1.f));
+								node->setSolidOutline(Color(0x3e3546, 1.f), 15.f);
+								node->setRoundness(10.f);
+								if (i < itemCount)
+									m_hat_listComponents[i].highlight = node;
+							}
+							{ // icon
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								node->load(str2wstr(desc.iconName));
+								if (i < itemCount)
+									m_hat_listComponents[i].icon = node;
+							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
+							}
+						}
+					}
+				}
+			}
 		}
 		{ // footer
 			float footWidth = 720.f;
@@ -2682,6 +2918,23 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 				nodePositionX += size.x + buttonOffsetX;
 			}
+			{ // Hats button
+				float2 size(131.f, 35.f);
+				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
+
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				buttonGroup->addChild(button);
+				m_setupTabButtons[(int)SetupTabs::Hats] = button;
+				button->setTranslation(pos);
+				button->setEdgeIndentation(buttonIndent, 0.f, 0.f, buttonIndent);
+				button->setEdgeRoundess(5.f, 8);
+				button->setShadowOffset(shadowOffset);
+				button->setColor(Color(0xb85dcf, 1.f), Color(0x8a30a1, 1.f), UIPalette::White);
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"HATS");
+				button->init();
+
+				nodePositionX += size.x + buttonOffsetX;
+			}
 			{ // RB button
 				float2 size(54.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
@@ -2707,6 +2960,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
 		m_characterPreview.setColor(col);
 		PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+		m_characterPreview.setHat(loadoutInfo.m_hatType);
 		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
 		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);

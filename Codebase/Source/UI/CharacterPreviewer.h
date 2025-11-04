@@ -86,7 +86,7 @@ public:
 	bool setMeleeTool(MeleeToolType type);
 	bool setExplosionTool(ExplosionToolType type);
 	bool setMovementTool(MovementToolType type);
-	bool setHat(const std::string& fbxName);
+	bool setHat(HatType type);
 	void setColor(Color color);
 
 	void lockCameraOrbit(bool state);

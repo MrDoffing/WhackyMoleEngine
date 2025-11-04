@@ -26,6 +26,7 @@ struct PlayerLoadoutInfo {
 	MeleeToolType m_meleeToolType;
 	MovementToolType m_movementToolType;
 	ScannerToolType m_scannerToolType;
+	HatType m_hatType;
 };
 inline DataStream& operator << (DataStream& packet, const PlayerLoadoutInfo& data)
 {
@@ -33,6 +34,7 @@ inline DataStream& operator << (DataStream& packet, const PlayerLoadoutInfo& dat
 	packet.append(data.m_meleeToolType);
 	packet.append(data.m_movementToolType);
 	packet.append(data.m_scannerToolType);
+	packet.append(data.m_hatType);
 	return packet;
 }
 inline DataStream& operator >>(DataStream& packet, PlayerLoadoutInfo& data)
@@ -41,6 +43,7 @@ inline DataStream& operator >>(DataStream& packet, PlayerLoadoutInfo& data)
 	packet.extract(data.m_meleeToolType);
 	packet.extract(data.m_movementToolType);
 	packet.extract(data.m_scannerToolType);
+	packet.extract(data.m_hatType);
 	return packet;
 }
 

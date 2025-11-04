@@ -118,6 +118,7 @@ private:
 		Damage,
 		Movement,
 		Melee,
+		Hats,
 		LENGTH
 	};
 	SetupTabs m_activeSetupTab = SetupTabs::Damage;
@@ -129,6 +130,7 @@ private:
 	void updateSetupTab_damage(float dt);
 	void updateSetupTab_movement(float dt);
 	void updateSetupTab_melee(float dt);
+	void updateSetupTab_hats(float dt);
 
 	// Settings tab
 	LobbySettings m_lobbySettings_local;
@@ -265,6 +267,27 @@ private:
 	MeleeToolDescComponents m_meleeTools_descComponents;
 	size_t m_meleeToolVisible = -1;
 	void setVisibleMeleeTool(size_t index);
+
+	// Hat components
+	struct HatDescription {
+		HatType type = HatType::MiningHelmet;
+		std::wstring name;
+		std::string iconName;
+		std::wstring description;
+		std::string specialDescription;
+		bool isLocked = false;
+	};
+	struct HatDescComponents {
+		std::shared_ptr<Text> title;
+		std::shared_ptr<Image> icon;
+		std::shared_ptr<Text> description;
+	};
+	std::shared_ptr<ScrollableContentList> m_hatList;
+	std::vector<HatDescription> m_hatDescriptions;
+	std::vector<ToolListComponents> m_hat_listComponents;
+	HatDescComponents m_hats_descComponents;
+	size_t m_hatsVisible = -1;
+	void setVisibleHat(size_t index);
 
 	SoundEntity m_toolSelectSound;
 
