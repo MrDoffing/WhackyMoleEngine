@@ -519,6 +519,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
 	m_groupMatchmakingWidget->setIsRootParent();
 
+	//Set controller support
+	//->setNeighbour(UINode::Neighbour::down, m_groupMatchmakingWidget->getNeighbour(UINode::Neighbour::down))
+
+
 	if (!Network::getInstance()->m_steamConnected)
 	{
 		NotificationEvent disconnectedNotification;
