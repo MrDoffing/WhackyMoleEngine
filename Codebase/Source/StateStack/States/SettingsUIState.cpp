@@ -467,14 +467,14 @@ void SettingsUIState::updateVideoTab()
 			m_mossQualityList->setSelectedOption(Localization::getWString(L"ui.common.high"));
 		}
 
-		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline && m_benchmarkButton->checkMouseClick())
+		/*if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline && m_benchmarkButton->checkMouseClick())
 		{
 			Settings::saveAllSettingsJson();
 			pop_one(false);
 
 			BenchmarkEvent be;
 			be.dispatch();
-		}
+		}*/
 
 		if (m_fovSlider->checkMouseHold())
 		{
@@ -912,8 +912,8 @@ void SettingsUIState::drawUI()
 	switch (m_currentTab)
 	{
 	case VIDEO:
-		if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
-			m_benchmarkButton->render();
+		/*if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Offline)
+			m_benchmarkButton->render();*/
 
 		m_fovSlider->render();
 
