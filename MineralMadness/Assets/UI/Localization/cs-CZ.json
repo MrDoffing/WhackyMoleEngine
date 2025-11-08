@@ -7,6 +7,11 @@
       "show_graph": "Zobrazit graf",
       "table_header": "Průměr a 1 % nízké"
     },
+    "category": {
+      "melee": "Boj zblízka",
+      "movement": "Pohyb",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Všechny",
       "back": "Zpět",
@@ -24,6 +29,7 @@
       "high": "Vysoká",
       "leave": "Opusťte",
       "loading": "Načítání...",
+      "locked": "Uzamčené stránky",
       "low": "Nízká",
       "medium": "Střední",
       "minimal": "Minimální",
@@ -41,6 +47,7 @@
       "settings": "Nastavení",
       "status": "Stav",
       "title": "Název",
+      "unlocked": "Odemčené stránky",
       "windowed": "Režim v okně",
       "yes": "Ano"
     },
@@ -132,6 +139,7 @@
       "kick": "Vyhodit",
       "larry_count": "Počet Larry",
       "list_title": "Seznam lobby",
+      "lock_settings": "Uzamknout nastavení",
       "map_size": "Velikost mapy",
       "minerals": "Minerály",
       "name_prefix": "Krtek",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Citlivost ovladače",
       "controls": "Ovládání",
       "customize_controls": "Přizpůsobení ovládání",
+      "language": "Jazyk",
+      "language_via_steam": "Nechat Steam rozhodnout",
       "display_mode": "Režim zobrazení",
       "effects_volume": "Hlasitost efektů",
       "fullscreen": "Celá obrazovka",

@@ -14,6 +14,10 @@ private:
 	std::shared_ptr<UIRectangle> m_background;
 	std::shared_ptr<UIRectangle> m_angelRing;
 
+	// Localized text elements
+	std::shared_ptr<Text> m_headerText;
+	std::shared_ptr<Text> m_descriptionText;
+
 	std::shared_ptr<UIGroup> m_lockGroup;
 	bool m_isLocked = false;
 
@@ -35,6 +39,16 @@ public:
 	{
 		m_isLocked = locked;
 		m_lockGroup->setVisibility(locked);
+	}
+	void setTitle(std::wstring title)
+	{
+		if (m_headerText)
+			m_headerText->setText(title);
+	}
+	void setDescription(std::wstring description)
+	{
+		if (m_descriptionText)
+			m_descriptionText->setText(description);
 	}
 	bool checkMouseClick() const
 	{
@@ -110,6 +124,7 @@ public:
 			float2 size(sectionSize.x, 30);
 			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), sectionHeaderTextFormat, title);
 			section->addChild(shape);
+			m_headerText = shape;
 		}
 		{ // description background
 			float2 pos(0, sectionSize.y / 2 - 20);
@@ -125,6 +140,7 @@ public:
 			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Bottom), smallDescriptiveTextFormat, description);
 			shape->setColor(D2D1::ColorF::Gray);
 			section->addChild(shape);
+			m_descriptionText = shape;
 		}
 		{ // locked
 			m_lockGroup = std::make_shared<UIGroup>();
@@ -181,4 +197,6 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
+private:
+	void applyLocalizedTexts();
 };

@@ -7,6 +7,11 @@
       "show_graph": "Показване на графика",
       "table_header": "Средно и 1% най-ниско"
     },
+    "category": {
+      "melee": "Меле",
+      "movement": "Движение",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Всички",
       "back": "Назад",
@@ -24,6 +29,7 @@
       "high": "Висока",
       "leave": "Напуснете",
       "loading": "Зареждане...",
+      "locked": "Заключен",
       "low": "Ниска",
       "medium": "Средна",
       "minimal": "Минимален",
@@ -41,6 +47,7 @@
       "settings": "Настройки",
       "status": "Статус",
       "title": "Заглавие",
+      "unlocked": "Отключен",
       "windowed": "В прозорец",
       "yes": "Да"
     },
@@ -132,6 +139,7 @@
       "kick": "Изключване",
       "larry_count": "Брой Larry",
       "list_title": "Списък на лобитата",
+      "lock_settings": "Заключи настройките",
       "map_size": "Размер на картата",
       "minerals": "Минерали",
       "name_prefix": "Къртица",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Чувствителност на контролера",
       "controls": "Управление",
       "customize_controls": "Персонализиране на управлението",
+      "language": "Език",
+      "language_via_steam": "Нека Steam реши",
       "display_mode": "Режим на показване",
       "effects_volume": "Сила на звуковите ефекти",
       "fullscreen": "На цял екран",

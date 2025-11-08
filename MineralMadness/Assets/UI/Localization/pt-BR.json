@@ -7,6 +7,11 @@
       "show_graph": "Mostrar gráfico",
       "table_header": "Média e 1% mais baixo"
     },
+    "category": {
+      "melee": "Corpo a corpo",
+      "movement": "Movimento",
+      "throwable": "Lançável"
+    },
     "common": {
       "all": "Todos",
       "back": "Voltar",
@@ -24,6 +29,7 @@
       "high": "Alto",
       "leave": "Sair",
       "loading": "Carregando...",
+      "locked": "Bloqueado",
       "low": "Baixo",
       "medium": "Médio",
       "minimal": "Mínimo",
@@ -41,6 +47,7 @@
       "settings": "Configurações",
       "status": "Estado",
       "title": "Título",
+      "unlocked": "Desbloqueado",
       "windowed": "Modo janela",
       "yes": "Sim"
     },
@@ -132,6 +139,7 @@
       "kick": "Expulsar",
       "larry_count": "Quantidade de minhocas",
       "list_title": "Lista de lobbies",
+      "lock_settings": "Bloquear configurações",
       "map_size": "Tamanho do mapa",
       "minerals": "Minerais",
       "name_prefix": "Toupeira",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Sensibilidade do controle",
       "controls": "Controles",
       "customize_controls": "Personalizar controles",
+      "language": "Idioma",
+      "language_via_steam": "Deixar o Steam decidir",
       "display_mode": "Modo de exibição",
       "effects_volume": "Volume dos efeitos sonoros",
       "fullscreen": "Tela cheia",

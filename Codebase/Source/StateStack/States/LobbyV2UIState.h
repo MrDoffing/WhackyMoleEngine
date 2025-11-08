@@ -184,6 +184,7 @@ private:
 		std::shared_ptr<UIFlipSelector> hotspots;
 		std::shared_ptr<UIFlipSelector> powerups;
 		std::shared_ptr<UIButton> resetButton;
+		std::shared_ptr<Text> lockSettingsLabel;
 	} m_settingsTab;
 	void setLocalSettings(const LobbySettings& lobbySettings);
 
@@ -314,5 +315,8 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
+
+private:
+	void applyLocalizedTexts();
 };
 

@@ -812,9 +812,13 @@ void LobbyV2UIState::updateSetupTab_settings(float dt)
 				m_settingsTab.lockSettings->setPressed(true);
 				newLobbySettings.settingLocked = !m_lobbySettings_local.settingLocked;
 				if (newLobbySettings.settingLocked)
-					m_settingsTab.lockSettings->updateText(L"Locked");
+				{
+					m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.locked"));
+				}
 				else
-					m_settingsTab.lockSettings->updateText(L"Unlocked");
+				{
+					m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.unlocked"));
+				}
 			}
 			else
 				m_settingsTab.lockSettings->setPressed(false);
@@ -1169,9 +1173,13 @@ void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
 	m_lobbySettings_local = lobbySettings;
 
 	if (lobbySettings.settingLocked)
-		m_settingsTab.lockSettings->updateText(L"Locked");
+	{
+		m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.locked"));
+	}
 	else
-		m_settingsTab.lockSettings->updateText(L"Unlocked");
+	{
+		m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.unlocked"));
+	}
 	if (lobbySettings.gamemode != GameModeType::None) { // is valid game mode
 		size_t gamemodeIdx = (size_t)lobbySettings.gamemode - 1; // None type is not a valid selection
 		m_settingsTab.gamemode->setSelectedIdx(gamemodeIdx);
@@ -1719,13 +1727,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-									L"Lock Settings");
+									Localization::getWString(L"ui.lobby.lock_settings"));
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
 								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"Locked");
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.locked"));
 								node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue);
 								node->setEdgeRoundess(10.f);
 								node->init();
@@ -3095,6 +3103,147 @@ void LobbyV2UIState::drawUI()
 	Graphics2D::EndDraw();
 }
 
+void LobbyV2UIState::applyLocalizedTexts()
+{
+	// Ready button
+	if (m_UIReadyButton)
+		m_UIReadyButton->updateText(Localization::getWString(L"ui.lobby.ready"));
+
+	// Invite button inside lobby state header
+	if (m_lobbyState_inviteButton)
+		m_lobbyState_inviteButton->updateText(Localization::getWString(L"ui.lobby.invite"));
+
+	// Controller hint buttons
+	if (m_lbButtonReference)
+		m_lbButtonReference->updateText(L"LB");
+	if (m_rbButtonReference)
+		m_rbButtonReference->updateText(L"RB");
+
+	// Setup tab buttons
+	if (m_setupTabButtons[(int)SetupTabs::Settings])
+		m_setupTabButtons[(int)SetupTabs::Settings]->updateText(Localization::getWString(L"ui.common.settings"));
+	if (m_setupTabButtons[(int)SetupTabs::Damage])
+		m_setupTabButtons[(int)SetupTabs::Damage]->updateText(Localization::getWString(L"ui.category.throwable"));
+	if (m_setupTabButtons[(int)SetupTabs::Movement])
+		m_setupTabButtons[(int)SetupTabs::Movement]->updateText(Localization::getWString(L"ui.category.movement"));
+	if (m_setupTabButtons[(int)SetupTabs::Melee])
+		m_setupTabButtons[(int)SetupTabs::Melee]->updateText(Localization::getWString(L"ui.category.melee"));
+
+	// Settings tab reset button
+	if (m_settingsTab.resetButton)
+		m_settingsTab.resetButton->updateText(Localization::getWString(L"ui.common.reset"));
+
+	// Settings tab lock label and button
+	if (m_settingsTab.lockSettingsLabel)
+	{
+		m_settingsTab.lockSettingsLabel->setText(Localization::getWString(L"ui.lobby.lock_settings"));
+	}
+	if (m_settingsTab.lockSettings)
+	{
+		std::wstring text;
+		if (m_lobbySettings_local.settingLocked)
+		{
+			text = Localization::getWString(L"ui.common.locked");
+		}
+		else
+		{
+			text = Localization::getWString(L"ui.common.unlocked");
+		}
+		m_settingsTab.lockSettings->updateText(text);
+	}
+
+	// Per-player UI buttons (Add bot / Kick)
+	for (auto& p : m_playerUIs)
+	{
+		if (!p)
+			continue;
+		if (p->addBotButton)
+			p->addBotButton->updateText(Localization::getWString(L"ui.lobby.add_bot"));
+		if (p->kickButton)
+			p->kickButton->updateText(Localization::getWString(L"ui.lobby.kick"));
+	}
+
+	// Refresh tool descriptions if currently visible (to reflect new language)
+	for (auto& desc : m_damageToolDescriptions)
+	{
+		switch (desc.type)
+		{
+		case ExplosionToolType::Dynamite:
+			desc.name = Localization::getWString(L"ui.tools.dynamite");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.dynamite");
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
+			break;
+		case ExplosionToolType::RocketLauncher:
+			desc.name = Localization::getWString(L"ui.tools.rocket");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.rocket");
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.homing");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.impact");
+			break;
+		case ExplosionToolType::MagneticBomb:
+			desc.name = Localization::getWString(L"ui.tools.magnetic");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.magnetic");
+			desc.statType = Localization::getWString(L"ui.tools.stats.magnetic");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
+			break;
+		case ExplosionToolType::DetonableSticky:
+			desc.name = Localization::getWString(L"ui.tools.detonable");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.detonable");
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.controlled");
+			break;
+		default: break;
+		}
+		if (m_damageTools_descComponents.title) m_damageTools_descComponents.title->setText(desc.name);
+		if (m_damageTools_descComponents.description) m_damageTools_descComponents.description->setText(desc.description);
+		if (m_damageTools_descComponents.statType) m_damageTools_descComponents.statType->setText(desc.statType);
+		if (m_damageTools_descComponents.statMovement) m_damageTools_descComponents.statMovement->setText(desc.statMovement);
+		if (m_damageTools_descComponents.statDetonation) m_damageTools_descComponents.statDetonation->setText(desc.statDetonation);
+	}
+	for (auto& desc : m_movementToolDescriptions)
+	{
+		switch (desc.type)
+		{
+		case MovementToolType::Grapple:
+			desc.name = Localization::getWString(L"ui.tools.grapple");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.grapple");
+			break;
+		case MovementToolType::Jetpack:
+			desc.name = Localization::getWString(L"ui.tools.jetpack");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.jetpack");
+			break;
+		default: break;
+		}
+		if (m_movementTools_descComponents.title) m_movementTools_descComponents.title->setText(desc.name);
+		if (m_movementTools_descComponents.description) m_movementTools_descComponents.description->setText(desc.description);
+	}
+	for (auto& desc : m_meleeToolDescriptions)
+	{
+		switch (desc.type)
+		{
+		case MeleeToolType::Pickaxe:
+			desc.name = Localization::getWString(L"ui.tools.pickaxe");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.pickaxe");
+			break;
+			case MeleeToolType::Shovel:
+			desc.name = Localization::getWString(L"ui.tools.shovel");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.shovel");
+			break;
+		case MeleeToolType::Drill:
+			desc.name = Localization::getWString(L"ui.tools.drill");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.drill");
+			break;
+		default: break;
+		}
+		if (m_meleeTools_descComponents.title) m_meleeTools_descComponents.title->setText(desc.name);
+		if (m_meleeTools_descComponents.description) m_meleeTools_descComponents.description->setText(desc.description);
+	}
+}
+
 void LobbyV2UIState::play()
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -3102,6 +3251,8 @@ void LobbyV2UIState::play()
 	setLocalSettings(lobbyCom.getLobbySettings());
 
 	m_lobbyStateUI->setTitle(str2wstr(lobbyCom.getLobbyName()));
+
+	applyLocalizedTexts();
 }
 
 void LobbyV2UIState::pause()

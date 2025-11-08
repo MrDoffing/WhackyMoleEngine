@@ -7,6 +7,11 @@
       "show_graph": "Vis graf",
       "table_header": "Gennemsnit og 1% laveste"
     },
+    "category": {
+      "melee": "Nærkamp",
+      "movement": "Bevægelse",
+      "throwable": "Kastbar"
+    },
     "common": {
       "all": "Alle",
       "back": "Tilbage",
@@ -24,6 +29,7 @@
       "high": "Høj",
       "leave": "Lad være",
       "loading": "Indlæser...",
+      "locked": "Låst",
       "low": "Lav",
       "medium": "Mellem",
       "minimal": "Minimal",
@@ -41,6 +47,7 @@
       "settings": "Indstillinger",
       "status": "Status",
       "title": "Titel",
+      "unlocked": "Låst op",
       "windowed": "Vindue",
       "yes": "Ja"
     },
@@ -132,6 +139,7 @@
       "kick": "Spark ud",
       "larry_count": "Larry-antal",
       "list_title": "Lobbyliste",
+      "lock_settings": "Lås indstillinger",
       "map_size": "Kortets størrelse",
       "minerals": "Mineraler",
       "name_prefix": "Muldvarp",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Controller-følsomhed",
       "controls": "Kontroller",
       "customize_controls": "Tilpas kontroller",
+      "language": "Sprog",
+      "language_via_steam": "Lad Steam bestemme",
       "display_mode": "Visningstilstand",
       "effects_volume": "Lyd­effekt-volumen",
       "fullscreen": "Fuld skærm",

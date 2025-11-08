@@ -7,6 +7,11 @@
       "show_graph": "Grafiği göster",
       "table_header": "Ortalama ve en düşük %1"
     },
+    "category": {
+      "melee": "Yakın Dövüş",
+      "movement": "Hareket",
+      "throwable": "Fırlatılabilir"
+    },
     "common": {
       "all": "Tümü",
       "back": "Geri",
@@ -24,6 +29,7 @@
       "high": "Yüksek",
       "leave": "Ayrılın",
       "loading": "Yükleniyor...",
+      "locked": "Kilitli",
       "low": "Düşük",
       "medium": "Orta",
       "minimal": "Minimal",
@@ -41,6 +47,7 @@
       "settings": "Ayarlar",
       "status": "Durum",
       "title": "Başlık",
+      "unlocked": "Kilitli değil",
       "windowed": "Pencere modu",
       "yes": "Evet"
     },
@@ -132,6 +139,7 @@
       "kick": "At",
       "larry_count": "Larry sayısı",
       "list_title": "Lobi listesi",
+      "lock_settings": "Ayarları kilitle",
       "map_size": "Harita Boyutu",
       "minerals": "Mineraller",
       "name_prefix": "Köstebek",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Kontrolcü hassasiyeti",
       "controls": "Kontroller",
       "customize_controls": "Kontrolleri özelleştirme",
+      "language": "Dil",
+      "language_via_steam": "Steam karar versin",
       "display_mode": "Ekran modu",
       "effects_volume": "Efekt ses seviyesi",
       "fullscreen": "Tam Ekran",

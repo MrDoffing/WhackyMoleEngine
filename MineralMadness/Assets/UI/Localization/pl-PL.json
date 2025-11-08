@@ -7,6 +7,11 @@
       "show_graph": "Pokaż wykres",
       "table_header": "Średnia i 1% najniższych"
     },
+    "category": {
+      "melee": "Walka wręcz",
+      "movement": "Ruch",
+      "throwable": "Rzucalny"
+    },
     "common": {
       "all": "Wszystkie",
       "back": "Powrót",
@@ -24,6 +29,7 @@
       "high": "Wysoki",
       "leave": "Urlop",
       "loading": "Ładowanie...",
+      "locked": "Zablokowany",
       "low": "Niski",
       "medium": "Średni",
       "minimal": "Minimalny",
@@ -41,6 +47,7 @@
       "settings": "Ustawienia",
       "status": "Status",
       "title": "Tytuł",
+      "unlocked": "Odblokowany",
       "windowed": "Tryb okienkowy",
       "yes": "Tak"
     },
@@ -132,6 +139,7 @@
       "kick": "Wyrzuć",
       "larry_count": "Liczba dżdżownic",
       "list_title": "Lista lobby",
+      "lock_settings": "Zablokuj ustawienia",
       "map_size": "Rozmiar mapy",
       "minerals": "Minerały",
       "name_prefix": "Kret",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Czułość kontrolera",
       "controls": "Elementy sterujące",
       "customize_controls": "Dostosowywanie elementów sterujących",
+      "language": "Język",
+      "language_via_steam": "Pozwól Steamowi zdecydować",
       "display_mode": "Tryb wyświetlania",
       "effects_volume": "Głośność efektów dźwiękowych",
       "fullscreen": "Pełny ekran",

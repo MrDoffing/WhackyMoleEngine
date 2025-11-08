@@ -7,6 +7,11 @@
       "show_graph": "Показать график",
       "table_header": "Среднее и 1% самых низких"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Движение",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Все",
       "back": "Назад",
@@ -24,6 +29,7 @@
       "high": "Высокий",
       "leave": "Оставить",
       "loading": "Загрузка...",
+      "locked": "Заблокированный",
       "low": "Низкий",
       "medium": "Средний",
       "minimal": "Минимум",
@@ -41,6 +47,7 @@
       "settings": "Настройки",
       "status": "Статус",
       "title": "Название",
+      "unlocked": "Разблокированный",
       "windowed": "Оконный режим",
       "yes": "Да"
     },
@@ -132,6 +139,7 @@
       "kick": "Удалить",
       "larry_count": "Количество червей",
       "list_title": "Список лобби",
+      "lock_settings": "Заблокировать настройки",
       "map_size": "Размер карты",
       "minerals": "Минералы",
       "name_prefix": "Крот",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Чувствительность контроллера",
       "controls": "Управление",
       "customize_controls": "Настройка элементов управления",
+      "language": "Язык",
+      "language_via_steam": "Пусть Steam решит",
       "display_mode": "Режим отображения",
       "effects_volume": "Громкость звуковых эффектов",
       "fullscreen": "Полный экран",

@@ -6,6 +6,7 @@
 #include "Worm.h"
 #include "MatchState.h"
 #include "Localization.h"
+#include "UIEvents.h"
 #include "MatchMusicManager.h"
 
 void PlayState::onEvent(const Event* e)
@@ -289,6 +290,10 @@ void PlayState::onEvent(const Event* e)
 		m_matchStarted = true;
 		m_matchLogged = false;
 	}
+	else if (LocalizationChangedEvent::getEventID() == id)
+	{
+		refreshLocalizedText();
+	}
 }
 
 void PlayState::logMatchInfo(ServerToClient::ScoreBoardEntry playerResults)
@@ -360,6 +365,55 @@ void PlayState::logMatchInfo(ServerToClient::ScoreBoardEntry playerResults)
 	}
 }
 
+void PlayState::refreshLocalizedText()
+{
+	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
+	if (m_victoryText)
+	{
+		m_victoryText->setText(Localization::getWString(L"ui.game.victory"));
+		m_victoryText->init();
+		m_victoryText->setTranslation(float2((screenSize.x * 0.5f) - (m_victoryText->getTextMesurement().x * 0.5f), 150.0f + m_victoryText->getTextMesurement().y));
+	}
+
+	if (m_defeatText)
+	{
+		m_defeatText->setText(Localization::getWString(L"ui.game.defeat"));
+		m_defeatText->init();
+		m_defeatText->setTranslation(float2((screenSize.x * 0.5f) - (m_defeatText->getTextMesurement().x * 0.5f), 150.0f + m_defeatText->getTextMesurement().y));
+	}
+
+	if (m_hotspotNotice)
+	{
+		m_hotspotNotice->setText(Localization::getWString(L"ui.game.hotspot_spawned"));
+	}
+
+	if (m_objectiveText)
+	{
+		m_objectiveText->setText(Localization::getWString(L"ui.game.collect_minerals_to_deposit"));
+	}
+
+	if (m_nearDeposit)
+	{
+		m_nearDeposit->setText(Localization::getWString(L"ui.game.collect_minerals_to_deposit"));
+	}
+
+	if (m_dead)
+	{
+		m_dead->setText(Localization::getWString(L"ui.game.you_are_dead"));
+	}
+
+	if (m_protocolText)
+	{
+		m_protocolText->setText(Localization::getWString(L"ui.game.protocol"));
+	}
+
+	if (m_tutorial)
+	{
+		m_tutorial->reloadLocalization();
+	}
+}
+
 PlayState::PlayState() : StateItem("PlayState")
 {
 	EventListener::attach<DelegatePlayerHealthEvent>();
@@ -385,6 +439,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<GameOverEvent>();
 	EventListener::attach<SupplyLoadoutQuickViewEvent>();
 	EventListener::attach<StartMatchEvent>();
+	EventListener::attach<LocalizationChangedEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 

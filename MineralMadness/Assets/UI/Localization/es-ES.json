@@ -7,6 +7,11 @@
       "show_graph": "Mostrar gráfico",
       "table_header": "Promedio y 1% bajo"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Movimiento",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Todos",
       "back": "Volver",
@@ -24,6 +29,7 @@
       "high": "Alto",
       "leave": "Deja",
       "loading": "Cargando...",
+      "locked": "Bloqueado",
       "low": "Bajo",
       "medium": "Medio",
       "minimal": "Mínimo",
@@ -41,6 +47,7 @@
       "settings": "Ajustes",
       "status": "Estado",
       "title": "Título",
+      "unlocked": "Desbloqueado",
       "windowed": "Modo ventana",
       "yes": "Sí"
     },
@@ -132,6 +139,7 @@
       "kick": "Expulsar",
       "larry_count": "Número de gusanos",
       "list_title": "Lista de lobbies",
+      "lock_settings": "Bloquear configuración",
       "map_size": "Tamaño del mapa",
       "minerals": "Minerales",
       "name_prefix": "Topo",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Sensibilidad del mando",
       "controls": "Controles",
       "customize_controls": "Personalizar controles",
+      "language": "Idioma",
+      "language_via_steam": "Dejar que Steam decida",
       "display_mode": "Modo de visualización",
       "effects_volume": "Volumen de efectos de sonido",
       "fullscreen": "Pantalla completa",

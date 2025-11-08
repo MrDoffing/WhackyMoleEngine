@@ -7,6 +7,11 @@
       "show_graph": "グラフ表示",
       "table_header": "平均と1%低位"
     },
+    "category": {
+      "melee": "乱戦",
+      "movement": "ムーブメント",
+      "throwable": "スロー可能"
+    },
     "common": {
       "all": "すべて",
       "back": "戻る",
@@ -24,6 +29,7 @@
       "high": "高",
       "leave": "終了",
       "loading": "読み込み中...",
+      "locked": "ロック",
       "low": "低",
       "medium": "中",
       "minimal": "最小限",
@@ -41,6 +47,7 @@
       "settings": "設定",
       "status": "ステータス",
       "title": "タイトル",
+      "unlocked": "ロック解除",
       "windowed": "ウィンドウモード",
       "yes": "はい"
     },
@@ -132,6 +139,7 @@
       "kick": "キック",
       "larry_count": "ミミズ数",
       "list_title": "ロビーリスト",
+      "lock_settings": "設定をロックする",
       "map_size": "地図サイズ",
       "minerals": "鉱物",
       "name_prefix": "モグラ",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "コントローラー感度",
       "controls": "コントロール",
       "customize_controls": "コントロールのカスタマイズ",
+      "language": "言語",
+      "language_via_steam": "Steamに任せる",
       "display_mode": "表示モード",
       "effects_volume": "効果音",
       "fullscreen": "フルスクリーン",

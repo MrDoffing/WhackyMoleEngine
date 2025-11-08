@@ -7,6 +7,11 @@
       "show_graph": "Show th' chart",
       "table_header": "Average 1% low"
     },
+    "category": {
+      "melee": "Boardin'",
+      "movement": "Movin' about",
+      "throwable": "Heaveables"
+    },
     "common": {
       "all": "All hands",
       "back": "Aft",
@@ -24,6 +29,7 @@
       "high": "Full sail",
       "leave": "Disembark",
       "loading": "Loadin'...",
+      "locked": "Locked",
       "low": "Low tide",
       "medium": "Half sail",
       "minimal": "Bare bones",
@@ -33,7 +39,7 @@
       "no": "Nay",
       "none": "None",
       "off": "Off",
-      "ok": "Aye",
+      "ok": "Aye aye",
       "password": "Passcode",
       "play": "Set sail",
       "players": "Crew",
@@ -41,6 +47,7 @@
       "settings": "Riggins",
       "status": "Status",
       "title": "Title",
+      "unlocked": "Unbarred",
       "windowed": "Porthole",
       "yes": "Aye"
     },
@@ -132,6 +139,7 @@
       "kick": "Keelhaul",
       "larry_count": "Larry Count",
       "list_title": "Tavern list",
+      "lock_settings": "Lock th' riggins",
       "map_size": "Map Size",
       "minerals": "Booty",
       "name_prefix": "Mole",
@@ -180,7 +188,7 @@
     },
     "pause": {
       "how_to_play": "How t' play",
-      "leave": "Leave skirmish"
+      "leave": "Abandon skirmish"
     },
     "play_mode": {
       "lobby_list": {
@@ -229,7 +237,7 @@
           "title": "Total war"
         }
       },
-      "searching": "Searchin'...",
+      "searching": "Scourin' th' seas...",
       "stop_searching": "Belay searchin'",
       "time": "Time in queue:",
       "title": "Quickplay"
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Controller sensitivity",
       "controls": "Controls",
       "customize_controls": "Customize controls",
+      "language": "Tongue",
+      "language_via_steam": "Let Steam decide fer ye",
       "display_mode": "Display mode",
       "effects_volume": "Cannon blast volume",
       "fullscreen": "Full sail",

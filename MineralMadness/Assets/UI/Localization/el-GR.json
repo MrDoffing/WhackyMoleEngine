@@ -7,6 +7,11 @@
       "show_graph": "Εμφάνιση γραφήματος",
       "table_header": "Μέσος όρος και 1% χαμηλό"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Κίνηση",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Όλα",
       "back": "Πίσω",
@@ -24,6 +29,7 @@
       "high": "Υψηλό",
       "leave": "Αφήστε το",
       "loading": "Φόρτωση...",
+      "locked": "Κλειδωμένο",
       "low": "Χαμηλό",
       "medium": "Μέτριο",
       "minimal": "Ελάχιστο",
@@ -41,6 +47,7 @@
       "settings": "Ρυθμίσεις",
       "status": "Κατάσταση",
       "title": "Τίτλος",
+      "unlocked": "Ξεκλείδωτο",
       "windowed": "Σε παράθυρο",
       "yes": "Ναι"
     },
@@ -132,6 +139,7 @@
       "kick": "Αποβολή",
       "larry_count": "Αριθμός σκουληκιών",
       "list_title": "Λίστα λόμπι",
+      "lock_settings": "Κλειδώστε τις ρυθμίσεις",
       "map_size": "Μέγεθος χάρτη",
       "minerals": "Ορυκτά",
       "name_prefix": "Τυφλοπόντικας",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Ευαισθησία χειριστηρίου",
       "controls": "Χειρισμός",
       "customize_controls": "Προσαρμογή χειρισμού",
+      "language": "Γλώσσα",
+      "language_via_steam": "Άφησε το Steam να αποφασίσει",
       "display_mode": "Λειτουργία οθόνης",
       "effects_volume": "Ένταση ηχητικών εφέ",
       "fullscreen": "Πλήρης οθόνη",

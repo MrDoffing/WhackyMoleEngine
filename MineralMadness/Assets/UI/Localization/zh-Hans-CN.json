@@ -7,6 +7,11 @@
       "show_graph": "显示图表",
       "table_header": "平均值与底部 1%"
     },
+    "category": {
+      "melee": "近战",
+      "movement": "运动",
+      "throwable": "可抛"
+    },
     "common": {
       "all": "全部",
       "back": "返回",
@@ -24,6 +29,7 @@
       "high": "高",
       "leave": "离开",
       "loading": "正在加载...",
+      "locked": "锁定",
       "low": "低",
       "medium": "中",
       "minimal": "最低限度",
@@ -41,6 +47,7 @@
       "settings": "设置",
       "status": "状态",
       "title": "标题",
+      "unlocked": "已解锁",
       "windowed": "窗口模式",
       "yes": "是"
     },
@@ -132,6 +139,7 @@
       "kick": "踢出",
       "larry_count": "蚯蚓数量",
       "list_title": "房间列表",
+      "lock_settings": "锁定设置",
       "map_size": "地图尺寸",
       "minerals": "矿物",
       "name_prefix": "鼹鼠",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "控制器灵敏度",
       "controls": "控制",
       "customize_controls": "自定义控件",
+      "language": "语言",
+      "language_via_steam": "让 Steam 决定",
       "display_mode": "显示模式",
       "effects_volume": "音效音量",
       "fullscreen": "全屏",

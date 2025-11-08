@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "GroupMatchmakingWidget.h"
 #include "Localization.h"
+#include "UIEvents.h"
 
 void GroupMatchmakingWidget::refreshUI()
 {
@@ -262,14 +263,12 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	// Create back button
 	m_backButton = std::make_shared<UIButton>();
 	m_backButton->setColor(UIPalette::Button::Back::Base, UIPalette::Button::Back::Shadow, UIPalette::Button::Back::Text);
-	m_backButton->setText(m_buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"));
 	//Localization::getWString(L"ui.common.exit")
 	m_playerBorder->addChild(m_backButton);
 
 	// Create settings button
 	m_settingsButton = std::make_shared<UIButton>();
 	m_settingsButton->setColor(UIPalette::Button::Settings::Base, UIPalette::Button::Settings::Shadow, UIPalette::Button::Settings::Text);
-	m_settingsButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.common.settings"));
 	m_playerBorder->addChild(m_settingsButton);
 
 	//Create window
@@ -310,12 +309,28 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	this->setNeighbour(Neighbour::left, m_settingsButton);
 	this->setNeighbour(Neighbour::down, m_createGroup);
 	this->setNeighbour(Neighbour::right, m_createGroup);
+
+	m_backButtonLocalizationKey = L"ui.common.back";
+	m_settingsButtonLocalizationKey = L"ui.common.settings";
+
+	refreshLocalization();
+
+	EventListener::attach<LocalizationChangedEvent>();
+
 	setUIPosition(position);
 }
 
 void GroupMatchmakingWidget::setBackButtonText(std::wstring text)
 {
+	m_backButtonLocalizationKey.clear();
 	m_backButton->setText(m_buttonTextFormat, text);
+	refreshUI();
+}
+
+void GroupMatchmakingWidget::setBackButtonLocalizationKey(const std::wstring& key)
+{
+	m_backButtonLocalizationKey = key;
+	refreshLocalization();
 }
 
 void GroupMatchmakingWidget::setBackButtonVisibility(bool visible)
@@ -326,6 +341,21 @@ void GroupMatchmakingWidget::setBackButtonVisibility(bool visible)
 void GroupMatchmakingWidget::setSettingsButtonVisibility(bool visible)
 {
 	m_settingsButton->setVisibility(visible);
+}
+
+void GroupMatchmakingWidget::refreshLocalization()
+{
+	if (!m_backButtonLocalizationKey.empty())
+	{
+		m_backButton->setText(m_buttonTextFormat, Localization::getWString(m_backButtonLocalizationKey));
+	}
+
+	if (!m_settingsButtonLocalizationKey.empty())
+	{
+		m_settingsButton->setText(m_buttonTextFormat, Localization::getWString(m_settingsButtonLocalizationKey));
+	}
+
+	refreshUI();
 }
 
 bool GroupMatchmakingWidget::backButtonPressed()
@@ -605,4 +635,15 @@ void GroupMatchmakingWidget::setInviteButtonVisibility(bool visible)
 bool GroupMatchmakingWidget::checkMouseIntersection()
 {
 	return m_window->checkMouseIntersection() && m_windowGroup->isVisible();
+}
+
+void GroupMatchmakingWidget::onEvent(const Event* e)
+{
+	UIComponent::onEvent(e);
+
+	EventID id = e->getID();
+	if (LocalizationChangedEvent::getEventID() == id)
+	{
+		refreshLocalization();
+	}
 }

@@ -7,6 +7,11 @@
       "show_graph": "Tampilkan grafik",
       "table_header": "Rata-rata dan 1% terendah"
     },
+    "category": {
+      "melee": "Huru-hara",
+      "movement": "Gerakan",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Semua",
       "back": "Kembali",
@@ -24,6 +29,7 @@
       "high": "Tinggi",
       "leave": "Pergi.",
       "loading": "Memuat...",
+      "locked": "Terkunci",
       "low": "Rendah",
       "medium": "Sedang",
       "minimal": "Minimal",
@@ -41,6 +47,7 @@
       "settings": "Pengaturan",
       "status": "Status",
       "title": "Judul",
+      "unlocked": "Tidak terkunci",
       "windowed": "Mode jendela",
       "yes": "Ya"
     },
@@ -132,6 +139,7 @@
       "kick": "Keluarkan",
       "larry_count": "Jumlah cacing",
       "list_title": "Daftar lobi",
+      "lock_settings": "Kunci pengaturan",
       "map_size": "Ukuran Peta",
       "minerals": "Mineral",
       "name_prefix": "Tahi Lalat",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Sensitivitas pengontrol",
       "controls": "Kontrol",
       "customize_controls": "Sesuaikan kontrol",
+      "language": "Bahasa",
+      "language_via_steam": "Biarkan Steam yang menentukan",
       "display_mode": "Mode tampilan",
       "effects_volume": "Volume efek",
       "fullscreen": "Layar penuh",

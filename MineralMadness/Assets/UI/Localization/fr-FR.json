@@ -7,6 +7,11 @@
       "show_graph": "Afficher le graphique",
       "table_header": "Moyenne et 1 % bas"
     },
+    "category": {
+      "melee": "Mêlée",
+      "movement": "Mouvement",
+      "throwable": "Jetable"
+    },
     "common": {
       "all": "Tous",
       "back": "Retour",
@@ -24,6 +29,7 @@
       "high": "Haut",
       "leave": "Laisser",
       "loading": "Chargement...",
+      "locked": "Verrouillé",
       "low": "Faible",
       "medium": "Moyen",
       "minimal": "Minime",
@@ -41,6 +47,7 @@
       "settings": "Paramètres",
       "status": "Statut",
       "title": "Titre",
+      "unlocked": "Débloqué",
       "windowed": "Mode fenêtré",
       "yes": "Oui"
     },
@@ -132,6 +139,7 @@
       "kick": "Expulser",
       "larry_count": "Nombre de vers",
       "list_title": "Liste des lobbies",
+      "lock_settings": "Verrouiller les paramètres",
       "map_size": "Taille de la carte",
       "minerals": "Minéraux",
       "name_prefix": "Taupe",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Sensibilité du contrôleur",
       "controls": "Contrôles",
       "customize_controls": "Personnaliser les contrôles",
+      "language": "Langue",
+      "language_via_steam": "Laisser Steam décider",
       "display_mode": "Mode d'affichage",
       "effects_volume": "Volume des effets sonores",
       "fullscreen": "Plein écran",

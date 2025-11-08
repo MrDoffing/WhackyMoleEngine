@@ -46,6 +46,14 @@ void HotspotEventNotice::setTimer(float time)
 	m_timer = time;
 }
 
+void HotspotEventNotice::setText(const std::wstring& text)
+{
+	if (m_text)
+	{
+		m_text->setText(text);
+	}
+}
+
 void HotspotEventNotice::onEvent(const Event* e)
 {
 	UIComponent::onEvent(e);

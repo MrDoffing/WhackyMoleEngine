@@ -7,6 +7,11 @@
       "show_graph": "Vis graf",
       "table_header": "Gjennomsnitt og 1 % laveste"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Bevegelse",
+      "throwable": "Kastbar"
+    },
     "common": {
       "all": "Alle",
       "back": "Tilbake",
@@ -24,6 +29,7 @@
       "high": "Høy",
       "leave": "Gå",
       "loading": "Laster...",
+      "locked": "Låst",
       "low": "Lav",
       "medium": "Medium",
       "minimal": "Minimal",
@@ -41,6 +47,7 @@
       "settings": "Innstillinger",
       "status": "Status",
       "title": "Tittel",
+      "unlocked": "Ulåst",
       "windowed": "Vindusmodus",
       "yes": "Ja"
     },
@@ -132,6 +139,7 @@
       "kick": "Kast ut",
       "larry_count": "Antall mark",
       "list_title": "Lobbyliste",
+      "lock_settings": "Lås innstillinger",
       "map_size": "Kartstørrelse",
       "minerals": "Mineraler",
       "name_prefix": "Muldvarp",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Kontrollerfølsomhet",
       "controls": "Kontroller",
       "customize_controls": "Tilpass kontrollene",
+      "language": "Språk",
+      "language_via_steam": "La Steam bestemme",
       "display_mode": "Visningsmodus",
       "effects_volume": "Lydeffekter",
       "fullscreen": "Fullskjerm",

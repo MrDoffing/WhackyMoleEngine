@@ -7,6 +7,11 @@
       "show_graph": "그래프 표시",
       "table_header": "평균 및 하위 1%"
     },
+    "category": {
+      "melee": "근접",
+      "movement": "이동",
+      "throwable": "던지기 가능"
+    },
     "common": {
       "all": "모두",
       "back": "뒤로",
@@ -24,6 +29,7 @@
       "high": "높음",
       "leave": "Leave",
       "loading": "로드 중...",
+      "locked": "잠김",
       "low": "낮음",
       "medium": "중간",
       "minimal": "최소",
@@ -41,6 +47,7 @@
       "settings": "설정",
       "status": "상태",
       "title": "제목",
+      "unlocked": "잠금 해제",
       "windowed": "창 모드",
       "yes": "예"
     },
@@ -132,6 +139,7 @@
       "kick": "추방",
       "larry_count": "지렁이 수",
       "list_title": "로비 목록",
+      "lock_settings": "설정을 잠그세요",
       "map_size": "지도 크기",
       "minerals": "미네랄",
       "name_prefix": "두더지",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "컨트롤러 감도",
       "controls": "컨트롤",
       "customize_controls": "조작 사용자 지정",
+      "language": "언어",
+      "language_via_steam": "Steam에 맡기기",
       "display_mode": "디스플레이 모드",
       "effects_volume": "효과음 볼륨",
       "fullscreen": "전체 화면",

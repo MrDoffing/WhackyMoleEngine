@@ -7,6 +7,11 @@
       "show_graph": "Visa graf",
       "table_header": "Genomsnitt 1% låg"
     },
+    "category": {
+      "melee": "Närstrid",
+      "movement": "Rörelse",
+      "throwable": "Kastbar"
+    },
     "common": {
       "all": "Alla",
       "back": "Backa",
@@ -24,6 +29,7 @@
       "high": "Hög",
       "leave": "Lämna",
       "loading": "Laddar ...",
+      "locked": "Låst",
       "low": "Låg",
       "medium": "Mellan",
       "minimal": "Minimal",
@@ -41,6 +47,7 @@
       "settings": "Inställningar",
       "status": "Status",
       "title": "Titel",
+      "unlocked": "Upplåst",
       "windowed": "Fönsterläge",
       "yes": "Ja"
     },
@@ -132,6 +139,7 @@
       "kick": "Sparka",
       "larry_count": "Larver (antal)",
       "list_title": "Lobbylista",
+      "lock_settings": "Lås inställningar",
       "map_size": "Kartstorlek",
       "minerals": "Mineraler",
       "name_prefix": "Mullvad",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Kontrollerspakkänslighet",
       "controls": "Kontroller",
       "customize_controls": "Anpassa kontrollerna",
+      "language": "Språk",
+      "language_via_steam": "Låt Steam bestämma",
       "display_mode": "Fönsterläge",
       "effects_volume": "Effektvolym",
       "fullscreen": "Fullskärm",

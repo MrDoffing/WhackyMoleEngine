@@ -7,6 +7,11 @@
       "show_graph": "Mostra il grafico",
       "table_header": "Media e 1% più basso"
     },
+    "category": {
+      "melee": "Corpo a corpo",
+      "movement": "Movimento",
+      "throwable": "Lanciabile"
+    },
     "common": {
       "all": "Tutti",
       "back": "Indietro",
@@ -24,6 +29,7 @@
       "high": "Alto",
       "leave": "Lasciare",
       "loading": "Caricamento...",
+      "locked": "Bloccato",
       "low": "Basso",
       "medium": "Medio",
       "minimal": "Minimo",
@@ -41,6 +47,7 @@
       "settings": "Impostazioni",
       "status": "Stato",
       "title": "Titolo",
+      "unlocked": "Sbloccato",
       "windowed": "Modalità finestra",
       "yes": "Sì"
     },
@@ -132,6 +139,7 @@
       "kick": "Espelli",
       "larry_count": "Numero di lombrichi",
       "list_title": "Elenco lobby",
+      "lock_settings": "Blocca le impostazioni",
       "map_size": "Dimensione della mappa",
       "minerals": "Minerali",
       "name_prefix": "Talpa",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Sensibilità del controller",
       "controls": "Controlli",
       "customize_controls": "Personalizza controlli",
+      "language": "Lingua",
+      "language_via_steam": "Lascia che Steam decida",
       "display_mode": "Modalità di visualizzazione",
       "effects_volume": "Volume degli effetti sonori",
       "fullscreen": "Schermo intero",

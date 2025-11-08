@@ -7,6 +7,11 @@
       "show_graph": "Grafikon megjelenítése",
       "table_header": "Átlag és 1% legkisebb"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Mozgás",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Minden",
       "back": "Vissza",
@@ -24,6 +29,7 @@
       "high": "Magas",
       "leave": "Hagyja el a  címet.",
       "loading": "Betöltés...",
+      "locked": "Zárva",
       "low": "Alacsony",
       "medium": "Közepes",
       "minimal": "Minimális",
@@ -41,6 +47,7 @@
       "settings": "Beállítások",
       "status": "Állapot",
       "title": "Cím",
+      "unlocked": "Feloldott",
       "windowed": "Ablakos mód",
       "yes": "Igen"
     },
@@ -132,6 +139,7 @@
       "kick": "Kirúgás",
       "larry_count": "Larry-k száma",
       "list_title": "Lobby lista",
+      "lock_settings": "Zárold a beállításokat",
       "map_size": "Térkép mérete",
       "minerals": "Ásványok",
       "name_prefix": "Vakond",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Kontroller érzékenység",
       "controls": "Irányítás",
       "customize_controls": "Vezérlők testreszabása",
+      "language": "Nyelv",
+      "language_via_steam": "Hadd döntsön a Steam",
       "display_mode": "Megjelenítési mód",
       "effects_volume": "Hanghatások hangereje",
       "fullscreen": "Teljes képernyő",

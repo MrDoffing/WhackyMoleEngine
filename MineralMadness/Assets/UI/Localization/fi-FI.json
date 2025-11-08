@@ -7,6 +7,11 @@
       "show_graph": "Näytä kuvaaja",
       "table_header": "Keskiarvo ja 1 % alhaisin"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Liike",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Kaikki",
       "back": "Takaisin",
@@ -24,6 +29,7 @@
       "high": "Korkea",
       "leave": "Jätä",
       "loading": "Ladataan...",
+      "locked": "Lukittu",
       "low": "Matala",
       "medium": "Normaali",
       "minimal": "Minimaalinen",
@@ -41,6 +47,7 @@
       "settings": "Asetukset",
       "status": "Tila",
       "title": "Otsikko",
+      "unlocked": "Lukitsemattomat",
       "windowed": "Ikkunatila",
       "yes": "Kyllä"
     },
@@ -132,6 +139,7 @@
       "kick": "Potkaise",
       "larry_count": "Larry-määrä",
       "list_title": "Lobbyluettelo",
+      "lock_settings": "Lukitse asetukset",
       "map_size": "Kartan koko",
       "minerals": "Mineraalit",
       "name_prefix": "Myyrä",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Säätimen herkkyys",
       "controls": "Ohjaimet",
       "customize_controls": "Mukauta ohjaimia",
+      "language": "Kieli",
+      "language_via_steam": "Anna Steamin päättää",
       "display_mode": "Näyttötila",
       "effects_volume": "Ääniefektien voimakkuus",
       "fullscreen": "Koko näyttö",

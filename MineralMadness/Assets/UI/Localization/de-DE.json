@@ -7,6 +7,11 @@
       "show_graph": "Diagramm anzeigen",
       "table_header": "Durchschnitt / Niedrigste 1%"
     },
+    "category": {
+      "melee": "Nahkampf",
+      "movement": "Bewegung",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "Alle",
       "back": "Zurück",
@@ -24,6 +29,7 @@
       "high": "Hoch",
       "leave": "Verlassen Sie",
       "loading": "Lädt...",
+      "locked": "Abgeschlossen",
       "low": "Niedrig",
       "medium": "Mittel",
       "minimal": "Minimal",
@@ -41,6 +47,7 @@
       "settings": "Einstellungen",
       "status": "Status",
       "title": "Titel",
+      "unlocked": "Ungesperrt",
       "windowed": "Fenstermodus",
       "yes": "Ja"
     },
@@ -132,6 +139,7 @@
       "kick": "Rauswerfen",
       "larry_count": "Wurmanzahl",
       "list_title": "Lobby-Liste",
+      "lock_settings": "Einstellungen sperren",
       "map_size": "Kartengröße",
       "minerals": "Mineralien",
       "name_prefix": "Maulwurf",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Controller-Empfindlichkeit",
       "controls": "Tastenbelegung",
       "customize_controls": "Tastenbelegung anpassen",
+      "language": "Sprache",
+      "language_via_steam": "Steam entscheiden lassen",
       "display_mode": "Anzeigemodus",
       "effects_volume": "Effektlautstärke",
       "fullscreen": "Vollbild",

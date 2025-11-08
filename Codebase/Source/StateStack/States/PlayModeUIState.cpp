@@ -200,9 +200,32 @@ void PlayModeUIState::drawUI()
 	Graphics2D::EndDraw();
 }
 
+void PlayModeUIState::applyLocalizedTexts()
+{
+	if (m_title)
+		m_title->setText(Localization::getInstance().getWString(L"ui.play_mode.title"));
+
+	if (m_lobbyListCard)
+	{
+		m_lobbyListCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"));
+		m_lobbyListCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
+	}
+	if (m_quickplayCard)
+	{
+		m_quickplayCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"));
+		m_quickplayCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
+	}
+	if (m_sandboxCard)
+	{
+		m_sandboxCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"));
+		m_sandboxCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
+	}
+}
+
 void PlayModeUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	applyLocalizedTexts();
 }
 
 void PlayModeUIState::pause()

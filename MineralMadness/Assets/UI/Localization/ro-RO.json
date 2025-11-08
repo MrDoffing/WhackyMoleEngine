@@ -7,6 +7,11 @@
       "show_graph": "Arată graficul",
       "table_header": "Medie și 1% cel mai mic"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Mișcarea",
+      "throwable": "Aruncabil"
+    },
     "common": {
       "all": "Toate",
       "back": "Înapoi",
@@ -24,6 +29,7 @@
       "high": "Mare",
       "leave": "Plecați",
       "loading": "Încărcare...",
+      "locked": "Blocat",
       "low": "Mic",
       "medium": "Mediu",
       "minimal": "Minimală",
@@ -41,6 +47,7 @@
       "settings": "Setări",
       "status": "Statut",
       "title": "Titlu",
+      "unlocked": "Deblocat",
       "windowed": "Fereastră",
       "yes": "Da"
     },
@@ -132,6 +139,7 @@
       "kick": "Elimină",
       "larry_count": "Număr de Larry",
       "list_title": "Lista lobbyurilor",
+      "lock_settings": "Blochează setările",
       "map_size": "Dimensiunea hărții",
       "minerals": "Minerale",
       "name_prefix": "Mole",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Sensibilitatea controllerului",
       "controls": "Controale",
       "customize_controls": "Personalizează comenzile",
+      "language": "Limbă",
+      "language_via_steam": "Lasă Steam să decidă",
       "display_mode": "Modul de afișare",
       "effects_volume": "Volum efecte sonore",
       "fullscreen": "Ecran complet",

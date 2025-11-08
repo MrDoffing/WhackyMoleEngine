@@ -7,6 +7,11 @@
       "show_graph": "Grafiek tonen",
       "table_header": "Gemiddelde en 1% laagste"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Beweging",
+      "throwable": "Werpbare"
+    },
     "common": {
       "all": "Alle",
       "back": "Terug",
@@ -24,6 +29,7 @@
       "high": "Hoog",
       "leave": "Verlaat",
       "loading": "Aan het laden...",
+      "locked": "Gesloten",
       "low": "Laag",
       "medium": "Medium",
       "minimal": "Minimaal",
@@ -41,6 +47,7 @@
       "settings": "Instellingen",
       "status": "Status",
       "title": "Titel",
+      "unlocked": "Ontgrendeld",
       "windowed": "Venstermodus",
       "yes": "Ja"
     },
@@ -132,6 +139,7 @@
       "kick": "Verwijderen",
       "larry_count": "Aantal Larry",
       "list_title": "Lobby-lijst",
+      "lock_settings": "Vergrendel instellingen",
       "map_size": "Kaartgrootte",
       "minerals": "Mineralen",
       "name_prefix": "Mol",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Controllergevoeligheid",
       "controls": "Besturingselementen",
       "customize_controls": "Besturingselementen aanpassen",
+      "language": "Taal",
+      "language_via_steam": "Laat Steam beslissen",
       "display_mode": "Weergavemodus",
       "effects_volume": "Volume geluidseffecten",
       "fullscreen": "Volledig scherm",

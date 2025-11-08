@@ -7,6 +7,11 @@
       "show_graph": "Show graph",
       "table_header": "Average 1% low"
     },
+    "category": {
+      "melee": "Melee",
+      "movement": "Movement",
+      "throwable": "Throwable"
+    },
     "common": {
       "all": "All",
       "back": "Back",
@@ -24,6 +29,7 @@
       "high": "High",
       "leave": "Leave",
       "loading": "Loading...",
+      "locked": "Locked",
       "low": "Low",
       "medium": "Medium",
       "minimal": "Minimal",
@@ -41,6 +47,7 @@
       "settings": "Settings",
       "status": "Status",
       "title": "Title",
+      "unlocked": "Unlocked",
       "windowed": "Windowed",
       "yes": "Yes"
     },
@@ -132,6 +139,7 @@
       "kick": "Kick",
       "larry_count": "Larry Count",
       "list_title": "Lobby list",
+      "lock_settings": "Lock settings",
       "map_size": "Map Size",
       "minerals": "Minerals",
       "name_prefix": "Mole",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "Controller sensitivity",
       "controls": "Controls",
       "customize_controls": "Customize controls",
+      "language": "Language",
+      "language_via_steam": "Let Steam decide",
       "display_mode": "Display mode",
       "effects_volume": "Sound effect volume",
       "fullscreen": "Fullscreen",

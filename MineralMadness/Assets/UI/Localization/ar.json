@@ -7,6 +7,11 @@
       "show_graph": "إظهار الرسم البياني",
       "table_header": "متوسط 1% الأدنى"
     },
+    "category": {
+      "melee": "المشاجرة",
+      "movement": "الحركة",
+      "throwable": "قابل للرمي"
+    },
     "common": {
       "all": "جميع",
       "back": "الرجوع",
@@ -24,6 +29,7 @@
       "high": "مرتفع",
       "leave": "الإجازة",
       "loading": "تحميل...",
+      "locked": "مغلق",
       "low": "متدني",
       "medium": "متوسط",
       "minimal": "الحد الأدنى",
@@ -41,6 +47,7 @@
       "settings": "الإعدادات",
       "status": "الحالة",
       "title": "العنوان",
+      "unlocked": "غير مقفل",
       "windowed": "الشاشة المصغرة",
       "yes": "نعم"
     },
@@ -132,6 +139,7 @@
       "kick": "طرد",
       "larry_count": "عدد لاري",
       "list_title": "قائمة الردهة",
+      "lock_settings": "اقفل الإعدادات",
       "map_size": "حجم الخريطة",
       "minerals": "المعادن",
       "name_prefix": "الخلد",
@@ -241,6 +249,8 @@
       "controller_sensitivity": "حساسية وحدة التحكّم",
       "controls": "مفاتيح التحكم",
       "customize_controls": "تخصيص مفاتيح التحكم",
+      "language": "اللغة",
+      "language_via_steam": "دع Steam يحدد",
       "display_mode": "وضع العرض",
       "effects_volume": "مستوى المؤثرات الصوتية",
       "fullscreen": "تكبير الشاشة",

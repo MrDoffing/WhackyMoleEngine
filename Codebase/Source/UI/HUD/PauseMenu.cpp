@@ -3,6 +3,7 @@
 #include "Controls.h"
 #include "Localization.h"
 #include "StartUIState.h"
+#include "UIEvents.h"
 
 void PauseMenu::updateHover()
 {
@@ -37,6 +38,9 @@ PauseMenu::PauseMenu()
 	m_mainGroup->addChild(m_settingsButton);
 	m_exitButton = std::make_shared<Button>(UIPosition(float2(0.f, 30.f), float2(300.0f, 45.0f)), buttonTextFormat, Localization::getInstance().getWString(L"ui.pause.leave"), 10.0f);
 	m_mainGroup->addChild(m_exitButton);
+
+	refreshLocalization();
+	EventListener::attach<LocalizationChangedEvent>();
 }
 
 PauseMenu::~PauseMenu()
@@ -99,4 +103,26 @@ bool PauseMenu::backButtonPressed()
 	}
 	else
 		return m_exitButton->checkMouseClick();
+}
+
+void PauseMenu::refreshLocalization()
+{
+	if (m_settingsButton)
+	{
+		m_settingsButton->setText(Localization::getWString(L"ui.common.settings"));
+	}
+
+	if (m_exitButton)
+	{
+		m_exitButton->setText(Localization::getWString(L"ui.pause.leave"));
+	}
+}
+
+void PauseMenu::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (LocalizationChangedEvent::getEventID() == id)
+	{
+		refreshLocalization();
+	}
 }

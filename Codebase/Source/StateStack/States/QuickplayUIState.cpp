@@ -128,6 +128,7 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Left, VerAlign::Center), descriptiveTextFormat, Localization::getInstance().getWString(L"ui.quickplay.auto_requeue"));
 		shape->setTranslation(125 + 20 + 30 + 20, 100);
 		m_group->addChild(shape);
+		m_text_autoRequeueLabel = shape;
 	}
 	{ // auto requeue timer text
 		float2 size(400, 30);
@@ -154,9 +155,10 @@ QuickplayUIState::QuickplayUIState() : StateItem("QuickplayUIState")
 		{ // text
 			float2 size(100, 30);
 			float2 pos(0, 0);
-			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), smallDescriptiveTextFormat, L"TODO");
+			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), smallDescriptiveTextFormat, Localization::getInstance().getWString(L"ui.quickplay.searching"));
 			shape->setColor(0x000000);
 			m_searching_animGroup->addChild(shape);
+			m_searching_animText = shape;
 		}
 	}
 	{ // text
@@ -323,9 +325,54 @@ void QuickplayUIState::drawUI()
 	Graphics2D::EndDraw();
 }
 
+void QuickplayUIState::applyLocalizedTexts()
+{
+	if (m_title)
+		m_title->setText(Localization::getInstance().getWString(L"ui.quickplay.title"));
+
+	// Game mode cards
+	if (m_modeOption_4ffa)
+	{
+		m_modeOption_4ffa->setTitle(Localization::getInstance().getWString(L"ui.quickplay.game_modes.brawl.title"));
+		m_modeOption_4ffa->setDescription(Localization::getInstance().getWString(L"ui.quickplay.game_modes.brawl.description"));
+		m_modeOption_4ffa->setLockText(Localization::getInstance().getWString(L"ui.common.disabled"));
+	}
+	if (m_modeOption_8ffa)
+	{
+		m_modeOption_8ffa->setTitle(Localization::getInstance().getWString(L"ui.quickplay.game_modes.mayhem.title"));
+		m_modeOption_8ffa->setDescription(Localization::getInstance().getWString(L"ui.quickplay.game_modes.mayhem.description"));
+		m_modeOption_8ffa->setLockText(Localization::getInstance().getWString(L"ui.common.disabled"));
+	}
+	if (m_modeOption_2tms)
+	{
+		m_modeOption_2tms->setTitle(Localization::getInstance().getWString(L"ui.quickplay.game_modes.armageddon.title"));
+		m_modeOption_2tms->setDescription(Localization::getInstance().getWString(L"ui.quickplay.game_modes.armageddon.description"));
+		m_modeOption_2tms->setLockText(Localization::getInstance().getWString(L"ui.common.disabled"));
+	}
+	if (m_modeOption_4tms)
+	{
+		m_modeOption_4tms->setTitle(Localization::getInstance().getWString(L"ui.quickplay.game_modes.war.title"));
+		m_modeOption_4tms->setDescription(Localization::getInstance().getWString(L"ui.quickplay.game_modes.war.description"));
+		m_modeOption_4tms->setLockText(Localization::getInstance().getWString(L"ui.common.disabled"));
+	}
+
+	// Matchmaking button
+	if (m_button_matchmake)
+		m_button_matchmake->setText(Localization::getInstance().getWString(m_inMatchmaking ? L"ui.quickplay.stop_searching" : L"ui.quickplay.find_match"));
+
+	// Auto requeue label
+	if (m_text_autoRequeueLabel)
+		m_text_autoRequeueLabel->setText(Localization::getInstance().getWString(L"ui.quickplay.auto_requeue"));
+
+	// Searching spinner text
+	if (m_searching_animText)
+		m_searching_animText->setText(Localization::getInstance().getWString(L"ui.quickplay.searching"));
+}
+
 void QuickplayUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	applyLocalizedTexts();
 }
 
 void QuickplayUIState::pause()
