@@ -29,8 +29,7 @@ void Crosshair::renderLines()
 			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding,
 			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
 		m_brush.Get(),
-		this->m_lineSize
-	);
+		this->m_lineSize);
 
 	Graphics2D::DrawLine(
 		D2D1::Point2F(
@@ -40,8 +39,7 @@ void Crosshair::renderLines()
 			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding,
 			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
 		m_brush.Get(),
-		this->m_lineSize
-	);
+		this->m_lineSize);
 
 	// The vertical lines on the left side
 	Graphics2D::DrawLine(
@@ -52,8 +50,7 @@ void Crosshair::renderLines()
 			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding + this->m_lineLength,
 			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
 		m_brush.Get(),
-		this->m_lineSize
-	);
+		this->m_lineSize);
 
 	Graphics2D::DrawLine(
 		D2D1::Point2F(
@@ -63,8 +60,7 @@ void Crosshair::renderLines()
 			this->m_screenCenter.x - this->m_maxCircleSize - this->m_linePadding + this->m_lineLength,
 			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
 		m_brush.Get(),
-		this->m_lineSize
-	);
+		this->m_lineSize);
 
 	// The vertical lines on the right side
 	Graphics2D::DrawLine(
@@ -75,8 +71,7 @@ void Crosshair::renderLines()
 			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding - this->m_lineLength,
 			this->m_screenCenter.y - this->m_maxCircleSize - this->m_linePadding),
 		m_brush.Get(),
-		this->m_lineSize
-	);
+		this->m_lineSize);
 
 	Graphics2D::DrawLine(
 		D2D1::Point2F(
@@ -86,11 +81,10 @@ void Crosshair::renderLines()
 			this->m_screenCenter.x + this->m_maxCircleSize + this->m_linePadding - this->m_lineLength,
 			this->m_screenCenter.y + this->m_maxCircleSize + this->m_linePadding),
 		m_brush.Get(),
-		this->m_lineSize
-	);
+		this->m_lineSize);
 }
 
-void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
+void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F &transform)
 {
 	float radius = 5.f;
 	float basePadding = 32.f;
@@ -98,7 +92,8 @@ void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
 
 	float charge = m_charge;
 
-	enum class DotState {
+	enum class DotState
+	{
 		Charged,
 		Charging,
 		Empty
@@ -145,34 +140,31 @@ void Crosshair::renderGrappleCharges(const D2D1::Matrix3x2F& transform)
 			D2D1::Ellipse(
 				D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
 				circleRadius_outer,
-				circleRadius_outer
-			),
+				circleRadius_outer),
 			this->m_brush.Get());
 		Graphics2D::DrawEllipse(
 			D2D1::Ellipse(
 				D2D1::Point2F(m_screenCenter.x - (basePadding + stepPadding * i), m_screenCenter.y),
 				circleRadius_outer,
-				circleRadius_outer
-			),
+				circleRadius_outer),
 			this->m_brush.Get());
 
 		// filled dots
-		if (dotFilledColor.m_opacity > 0.f) {
+		if (dotFilledColor.m_opacity > 0.f)
+		{
 			this->setBrush(dotFilledColor);
 			Graphics2D::FillEllipse(
 				D2D1::Ellipse(
 					D2D1::Point2F(m_screenCenter.x + (basePadding + stepPadding * i), m_screenCenter.y),
 					circleRadius_inner,
-					circleRadius_inner
-				),
+					circleRadius_inner),
 				this->m_brush.Get());
 
 			Graphics2D::FillEllipse(
 				D2D1::Ellipse(
 					D2D1::Point2F(m_screenCenter.x - (basePadding + stepPadding * i), m_screenCenter.y),
 					circleRadius_inner,
-					circleRadius_inner
-				),
+					circleRadius_inner),
 				this->m_brush.Get());
 		}
 	}
@@ -189,7 +181,7 @@ Crosshair::Crosshair() noexcept
 	this->m_dotSize = 1.5f;
 	this->m_maxCircleSize = 15.0f;
 	this->m_hitmarkerAnimation = float2(20.0f, 25.0f);
-	this->m_hitmarkerMaxLineSize = 8.f;//5.0f;
+	this->m_hitmarkerMaxLineSize = 8.f; // 5.0f;
 	this->m_hitmarkerSize = 0.0f;
 
 	this->m_lineSize = 1.0f;
@@ -203,20 +195,17 @@ Crosshair::Crosshair() noexcept
 	this->m_crosshairDot = D2D1::Ellipse(
 		this->m_screenCenter,
 		this->m_dotSize,
-		this->m_dotSize
-	);
+		this->m_dotSize);
 
 	this->m_crosshairCooldownCircle = D2D1::Ellipse(
 		this->m_screenCenter,
 		this->m_currentCircleSize,
-		this->m_currentCircleSize
-	);
+		this->m_currentCircleSize);
 
 	this->m_crosshairCircle = D2D1::Ellipse(
 		this->m_screenCenter,
 		this->m_maxCircleSize,
-		this->m_maxCircleSize
-	);
+		this->m_maxCircleSize);
 
 	this->m_circleColor.m_color = 0xffffff;
 	this->m_circleColor.m_opacity = 0.4f;
@@ -277,8 +266,7 @@ void Crosshair::updateFeedback(float percentage)
 	this->m_crosshairCooldownCircle = D2D1::Ellipse(
 		this->m_screenCenter,
 		this->m_currentCircleSize,
-		this->m_currentCircleSize
-	);
+		this->m_currentCircleSize);
 
 	if (percentage > 0.0f)
 	{
@@ -298,30 +286,9 @@ void Crosshair::setGrappleCharges(int charges)
 
 void Crosshair::refreshUI()
 {
-	//this->m_screenCenter.x = static_cast<float>(Graphics::getInstance()->getScreenSize().x) * 0.5f;
-	//this->m_screenCenter.y = static_cast<float>(Graphics::getInstance()->getScreenSize().y) * 0.5f;
-
-
-	//this->m_crosshairDot = D2D1::Ellipse(
-	//	this->m_screenCenter,
-	//	this->m_dotSize,
-	//	this->m_dotSize
-	//);
-
-	//this->m_crosshairCooldownCircle = D2D1::Ellipse(
-	//	this->m_screenCenter,
-	//	this->m_currentCircleSize,
-	//	this->m_currentCircleSize
-	//);
-
-	//this->m_crosshairCircle = D2D1::Ellipse(
-	//	this->m_screenCenter,
-	//	this->m_maxCircleSize,
-	//	this->m_maxCircleSize
-	//);
 }
 
-void Crosshair::draw(const D2D1::Matrix3x2F& transform)
+void Crosshair::draw(const D2D1::Matrix3x2F &transform)
 {
 	if (m_mode == CrosshairMode::DotRing)
 	{
@@ -352,46 +319,41 @@ void Crosshair::draw(const D2D1::Matrix3x2F& transform)
 	this->renderHitmarker();
 }
 
-void Crosshair::onEvent(const Event* e)
+void Crosshair::onEvent(const Event *e)
 {
 	UIComponent::onEvent(e);
 	EventID id = e->getID();
 	if (BombFuseAndExplosionEvent::getEventID() == id)
 	{
-		const BombFuseAndExplosionEvent* v = static_cast<const BombFuseAndExplosionEvent*>(e);
+		const BombFuseAndExplosionEvent *v = static_cast<const BombFuseAndExplosionEvent *>(e);
 		m_explosiveFuseActive = true;
 		m_explosiveFuseRemaining = v->detonationCountDown;
 		m_explosiveFuseTotal = max(v->detonationCountDown, 0.0001f);
 	}
 	else if (BombCooldownEvent::getEventID() == id)
 	{
-		const BombCooldownEvent* v = static_cast<const BombCooldownEvent*>(e);
+		const BombCooldownEvent *v = static_cast<const BombCooldownEvent *>(e);
 		m_explosiveCooldownPercent = v->percentage;
 	}
-    else if (UpdateKillfeedEvent::getEventID() == id)
-    {
-        const UpdateKillfeedEvent* v = static_cast<const UpdateKillfeedEvent*>(e);
-        // If local player is the killer, next visible hitmarker should be red
-        if (v->killerId == Network::getInstance()->getClientId())
-            m_isKillingBlowHitmarker = true;
-    }
-    else if (RenderHitMarkerEvent::getEventID() == id)
-    {
-        const RenderHitMarkerEvent* v = static_cast<const RenderHitMarkerEvent*>(e);
-        // A fresh hit marker that is not a kill should match the crosshair color
-        m_isKillingBlowHitmarker = false;
-        if (v->weapontype == NetShared::DamageType::Dynamite)
-            m_mode = CrosshairMode::ExplosiveTriangles;
-        else
-            m_mode = CrosshairMode::DotRing;
-        applyStyleForActiveTool();
-    }
-    if (WeaponSwitchEvent::getEventID() == id)
+	else if (UpdateKillfeedEvent::getEventID() == id)
 	{
-		const WeaponSwitchEvent* data = static_cast<const WeaponSwitchEvent*>(e);
+		const UpdateKillfeedEvent *v = static_cast<const UpdateKillfeedEvent *>(e);
+		// If local player is the killer, next visible hitmarker should be red
+		if (v->killerId == Network::getInstance()->getClientId())
+			m_isKillingBlowHitmarker = true;
+	}
+	else if (RenderHitMarkerEvent::getEventID() == id)
+	{
+		const RenderHitMarkerEvent *v = static_cast<const RenderHitMarkerEvent *>(e);
+		// A fresh hit marker that is not a kill should match the crosshair color
+		m_isKillingBlowHitmarker = false;
+	}
+	if (WeaponSwitchEvent::getEventID() == id)
+	{
+		const WeaponSwitchEvent *data = static_cast<const WeaponSwitchEvent *>(e);
 		m_activeTool = data->activeTool;
-        m_mode = mapToolToMode(m_activeTool);
-        applyStyleForActiveTool();
+		m_mode = mapToolToMode(m_activeTool);
+		applyStyleForActiveTool();
 	}
 }
 
@@ -426,20 +388,17 @@ void Crosshair::applyStyleForActiveTool()
 	m_crosshairDot = D2D1::Ellipse(
 		m_screenCenter,
 		m_dotSize,
-		m_dotSize
-	);
+		m_dotSize);
 
 	m_crosshairCooldownCircle = D2D1::Ellipse(
 		m_screenCenter,
 		m_maxCircleSize,
-		m_maxCircleSize
-	);
+		m_maxCircleSize);
 
 	m_crosshairCircle = D2D1::Ellipse(
 		m_screenCenter,
 		m_maxCircleSize,
-		m_maxCircleSize
-	);
+		m_maxCircleSize);
 }
 
 void Crosshair::updateExplosiveAnim(float dt)
@@ -461,19 +420,25 @@ void Crosshair::updateExplosiveAnim(float dt)
 	else
 	{
 		float t = m_explosiveCooldownPercent;
-		if (t < 0.f) t = 0.f; else if (t > 1.f) t = 1.f;
+		if (t < 0.f)
+			t = 0.f;
+		else if (t > 1.f)
+			t = 1.f;
 		m_explosiveCurrentTipDistance = m_explosiveTipDistanceMin + (m_explosiveTipDistanceMax - m_explosiveTipDistanceMin) * (1.f - t);
 	}
 }
 
-void Crosshair::renderExplosiveCrosshair(const D2D1::Matrix3x2F& transform)
+void Crosshair::renderExplosiveCrosshair(const D2D1::Matrix3x2F &transform)
 {
 	// Three triangular wedges around the center, animated inward/outward
 	const float tipDistanceFromCenter = m_explosiveCurrentTipDistance; // animated value
 	const float baseDistanceFromCenter = tipDistanceFromCenter + m_explosiveBaseLength;
 	const float baseHalfWidth = m_explosiveBaseHalfWidth;
 
-	struct Vertex { float x, y; };
+	struct Vertex
+	{
+		float x, y;
+	};
 	auto makeTriangle = [&](float angleDeg)
 	{
 		float rad = DirectX::XMConvertToRadians(angleDeg);
@@ -492,9 +457,9 @@ void Crosshair::renderExplosiveCrosshair(const D2D1::Matrix3x2F& transform)
 		float oy = dx;
 
 		// Define a triangle pointing inward toward center
-		Vertex tip   { cx + dx * (tipDistanceFromCenter),            cy + dy * (tipDistanceFromCenter) };
-		Vertex baseL { cx + dx * (baseDistanceFromCenter) + ox * baseHalfWidth, cy + dy * (baseDistanceFromCenter) + oy * baseHalfWidth };
-		Vertex baseR { cx + dx * (baseDistanceFromCenter) - ox * baseHalfWidth, cy + dy * (baseDistanceFromCenter) - oy * baseHalfWidth };
+		Vertex tip{cx + dx * (tipDistanceFromCenter), cy + dy * (tipDistanceFromCenter)};
+		Vertex baseL{cx + dx * (baseDistanceFromCenter) + ox * baseHalfWidth, cy + dy * (baseDistanceFromCenter) + oy * baseHalfWidth};
+		Vertex baseR{cx + dx * (baseDistanceFromCenter)-ox * baseHalfWidth, cy + dy * (baseDistanceFromCenter)-oy * baseHalfWidth};
 
 		Microsoft::WRL::ComPtr<ID2D1PathGeometry> geom;
 		Microsoft::WRL::ComPtr<ID2D1GeometrySink> sink;
@@ -515,7 +480,7 @@ void Crosshair::renderExplosiveCrosshair(const D2D1::Matrix3x2F& transform)
 
 	// Angles around the center; triangles point inward
 	makeTriangle(90.0f);  // bottom-center
-	makeTriangle(270.0f);  // top-center
+	makeTriangle(270.0f); // top-center
 }
 
 void Crosshair::renderHitmarker()
@@ -523,142 +488,49 @@ void Crosshair::renderHitmarker()
 	float distance = 30;
 	float length = 10;
 
-	if (m_crosshairType == NetShared::DamageType::Dynamite)
-	{
-		// Top
-		Graphics2D::DrawLine(
-			D2D1::Point2F(
-				this->m_screenCenter.x + distance,
-				this->m_screenCenter.y - distance),
-			D2D1::Point2F(
-				this->m_screenCenter.x + distance + length,
-				this->m_screenCenter.y - distance - length),
-			m_brush.Get(),
-			this->m_hitmarkerSize
-		);
+	// Top
+	Graphics2D::DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + distance,
+			this->m_screenCenter.y - distance),
+		D2D1::Point2F(
+			this->m_screenCenter.x + distance + length,
+			this->m_screenCenter.y - distance - length),
+		m_brush.Get(),
+		this->m_hitmarkerSize);
 
-		// Left
-		Graphics2D::DrawLine(
-			D2D1::Point2F(
-				this->m_screenCenter.x - distance,
-				this->m_screenCenter.y - distance),
-			D2D1::Point2F(
-				this->m_screenCenter.x - distance - length,
-				this->m_screenCenter.y - distance - length),
-			m_brush.Get(),
-			this->m_hitmarkerSize
-		);
+	// Left
+	Graphics2D::DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - distance,
+			this->m_screenCenter.y - distance),
+		D2D1::Point2F(
+			this->m_screenCenter.x - distance - length,
+			this->m_screenCenter.y - distance - length),
+		m_brush.Get(),
+		this->m_hitmarkerSize);
 
-		// Bottom
-		Graphics2D::DrawLine(
-			D2D1::Point2F(
-				this->m_screenCenter.x,
-				this->m_screenCenter.y + distance),
-			D2D1::Point2F(
-				this->m_screenCenter.x,
-				this->m_screenCenter.y + length),
-			m_brush.Get(),
-			this->m_hitmarkerSize
-		);
-	}
-	else
-	{
-		// Top
-		Graphics2D::DrawLine(
-			D2D1::Point2F(
-				this->m_screenCenter.x + distance,
-				this->m_screenCenter.y - distance),
-			D2D1::Point2F(
-				this->m_screenCenter.x + distance + length,
-				this->m_screenCenter.y - distance - length),
-			m_brush.Get(),
-			this->m_hitmarkerSize
-		);
+	// Right
+	Graphics2D::DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x + distance,
+			this->m_screenCenter.y + distance),
+		D2D1::Point2F(
+			this->m_screenCenter.x + distance + length,
+			this->m_screenCenter.y + distance + length),
+		m_brush.Get(),
+		this->m_hitmarkerSize);
 
-		// Left
-		Graphics2D::DrawLine(
-			D2D1::Point2F(
-				this->m_screenCenter.x - distance,
-				this->m_screenCenter.y - distance),
-			D2D1::Point2F(
-				this->m_screenCenter.x - distance - length,
-				this->m_screenCenter.y - distance - length),
-			m_brush.Get(),
-			this->m_hitmarkerSize
-		);
-
-		// Right
-		Graphics2D::DrawLine(
-			D2D1::Point2F(
-				this->m_screenCenter.x + distance,
-				this->m_screenCenter.y + distance),
-			D2D1::Point2F(
-				this->m_screenCenter.x + distance + length,
-				this->m_screenCenter.y + distance + length),
-			m_brush.Get(),
-			this->m_hitmarkerSize
-		);
-
-		// Bottom
-		Graphics2D::DrawLine(
-			D2D1::Point2F(
-				this->m_screenCenter.x - distance,
-				this->m_screenCenter.y + distance),
-			D2D1::Point2F(
-				this->m_screenCenter.x - distance - length,
-				this->m_screenCenter.y + distance + length),
-			m_brush.Get(),
-			this->m_hitmarkerSize
-		);
-	}
-
-	//// Top
-	//Graphics2D::DrawLine(
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x,
-	//		this->m_screenCenter.y - distance),
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x,
-	//		this->m_screenCenter.y - distance - length),
-	//	m_brush.Get(),
-	//	this->m_hitmarkerSize
-	//);
-
-	//// Left
-	//Graphics2D::DrawLine(
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x - distance,
-	//		this->m_screenCenter.y),
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x - distance - length,
-	//		this->m_screenCenter.y),
-	//	m_brush.Get(),
-	//	this->m_hitmarkerSize
-	//);
-
-	//// Right
-	//Graphics2D::DrawLine(
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x + distance,
-	//		this->m_screenCenter.y),
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x + distance + length,
-	//		this->m_screenCenter.y),
-	//	m_brush.Get(),
-	//	this->m_hitmarkerSize
-	//);
-
-	//// Bottom
-	//Graphics2D::DrawLine(
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x,
-	//		this->m_screenCenter.y + distance),
-	//	D2D1::Point2F(
-	//		this->m_screenCenter.x,
-	//		this->m_screenCenter.y + distance + length),
-	//	m_brush.Get(),
-	//	this->m_hitmarkerSize
-	//);
+	// Bottom
+	Graphics2D::DrawLine(
+		D2D1::Point2F(
+			this->m_screenCenter.x - distance,
+			this->m_screenCenter.y + distance),
+		D2D1::Point2F(
+			this->m_screenCenter.x - distance - length,
+			this->m_screenCenter.y + distance + length),
+		m_brush.Get(),
+		this->m_hitmarkerSize);
 }
 
 void Crosshair::setCrosshairType(NetShared::DamageType type)
