@@ -4,6 +4,8 @@
 #include "EventListener.h"
 #include "DepositStationSpotlight.h"
 
+class PlayerState;
+
 class DepositStation : public GameObject , public EventListener
 {
 private:
@@ -17,6 +19,7 @@ private:
 	int m_stationInventory = 0;
 	int m_stationCapacity = 20;
 	const float m_stationRadius = 1.0f;
+	const float m_depositVerticalTolerance = 0.25f;
 
 	const float m_minDepositRate = 0.4f; // Inital interval between deposits in seconds
 	const float m_maxDepositRate = 0.12f; // Interval between deposits in seconds
@@ -92,6 +95,8 @@ private:
 	void _update(float dt) override;
 	void onEvent(const Event* e);
 	void spawnPlatform();
+	bool isPositionEligibleForDeposit(const float3& position) const;
+	bool isPlayerWithinDepositVolume(const PlayerState& player) const;
 
 	BIND_MULTICAST1(onInventoryChange, int);
 	

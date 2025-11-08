@@ -7,6 +7,7 @@
 #include "Graphics.h"
 #include "Controls.h"
 #include "MeshRepository.h"
+#include "PlayerState.h"
 
 
 void DepositStation::initSpotLights()
@@ -121,17 +122,37 @@ void DepositStation::owner_depositScore(const int& score, const ClientID& deposi
 	}
 }
 
+bool DepositStation::isPositionEligibleForDeposit(const float3& position) const
+{
+	return position.y + m_depositVerticalTolerance >= getPosition().y;
+}
+
+bool DepositStation::isPlayerWithinDepositVolume(const PlayerState& player) const
+{
+	if (!player.isInitialized() || !player.isAlive())
+		return false;
+
+	PlayerObject* playerObject = player.getPlayerObject();
+	if (playerObject == nullptr)
+		return false;
+
+	const float3 playerPosition = playerObject->getPosition();
+	if (!isPositionEligibleForDeposit(playerPosition))
+		return false;
+
+	float dist = DirectX::SimpleMath::Vector3::Distance(playerPosition, getPosition());
+	return dist < m_stationRadius;
+}
+
 int DepositStation::getNrOfPlayersInStationRange()
 {
 	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
 	int playersInRange = 0;
-	for (auto player : players)
+	for (const auto& player : players)
 	{
-		if (player->isInitialized()) {
-			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius && player->isAlive()) {
-				playersInRange++;
-			}
+		if (player && isPlayerWithinDepositVolume(*player))
+		{
+			playersInRange++;
 		}
 	}
 	return playersInRange;
@@ -143,13 +164,11 @@ bool DepositStation::isPlayerDepositing()
 
 	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
 	std::vector<std::shared_ptr<PlayerState>> playersInRange;
-	for (auto player : players)
+	for (const auto& player : players)
 	{
-		if (player->isInitialized()) {
-			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius&& player->isAlive()) {
-				playersInRange.push_back(player);
-			}
+		if (player && isPlayerWithinDepositVolume(*player))
+		{
+			playersInRange.push_back(player);
 		}
 	}
 
@@ -592,13 +611,15 @@ void DepositStation::_update(float dt)
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
 
 	// Calculate distance from player to deposit
-	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->getPlayer().getPosition(), this->getPosition());
+	float3 playerPosition = SceneItem::getScene()->getPlayer().getPosition();
+	float depositDistance = DirectX::SimpleMath::Vector3::Distance(playerPosition, this->getPosition());
+	bool playerWithinHeight = isPositionEligibleForDeposit(playerPosition);
 	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
 	// Check how many players is within range
 	int playersInRange = this->getNrOfPlayersInStationRange();
 	
-	if (m_isOpen && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
+	if (m_isOpen && playerWithinHeight && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
