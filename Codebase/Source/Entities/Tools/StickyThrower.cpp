@@ -187,7 +187,8 @@ void StickyThrower::updateInteraction(float dt)
 		if (m_buttonDownTimer > m_buttonDownExplodeTime)
 		{
 			std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_activeDynamites.front());
-			m_activeDynamites.erase(m_activeDynamites.begin());
+			if (m_activeDynamites.size() > 0)
+				m_activeDynamites.erase(m_activeDynamites.begin());
 			m_buttonDownExplodeTime += m_explosionIntervalTime;
 			m_explosionIntervalTime *= 0.92;
 			explodeDynamite(heldDynamite);
