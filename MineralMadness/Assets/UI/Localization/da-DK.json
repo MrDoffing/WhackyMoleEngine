@@ -8,6 +8,7 @@
       "table_header": "Gennemsnit og 1% laveste"
     },
     "category": {
+      "hats": "Hatte",
       "melee": "Nærkamp",
       "movement": "Bevægelse",
       "throwable": "Kastbar"
@@ -115,6 +116,16 @@
       "matchmaking": "På jagt efter et match ...",
       "no_friends_online": "Ingen venner online",
       "toggle": "Venner/gruppe"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Gammel pålidelig, en favorit blandt hårdtarbejdende muldvarpe. Denne robuste hat holder dit hoved sikkert og din vej lys, når du graver dig dybt ind i det ukendte.",
+        "partyhat": "For nogle muldvarpe stopper festen aldrig! Disse underjordiske festdyr tager festen med sig, hvor end de går. Konfetti, latter og tvivlsomme dansetrin er inkluderet.",
+        "tophat": "Det kan være hårdt og svedigt arbejde at grave i huler, men det betyder ikke, at man ikke kan se elegant ud, mens man gør det. Den høje hat er til den sofistikerede muldvarp, som nyder en kop te mellem tunnelkollapsene."
+      },
+      "mininghelmet": "Minehjelm",
+      "partyhat": "Festlig hat",
+      "tophat": "Høj hat"
     },
     "lobby": {
       "add_bot": "Tilføj bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Controller-følsomhed",
       "controls": "Kontroller",
       "customize_controls": "Tilpas kontroller",
-      "language": "Sprog",
-      "language_via_steam": "Lad Steam bestemme",
       "display_mode": "Visningstilstand",
       "effects_volume": "Lyd­effekt-volumen",
       "fullscreen": "Fuld skærm",
+      "language": "Sprog",
+      "language_via_steam": "Lad Steam bestemme",
       "master_volume": "Master-volumen",
       "moss_quality": "Kvalitet af mos",
       "mouse_sensitivity": "Mussefølsomhed",

@@ -8,6 +8,7 @@
       "table_header": "Ortalama ve en düşük %1"
     },
     "category": {
+      "hats": "Şapkalar",
       "melee": "Yakın Dövüş",
       "movement": "Hareket",
       "throwable": "Fırlatılabilir"
@@ -115,6 +116,16 @@
       "matchmaking": "Eşleşme Arayışı ...",
       "no_friends_online": "Çevrimiçi Arkadaş Yok",
       "toggle": "Arkadaşlar/Grup"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, çalışkan köstebeklerin favorisi. Bu sağlam şapka, bilinmeyenin derinliklerine inerken başınızı güvende ve yolunuzu aydınlık tutar.",
+        "partyhat": "Bazı köstebekler için parti hiç bitmez! Bu yeraltı parti hayvanları gittikleri her yere kutlamaları da beraberlerinde götürüyorlar. Konfeti, kahkaha ve şüpheli dans hareketleri dahil.",
+        "tophat": "Mağaraları kazmak zor ve terli bir iş olabilir, ancak bu, bunu yaparken şık görünemeyeceğiniz anlamına gelmez. Silindir şapka, tünel çöküşleri arasında bir fincan çay içmekten hoşlanan sofistike köstebekler içindir."
+      },
+      "mininghelmet": "Madencilik Kaskı",
+      "partyhat": "Parti Şapkası",
+      "tophat": "Silindir Şapka"
     },
     "lobby": {
       "add_bot": "Bot ekle",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Kontrolcü hassasiyeti",
       "controls": "Kontroller",
       "customize_controls": "Kontrolleri özelleştirme",
-      "language": "Dil",
-      "language_via_steam": "Steam karar versin",
       "display_mode": "Ekran modu",
       "effects_volume": "Efekt ses seviyesi",
       "fullscreen": "Tam Ekran",
+      "language": "Dil",
+      "language_via_steam": "Steam karar versin",
       "master_volume": "Ana ses seviyesi",
       "moss_quality": "Yosun kalitesi",
       "mouse_sensitivity": "Fare hassasiyeti",

@@ -7,7 +7,8 @@
       "show_graph": "Show the squiggly lines",
       "table_header": "Average 1% low"
     },
-    "category": {
+      "category": {
+        "hats": "Proper toppers",
       "melee": "Fisticuffs",
       "movement": "Getting about",
       "throwable": "Chuckables"
@@ -115,6 +116,16 @@
       "matchmaking": "Hunting for a dust‑up ...",
       "no_friends_online": "No mates online",
       "toggle": "Friends/Crew"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Faithful, the miner's trusty bonnet that keeps your noggin safe and the tunnel lit while you graft.",
+        "partyhat": "For the mole who never leaves a knees-up — tassels, tooters, and good cheer wherever they burrow.",
+        "tophat": "For the refined burrower who fancies a spot of spelunking between tea breaks — dig smart, look smarter."
+      },
+      "mininghelmet": "Miner's Helmet",
+      "partyhat": "Party Hat",
+      "tophat": "Top Hat"
     },
     "lobby": {
       "add_bot": "Add bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Controller sensitivity",
       "controls": "Controls",
       "customize_controls": "Tweak controls",
-      "language": "Language",
-      "language_via_steam": "Allow Steam to decide",
       "display_mode": "Display mode",
       "effects_volume": "Sound effect volume",
       "fullscreen": "Fullscreen",
+      "language": "Language",
+      "language_via_steam": "Allow Steam to decide",
       "master_volume": "Master volume",
       "moss_quality": "Moss quality",
       "mouse_sensitivity": "Mouse sensitivity",

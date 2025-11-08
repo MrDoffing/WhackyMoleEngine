@@ -8,6 +8,7 @@
       "table_header": "Genomsnitt 1% låg"
     },
     "category": {
+      "hats": "Hattar",
       "melee": "Närstrid",
       "movement": "Rörelse",
       "throwable": "Kastbar"
@@ -115,6 +116,16 @@
       "matchmaking": "Söker efter en match ...",
       "no_friends_online": "Inga vänner online",
       "toggle": "Vänner/Grupp"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Gammal pålitlig, en favorit bland hårt arbetande mullvadar. Denna robusta hatt håller ditt huvud säkert och din väg ljus när du gräver dig djupt in i det okända.",
+        "partyhat": "För vissa mullvadar tar festen aldrig slut! Dessa underjordiska partydjur tar med sig firandet vart de än går. Konfetti, skratt och tvivelaktiga danssteg ingår.",
+        "tophat": "Att gräva i grottor må vara ett hårt och svettigt arbete, men det betyder inte att du inte kan se elegant ut medan du gör det. Den höga hatten är för den sofistikerade mullvaden som njuter av en kopp te mellan tunnelkollapserna."
+      },
+      "mininghelmet": "Gruvhjälm",
+      "partyhat": "Partyhatt",
+      "tophat": "Hög hatt"
     },
     "lobby": {
       "add_bot": "Lägg till bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Kontrollerspakkänslighet",
       "controls": "Kontroller",
       "customize_controls": "Anpassa kontrollerna",
-      "language": "Språk",
-      "language_via_steam": "Låt Steam bestämma",
       "display_mode": "Fönsterläge",
       "effects_volume": "Effektvolym",
       "fullscreen": "Fullskärm",
+      "language": "Språk",
+      "language_via_steam": "Låt Steam bestämma",
       "master_volume": "Huvudvolym",
       "moss_quality": "Mossans kvalitet",
       "mouse_sensitivity": "Muskänslighet",

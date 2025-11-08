@@ -8,6 +8,7 @@
       "table_header": "平均と1%低位"
     },
     "category": {
+      "hats": "帽子",
       "melee": "乱戦",
       "movement": "ムーブメント",
       "throwable": "スロー可能"
@@ -115,6 +116,16 @@
       "matchmaking": "マッチを探す ...",
       "no_friends_online": "オンライン友達なし",
       "toggle": "友人/グループ"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "オールド・リライアブルは、働き者のモグラたちのお気に入り。この頑丈な帽子は、未知の世界に深く潜り込んでいくあなたの頭を安全に守り、道を明るく照らします。",
+        "partyhat": "一部のモグラにとって、パーティーは決して終わらない！この地下のパーティ動物たちは、どこへ行くにもお祝いを携えていく。紙吹雪、笑い、怪しいダンスも含まれます。",
+        "tophat": "洞窟を掘り進むのは汗だくの重労働かもしれないが、だからといって上品に見えないわけにはいかない。このトップハットは、トンネル崩落の合間に紅茶を楽しむ洗練されたモグラのためのものだ。"
+      },
+      "mininghelmet": "鉱山用ヘルメット",
+      "partyhat": "パーティーハット",
+      "tophat": "トップハット"
     },
     "lobby": {
       "add_bot": "ボットを追加",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "コントローラー感度",
       "controls": "コントロール",
       "customize_controls": "コントロールのカスタマイズ",
-      "language": "言語",
-      "language_via_steam": "Steamに任せる",
       "display_mode": "表示モード",
       "effects_volume": "効果音",
       "fullscreen": "フルスクリーン",
+      "language": "言語",
+      "language_via_steam": "Steamに任せる",
       "master_volume": "マスターボリューム",
       "moss_quality": "コケの質",
       "mouse_sensitivity": "マウス感度",

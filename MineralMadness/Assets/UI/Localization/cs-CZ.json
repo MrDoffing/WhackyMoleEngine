@@ -8,6 +8,7 @@
       "table_header": "Průměr a 1 % nízké"
     },
     "category": {
+      "hats": "Klobouky",
       "melee": "Boj zblízka",
       "movement": "Pohyb",
       "throwable": "Throwable"
@@ -115,6 +116,16 @@
       "matchmaking": "Hledání shody ...",
       "no_friends_online": "Žádní přátelé online",
       "toggle": "Přátelé/skupina"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, oblíbený mezi pracovitými krtky. Tato robustní čepice vám zajistí bezpečí a jasnou cestu při noření hluboko do neznáma.",
+        "partyhat": "Pro některé krtky večírek nikdy nekončí! Tito podzemní pařmeni si oslavu berou všude s sebou. Včetně konfet, smíchu a pochybných tanečních pohybů.",
+        "tophat": "Prokopávání jeskyní je sice těžká a zpocená práce, ale to neznamená, že při ní nemůžete vypadat elegantně. Klobouk je pro kultivované krtky, kteří si mezi závaly v tunelech rádi dopřejí šálek čaje."
+      },
+      "mininghelmet": "Hornická přilba",
+      "partyhat": "Párty klobouk",
+      "tophat": "Klobouk na hlavě"
     },
     "lobby": {
       "add_bot": "Přidat bota",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Citlivost ovladače",
       "controls": "Ovládání",
       "customize_controls": "Přizpůsobení ovládání",
-      "language": "Jazyk",
-      "language_via_steam": "Nechat Steam rozhodnout",
       "display_mode": "Režim zobrazení",
       "effects_volume": "Hlasitost efektů",
       "fullscreen": "Celá obrazovka",
+      "language": "Jazyk",
+      "language_via_steam": "Nechat Steam rozhodnout",
       "master_volume": "Hlavní hlasitost",
       "moss_quality": "Kvalita mechu",
       "mouse_sensitivity": "Citlivost myši",

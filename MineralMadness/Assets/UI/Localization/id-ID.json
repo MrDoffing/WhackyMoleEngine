@@ -8,6 +8,7 @@
       "table_header": "Rata-rata dan 1% terendah"
     },
     "category": {
+      "hats": "Topi",
       "melee": "Huru-hara",
       "movement": "Gerakan",
       "throwable": "Throwable"
@@ -115,6 +116,16 @@
       "matchmaking": "Mencari Pasangan yang Cocok ...",
       "no_friends_online": "Tidak Ada Teman Online",
       "toggle": "Teman/Kelompok"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, favorit di antara para pekerja keras. Topi yang kokoh ini menjaga kepala Anda tetap aman dan jalan Anda tetap terang saat Anda menggali jauh ke dalam yang tidak diketahui.",
+        "partyhat": "Bagi beberapa tahi lalat, pesta tidak pernah berhenti! Hewan-hewan pesta bawah tanah ini membawa perayaan ke mana pun mereka pergi. Termasuk di dalamnya confetti, tawa, dan gerakan tarian yang meragukan.",
+        "tophat": "Menggali gua mungkin merupakan pekerjaan yang berat dan menguras keringat, namun bukan berarti Anda tidak bisa tampil berkelas saat melakukannya. Topi ini cocok untuk si tukang gali yang menikmati secangkir teh di sela-sela runtuhnya terowongan."
+      },
+      "mininghelmet": "Helm Penambangan",
+      "partyhat": "Topi Pesta",
+      "tophat": "Topi Atas"
     },
     "lobby": {
       "add_bot": "Tambahkan bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Sensitivitas pengontrol",
       "controls": "Kontrol",
       "customize_controls": "Sesuaikan kontrol",
-      "language": "Bahasa",
-      "language_via_steam": "Biarkan Steam yang menentukan",
       "display_mode": "Mode tampilan",
       "effects_volume": "Volume efek",
       "fullscreen": "Layar penuh",
+      "language": "Bahasa",
+      "language_via_steam": "Biarkan Steam yang menentukan",
       "master_volume": "Volume master",
       "moss_quality": "Kualitas lumut",
       "mouse_sensitivity": "Sensitivitas mouse",

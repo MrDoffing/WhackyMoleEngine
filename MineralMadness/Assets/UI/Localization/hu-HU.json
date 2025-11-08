@@ -8,6 +8,7 @@
       "table_header": "Átlag és 1% legkisebb"
     },
     "category": {
+      "hats": "Kalapok",
       "melee": "Melee",
       "movement": "Mozgás",
       "throwable": "Throwable"
@@ -115,6 +116,16 @@
       "matchmaking": "Párkeresés ...",
       "no_friends_online": "Nincsenek online barátok",
       "toggle": "Barátok/csoport"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, a szorgalmas vakondok kedvence. Ez a strapabíró sapka biztonságban tartja a fejed, és fényes az utad, miközben mélyen beásod magad az ismeretlenbe.",
+        "partyhat": "Néhány vakond számára a buli sosem ér véget! Ezek a földalatti partiállatok mindenhová magukkal viszik az ünneplést. Konfetti, nevetés és megkérdőjelezhető táncmozdulatok.",
+        "tophat": "A barlangokban való ásás kemény, izzasztó munka lehet, de ez nem jelenti azt, hogy nem nézhetsz ki elegánsan, miközben csinálod. A cilinder a kifinomult vakondnak való, aki az alagútbeomlások között szívesen iszik egy csésze teát."
+      },
+      "mininghelmet": "Bányász sisak",
+      "partyhat": "Party kalap",
+      "tophat": "Top Hat"
     },
     "lobby": {
       "add_bot": "Robot hozzáadása",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Kontroller érzékenység",
       "controls": "Irányítás",
       "customize_controls": "Vezérlők testreszabása",
-      "language": "Nyelv",
-      "language_via_steam": "Hadd döntsön a Steam",
       "display_mode": "Megjelenítési mód",
       "effects_volume": "Hanghatások hangereje",
       "fullscreen": "Teljes képernyő",
+      "language": "Nyelv",
+      "language_via_steam": "Hadd döntsön a Steam",
       "master_volume": "Fő hangerő",
       "moss_quality": "Moha minősége",
       "mouse_sensitivity": "Egér érzékenység",

@@ -8,6 +8,7 @@
       "table_header": "Gemiddelde en 1% laagste"
     },
     "category": {
+      "hats": "Hoeden",
       "melee": "Melee",
       "movement": "Beweging",
       "throwable": "Werpbare"
@@ -115,6 +116,16 @@
       "matchmaking": "Op zoek naar een match ...",
       "no_friends_online": "Geen vrienden online",
       "toggle": "Vrienden/Groep"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, een favoriet onder hardwerkende mollen. Deze stevige muts houdt je hoofd veilig en je pad helder terwijl je diep graaft in het onbekende.",
+        "partyhat": "Voor sommige mollen houdt het feest nooit op! Deze ondergrondse feestbeesten nemen het feest overal mee naartoe. Inclusief confetti, gelach en dubieuze danspasjes.",
+        "tophat": "Graven in grotten is misschien hard en zweterig werk, maar dat betekent niet dat je er niet stijlvol uit kunt zien. De hoge hoed is voor de verfijnde mol die graag een kopje thee drinkt tussen het tunnelgraven door."
+      },
+      "mininghelmet": "Mijnbouw Helm",
+      "partyhat": "Feestmuts",
+      "tophat": "Hoge hoed"
     },
     "lobby": {
       "add_bot": "Bot toevoegen",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Controllergevoeligheid",
       "controls": "Besturingselementen",
       "customize_controls": "Besturingselementen aanpassen",
-      "language": "Taal",
-      "language_via_steam": "Laat Steam beslissen",
       "display_mode": "Weergavemodus",
       "effects_volume": "Volume geluidseffecten",
       "fullscreen": "Volledig scherm",
+      "language": "Taal",
+      "language_via_steam": "Laat Steam beslissen",
       "master_volume": "Hoofdvolume",
       "moss_quality": "Moskwaliteit",
       "mouse_sensitivity": "Muisgevoeligheid",

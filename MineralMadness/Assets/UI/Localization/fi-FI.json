@@ -8,6 +8,7 @@
       "table_header": "Keskiarvo ja 1 % alhaisin"
     },
     "category": {
+      "hats": "Hatut",
       "melee": "Melee",
       "movement": "Liike",
       "throwable": "Throwable"
@@ -115,6 +116,16 @@
       "matchmaking": "Matchin etsiminen ...",
       "no_friends_online": "Ei ystäviä verkossa",
       "toggle": "Ystävät/ryhmä"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, ahkerien myyrien suosikki. Tämä tukeva hattu pitää pääsi turvassa ja polkusi kirkkaana, kun kaivautuu syvälle tuntemattomaan.",
+        "partyhat": "Joillekin myyrille juhlat eivät lopu koskaan! Nämä maanalaiset juhlaeläimet vievät juhlat mukanaan kaikkialle. Mukana konfettia, naurua ja kyseenalaisia tanssiliikkeitä.",
+        "tophat": "Luolissa kaivaminen voi olla kovaa ja hikistä työtä, mutta se ei tarkoita, ettetkö voisi näyttää tyylikkäältä sitä tehdessäsi. Silinterihattu on hienostuneelle myyrälle, joka nauttii kupin teetä tunnelin romahdusten välillä."
+      },
+      "mininghelmet": "Kaivos kypärä",
+      "partyhat": "Juhlahattu",
+      "tophat": "Lippalakki"
     },
     "lobby": {
       "add_bot": "Lisää robotti",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Säätimen herkkyys",
       "controls": "Ohjaimet",
       "customize_controls": "Mukauta ohjaimia",
-      "language": "Kieli",
-      "language_via_steam": "Anna Steamin päättää",
       "display_mode": "Näyttötila",
       "effects_volume": "Ääniefektien voimakkuus",
       "fullscreen": "Koko näyttö",
+      "language": "Kieli",
+      "language_via_steam": "Anna Steamin päättää",
       "master_volume": "Päävoimakkuus",
       "moss_quality": "Sammaleen laatu",
       "mouse_sensitivity": "Hiiren herkkyys",

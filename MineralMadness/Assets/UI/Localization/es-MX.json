@@ -8,6 +8,7 @@
       "table_header": "Promedio y 1% bajo"
     },
     "category": {
+      "hats": "Sombreros",
       "melee": "Melee",
       "movement": "Movimiento",
       "throwable": "Throwable"
@@ -115,6 +116,16 @@
       "matchmaking": "En busca de una pareja ...",
       "no_friends_online": "Sin amigos en línea",
       "toggle": "Amigos/Grupo"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, un favorito entre los topos trabajadores. Este robusto sombrero mantiene tu cabeza a salvo y tu camino iluminado mientras te adentras en lo desconocido.",
+        "partyhat": "Para algunos topos, ¡la fiesta nunca termina! Estos fiesteros subterráneos llevan la fiesta con ellos allá donde van. Confeti, risas y movimientos de baile cuestionables incluidos.",
+        "tophat": "Puede que excavar en cuevas sea un trabajo duro y sudoroso, pero eso no significa que no puedas ir elegante mientras lo haces. El sombrero de copa es para el topo sofisticado que disfruta con una taza de té entre túnel y túnel."
+      },
+      "mininghelmet": "Casco minero",
+      "partyhat": "Sombrero de fiesta",
+      "tophat": "Sombrero de copa"
     },
     "lobby": {
       "add_bot": "Añadir bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Sensibilidad del controlador",
       "controls": "Controles",
       "customize_controls": "Personalizar controles",
-      "language": "Idioma",
-      "language_via_steam": "Deja que Steam decida",
       "display_mode": "Modo de visualización",
       "effects_volume": "Volumen de efectos de sonido",
       "fullscreen": "Pantalla completa",
+      "language": "Idioma",
+      "language_via_steam": "Deja que Steam decida",
       "master_volume": "Volumen principal",
       "moss_quality": "Calidad del musgo",
       "mouse_sensitivity": "Sensibilidad del ratón",

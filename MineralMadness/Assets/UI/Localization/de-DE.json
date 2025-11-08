@@ -8,6 +8,7 @@
       "table_header": "Durchschnitt / Niedrigste 1%"
     },
     "category": {
+      "hats": "Hüte",
       "melee": "Nahkampf",
       "movement": "Bewegung",
       "throwable": "Throwable"
@@ -115,6 +116,16 @@
       "matchmaking": "Auf der Suche nach einer Übereinstimmung ...",
       "no_friends_online": "Keine Freunde online",
       "toggle": "Freunde/Gruppe"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, ein Favorit unter fleißigen Maulwürfen. Dieser robuste Hut hält deinen Kopf sicher und deinen Weg hell, während du dich tief ins Unbekannte gräbst.",
+        "partyhat": "Für manche Maulwürfe hört die Party nie auf! Diese unterirdischen Partytiere nehmen die Feier mit, wohin sie auch gehen. Konfetti, Gelächter und fragwürdige Tanzschritte inklusive.",
+        "tophat": "Sich durch Höhlen zu graben mag harte, schweißtreibende Arbeit sein, aber das bedeutet nicht, dass man dabei nicht stilvoll aussehen kann. Der Zylinder ist für den kultivierten Maulwurf, der zwischen den Tunneldurchbrüchen eine Tasse Tee genießt."
+      },
+      "mininghelmet": "Bergbau-Helm",
+      "partyhat": "Party-Hut",
+      "tophat": "Zylinder"
     },
     "lobby": {
       "add_bot": "KI hinzufügen",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Controller-Empfindlichkeit",
       "controls": "Tastenbelegung",
       "customize_controls": "Tastenbelegung anpassen",
-      "language": "Sprache",
-      "language_via_steam": "Steam entscheiden lassen",
       "display_mode": "Anzeigemodus",
       "effects_volume": "Effektlautstärke",
       "fullscreen": "Vollbild",
+      "language": "Sprache",
+      "language_via_steam": "Steam entscheiden lassen",
       "master_volume": "Gesamtlautstärke",
       "moss_quality": "Pflanzenqualität",
       "mouse_sensitivity": "Mausempfindlichkeit",

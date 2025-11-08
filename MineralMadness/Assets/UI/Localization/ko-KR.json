@@ -8,6 +8,7 @@
       "table_header": "평균 및 하위 1%"
     },
     "category": {
+      "hats": "모자",
       "melee": "근접",
       "movement": "이동",
       "throwable": "던지기 가능"
@@ -115,6 +116,16 @@
       "matchmaking": "경기 검색 중 ...",
       "no_friends_online": "온라인 친구 없음",
       "toggle": "친구/그룹"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "근면한 두더지들이 가장 좋아하는 올드 릴라이어블. 이 튼튼한 모자는 미지의 땅을 파고 들어갈 때 머리를 안전하게 보호하고 길을 밝게 밝혀줍니다.",
+        "partyhat": "어떤 두더지에게는 파티가 멈추지 않아요! 이 지하 파티 동물들은 어디를 가든 축하 파티를 열어요. 색종이 조각, 웃음소리, 의문의 춤 동작까지.",
+        "tophat": "동굴을 파는 일은 땀을 뻘뻘 흘리며 힘들지만, 그렇다고 해서 품위 있게 보일 수 없다는 뜻은 아닙니다. 이 모자는 터널이 무너지는 틈틈이 차 한 잔을 즐기는 세련된 두더지를 위한 것입니다."
+      },
+      "mininghelmet": "채광 헬멧",
+      "partyhat": "파티 모자",
+      "tophat": "탑햇"
     },
     "lobby": {
       "add_bot": "봇 추가",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "컨트롤러 감도",
       "controls": "컨트롤",
       "customize_controls": "조작 사용자 지정",
-      "language": "언어",
-      "language_via_steam": "Steam에 맡기기",
       "display_mode": "디스플레이 모드",
       "effects_volume": "효과음 볼륨",
       "fullscreen": "전체 화면",
+      "language": "언어",
+      "language_via_steam": "Steam에 맡기기",
       "master_volume": "마스터 볼륨",
       "moss_quality": "이끼 품질",
       "mouse_sensitivity": "마우스 감도",

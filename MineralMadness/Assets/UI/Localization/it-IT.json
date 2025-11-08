@@ -8,6 +8,7 @@
       "table_header": "Media e 1% più basso"
     },
     "category": {
+      "hats": "Cappelli",
       "melee": "Corpo a corpo",
       "movement": "Movimento",
       "throwable": "Lanciabile"
@@ -115,6 +116,16 @@
       "matchmaking": "Alla ricerca di una corrispondenza ...",
       "no_friends_online": "Nessun amico online",
       "toggle": "Amici/Gruppo"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Vecchio e affidabile, uno dei preferiti dalle talpe che lavorano sodo. Questo robusto cappello mantiene la testa al sicuro e il cammino luminoso mentre si scava nelle profondità dell'ignoto.",
+        "partyhat": "Per alcune talpe la festa non finisce mai! Questi animali da festa sotterranei portano con sé i festeggiamenti ovunque vadano. Coriandoli, risate e discutibili passi di danza inclusi.",
+        "tophat": "Scavare nelle grotte può essere un lavoro duro e sudato, ma questo non significa che non si possa avere un aspetto di classe mentre lo si fa. Il cappello a cilindro è per la talpa sofisticata che si gode una tazza di tè tra un crollo e l'altro."
+      },
+      "mininghelmet": "Casco da miniera",
+      "partyhat": "Cappello da festa",
+      "tophat": "Cappello a cilindro"
     },
     "lobby": {
       "add_bot": "Aggiungi bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Sensibilità del controller",
       "controls": "Controlli",
       "customize_controls": "Personalizza controlli",
-      "language": "Lingua",
-      "language_via_steam": "Lascia che Steam decida",
       "display_mode": "Modalità di visualizzazione",
       "effects_volume": "Volume degli effetti sonori",
       "fullscreen": "Schermo intero",
+      "language": "Lingua",
+      "language_via_steam": "Lascia che Steam decida",
       "master_volume": "Volume master",
       "moss_quality": "Qualità del muschio",
       "mouse_sensitivity": "Sensibilità del mouse",

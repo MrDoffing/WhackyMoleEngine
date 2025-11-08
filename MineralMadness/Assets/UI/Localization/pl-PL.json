@@ -8,6 +8,7 @@
       "table_header": "Średnia i 1% najniższych"
     },
     "category": {
+      "hats": "Czapki",
       "melee": "Walka wręcz",
       "movement": "Ruch",
       "throwable": "Rzucalny"
@@ -115,6 +116,16 @@
       "matchmaking": "Poszukiwanie dopasowania ...",
       "no_friends_online": "Brak znajomych online",
       "toggle": "Przyjaciele/grupa"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, ulubieniec ciężko pracujących kretów. Ten wytrzymały kapelusz zapewnia bezpieczeństwo głowy i jasną ścieżkę podczas zagłębiania się w nieznane.",
+        "partyhat": "Dla niektórych kretów impreza nigdy się nie kończy! Te podziemne zwierzęta imprezowe niosą ze sobą święto, gdziekolwiek się udadzą. W zestawie konfetti, śmiech i wątpliwe ruchy taneczne.",
+        "tophat": "Przekopywanie jaskiń może być ciężką, spoconą pracą, ale to nie znaczy, że nie można podczas niej wyglądać z klasą. Nakrycie głowy jest dla wyrafinowanego kreta, który lubi filiżankę herbaty między zawaleniami tuneli."
+      },
+      "mininghelmet": "Kask górniczy",
+      "partyhat": "Kapelusz imprezowy",
+      "tophat": "Top Hat"
     },
     "lobby": {
       "add_bot": "Dodaj bota",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Czułość kontrolera",
       "controls": "Elementy sterujące",
       "customize_controls": "Dostosowywanie elementów sterujących",
-      "language": "Język",
-      "language_via_steam": "Pozwól Steamowi zdecydować",
       "display_mode": "Tryb wyświetlania",
       "effects_volume": "Głośność efektów dźwiękowych",
       "fullscreen": "Pełny ekran",
+      "language": "Język",
+      "language_via_steam": "Pozwól Steamowi zdecydować",
       "master_volume": "Głośność główna",
       "moss_quality": "Jakość mchu",
       "mouse_sensitivity": "Wrażliwość myszy",

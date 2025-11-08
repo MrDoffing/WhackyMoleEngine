@@ -7,7 +7,8 @@
       "show_graph": "Show th' chart",
       "table_header": "Average 1% low"
     },
-    "category": {
+      "category": {
+        "hats": "Head riggin'",
       "melee": "Boardin'",
       "movement": "Movin' about",
       "throwable": "Heaveables"
@@ -115,6 +116,16 @@
       "matchmaking": "Huntin' fer a Skirmish ...",
       "no_friends_online": "No Mates Online",
       "toggle": "Mates/Crew"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Copper, a stalwart helm with a lantern that keeps yer skull safe an' lights the darkest shafts.",
+        "partyhat": "Fer the merry mate who turns every dig into a deck shindig — streamers flyin', drums poundin', spirits high.",
+        "tophat": "A silk stovepipe fit fer a captain who plunders in style, sippin' grog between glorious digs."
+      },
+      "mininghelmet": "Miner's Helm",
+      "partyhat": "Deck Party Hat",
+      "tophat": "Captain's Topper"
     },
     "lobby": {
       "add_bot": "Add deckhand",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Controller sensitivity",
       "controls": "Controls",
       "customize_controls": "Customize controls",
-      "language": "Tongue",
-      "language_via_steam": "Let Steam decide fer ye",
       "display_mode": "Display mode",
       "effects_volume": "Cannon blast volume",
       "fullscreen": "Full sail",
+      "language": "Tongue",
+      "language_via_steam": "Let Steam decide fer ye",
       "master_volume": "Cap'n volume",
       "moss_quality": "Moss quality",
       "mouse_sensitivity": "Mouse sensitivity",

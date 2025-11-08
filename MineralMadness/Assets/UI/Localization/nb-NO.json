@@ -8,6 +8,7 @@
       "table_header": "Gjennomsnitt og 1 % laveste"
     },
     "category": {
+      "hats": "Hatter",
       "melee": "Melee",
       "movement": "Bevegelse",
       "throwable": "Kastbar"
@@ -115,6 +116,16 @@
       "matchmaking": "På leting etter en match ...",
       "no_friends_online": "Ingen venner på nettet",
       "toggle": "Venner/Gruppe"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, en favoritt blant hardtarbeidende muldvarper. Denne robuste hatten holder hodet ditt trygt og veien lys når du graver deg dypt inn i det ukjente.",
+        "partyhat": "For noen muldvarper tar festen aldri slutt! Disse underjordiske festdyrene tar med seg feiringen hvor enn de går. Konfetti, latter og tvilsomme dansetrinn inkludert.",
+        "tophat": "Det kan være hardt og svett arbeid å grave seg gjennom huler, men det betyr ikke at du ikke kan se stilig ut mens du gjør det. Flosshatten er for den sofistikerte muldvarpen som nyter en kopp te mellom tunnelkollapsene."
+      },
+      "mininghelmet": "Gruvehjelm",
+      "partyhat": "Partyhatt",
+      "tophat": "Flosshatt"
     },
     "lobby": {
       "add_bot": "Legg til bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Kontrollerfølsomhet",
       "controls": "Kontroller",
       "customize_controls": "Tilpass kontrollene",
-      "language": "Språk",
-      "language_via_steam": "La Steam bestemme",
       "display_mode": "Visningsmodus",
       "effects_volume": "Lydeffekter",
       "fullscreen": "Fullskjerm",
+      "language": "Språk",
+      "language_via_steam": "La Steam bestemme",
       "master_volume": "Hovedvolum",
       "moss_quality": "Mossekvalitet",
       "mouse_sensitivity": "Musesensitivitet",

@@ -8,6 +8,7 @@
       "table_header": "Average 1% low"
     },
     "category": {
+      "hats": "Hats",
       "melee": "Melee",
       "movement": "Movement",
       "throwable": "Throwable"
@@ -115,6 +116,16 @@
       "matchmaking": "Searching for a Match ...",
       "no_friends_online": "No Friends Online",
       "toggle": "Friends/Group"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
+        "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included.",
+        "tophat": "Digging through caves might be hard, sweaty work, but that doesn’t mean you can’t look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses."
+      },
+      "mininghelmet": "Mining Helmet",
+      "partyhat": "Party Hat",
+      "tophat": "Top Hat"
     },
     "lobby": {
       "add_bot": "Add bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Controller sensitivity",
       "controls": "Controls",
       "customize_controls": "Customize controls",
-      "language": "Language",
-      "language_via_steam": "Let Steam decide",
       "display_mode": "Display mode",
       "effects_volume": "Sound effect volume",
       "fullscreen": "Fullscreen",
+      "language": "Language",
+      "language_via_steam": "Let Steam decide",
       "master_volume": "Master volume",
       "moss_quality": "Moss quality",
       "mouse_sensitivity": "Mouse sensitivity",
@@ -356,16 +367,6 @@
         "movement": "Movement",
         "timer": "Timer",
         "type": "Type"
-      }
-    },
-    "hats": {
-      "mininghelmet": "Mining Helmet",
-      "tophat": "Top Hat",
-      "partyhat": "Party Hat",
-      "descriptions": {
-        "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
-        "tophat": "Digging through caves might be hard, sweaty work, but that doesn’t mean you can’t look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses.",
-        "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included."
       }
     },
     "tutorial": {

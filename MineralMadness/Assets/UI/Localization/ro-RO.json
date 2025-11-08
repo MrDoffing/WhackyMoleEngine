@@ -8,6 +8,7 @@
       "table_header": "Medie și 1% cel mai mic"
     },
     "category": {
+      "hats": "Pălării",
       "melee": "Melee",
       "movement": "Mișcarea",
       "throwable": "Aruncabil"
@@ -115,6 +116,16 @@
       "matchmaking": "În căutarea unei potriviri ...",
       "no_friends_online": "Fără prieteni online",
       "toggle": "Prieteni/Grup"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, o favorită printre cârtițele harnice. Această pălărie robustă îți menține capul în siguranță și calea luminoasă în timp ce sapi adânc în necunoscut.",
+        "partyhat": "Pentru unele cârtițe, petrecerea nu se oprește niciodată! Aceste animale de petrecere subterane duc sărbătoarea cu ele oriunde merg. Confetti, râsete și mișcări de dans dubioase incluse.",
+        "tophat": "Săpatul prin peșteri poate fi o muncă grea și transpirată, dar asta nu înseamnă că nu poți arăta elegant în timp ce o faci. Pălăria superioară este pentru cârtița sofisticată care se bucură de o ceașcă de ceai între prăbușirile din tunel."
+      },
+      "mininghelmet": "Cască de minerit",
+      "partyhat": "Pălărie de petrecere",
+      "tophat": "Pălărie de toamnă"
     },
     "lobby": {
       "add_bot": "Adaugă bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Sensibilitatea controllerului",
       "controls": "Controale",
       "customize_controls": "Personalizează comenzile",
-      "language": "Limbă",
-      "language_via_steam": "Lasă Steam să decidă",
       "display_mode": "Modul de afișare",
       "effects_volume": "Volum efecte sonore",
       "fullscreen": "Ecran complet",
+      "language": "Limbă",
+      "language_via_steam": "Lasă Steam să decidă",
       "master_volume": "Volum principal",
       "moss_quality": "Calitatea mușchiului",
       "mouse_sensitivity": "Sensibilitatea mouseului",

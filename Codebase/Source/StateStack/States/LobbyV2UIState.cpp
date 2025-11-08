@@ -3128,6 +3128,8 @@ void LobbyV2UIState::applyLocalizedTexts()
 		m_setupTabButtons[(int)SetupTabs::Movement]->updateText(Localization::getWString(L"ui.category.movement"));
 	if (m_setupTabButtons[(int)SetupTabs::Melee])
 		m_setupTabButtons[(int)SetupTabs::Melee]->updateText(Localization::getWString(L"ui.category.melee"));
+	if (m_setupTabButtons[(int)SetupTabs::Hats])
+		m_setupTabButtons[(int)SetupTabs::Hats]->updateText(Localization::getWString(L"ui.category.hats"));
 
 	// Settings tab reset button
 	if (m_settingsTab.resetButton)

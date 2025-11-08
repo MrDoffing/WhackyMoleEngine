@@ -8,6 +8,7 @@
       "table_header": "平均值與最低 1%"
     },
     "category": {
+      "hats": "帽子",
       "melee": "近战",
       "movement": "运动",
       "throwable": "可抛"
@@ -115,6 +116,16 @@
       "matchmaking": "寻找匹配...",
       "no_friends_online": "没有在线好友",
       "toggle": "朋友/团体"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "老式可靠，勤劳的鼹鼠们的最爱。这顶坚固的帽子可以保护你的头部安全，让你在深入未知领域时保持光明。",
+        "partyhat": "对于一些鼹鼠来说，派对从不间断！这些地下派对动物无论走到哪里，都会把庆祝活动带到哪里。包括彩纸、笑声和可疑的舞蹈动作。",
+        "tophat": "在洞穴中挖掘可能是一项艰苦而又汗流浃背的工作，但这并不意味着你在工作时不能显得优雅。高礼帽是为那些在隧道塌方间隙喜欢喝茶的老练鼹鼠准备的。"
+      },
+      "mininghelmet": "采矿头盔",
+      "partyhat": "派对帽",
+      "tophat": "礼帽"
     },
     "lobby": {
       "add_bot": "添加机器人",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "控制器靈敏度",
       "controls": "控制",
       "customize_controls": "自訂控制",
-      "language": "語言",
-      "language_via_steam": "讓 Steam 決定",
       "display_mode": "顯示模式",
       "effects_volume": "音效音量",
       "fullscreen": "全螢幕",
+      "language": "語言",
+      "language_via_steam": "讓 Steam 決定",
       "master_volume": "主音量",
       "moss_quality": "苔蘚品質",
       "mouse_sensitivity": "滑鼠靈敏度",

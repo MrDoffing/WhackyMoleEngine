@@ -8,6 +8,7 @@
       "table_header": "Moyenne et 1 % bas"
     },
     "category": {
+      "hats": "Chapeaux",
       "melee": "Mêlée",
       "movement": "Mouvement",
       "throwable": "Jetable"
@@ -115,6 +116,16 @@
       "matchmaking": "Recherche d'une correspondance ...",
       "no_friends_online": "Pas d'amis en ligne",
       "toggle": "Amis/Groupe"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "La vieille fiabilité, un favori parmi les taupes qui travaillent dur. Ce chapeau robuste garde votre tête en sécurité et votre chemin éclairé lorsque vous vous enfoncez dans l'inconnu.",
+        "partyhat": "Pour certaines taupes, la fête ne s'arrête jamais ! Ces animaux fêtards souterrains emportent la fête avec eux où qu'ils aillent. Confettis, rires et mouvements de danse douteux inclus.",
+        "tophat": "Creuser dans les cavernes est peut-être un travail difficile, qui fait transpirer, mais cela ne veut pas dire qu'on ne peut pas avoir l'air classe en le faisant. Le chapeau haut de forme est destiné à la taupe sophistiquée qui apprécie une tasse de thé entre deux effondrements de tunnel."
+      },
+      "mininghelmet": "Casque minier",
+      "partyhat": "Chapeau de fête",
+      "tophat": "Chapeau haut de forme"
     },
     "lobby": {
       "add_bot": "Ajouter un bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Sensibilité du contrôleur",
       "controls": "Contrôles",
       "customize_controls": "Personnaliser les contrôles",
-      "language": "Langue",
-      "language_via_steam": "Laisser Steam décider",
       "display_mode": "Mode d'affichage",
       "effects_volume": "Volume des effets sonores",
       "fullscreen": "Plein écran",
+      "language": "Langue",
+      "language_via_steam": "Laisser Steam décider",
       "master_volume": "Volume principal",
       "moss_quality": "Qualité de la mousse",
       "mouse_sensitivity": "Sensibilité de la souris",

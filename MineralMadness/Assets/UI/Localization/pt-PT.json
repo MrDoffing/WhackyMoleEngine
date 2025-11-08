@@ -8,6 +8,7 @@
       "table_header": "Média e 1% mais baixo"
     },
     "category": {
+      "hats": "Chapéus",
       "melee": "Corpo a corpo",
       "movement": "Movimento",
       "throwable": "Lançável"
@@ -115,6 +116,16 @@
       "matchmaking": "À procura de um par ...",
       "no_friends_online": "Sem amigos online",
       "toggle": "Amigos/Grupo"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Velho de confiança, um favorito entre as toupeiras trabalhadoras. Este chapéu robusto mantém a tua cabeça segura e o teu caminho brilhante enquanto te enterras no desconhecido.",
+        "partyhat": "Para algumas toupeiras, a festa nunca pára! Estes animais de festa subterrâneos levam a celebração com eles para onde quer que vão. Confettis, risos e movimentos de dança questionáveis incluídos.",
+        "tophat": "Escavar cavernas pode ser um trabalho árduo e suado, mas isso não significa que não se possa ter classe enquanto se faz isso. A cartola é para a toupeira sofisticada que gosta de tomar uma chávena de chá entre os desabamentos do túnel."
+      },
+      "mininghelmet": "Capacete para minas",
+      "partyhat": "Chapéu de festa",
+      "tophat": "Cartola"
     },
     "lobby": {
       "add_bot": "Adicionar bot",
@@ -249,11 +260,11 @@
       "controller_sensitivity": "Sensibilidade do comando",
       "controls": "Controlos",
       "customize_controls": "Personalizar controlos",
-      "language": "Idioma",
-      "language_via_steam": "Deixar o Steam decidir",
       "display_mode": "Modo de exibição",
       "effects_volume": "Volume dos efeitos sonoros",
       "fullscreen": "Ecrã inteiro",
+      "language": "Idioma",
+      "language_via_steam": "Deixar o Steam decidir",
       "master_volume": "Volume principal",
       "moss_quality": "Qualidade do musgo",
       "mouse_sensitivity": "Sensibilidade do rato",
