@@ -15,11 +15,6 @@ void PauseMenu::updateHover()
 	else if (m_selectedButton == 1)
 	{
 		m_settingsButton->setHover(false);
-		m_exitButton->setHover(false);
-	}
-	else if (m_selectedButton == 2)
-	{
-		m_settingsButton->setHover(false);
 		m_exitButton->setHover(true);
 	}
 }
@@ -56,7 +51,7 @@ void PauseMenu::update()
 			updateHover();
 		}
 		if (GP::getInstance()->gamePadPressed(GamePadButton::D_DOWN)) {
-			m_selectedButton = min(m_selectedButton + 1, 2);
+			m_selectedButton = min(m_selectedButton + 1, 1);
 			updateHover();
 		}
 		if (GP::getInstance()->gamePadPressed(GamePadButton::D_UP)) {
@@ -90,7 +85,7 @@ bool PauseMenu::settingsButtonPressed()
 
 bool PauseMenu::backButtonPressed()
 {
-	if (Controls::usingGamePad() && m_selectedButton == 2)
+	if (Controls::usingGamePad() && m_selectedButton == 1)
 	{
 		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
 			m_exitButton->setGamepadDown(true);

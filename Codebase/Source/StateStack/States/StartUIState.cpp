@@ -367,7 +367,7 @@ StartUI::StartUI() noexcept
 	m_searchingSection->addChild(m_searching_text);
 
 	//set Hirachiry for controller navigation
-	m_playButton->setNeighbour(UINode::down, m_sandboxButton);
+	m_playButton->setNeighbour(UINode::down, m_arcadeButton);
 
 	m_arcadeButton->setNeighbour(UINode::up, m_playButton);
 	m_arcadeButton->setNeighbour(UINode::down, m_sandboxButton);

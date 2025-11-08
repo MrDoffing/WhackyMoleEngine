@@ -308,7 +308,7 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		m_UIReadyButton->updateInteraction(dt);
-		if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
+		if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || (GP::getInstance()->gamePadPressed(GamePadButton::A) && !m_exitPopup->isVisible())) {
 			bool isReady = !m_UIReadyButton->isPressed();
 			lobbyCom.requestReadyState(isReady);
 		}

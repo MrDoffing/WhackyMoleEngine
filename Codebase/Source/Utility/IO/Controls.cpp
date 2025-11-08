@@ -46,9 +46,9 @@ Controls::Controls()
 	m_defaultBindings[ControlFunction::LEFT].m_gamePadButton = GamePadButton::D_LEFT;
 	m_defaultBindings[ControlFunction::RIGHT].m_gamePadButton = GamePadButton::D_RIGHT;
 	m_defaultBindings[ControlFunction::JUMP].m_gamePadButton = GamePadButton::A;
-	m_defaultBindings[ControlFunction::MOVEMENT].m_gamePadButton = GamePadButton::RT;
-	m_defaultBindings[ControlFunction::PRIMARY_SPECIAL].m_gamePadButton = GamePadButton::LB;
-	m_defaultBindings[ControlFunction::PRIMARY].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::MOVEMENT].m_gamePadButton = GamePadButton::LT;
+	m_defaultBindings[ControlFunction::PRIMARY_SPECIAL].m_gamePadButton = GamePadButton::RB;
+	m_defaultBindings[ControlFunction::PRIMARY].m_gamePadButton = GamePadButton::RT;
 	m_defaultBindings[ControlFunction::SCANNER].m_gamePadButton = GamePadButton::B;
 	m_defaultBindings[ControlFunction::TOOL_SWITCH].m_gamePadButton = GamePadButton::EMPTY;
 	m_defaultBindings[ControlFunction::ACTIVATE_POWER_UP].m_gamePadButton = GamePadButton::X;
@@ -306,9 +306,9 @@ float3 Controls::getHorizontalMovementInput()
 	GP* gp = GP::getInstance();
 	float3 horizontalMovement;
 	horizontalMovement = float3(
-		float(Controls::controlDown(Controls::RIGHT) - Controls::controlDown(Controls::LEFT)),
+		float(IO::get()->keyDown(m_this.m_bindings[Controls::RIGHT].m_keyboardKey) - IO::get()->keyDown(m_this.m_bindings[Controls::LEFT].m_keyboardKey)),
 		0,
-		float(Controls::controlDown(Controls::UP) - Controls::controlDown(Controls::DOWN)));
+		float(IO::get()->keyDown(m_this.m_bindings[Controls::UP].m_keyboardKey) - IO::get()->keyDown(m_this.m_bindings[Controls::DOWN].m_keyboardKey)));
 	if (horizontalMovement.Length() > 0.f) {
 		// Note: Dont need to set 'm_usingGamePad' as it will be handled in Controls::controlDown func.
 		horizontalMovement.Normalize();
