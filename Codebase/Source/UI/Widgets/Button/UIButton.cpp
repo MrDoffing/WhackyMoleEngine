@@ -215,7 +215,7 @@ void UIButton::updateInteraction(float dt)
 	m_interpolatedFrontColor = Color(color);
 	m_front->setSolidFillColor(m_interpolatedFrontColor);
 
-	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.001f)
+	if (m_playingPressAnimation && abs(pos.y - desiredYPos) < 0.6f /*0.001f*/) // Quick fix since waiting for zero took to long
 	{
 		m_playingPressAnimation = false;
 	}
