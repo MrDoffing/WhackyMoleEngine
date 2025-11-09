@@ -37,10 +37,10 @@ private:
 	float3 m_forwardDir;
 	float3 m_rightDir;
 
-	float m_range = 10.0f;
+	float m_range = 5.0f;
 	float m_currentCharge = 0.0f;
 	float m_chargeSpeed = 1.0f;
-	float m_damageRadius = 1.75f;
+	float m_damageRadius = 1.3f;
 	float m_pullRadius = 2.0f;
 
 	const float m_mineraldDamage = 10.0f;
@@ -49,7 +49,7 @@ private:
 
 	CountdownTimer m_syncTimer{ 1.f / 15.f, true, true };
 	CountdownTimer m_fireTimer{ 0.25f, true, true };
-	CountdownTimer m_stealMineralTimer{ 0.1f, true, true };
+	CountdownTimer m_stealMineralTimer{ 0.15f, true, true };
 	CountdownTimer m_powerEffectTimer{ 10.0f, true, true };
 
 	float3 m_magnetFieldColor = float3(0.2f, 0.2f, 0.8f);
