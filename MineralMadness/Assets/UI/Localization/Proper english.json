@@ -7,8 +7,8 @@
       "show_graph": "Show the squiggly lines",
       "table_header": "Average 1% low"
     },
-      "category": {
-        "hats": "Proper toppers",
+    "category": {
+      "hats": "Proper toppers",
       "melee": "Fisticuffs",
       "movement": "Getting about",
       "throwable": "Chuckables"
@@ -28,10 +28,12 @@
       "game_mode": "Game flavour",
       "game_modes": "Game flavours",
       "high": "Proper lush",
+      "large": "Rather large",
       "leave": "Buzz off",
       "loading": "Hold tight...",
       "locked": "Locked",
       "low": "Bit naff",
+      "massive": "Positively enormous",
       "medium": "Alright-ish",
       "minimal": "Bare minimum",
       "minimum": "Minimum",
@@ -46,8 +48,11 @@
       "players": "Punters",
       "reset": "Back to bog‑standard",
       "settings": "Fiddly bits",
+      "small": "Diddy",
       "status": "State of play",
+      "tiny": "Teeny-weeny",
       "title": "Title",
+      "too high": "Much too high",
       "unlocked": "Unlocked",
       "windowed": "In a little box",
       "yes": "Too right"

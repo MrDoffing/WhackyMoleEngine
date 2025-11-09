@@ -12,6 +12,7 @@
 #include "UIEvents.h"
 #include "SettingsUIState.h"
 #include <algorithm>
+#include <cwctype>
 #include <cmath>
 
 void PlayerUI::setState(PlayerUI::State state) {
@@ -1952,7 +1953,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_mineralDensityValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -1981,7 +1987,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_mapSizeValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -2010,7 +2021,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_hotspotFrequencyValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -2039,7 +2055,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_powerupFrequencyValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));

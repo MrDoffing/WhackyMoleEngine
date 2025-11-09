@@ -7,8 +7,8 @@
       "show_graph": "Show th' chart",
       "table_header": "Average 1% low"
     },
-      "category": {
-        "hats": "Head riggin'",
+    "category": {
+      "hats": "Head riggin'",
       "melee": "Boardin'",
       "movement": "Movin' about",
       "throwable": "Heaveables"
@@ -28,10 +28,12 @@
       "game_mode": "Voyage mode",
       "game_modes": "Voyage modes",
       "high": "Full sail",
+      "large": "Great big",
       "leave": "Disembark",
       "loading": "Loadin'...",
       "locked": "Locked",
       "low": "Low tide",
+      "massive": "Whoppin' huge",
       "medium": "Half sail",
       "minimal": "Bare bones",
       "minimum": "Minimum",
@@ -46,8 +48,11 @@
       "players": "Crew",
       "reset": "Reset",
       "settings": "Riggins",
+      "small": "Smallish",
       "status": "Status",
+      "tiny": "Wee little",
       "title": "Title",
+      "too high": "Too blasted high",
       "unlocked": "Unbarred",
       "windowed": "Porthole",
       "yes": "Aye"
