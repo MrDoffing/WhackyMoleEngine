@@ -1322,8 +1322,8 @@ void BotPlayer::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
-	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
+	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
+	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
 	m_hat.load(hatModelNames[(int)playerData.loadoutInfo.m_hatType]);
 	m_animated_character.renderOutline(true);
 	m_hat.renderOutline(true);
