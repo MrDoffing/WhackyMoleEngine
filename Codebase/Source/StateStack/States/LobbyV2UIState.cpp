@@ -366,7 +366,7 @@ void LobbyV2UIState::updateColorPicker(float dt)
 		}
 		shard.partGroup->setTranslation(shard.partGroup->getTranslation().x, shard.pos);
 		// selection
-		if (isHovered && IO::mousePressed(IO::LEFT)) {
+		if (shardAvailable && isHovered && IO::mousePressed(IO::LEFT)) {
 			lobbyCom.requestColor((TeamVariables::ColorType)i);
 			m_colorSelectSound.setVolume(1.0f);
 			m_colorSelectSound.setPitch(0.5f + (float)i * 0.05f);
@@ -400,8 +400,6 @@ void LobbyV2UIState::updateColorPicker(float dt)
 				// update mole color
 				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
 				m_characterPreview.setColor(col);
-
-				ErrorLogger::logWarning("Color override");
 			}
 		}
 	}
