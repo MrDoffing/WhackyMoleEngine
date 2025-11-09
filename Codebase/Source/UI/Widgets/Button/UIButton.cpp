@@ -17,7 +17,8 @@ void UIButton::refreshUI()
 			float2(m_UIPosition.getLeftEdge() + m_indentBottomLeft, m_UIPosition.getBottomEdge()),		//bottom left
 		}, m_edgeRadius, m_edgeQuality);
 
-	if (m_shadowOffset > 0.f) { // background shadow
+	if (m_shadowOffset > 0.f)
+	{ // background shadow
 		std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
 		UIComponent::addChild(node);
 		node->setTranslation(0, m_shadowOffset);
@@ -36,7 +37,8 @@ void UIButton::refreshUI()
 			node->createShape(shape);
 			m_front = node;
 		}
-		if (m_text != L"" && m_textFormat) { // text
+		if (m_text != L"" && m_textFormat)
+		{ // text
 			m_textUI->setUIPosition(UIPosition(
 				m_UIPosition.getLeftEdge() + m_textIndentLeft,
 				m_UIPosition.getTopEdge() + m_textIndentTop,
@@ -113,6 +115,19 @@ void UIButton::setColor(Color front, Color shadow, Color text)
 	m_textColor = text;
 }
 
+void UIButton::scaleTextToFit()
+{
+	UIPosition tempPos = m_UIPosition;
+
+	float2 textMetrics = m_textUI->getTextMetrics();
+	float2 defaultSize = m_UIPosition.getSize();
+	float2 size = float2((m_hover ? (std::max)(defaultSize.x, textMetrics.x) : defaultSize.x), (m_hover ? (std::max)(defaultSize.y, textMetrics.y) : defaultSize.y));
+	tempPos.setSize(size);
+
+	//setUIPosition(uiPos);
+	m_textUI->setUIPosition(tempPos);
+}
+
 void UIButton::init()
 {
 	refreshUI();
@@ -169,14 +184,17 @@ void UIButton::init()
 void UIButton::updateInteraction(float dt)
 {
 	//Display outline for controller only when hover
-	if (Controls::usingGamePad() && this->isControllerSelected()) {
+	if (Controls::usingGamePad() && this->isControllerSelected())
+	{
 		setHover(true);
 		m_hitbox->setSolidOutline(m_OutlineColor, m_outlineThickness);
 		checkControllerSelection();
 	}
-	else {
+	else
+	{
 		//check mouse interaction
-		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection())) {
+		if ((!m_hover && checkMouseIntersection()) || (m_hover && !checkMouseIntersection()))
+		{
 			setHover(checkMouseIntersection());
 		}
 		m_hitbox->setSolidOutline(m_OutlineColor, 0.0f);
@@ -255,6 +273,9 @@ bool UIButton::isPressed() const
 
 void UIButton::setHover(bool state)
 {
+	if (m_lastHoverState == state)
+		return;
+	m_lastHoverState = state;
 	m_hover = state;
 	if (m_hover)
 	{
@@ -264,8 +285,14 @@ void UIButton::setHover(bool state)
 		}
 
 		m_hoverSound->play();
+		m_textUI->setLineBreakFormat(LineBreakFormat::Wrapping);
 	}
-	m_hover = state;
+	else
+	{
+		m_textUI->setLineBreakFormat(LineBreakFormat::Truncating);
+	}
+	scaleTextToFit();
+	m_textUI->refreshUI();
 }
 
 bool UIButton::isHovered() const
@@ -293,4 +320,5 @@ UIButton::UIButton(UIPosition position)
 
 	//To measure text we need a text object already
 	m_textUI = std::make_shared<Text>();
+	m_textUI->setLineBreakFormat(LineBreakFormat::Truncating);
 }
