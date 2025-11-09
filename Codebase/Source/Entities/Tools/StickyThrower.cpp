@@ -170,6 +170,10 @@ void StickyThrower::updateInteraction(float dt)
 			std::shared_ptr<GameObject> heldDynamite = scene.getGameObject(m_heldDynamiteInstanceID);
 			throwDynamite(heldDynamite);
 			m_state = BombState::Alive;
+
+			DetonableInfoEvent e;
+			e.nrOfDetonablesLeft = m_maxNrOfDynamites - m_activeDynamites.size();
+			e.dispatch();
 		}
 
 		m_buttonDownTimer = m_buttonDownExplodeTimeOriginal;
@@ -198,6 +202,10 @@ void StickyThrower::updateInteraction(float dt)
 				m_buttonDownExplodeTime = m_buttonDownExplodeTimeOriginal;
 				m_explosionIntervalTime = m_explosionIntervalTimeOriginal;
 				m_detonateBombs = false;
+
+				DetonableInfoEvent e;
+				e.nrOfDetonablesLeft = m_maxNrOfDynamites;
+				e.dispatch();
 			}
 		}
 	}
@@ -220,7 +228,12 @@ void StickyThrower::reset()
 	}
 	m_state = BombState::Inactive;
 	m_activeDynamites.clear();
+	m_detonateBombs = false;
 	m_throwTimer = 0.f;
+
+	DetonableInfoEvent e;
+	e.nrOfDetonablesLeft = m_maxNrOfDynamites;
+	e.dispatch();
 }
 
 StickyThrower::StickyThrower()

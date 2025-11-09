@@ -21,7 +21,8 @@ private:
 	bool m_dynamicScaling = false;	//So we still support matrix scaling with root parent
 	bool m_controllerSelected = false;
 	bool m_stickInUse = false;
-	bool m_isRootParent = false;		
+	bool m_isRootParent = false;
+	UIComponent* m_selectedNeighbour = nullptr;
 protected:
 	// All direct2D objects can also be manipulated using matrixes, same as direct3D!
 	// The UIPosition does not take these matrixes into consideration, instead the matrixes get applied on top of what the UIPosition says.

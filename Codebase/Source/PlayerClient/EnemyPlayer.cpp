@@ -76,8 +76,8 @@ EnemyPlayer::EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 po
 	m_animated_character.load("Mole.fbx");
 	m_animated_character.setColor(m_color);
 	m_animated_character.renderOutline(true);
-	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
-	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
+	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
+	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
 	m_hat.setColor(m_color);
 	m_hat.renderOutline(true);
 	m_meshMineralBag.setColor(m_color);
