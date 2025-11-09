@@ -42,7 +42,7 @@ private:
 	std::shared_ptr<SVGLoader> m_inviteIcon;
 	std::shared_ptr<SVGLoader> m_hostIcon;
 	const float m_buttonIndent = 5.0f;
-	const float m_buttonSize = 35.0f;
+	const float m_buttonSize = 45.0f;
 	const float m_buttonPadding = 10.0f;
 	const float m_buttonRoundness = 10.0f;
 	const float m_buttonShadow = 5.0f;
