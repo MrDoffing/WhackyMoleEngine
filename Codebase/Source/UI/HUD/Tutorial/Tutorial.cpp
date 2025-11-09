@@ -149,7 +149,7 @@ Tutorial::Tutorial()
 	m_textBackground->setSolidFillColor(UIPalette::Tutorial::Background);
 	m_tutorialText = std::make_unique<Text>(UIPosition(), m_tutorialFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
 	m_tutorialText->setColor(UIPalette::Tutorial::TutorialText);
-	m_tutorialInput = std::make_shared<keyIcon>(float2(0.0f, 0.0f), keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
+	m_tutorialInput = std::make_shared<keyIcon>(float2(0.0f, 0.0f), keyIcon::ButtonSize::LARGE, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
 	m_tutorialGroup->addChild(m_textBackground);
 	m_textBackground->addChild(m_tutorialText);
 	m_textBackground->addChild(m_tutorialInput);	
