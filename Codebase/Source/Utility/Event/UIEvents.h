@@ -72,6 +72,11 @@ struct WeaponSwitchEvent : TypedEvent<WeaponSwitchEvent>
 	} activeTool;
 };
 
+struct DetonableInfoEvent : TypedEvent<DetonableInfoEvent>
+{
+	int nrOfDetonablesLeft = 5;
+};
+
 struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
 {
 	bool dead = false;
