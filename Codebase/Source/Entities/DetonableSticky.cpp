@@ -106,8 +106,8 @@ void DetonableSticky::_draw(const float4x4& matrix)
 
 float DetonableSticky::getExplosionDamageByDistance(float blastDamage, float blastRadius, float distanceToExplosion) const
 {
-	float radius_inner = blastRadius * 0.5f;
-	float radius_middle = blastRadius * 0.75f;
+	float radius_inner = blastRadius * 0.7f;
+	float radius_middle = blastRadius * 0.85f;
 	float radius_outer = m_blastRadius * 1.f;
 	float damage = 0;
 	if (distanceToExplosion < radius_inner)
