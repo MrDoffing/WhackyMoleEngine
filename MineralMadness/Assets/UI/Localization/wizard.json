@@ -1,0 +1,399 @@
+{
+  "language": "Wizard Tongue",
+  "ui": {
+    "bag": "Spell Satchel",
+    "benchmark": {
+      "run_again": "Recast the trial",
+      "show_graph": "Reveal the scrying graph",
+      "table_header": "Arcane average (1% low)"
+    },
+    "category": {
+      "hats": "Mystic hats",
+      "melee": "Close sorcery",
+      "movement": "Translocation",
+      "throwable": "Hurled runes"
+    },
+    "common": {
+      "all": "All sigils",
+      "back": "Step back",
+      "cancel": "Disperse",
+      "confirm": "Seal it",
+      "continue": "Continue the rite",
+      "deposit": "Channel",
+      "description": "Incantation",
+      "disabled": "Dormant",
+      "enabled": "Awakened",
+      "exit": "Vanish",
+      "exit_prompt": "Do you wish to dissolve this sanctum?",
+      "game_mode": "Arcane mode",
+      "game_modes": "Arcane modes",
+      "high": "Elevated",
+      "large": "Grand",
+      "leave": "Depart",
+      "loading": "Conjuring...",
+      "locked": "Sealed",
+      "low": "Dwindling",
+      "massive": "Colossal",
+      "medium": "Balanced",
+      "minimal": "Bare essence",
+      "minimum": "Least",
+      "name": "Rune name",
+      "next": "Next",
+      "no": "Nay",
+      "none": "None",
+      "off": "Snuffed",
+      "ok": "So mote it be",
+      "password": "Ward phrase",
+      "play": "Commune",
+      "players": "Spellcasters",
+      "reset": "Rewrite",
+      "settings": "Arcana",
+      "small": "Compact",
+      "status": "Augury",
+      "tiny": "Minuscule",
+      "title": "Title",
+      "too high": "Too potent",
+      "unlocked": "Unsealed",
+      "windowed": "Scrying pane",
+      "yes": "Aye"
+    },
+    "controls": {
+      "actions": "Spell actions",
+      "controls": "Control runes",
+      "deposit_station": "Convergence altar",
+      "how_to_play": "Arcane primer",
+      "instructions": "Wield your pickaxe and bombs to shatter stone and gather arcane crystals.\\n\\nTo traverse the caverns with grace, your contractor has granted you a starlit grappling hook and a divination scanner; they abhor wasted time.\\n\\nProtect your haul by tucking it into the rune-bound carts scattered across the realm. Rival moles have stubby paws and cannot fish the crystals out.\\n\\nShould another mole cross your path, hurl a volatile spell with your bombs to scatter their stash. Up close, let your pickaxe sing.\\n\\nKeep watch for power boons; they glimmer throughout the arena and brim with eldritch upgrades.\\n\\nThe first mole to channel enough crystals, or the one clutching the greatest cache when time expires, claims the rite!",
+      "keyboard": "Spellboard",
+      "mineral_hotspot": "Leyline bloom",
+      "nintendo_controller": "Nintendo conduit",
+      "playstation_controller": "PlayStation conduit",
+      "scanner_icons": "Scryer icons",
+      "xbox_controller": "Xbox conduit"
+    },
+    "credits": {
+      "audio": "Resonance",
+      "developers": "Arcanists",
+      "marketing": "Heralds",
+      "music": "Chants",
+      "special_thanks": "Grateful murmurs",
+      "title": "Grimoire credits"
+    },
+    "game": {
+      "bank": "Eldritch vault",
+      "collect_minerals_to_deposit": "Gather arcane crystals for the altar.",
+      "defeat": "Rite unraveled",
+      "depositing": "Channeling...",
+      "disconnected_message": "The leyline faltered; you have been severed from the conflux.",
+      "disconnected_title": "Rifted from the ritual.",
+      "drill_rocket_launcher_picked_up": "Comet drill attained!",
+      "hotspot_spawned": "A leyline flare erupts!",
+      "inventory": "Satchel",
+      "loading": "Conjuring...",
+      "mineral_magnet_picked_up": "Crystal magnet attuned!",
+      "minerals": "Crystals",
+      "nuclear_bomb_picked_up": "Cataclysm orb seized!",
+      "protocol": "Edict",
+      "respawning_in": "Reforming in:",
+      "station_contested": "Altar under contest!",
+      "tips": {
+        "deposit_stations": "Convergence altars safeguard every crystal a mole channels.",
+        "global_warming": "Maddened heat pockets sometimes erupt, birthing nebulae of condensed crystals!",
+        "moles_competitive": "Moles are zealous hoarders; sharing rarely appears in their grimoires.",
+        "moles_digging": "A determined mole can burrow 18 feet in an hour, even faster with spells on paw!",
+        "moles_insectivores": "Moles devour worms and grubs equal to their weight daily to fuel their magic.",
+        "moles_miners": "Give a mole a grappling hook and dynamite and subterranean sorcery ensues.",
+        "moles_mystery": "Their lust for crystals remains a mystery whispered in every mage college.",
+        "moles_pets": "Adorable as they seem, moles brim with wild magic and refuse domestication.",
+        "moles_stress": "Short, focused digs keep a mole's inner ley lines from fraying.",
+        "moles_underground": "In the deep, moles thrive on the blood, sweat, and tears of rival diggers.",
+        "power_ups": "Arcane boons slumber inside geodes, waiting to gift startling power."
+      },
+      "victory": "Ritual complete!",
+      "waiting_for_players": "Awaiting fellow casters...",
+      "you_are_dead": "Your form has unraveled."
+    },
+    "group": {
+      "create_group": "Convene a coven",
+      "group": "Coven",
+      "idle": "Awaiting coven leader",
+      "in_match_lobby": "Within a ritual sanctum",
+      "leave": "Depart coven",
+      "matchmaking": "Seeking a conflux...",
+      "no_friends_online": "No allies attuned",
+      "toggle": "Allies/Coven"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "The Emberhood keeps your snout safe while its rune lamp floods the tunnels with guiding light.",
+        "partyhat": "Some moles believe every delve deserves confetti; this enchanted cone never stops sprinkling sparks.",
+        "tophat": "A satin topper for the refined digger who pauses between collapses for tea and prophecy."
+      },
+      "mininghelmet": "Emberhood",
+      "partyhat": "Festive Focus",
+      "tophat": "Sage Topper"
+    },
+    "lobby": {
+      "add_bot": "Add familiar",
+      "cart_respawn_time": "Altar respawn time",
+      "column_game_mode": "Arcane mode",
+      "column_players": "Spellcasters",
+      "column_status": "Omens",
+      "create": "Conjure",
+      "creation_title": "Conjure sanctum",
+      "custom": "Custom",
+      "default": "Default",
+      "enter_password": "Speak ward phrase",
+      "ffa_4p": "Free ritual (4 casters)",
+      "ffa_8p": "Free ritual (8 casters)",
+      "filter_title": "Sanctum filter",
+      "full": "Sealed",
+      "game_time": "Ritual duration",
+      "hotspots": "Leyline flares",
+      "in_match": "Mid-ritual",
+      "invite": "Summon",
+      "join": "Join",
+      "kick": "Banish",
+      "larry_count": "Larry count",
+      "list_title": "Sanctum ledger",
+      "lock_settings": "Seal arcana",
+      "map_size": "Realm span",
+      "minerals": "Crystals",
+      "name_prefix": "Mole",
+      "number_of_carts": "Altar count",
+      "open": "Open",
+      "players": "Spellcasters",
+      "points_per_cart": "Altar capacity",
+      "points_to_win": "Crystals to ascend",
+      "powerups": "Boons",
+      "private": "Ward",
+      "ready": "Ready",
+      "search_name": "Scry name",
+      "show_custom": "Show custom",
+      "show_open": "Show open sancta",
+      "status": "Omens",
+      "teams_2v2v2v2": "Circles (2v2v2v2)",
+      "teams_4v4": "Circles (4v4)",
+      "unready": "Not ready"
+    },
+    "main_menu": {
+      "contributers": "Contributors",
+      "more_fun_with_friends": "More magic with friends!",
+      "multiplayer": "Coven play",
+      "options": "Arcana",
+      "play": "Commune",
+      "press_to_start": "Press anywhere to begin the grimoire lesson",
+      "singleplayer": "Solo study",
+      "title": "Mineral Madness"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Tuning to sanctum...",
+      "estimatedwaittime": "Estimated alignment",
+      "searchingforlobbies": "Scrying for sancta",
+      "startingmatch": "Igniting ritual...",
+      "waitingforplayers": "Awaiting spellcasters..."
+    },
+    "notifications": {
+      "msg_kicked": "The host banished you from the sanctum.",
+      "msg_prohibited_group_action": "That weaving is forbidden while bound to a coven.",
+      "msg_prohibited_join_request_to_group": "Cannot join a coven mid-ritual.",
+      "msg_wrong_password": "Ward phrase incorrect.",
+      "title_kicked": "Banished from sanctum",
+      "title_prohibited_group_action": "Coven wards flare!",
+      "title_prohibited_join_request_to_group": "Coven request denied",
+      "title_wrong_password": "Sanctum ward"
+    },
+    "pause": {
+      "how_to_play": "Arcane primer",
+      "leave": "Leave ritual"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Join or conjure sancta with bespoke settings and experiment to your heart's delight.",
+        "title": "Sanctum ledger"
+      },
+      "quickplay": {
+        "description": "Leap into a ritual swiftly and use the default weave.",
+        "title": "Swift ritual"
+      },
+      "sandbox": {
+        "description": "Venture alone into the sandbox and explore at your own cadence.",
+        "title": "Sandbox mode"
+      },
+      "title": "Arcane modes"
+    },
+    "position": "Rank",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Fell forms",
+        "eliminations": "Banishments",
+        "inventory": "Satchel",
+        "score": "Essence tally"
+      },
+      "title": "Ritual ledger"
+    },
+    "quickplay": {
+      "auto_requeue": "Auto reweave",
+      "expected_time": "Expected attunement:",
+      "find_match": "Find ritual",
+      "game_modes": {
+        "armageddon": {
+          "description": "Circles (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Free ritual (4 casters)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Free ritual (8 casters)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Circles (2v2v2v2)",
+          "title": "Total war"
+        }
+      },
+      "searching": "Scrying...",
+      "stop_searching": "Cease scrying",
+      "time": "Time attuning:",
+      "title": "Swift ritual"
+    },
+    "settings": {
+      "audio": "Resonance",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Borderless astral view",
+      "controller_sensitivity": "Focus sensitivity",
+      "controls": "Control runes",
+      "customize_controls": "Shape runes",
+      "display_mode": "Display guise",
+      "effects_volume": "Spell effect volume",
+      "fullscreen": "Full astral view",
+      "language": "Arcane tongue",
+      "language_via_steam": "Let Steam divine",
+      "master_volume": "Master resonance",
+      "moss_quality": "Moss detail",
+      "mouse_sensitivity": "Cursor sensitivity",
+      "music_volume": "Chant volume",
+      "resolution": "Crystal clarity",
+      "vibration": "Haptic pulse",
+      "video": "Vision",
+      "windowed": "Scrying pane"
+    },
+    "start": {
+      "connection_lost": "Link severed",
+      "connection_lost_title": "Unable to bind with Steam",
+      "error": "Miscast",
+      "feedback_prompt": "Care to send feedback through the ether?",
+      "how_to_play": "Arcane primer",
+      "multiplayer_ununavailable": "Coven weaving unavailable.",
+      "play": "Commune",
+      "play_modes": "Modes of communion",
+      "steam_not_connected_title": "Steam unbound",
+      "tutorial_prompt": "Would you like a guided grimoire lesson?"
+    },
+    "tools": {
+      "controls": {
+        "detonable": {
+          "detonate": "Trigger rune",
+          "detonate_desc": "Ignite the glyphs you have planted.",
+          "throw": "Cast sigil",
+          "throw_desc": "Hurl the sticky rune so it clings before erupting."
+        },
+        "drill": {
+          "excavate": "Bore through",
+          "excavate_desc": "Carves a tunnel through stone in a heartbeat."
+        },
+        "dynamite": {
+          "detonate": "Light fuse",
+          "detonate_desc": "Detonates every charge you have strewn about.",
+          "throw": "Lob charge",
+          "throw_desc": "Cast an explosive bundle that bursts after a brief delay."
+        },
+        "grapple": {
+          "dash": "Blink dash",
+          "dash_desc": "Blink a few paces along your momentum.",
+          "hook": "Aether hook",
+          "hook_desc": "Launches a shimmering hook that reels you to anchored earth."
+        },
+        "jetpack": {
+          "boost": "Skyward surge",
+          "boost_desc": "Launch yourself along a chosen vector for fleeting flight.",
+          "dash": "Gust dash",
+          "dash_desc": "Burst forward with a short, forceful dash."
+        },
+        "magnetic": {
+          "throw": "Cast lodestone",
+          "throw_desc": "Hurl a magnetic orb that harms foes and draws loose crystals."
+        },
+        "pickaxe": {
+          "swing": "Arcane swing",
+          "swing_desc": "Channel a close-range strike.",
+          "throw": "Lob pickaxe",
+          "throw_desc": "Send the pickaxe whirling forth like a rune-bound boomerang."
+        },
+        "rocket": {
+          "fire": "Loose comet",
+          "fire_desc": "Launch a homing comet that erupts on impact."
+        },
+        "shovel": {
+          "dig": "Earthcall",
+          "dig_desc": "Deliver a heavy, rune-charged shovel swing."
+        }
+      },
+      "descriptions": {
+        "detonable": "For the mole who loves timed sorcery: plant runes of ruin and trigger them when destiny aligns.",
+        "drill": "Old charms are quaint, but an enchanted drill devours stone with alarming grace, though it wilts in a duel.",
+        "dynamite": "Ancestor of every blast. Light it, toss it, and reshape the cavern to match your design.",
+        "grapple": "Short arms? No worry. This tether of starlight flings you wherever your whim points.",
+        "jetpack": "A visionary strapped rockets to a harness; we never saw them again, but the blueprint remains delightful and risky.",
+        "magnetic": "Tinkerers of magnetism bend unseen forces, pulling every shard toward their orb. Scandalous, yet effective.",
+        "pickaxe": "A mole's first wand; master its swing as a pup and you'll never be without a spell.",
+        "rocket": "When you crave distance, send a sparkling rocket and your foes will remember your aura.",
+        "shovel": "Some swear digging demands a shovel; enchant it and each swing becomes a minor quake."
+      },
+      "detonable": "Trigger Sigils",
+      "drill": "Mana Drill",
+      "dynamite": "Arcanite Bundle",
+      "grapple": "Astral Grapple",
+      "jetpack": "Skyforge Pack",
+      "magnetic": "Lodestone Orb",
+      "pickaxe": "Runic Pickaxe",
+      "rocket": "Comet Launcher",
+      "shovel": "Geode Spade",
+      "stats": {
+        "arc": "Arc",
+        "controlled": "Guided",
+        "damage": "Essence damage",
+        "detonation": "Detonation",
+        "explosive": "Explosive",
+        "homing": "Seeking",
+        "impact": "Impact",
+        "magnetic": "Magnetic",
+        "movement": "Motion",
+        "timer": "Fuse",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Channel your crystals into the altar.",
+        "kill_bots": "Banish an automaton.",
+        "mine_minerals": "Mine arcane crystals with your pickaxe.",
+        "pick_up_shards": "Shatter crystals with your bomb to form shards, then gather them.",
+        "switch_to_bomb": "Swap to bomb with:",
+        "use_grappling_hook": "Use your grappling hook:",
+        "use_scanner": "Use your scryer:"
+      },
+      "play_tutorial": "Commune through the tutorial",
+      "task": {
+        "deposit_minerals": "Channel crystals",
+        "kill_bots": "Banish automaton",
+        "mine_minerals": "Mine crystals",
+        "pick_up_shards": "Collect shards",
+        "use_grappling_hook": "Use grappling hook",
+        "use_scanner": "Use scryer"
+      },
+      "title": "Grimoire lesson:"
+    }
+  }
+}
