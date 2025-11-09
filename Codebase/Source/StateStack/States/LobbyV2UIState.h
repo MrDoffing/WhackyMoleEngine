@@ -70,8 +70,8 @@ private:
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
 
 	bool m_isLocalPlayerReady = false;
-	const float m_readyButtonInteractionDelay = 2.0f;
-	float m_readyButtonInteractionTimer = 0.0f;
+	const float m_readyButtonInteractionDelay = 1.5f;
+	float m_readyButtonInteractionTimer = m_readyButtonInteractionDelay;
 	float m_readyButtonAnimationTimer = 0.0f;
 	float m_readyButtonAnimationSpeed = 2.0f;
 	float m_readyButtonClickAnimationSpeed = 2.0f;
@@ -92,8 +92,8 @@ private:
 	std::vector<ColorPickerShard> m_colorPickerShards;
 	std::shared_ptr<UIEllipse> m_colorPickerBoundingArea;
 	Sound m_colorSelectSound;
-	const float m_colorInteractionDelay = 2.0f;
-	float m_colorInteractionTimer = 0.0f;
+	const float m_colorInteractionDelay = 1.5f;
+	float m_colorInteractionTimer = m_colorInteractionDelay;
 	float m_colorPickerAnim = 0.f;
 	const float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
