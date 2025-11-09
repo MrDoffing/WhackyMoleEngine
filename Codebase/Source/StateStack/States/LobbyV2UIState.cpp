@@ -244,12 +244,23 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
-	bool isLocalPlayerReady = false;
-	LobbyPlayerInfo localPlayerInfo;
-	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
-		isLocalPlayerReady = localPlayerInfo.m_readyState;
-	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
-	m_UIReadyButton->updateText(isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
+	if (m_readyButtonInteractionTimer > m_readyButtonInteractionDelay)
+	{
+		m_isLocalPlayerReady = false;
+		LobbyPlayerInfo localPlayerInfo;
+		if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
+		{
+			if (m_isLocalPlayerReady != localPlayerInfo.m_readyState)
+			{
+				m_isLocalPlayerReady = localPlayerInfo.m_readyState;
+				m_UIReadyButton->setPressed(m_isLocalPlayerReady); // toggle
+				m_UIReadyButton->updateText(m_isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
+			}
+		}
+			
+	}
+	else
+		m_readyButtonInteractionTimer += dt;
 
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
@@ -270,7 +281,7 @@ void LobbyV2UIState::updateReadyButton(float dt)
 
 	// Check if local player is the last one not ready
 	bool shouldOscillate = false;
-	if (!isLocalPlayerReady)
+	if (!m_isLocalPlayerReady)
 	{
 		const auto localId = Network::getInstance()->getSteamId();
 		const auto& playerInfos = lobbyCom.getLobbyPlayers();
@@ -312,6 +323,11 @@ void LobbyV2UIState::updateReadyButton(float dt)
 		if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || (GP::getInstance()->gamePadPressed(GamePadButton::A) && !m_exitPopup->isVisible())) {
 			bool isReady = !m_UIReadyButton->isPressed();
 			lobbyCom.requestReadyState(isReady);
+
+			m_isLocalPlayerReady = isReady;
+			m_readyButtonInteractionTimer = 0.0f;
+			m_UIReadyButton->setPressed(m_isLocalPlayerReady); // toggle
+			m_UIReadyButton->updateText(m_isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
 		}
 	}
 
@@ -354,6 +370,13 @@ void LobbyV2UIState::updateColorPicker(float dt)
 			lobbyCom.requestColor((TeamVariables::ColorType)i);
 			m_colorSelectSound.setVolume(1.0f);
 			m_colorSelectSound.setPitch(0.5f + (float)i * 0.05f);
+
+			// update mole color local
+			m_colorPicker_selected = i;
+			m_colorSelectSound.play();
+			Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Right);
+			m_characterPreview.setColor(col);
+			m_colorInteractionTimer = 0.0f;
 		}
 		{ // selected highlight behaviour
 			shard.highlightOpacity = SmoothInterpolate(shard.highlightOpacity, isSelected ? 1.f : 0.f, 4.f, dt);
@@ -367,18 +390,23 @@ void LobbyV2UIState::updateColorPicker(float dt)
 			shard.partLeft->setSolidFillColor(Color(leftCol, 1.f));
 		}
 	}
-	// update mole color
-	LobbyPlayerInfo localLobbyPlayerInfo;
-	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localLobbyPlayerInfo)) {
-		int lobbyPlayerColor = (int)localLobbyPlayerInfo.m_playerColor;
-		if (lobbyPlayerColor != m_colorPicker_selected) {
-			m_colorSelectSound.play();
-			m_colorPicker_selected = lobbyPlayerColor;
-			// update mole color
-			Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-			m_characterPreview.setColor(col);
+	// update mole color from network if it doesn't match local
+	if (m_colorInteractionTimer > m_colorInteractionDelay) {
+		LobbyPlayerInfo localLobbyPlayerInfo;
+		if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localLobbyPlayerInfo)) {
+			int lobbyPlayerColor = (int)localLobbyPlayerInfo.m_playerColor;
+			if (lobbyPlayerColor != m_colorPicker_selected) {
+				m_colorPicker_selected = lobbyPlayerColor;
+				// update mole color
+				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+				m_characterPreview.setColor(col);
+
+				ErrorLogger::logWarning("Color override");
+			}
 		}
 	}
+	else
+		m_colorInteractionTimer += dt;
 }
 
 void LobbyV2UIState::updateCharacterOverview(float dt)
