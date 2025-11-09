@@ -730,7 +730,8 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 		}
 	}
 
-	const bool showInviteButton = (lobbyManager.getType() == LobbyMatchType::Online);
+	//const bool showInviteButton = (lobbyManager.getType() == LobbyMatchType::Online);
+	const bool showInviteButton = false; // Hiding button until functionality for it is implemented
 	m_lobbyState_inviteButton->setVisibility(showInviteButton);
 	if (m_lobbyState_inviteButton->isVisible()) {
 		m_lobbyState_inviteButton->updateInteraction(dt);
