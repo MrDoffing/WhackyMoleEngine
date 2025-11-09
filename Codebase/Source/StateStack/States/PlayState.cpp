@@ -8,6 +8,7 @@
 #include "Localization.h"
 #include "UIEvents.h"
 #include "MatchMusicManager.h"
+#include <unordered_map>
 
 void PlayState::onEvent(const Event* e)
 {
@@ -46,7 +47,25 @@ void PlayState::onEvent(const Event* e)
 
 		std::wstring name = str2wstr(Network::getInstance()->getName());
 		std::wstring inventory = std::to_wstring(v->mineralInventory);
-		std::wstring deposit = std::to_wstring(v->mineralBank);
+		int displayedBank = v->mineralBank;
+		if (lobbyCom.getLobbySettings().isTeams() && m_sceneManager.isLoaded()) {
+			Scene& sceneRef = m_sceneManager->getScene();
+			PlayerState* localPlayerState = sceneRef.getPlayer().getPlayerState();
+			if (localPlayerState) {
+				const int localTeamIndex = localPlayerState->getData().teamIndex;
+				if (localTeamIndex >= 0) {
+					const std::vector<std::shared_ptr<PlayerState>>* playerStates = sceneRef.getGameObjects<PlayerState>();
+					if (playerStates) {
+						displayedBank = 0;
+						for (const auto& playerState : *playerStates) {
+							if (playerState->getData().teamIndex == localTeamIndex)
+								displayedBank += playerState->getBankScore();
+						}
+					}
+				}
+			}
+		}
+		std::wstring deposit = std::to_wstring(displayedBank);
 
 		std::vector<LobbyPlayerInfo> playerInfos = lobbyCom.getLobbyPlayers();
 		auto infoIter = std::find_if(playerInfos.begin(), playerInfos.end(), [](const auto& item) { return item.m_steamId == Network::getInstance()->getSteamId(); });
@@ -54,10 +73,8 @@ void PlayState::onEvent(const Event* e)
 		if (infoIter != playerInfos.end())
 			teamColor = TeamVariables::getTeamColor(infoIter->m_playerColor);
 
-		//if (lobbyCom.getLobbySettings().isTeams())
-			//m_leaderboardUI->updateLeaderboard(CLIENT_ID_NULL, -1, name, v->mineralInventory, v->mineralBank, teamColor.m_color, -1);
-
-		m_objectiveText->setText(Localization::getWString(L"ui.common.deposit") + L" " + std::to_wstring(lobbyCom.getLobbySettings().pointsGoal - v->mineralBank) + L" " + Localization::getWString(L"ui.game.minerals"));
+		const int mineralsToWin = max(lobbyCom.getLobbySettings().pointsGoal - displayedBank, 0);
+		m_objectiveText->setText(Localization::getWString(L"ui.common.deposit") + L" " + std::to_wstring(mineralsToWin) + L" " + Localization::getWString(L"ui.game.minerals"));
 	}
 	else if (PlayerNearDepositStationEvent::getEventID() == id)
 	{
@@ -798,30 +815,44 @@ void PlayState::update(float dt)
 			m_leaderboardUI->clearEntries();
 		}
 
+		std::unordered_map<int, int> teamDeposits;
 		if (isTeams) {
-			/*
-			sudeo code:
-			- sort into what team has the most total score
-			- then sort players in each team.
-			- then push this data based on team color and player to the UI
-			*/
-		}
-		else {
-			for (int i = 0; i < sortedStats.size(); i++)
-			{
-				ClientID id = sortedStats.at(i).id;
-				int leaderboardPosition = i;
-				std::wstring name = sortedStats.at(i).name;
-				int inventory = sortedStats.at(i).inventory;
-				int deposit = sortedStats.at(i).bank;
-				Color color = TeamVariables::getTeamColor(lobbyTeams[sortedStats.at(i).teamIndex].m_teamColor);
-				int ping = (int)std::ceil(sortedStats.at(i).ping);
-
-				if (m_leaderboardUI->getSize() < sortedStats.size()) {
-					m_leaderboardUI->createPlayerEntry();
-				}
-				m_leaderboardUI->updateLeaderboard(i, id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
+			for (const auto& stat : sortedStats) {
+				if (stat.teamIndex >= 0)
+					teamDeposits[stat.teamIndex] += stat.bank;
 			}
+
+			std::sort(sortedStats.begin(), sortedStats.end(), [&](const ServerToClient::ScoreBoardData& a, const ServerToClient::ScoreBoardData& b) {
+				const int teamDepositA = (a.teamIndex >= 0 ? teamDeposits[a.teamIndex] : a.bank);
+				const int teamDepositB = (b.teamIndex >= 0 ? teamDeposits[b.teamIndex] : b.bank);
+				if (teamDepositA == teamDepositB) {
+					if (a.bank == b.bank)
+						return a.inventory > b.inventory;
+					return a.bank > b.bank;
+				}
+				return teamDepositA > teamDepositB;
+				});
+		}
+
+		for (int i = 0; i < sortedStats.size(); i++)
+		{
+			const auto& entry = sortedStats.at(i);
+			ClientID id = entry.id;
+			int leaderboardPosition = i;
+			std::wstring name = entry.name;
+			int inventory = entry.inventory;
+			int deposit = entry.bank;
+			if (isTeams && entry.teamIndex >= 0)
+				deposit = teamDeposits[entry.teamIndex];
+			Color color;
+			if (entry.teamIndex >= 0 && entry.teamIndex < (int)lobbyTeams.size())
+				color = TeamVariables::getTeamColor(lobbyTeams[entry.teamIndex].m_teamColor);
+			int ping = (int)std::ceil(entry.ping);
+
+			if (m_leaderboardUI->getSize() < sortedStats.size()) {
+				m_leaderboardUI->createPlayerEntry();
+			}
+			m_leaderboardUI->updateLeaderboard(i, id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
 		}
 		m_leaderboardUI->update(dt);
 		Profiler::stop();

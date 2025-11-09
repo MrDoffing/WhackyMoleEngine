@@ -375,6 +375,20 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	event.dispatch();
 
 	if (NetworkObjectIdentifier::isHost()) {
+		const bool isTeamsMode = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams();
+		if (isTeamsMode && damage > 0.0f && sourceID != CLIENT_ID_NULL && sourceID != getClientId()) {
+			const std::vector<std::shared_ptr<PlayerState>>& playerStates = *getScene()->getGameObjects<PlayerState>();
+			auto sourceStateIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const std::shared_ptr<PlayerState>& state) {
+				return state->getClientId() == sourceID;
+				});
+			if (sourceStateIter != playerStates.end()) {
+				const int sourceTeam = (*sourceStateIter)->getData().teamIndex;
+				const int targetTeam = m_data.teamIndex;
+				if (sourceTeam >= 0 && targetTeam >= 0 && sourceTeam == targetTeam)
+					return;
+			}
+		}
+
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);
 		resetRegen();

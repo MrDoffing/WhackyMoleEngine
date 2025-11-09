@@ -4,6 +4,7 @@
 #include "Scene.h"
 #include "PlayerState.h"
 #include "MineralPlacer.h"
+#include <unordered_map>
 
 void MatchState::generateHotspot()
 {
@@ -79,11 +80,29 @@ void MatchState::handleGameOver(float dt)
 	// Evaluate Players
 	const std::vector<std::shared_ptr<PlayerState>>* playerStates = scene.getGameObjects<PlayerState>();
 	if (playerStates) {
-		for (auto& playerState : *playerStates)
-		{
-			if (playerState->getBankScore() >= m_lobbySettings.pointsGoal) {
-				gameFinished = true;
-				break;
+		if (m_lobbySettings.isTeams()) {
+			std::unordered_map<int, int> teamBankTotals;
+			for (auto& playerState : *playerStates) {
+				int teamIndex = playerState->getData().teamIndex;
+				if (teamIndex < 0)
+					continue;
+				teamBankTotals[teamIndex] += playerState->getBankScore();
+			}
+
+			for (const auto& teamTotal : teamBankTotals) {
+				if (teamTotal.second >= m_lobbySettings.pointsGoal) {
+					gameFinished = true;
+					break;
+				}
+			}
+		}
+		else {
+			for (auto& playerState : *playerStates)
+			{
+				if (playerState->getBankScore() >= m_lobbySettings.pointsGoal) {
+					gameFinished = true;
+					break;
+				}
 			}
 		}
 	}

@@ -2,6 +2,7 @@
 #include "ScoreboardUI.h"
 #include "Network.h"
 #include "Localization.h"
+#include <cmath>
 
 playerScoreBlock::playerScoreBlock() noexcept
 {
@@ -343,6 +344,8 @@ float playerScoreBlock::getTotalHight()
 
 void playerScoreBlock::setLeaderboardPosition(int position)
 {
+	m_position.background->setVisibility(true);
+	m_position.text->setVisibility(true);
 	if (position == 1)
 	{
 		//change color to gold
@@ -377,6 +380,14 @@ void playerScoreBlock::setLeaderboardPosition(int position)
 			});
 	}
 	m_position.text->setText(std::to_wstring(position));
+}
+
+void playerScoreBlock::setLeaderboardPositionVisible(bool visible)
+{
+	m_position.background->setVisibility(visible);
+	m_position.text->setVisibility(visible);
+	if (!visible)
+		m_position.text->setText(L"");
 }
 
 void playerScoreBlock::setPlayerName(std::wstring name)
@@ -506,6 +517,47 @@ float ScoreboardUI::getInteralScoreboardHeight()
 	return 0.0f;
 }
 
+void ScoreboardUI::applyLayoutDimensions()
+{
+	float2 origo = float2(0.0f, 0.0f);
+	float2 pos;
+	float2 size;
+
+	pos = float2(origo.x + m_frameWidth + m_paddingWidth, origo.y + m_frameWidth + m_paddingWidth);
+	size = float2(m_scoreboardWidth, m_scoreboardHeight);
+	m_baseBackground->setUIPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+
+	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
+	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_frameWidth);
+	m_bottomFrame->setUIPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+
+	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight);
+	size = float2(m_paddingWidth + m_scoreboardWidth + m_paddingWidth, m_paddingWidth);
+	m_bottomFramePadding->setUIPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+
+	m_leftFrame->createShape({
+		float2(origo.x,  m_frameWidth),
+		float2(origo.x, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight + m_paddingWidth),
+		float2(m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight + m_paddingWidth + m_frameWidth),
+		float2(m_frameWidth, origo.y),
+		});
+
+	pos = float2(origo.x + m_frameWidth, origo.y + m_frameWidth);
+	size = float2(m_paddingWidth, m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
+	m_leftFramePadding->setUIPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+
+	m_rightFrame->createShape({
+		float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth + m_paddingWidth,  origo.y),
+		float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth + m_paddingWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight + m_paddingWidth + m_frameWidth),
+		float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth + m_paddingWidth + m_frameWidth, origo.y + m_frameWidth + m_paddingWidth + m_scoreboardHeight + m_paddingWidth),
+		float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth + m_paddingWidth + m_frameWidth, origo.y + m_frameWidth),
+		});
+
+	pos = float2(origo.x + m_frameWidth + m_paddingWidth + m_scoreboardWidth, origo.y + m_frameWidth);
+	size = float2(m_paddingWidth, m_paddingWidth + m_scoreboardHeight + m_paddingWidth);
+	m_rightFramePadding->setUIPosition(UIPosition(pos, size, HorAlign::Left, VerAlign::Top));
+}
+
 void ScoreboardUI::refreshUI()
 {
 }
@@ -529,7 +581,8 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	playerScoreBlock temp;
 	m_nrOfPlayers = (float)nrOfPlayers;
 	m_scoreboardWidth = temp.getTotalWidth();
-	m_scoreboardHeight = (m_nrOfPlayers * temp.getTotalHight()) + (m_paddingWidth * (m_nrOfPlayers - 1.0f));
+	m_playerRowHeight = temp.getTotalHight();
+	m_scoreboardHeight = (m_nrOfPlayers * m_playerRowHeight) + (m_paddingWidth * (m_nrOfPlayers - 1.0f));
 
 	// origio is top left of the whole scoreboard
 	float2 origo = float2(0.0f, 0.0f);
@@ -673,12 +726,36 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 		m_frameWidth + m_paddingWidth + temp.getBlockPosition(temp.scoreCategory::POSITION).y + offset);
 	m_winnerCrown = std::make_shared<SVGLoader>(UIPosition(pos, m_crownSize, HorAlign::Center, VerAlign::Bottom), L"Scoreboard_Crown.svg");
 	m_root->addChild(m_winnerCrown);
+
+	applyLayoutDimensions();
 }
 
-void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, ExplosionToolType explosionTool, MovementToolType movementTool, MeleeToolType meleeTool, int kills, int deaths, int bagAmount, int depositAmount)
+void ScoreboardUI::setRowCount(int count)
+{
+	if (count <= 0)
+		count = 1;
+
+	float newCount = (float)count;
+	if (std::fabs(newCount - m_nrOfPlayers) < 0.001f)
+		return;
+
+	m_nrOfPlayers = newCount;
+	m_scoreboardHeight = (m_nrOfPlayers * m_playerRowHeight) + (m_paddingWidth * (m_nrOfPlayers - 1.0f));
+	applyLayoutDimensions();
+}
+
+void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, ExplosionToolType explosionTool, MovementToolType movementTool, MeleeToolType meleeTool, int kills, int deaths, int bagAmount, int depositAmount, bool showPosition, int positionOverride)
 {
 	std::shared_ptr<playerScoreBlock> newEntry = std::make_shared<playerScoreBlock>();
-	newEntry->setLeaderboardPosition((int)m_scoreboard.size() + 1);
+	if (showPosition)
+	{
+		if (positionOverride >= 0)
+			newEntry->setLeaderboardPosition(positionOverride);
+		else
+			newEntry->setLeaderboardPosition((int)m_scoreboard.size() + 1);
+	}
+	else
+		newEntry->setLeaderboardPositionVisible(false);
 	newEntry->setPlayerName(name);
 	newEntry->setPlayerColor(color);
 	newEntry->setThrowableTool(explosionTool);
@@ -694,6 +771,9 @@ void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, ExplosionT
 	m_baseBackground->addChild(newEntry);
 
 	m_scoreboard.push_back(newEntry);
+
+	if ((int)m_scoreboard.size() > (int)m_nrOfPlayers)
+		setRowCount((int)m_scoreboard.size());
 }
 
 void ScoreboardUI::clearPlayerEntries()

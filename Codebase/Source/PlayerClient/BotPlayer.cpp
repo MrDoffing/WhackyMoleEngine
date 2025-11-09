@@ -324,6 +324,13 @@ void BotPlayer::evaluateGoal()
 			if (!playerState->isInitialized())
 				continue;
 
+			if (Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams()) {
+				const int botTeamIndex = m_playerState->getData().teamIndex;
+				const int otherTeamIndex = playerState->getData().teamIndex;
+				if (botTeamIndex >= 0 && otherTeamIndex >= 0 && botTeamIndex == otherTeamIndex)
+					continue;
+			}
+
 			I_Player& player = *playerState;
 			GameObject& playerObject = *playerState->getPlayerObject();
 			if (playerObject.hasTag(Taggable::Tag_ExcludeAsTargetForBot))
