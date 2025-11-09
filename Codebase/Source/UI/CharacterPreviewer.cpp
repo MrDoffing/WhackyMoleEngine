@@ -19,7 +19,7 @@ void CharacterPreviewer::updateInteractions(float dt)
 
 	// Setup perspective
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f);
+	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f) * m_cameraDistance;
 	Quaternion cameraRot = Quaternion(0.021f, 0.930f, -0.053f, 0.364f);
 	camera.setPosition(cameraPos);
 	camera.setRotation(cameraRot);
@@ -276,8 +276,8 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 		toolLoaded = m_movementTool.mesh.load("grapplingHookAnimated.fbx");
 		m_movementTool.animationId = 4;
 		m_movementTool.boneId = 74;
-		//m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(-DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
-		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
+		//m_movementTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationY(-DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
+		m_movementTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationY(DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
 		break;
 	case MovementToolType::Jetpack:
 		toolLoaded = m_movementTool.mesh.load("Jetpack.fbx");
@@ -307,6 +307,11 @@ void CharacterPreviewer::setColor(Color color)
 }
 
 
+
+void CharacterPreviewer::setCameraDistance(float distance)
+{
+	m_cameraDistance = distance;
+}
 
 void CharacterPreviewer::lockCameraOrbit(bool state)
 {

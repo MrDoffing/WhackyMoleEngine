@@ -3021,6 +3021,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
 		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
+		m_characterPreview.setCameraDistance(1.2f);
 
 		if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Melee)
 			m_characterPreview.swapToolToMelee();
