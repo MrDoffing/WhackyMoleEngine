@@ -5,8 +5,15 @@
 
 CommonMenuFoundation::CommonMenuFoundation()
 {
+	const float2 clientSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
 	m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Cave.png");
 	//m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Blur.png");
+
+	std::string gameVersion = "v" + std::string(GAME_VERSION);
+	m_version = std::make_unique<Text>(UIPosition(float2(), float2(100.f, 25.f), HorAlign::Right, VerAlign::Top), UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING), str2wstr(gameVersion));
+	m_version->setTranslation(clientSize.x - 20.f, 20.f);
+	m_version->setIsRootParent();
 }
 
 void CommonMenuFoundation::loadBackgroundImage(std::wstring imageFile)
@@ -43,8 +50,10 @@ void CommonMenuFoundation::drawUI_background()
 	// General solution to not draw menu background when in game, for example in settings. 
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
-	if (lobbyCom.getLobbyState() != LobbyState::InGame)
+	if (lobbyCom.getLobbyState() != LobbyState::InGame) {
 		m_background->render();
+		m_version->render();
+	}
 }
 
 void CommonMenuFoundation::drawUI_cursor()

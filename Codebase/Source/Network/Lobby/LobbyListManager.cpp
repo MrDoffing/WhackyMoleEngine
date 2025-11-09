@@ -104,6 +104,10 @@ const std::vector<LobbyInfo>& LobbyListManager::getLobbies() const
 void LobbyListManager::findLobbies()
 {
 	// SteamMatchmaking()->AddRequestLobbyListFilter*() functions would be called here, before RequestLobbyList()
+
+	// always filter on game version
+	SteamMatchmaking()->AddRequestLobbyListStringFilter("game_version", GAME_VERSION, ELobbyComparison::k_ELobbyComparisonEqual);
+
 	SteamAPICall_t hSteamAPICall = SteamMatchmaking()->RequestLobbyList();
 	m_callResultLobbyMatchList.Set(hSteamAPICall, this, &LobbyListManager::onLobbyMatchList);
 }

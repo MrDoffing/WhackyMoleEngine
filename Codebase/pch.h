@@ -6,6 +6,11 @@
 // Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
 #define DEV_MODE true
 
+// Defines game version of app. 
+// Increment when publishing build to steam.
+// Version numbers represents MAJOR.MINOR.PATCH
+#define GAME_VERSION "1.0.0"
+
 // Enable Steam Breakpad crash handler APIs across the project
 #ifndef USE_BREAKPAD_HANDLER
 #define USE_BREAKPAD_HANDLER

@@ -6,6 +6,7 @@ class CommonMenuFoundation
 private:
 	// Drawables
 	std::unique_ptr<Image> m_background;
+	std::unique_ptr<Text> m_version;
 	Cursor m_mouse;
 
 public:
