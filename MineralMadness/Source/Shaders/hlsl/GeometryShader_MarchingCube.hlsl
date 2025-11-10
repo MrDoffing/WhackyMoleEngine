@@ -33,7 +33,7 @@ struct g2p
 };
 // remember to add to teh default triangle att the bottom, or else it will not compile
 
-g2p makeVertex(v2g other)
+g2p makeVertex(v2g other, bool isLayer = false)
 {
     g2p vertex;
     vertex.hPos = other.hPos;
@@ -46,9 +46,18 @@ g2p makeVertex(v2g other)
     vertex.wNormal = other.wNormal;
     vertex.drawMoss = other.drawMoss;
 
-    for (int i = 0; i < NR_VOXEL_COMPONENTS; i++)
+    vertex.voxelComponents[VOXEL_COMPONENT_BEDROCK] = other.voxelComponents[VOXEL_COMPONENT_BEDROCK];
+    vertex.voxelComponents[VOXEL_COMPONENT_DIRT] = other.voxelComponents[VOXEL_COMPONENT_DIRT];
+    
+    if (isLayer)
     {
-        vertex.voxelComponents[i] = other.voxelComponents[i];
+        vertex.voxelComponents[VOXEL_COMPONENT_MINERAL] = 0.f;
+        vertex.voxelComponents[VOXEL_COMPONENT_FOAM] = 0.f;
+    }
+    else
+    {
+        vertex.voxelComponents[VOXEL_COMPONENT_MINERAL] = other.voxelComponents[VOXEL_COMPONENT_MINERAL];
+        vertex.voxelComponents[VOXEL_COMPONENT_FOAM] = other.voxelComponents[VOXEL_COMPONENT_FOAM];        
     }
     return vertex;
 }
@@ -123,7 +132,7 @@ void main(
 	inout TriangleStream<g2p> output
 )
 {
-    if (cb_terrain.detailSetting == 1) 
+    if (cb_terrain.detailSetting == 1)
     {
         uint nrLayers = clamp((uint) cb_terrain.maxLayers, 1, MAX_LAYERS);
         // LoD
@@ -139,7 +148,7 @@ void main(
         {
             for (uint iTri = 0; iTri < 3; iTri++)
             {
-                g2p vertex = makeVertex(input[iTri]);
+                g2p vertex = makeVertex(input[iTri], true);
                 float layerDistance = 0.06f / (float) nrLayers;
                 float4 displacement = calcDisplacement(vertex.wPos.xyz, vertex.wNormal);
                 

@@ -1,4 +1,5 @@
 #include "Headers/Terrain.hlsli"
+#include "Headers/TerrainMineral.hlsli"
 #include "Headers/Math.hlsli"
 
 struct DeferredViews
@@ -28,15 +29,28 @@ struct v2p
 
 };
 
+cbuffer camProps : register(b1)
+{
+    CameraProperties cb_camProps;
+};
+
 cbuffer terrainColor : register(b2)
 {
     TerrainInfo cb_terrain;
+}
+
+cbuffer TerrainMineralProperties : register(b5) // m_cbuffer_terrainMineralProperties in Graphics.cpp
+{
+    TerrainMineralProperties cb_terrainMineralProperties;
 }
 
 cbuffer globalBuffer : register(b13)
 {
     GlobalBuffer cb_global;
 }
+SamplerState smp : register(s0);
+Texture2D tex_crystalMap : register(t0); // crystal normal map
+
 
 struct ColorCalcOutput
 {
@@ -218,6 +232,177 @@ ColorCalcOutput colorCalcFoam(v2p ip)
     return op;
 }
 
+
+
+float4 MineralTest(v2p ip)
+{
+    float t = cb_global.time % 1.f;
+    float s = sin(cb_global.time * 2);
+    float ss = 1.f + sin(cb_global.time * 2) * 0.1 * 0;
+    float ssCracks = 1.f + sin(cb_global.time * 0.5) * 0.001 * 0;
+
+    float4 cb_topColor = float4(cb_terrainMineralProperties.color, 1.f); // todo this color changes
+    float4 cb_bottomColor = float4(cb_terrainMineralProperties.color, 1.f) * 0.;
+    float4 cb_shineColor = float4(cb_terrainMineralProperties.color, 1.f);
+    float3 fragWorldPos = ip.wPos.xyz + ss * 0.02;
+    float3 fragWorldNormal = ip.wNormal;
+    float4 cb_refracSetting = float4(cb_terrainMineralProperties.color, 1.f); // uv multiplier, sampleColorMultiplier, 
+
+    
+    float2 uvXAxis = float2(fragWorldPos.z % 1.f, fragWorldPos.y % 1.f);
+    float2 uvYAxis = float2(fragWorldPos.x % 1.f, fragWorldPos.z % 1.f);
+    float2 uvZAxis = float2(fragWorldPos.x % 1.f, fragWorldPos.y % 1.f);
+    float3 uvBumpXAxis = tex_crystalMap.Sample(smp, uvXAxis).xyz * 2.f - 1.0f; // Sample from normal map
+    float3 uvBumpYAxis = tex_crystalMap.Sample(smp, uvYAxis).xyz * 2.f - 1.0f; // Sample from normal map
+    float3 uvBumpZAxis = tex_crystalMap.Sample(smp, uvZAxis).xyz * 2.f - 1.0f; // Sample from normal map
+    float dotXAxis = abs(dot(fragWorldNormal, float3(1, 0, 0)));
+    float dotYAxis = abs(dot(fragWorldNormal, float3(0, 1, 0)));
+    float dotZAxis = abs(dot(fragWorldNormal, float3(0, 0, 1)));
+    float3 blendedBump = normalize(uvBumpXAxis * dotXAxis + uvBumpYAxis * dotYAxis + uvBumpZAxis * dotZAxis);
+
+    DeferredViews views;
+    float3 color = cb_terrainMineralProperties.color;
+    ip.vNormal = float4(normalMapping(ip.vNormal, blendedBump), 1.f);
+    
+    
+    
+    
+    //Our starting color, will be written over
+    float3 mineralColor = float3(0.0f, 1.0f, 1.0f);
+    //return float4(mineralColor, 1.0f);
+
+    //Step 1: Voroni texture for color variation and shatter effect
+    const float shatterSize = 18.0f;
+    float3 voronoi = voronoiNoise(ip.wPos.xyz * shatterSize);
+    float3 colorVariation = lerp(cb_bottomColor.xyz, cb_topColor.xyz, voronoi.y);
+    mineralColor = colorVariation;
+    return float4(color.xyz, 1.0f);
+    return float4(mineralColor, 1.0f);
+    
+    //Step 2: create reflextion based on camera angle
+    float3 shineValue = dot(ip.vNormal, cb_camProps.forward.xyz);
+    float3 shineColor = lerp(cb_topColor.xyz, cb_bottomColor.xyz, shineValue);
+    mineralColor = BlendModeSoftLight(shineColor, mineralColor);
+    //return float4(mineralColor, 1.0f);
+    
+    //Step 8: Our old refraction code
+    //float2 cb_screenSizes = float2(2000,1080);
+    //float2 uv = ip.hPos.xy / cb_screenSizes.xy; // Get screen uv
+    //float3 uvBump = tex_crystalMap.Sample(smp, uvXAxis.xy * 0.5f).xyz * 2 - 0.5; // Sample from normal map
+    //uvBump = normalize(uvBump) * cb_refracSetting.x;
+    //if (ip.vPos.z < linearizeDepth(tex_crystalMap.Sample(smp, uv + uvBump.xy).x, cb_frustum))
+    //{ // if sample offset is behind origin, it's safe to use
+    //    uv += uvBump.xy;
+    //}
+    //float3 refractionColor = tex_crystalMap.Sample(smp, uv).xyz * 2;
+    //float3 modelColor = cb_topColor.xyz * cb_topColor.xyz;
+    //float lerpValue = dot(normalize(-ip.vPos.xyz), normalMapping(ip.vNormal.xyz, normalize(uvBump)));
+    //refractionColor = lerp(modelColor, lerp(modelColor * refractionColor, refractionColor, 0.05f), lerpValue * lerpValue * 0.95f);
+    //mineralColor = BlendModeMultiply(mineralColor, refractionColor);
+    //return float4(mineralColor, 1.0f);
+    
+    
+    //Step 3: Set gradient based on mineral hight 
+    const float generalMineralHeight = 0.25f; //actual hight is 0.15, but it looks better it if's taller
+    float GradientHightValue = saturate(2 / generalMineralHeight);
+    float3 gradientColor = colorLerp(cb_topColor.xyz, cb_bottomColor.xyz, 1 - GradientHightValue);
+    mineralColor = colorLerp(mineralColor, gradientColor, 0.4f);
+    //return float4(mineralColor, 1.0f);
+
+    //Step 4: Voroni texture cracks based view space
+    const float crackSize = 8.0f;
+    const float lineThickness = 20.0f /** ss*/; //higher number is thiner
+    const float intensity = 0.6f;
+    float3 voronoiCamera = voronoiNoise(ip.wPos.xyz * crackSize * ssCracks);
+    float cracks = voronoiCamera.x - (voronoiCamera.z * lineThickness);
+    cracks = saturate(cracks);
+    cracks = cracks * intensity;
+    float3 crackColor = BlendModeMultiply(cb_shineColor.xyz, float3(cracks, cracks, cracks));
+    mineralColor = BlendModeColorDodge(mineralColor, crackColor);
+    //return float4(mineralColor, 1.0f);
+    
+    //Step 7: Reflections
+    //black, white, black, white, black
+    static const float3 reflectColors[5] =
+    {
+        float3(0.0f, 0.0f, 0.0f),
+        float3(1.0f, 1.0f, 1.0f),
+        float3(0.0f, 0.0f, 0.0f),
+        float3(1.0f, 1.0f, 1.0f),
+        float3(0.0f, 0.0f, 0.0f)
+    };
+    
+    static const float reflectStops[5] =
+    {
+        0.2f,
+        0.5f,
+        0.55f,
+        0.62f,
+        0.78f,
+    };
+    
+    // I have no clue what I did, but somehow this worked, yay?
+    float3 viewVec = normalize(cb_camProps.position.xyz - ip.wPos.xyz);
+    float3 reflectionArea = saturate(dot(ip.vNormal, viewVec)) * GradientHightValue + (generalMineralHeight - 0.1f);
+    float3 reflectionColor = float3(0.0f, 0.0f, 0.0f);
+    
+    for (int stops = 0; stops < 5; stops++)
+    {
+        if (reflectStops[stops] <= reflectionArea.z)
+        {
+            reflectionColor = reflectColors[stops];
+        }
+    }
+    reflectionColor = BlendModeMultiply(reflectionColor, cb_shineColor.xyz) * 0.0;
+    mineralColor = BlendModeColorDodge(mineralColor, reflectionColor * 0.5f);
+    
+    
+    
+    float val = 1.f - abs(dot(ip.vNormal, float3(0, 0, 1)));
+    float3 fresnelColor = float3(val, val, val);
+    mineralColor = BlendModeColorDodge(mineralColor, fresnelColor * 0.5f);
+    
+    /*
+    QUICK REFRENCE
+    
+    BlendModeNormal
+    BlendModeDarken
+    BlendModeMultiply
+    BlendModeMix
+    BlendModeColorBurn
+    BlendModeLinearBurn
+    BlendModeLighten
+    BlendModeScreen
+    BlendModeColorDodge
+    BlendModeLinearDodge
+    BlendModeOverlay
+    BlendModeSoftLight
+    BlendModeHardLight
+    BlendModeVividLight
+    BlendModeLinearLight
+    BlendModePinLight
+    BlendModeHardMix
+    BlendModeDifference
+    BlendModeExclusion
+    BlendModeSubtract
+    BlendModeDivide
+    */
+    return float4(mineralColor, 1.0f) * 0.3;
+}
+
+ColorCalcOutput colorCalcMineral(v2p ip)
+{
+    float noiseScale = 5.f;
+    float4 baseColor = MineralTest(ip);
+    
+
+    
+    ColorCalcOutput op;
+    op.albedo = baseColor.xyz;
+    op.roughness = 0.9f;
+    return op;
+}
+
 //enum
 //class VoxelSubType : UINT8
 //{
@@ -227,7 +412,20 @@ ColorCalcOutput colorCalcFoam(v2p ip)
 //	Foam    = 3,
 //	LENGTH
 //};
+/*
+#define VOXEL_COMPONENT_BEDROCK 0
+#define VOXEL_COMPONENT_DIRT 1
+#define VOXEL_COMPONENT_MINERAL 2
+#define VOXEL_COMPONENT_FOAM 3
+#define NR_VOXEL_COMPONENTS 4
+*/
 
+struct Component
+{
+    float partRock;
+    float partFoam;
+    float partMineral;
+};
 DeferredViews main(v2p ip)
 {
     DeferredViews views;
@@ -244,19 +442,36 @@ DeferredViews main(v2p ip)
     }
         
     ColorCalcOutput material = (ColorCalcOutput) 0;
+
+    Component components;
+    components.partRock = ip.voxelComponents[VOXEL_COMPONENT_BEDROCK] + ip.voxelComponents[VOXEL_COMPONENT_DIRT];
+    components.partFoam = ip.voxelComponents[VOXEL_COMPONENT_FOAM];
+    components.partMineral = ip.voxelComponents[VOXEL_COMPONENT_MINERAL];
+    
     const float comp[2] =
     {
-        ip.voxelComponents[0] + ip.voxelComponents[1],
-                            ip.voxelComponents[3]
+        ip.voxelComponents[VOXEL_COMPONENT_BEDROCK] + ip.voxelComponents[VOXEL_COMPONENT_DIRT],
+                            ip.voxelComponents[VOXEL_COMPONENT_FOAM]
     };
     ip.drawMoss *= comp[0]; // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
-    if (comp[0])
-        material = material.add(colorCalcRock(ip).mul(comp[0])); // Extra layer clipping is done here. Keep this first to save some work.
+    if (components.partMineral > components.partRock) // mineral has priority
+    {
+        material = material.add(colorCalcMineral(ip).mul(1));
+        //views.emission = float4(material.albedo,0);
+        //material.albedo = float3(0, 0, 0);
+    }
     else
-        clip(-ip.layer);
+    {
+        if (components.partRock)
+            material = material.add(colorCalcRock(ip).mul(components.partRock)); // Extra layer clipping is done here. Keep this first to save some work.
+        else
+            clip(-ip.layer);
     
-    if (comp[1])
-        material = material.add(colorCalcFoam(ip).mul(comp[1]));
+        if (components.partFoam)
+            material = material.add(colorCalcFoam(ip).mul(components.partFoam));
+    }
+    
+    
     views.albedo = float4(material.albedo, 1.f);
     views.roughness = material.roughness;
     return views;

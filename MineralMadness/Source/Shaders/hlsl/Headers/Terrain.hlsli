@@ -5,10 +5,24 @@
 #define __Terrain_hlsli__
 
 #define NR_DIGGHOLES 60
-#define NR_VOXEL_COMPONENTS 4
 #define MAX_LAYERS 10   // increase causes crash
 
+#define VOXEL_COMPONENT_BEDROCK 0
+#define VOXEL_COMPONENT_DIRT 1
+#define VOXEL_COMPONENT_MINERAL 2
+#define VOXEL_COMPONENT_FOAM 3
+#define NR_VOXEL_COMPONENTS 4
 
+/*
+enum class VoxelSubType : UINT8 {
+	Bedrock, // indestructable
+	Dirt,
+	Mineral,
+	Foam,
+	LENGTH
+};
+
+*/
 struct TerrainInfo
 {
     float4 diggHoles[NR_DIGGHOLES];

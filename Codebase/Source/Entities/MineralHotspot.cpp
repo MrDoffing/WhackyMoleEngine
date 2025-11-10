@@ -16,11 +16,11 @@ void MineralHotspot::_update(float dt)
 	if (isHost()) {
 		// Check hotspot integrity
 		float mineralQuantity = 0;
-		std::function<void(MCVoxel, float)> func = [&](MCVoxel voxel, float distanceFromCenter)
-		{
-			mineralQuantity += voxel.getComponent(VoxelSubType::Mineral) / 255.f;
-		};
-		scene.m_mc->forEachVoxelInVolume(getPosition(), m_radius, func);
+		std::function<void(MCVoxel, float)> accumulateMineralQuantitiy = [&](MCVoxel voxel, float distanceFromCenter)
+			{
+				mineralQuantity += voxel.getComponent(VoxelSubType::Mineral) / 255.f;
+			};
+		scene.m_mc->forEachVoxelInVolume(getPosition(), m_radius, accumulateMineralQuantitiy);
 		// delete if too few minerals
 		float minimumMinerals = round(m_mineralQuantityFromStart * m_minimumQuantityPerc);
 		if (mineralQuantity < minimumMinerals)
@@ -53,16 +53,16 @@ void MineralHotspot::init(float radius)
 		Scene& scene = *getScene();
 		// Replace area with minerals
 		m_mineralQuantityFromStart = 0.f; // keeps track of how many voxel that have minerals
-		std::function<void(MCVoxel&, float)> func = [&](MCVoxel& voxel, float distanceFromCenter)
-		{
-			UINT8 bedrock = voxel.getComponent(VoxelSubType::Bedrock);
-			UINT8 remainingMass = voxel.getMass() - bedrock;
-			voxel.clear();
-			voxel.setComponent(VoxelSubType::Bedrock, bedrock); // keep bedrock
-			voxel.setComponent(VoxelSubType::Mineral, remainingMass); // replace all other types to minerals.
-			m_mineralQuantityFromStart += (float)remainingMass / 255.f;
-		};
-		scene.m_mc->forEachVoxelInVolume(getPosition(), m_radius, func);
+		std::function<void(MCVoxel&, float)> transformToMineral = [&](MCVoxel& voxel, float distanceFromCenter)
+			{
+				UINT8 bedrock = voxel.getComponent(VoxelSubType::Bedrock);
+				UINT8 remainingMass = voxel.getMass() - bedrock;
+				voxel.clear();
+				voxel.setComponent(VoxelSubType::Bedrock, bedrock); // keep bedrock
+				voxel.setComponent(VoxelSubType::Mineral, remainingMass); // replace all other types to minerals.
+				m_mineralQuantityFromStart += (float)remainingMass / 255.f;
+			};
+		scene.m_mc->forEachVoxelInVolume(getPosition(), m_radius, transformToMineral);
 
 		//Generate event
 		HotspotSpawnedEvent event;

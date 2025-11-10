@@ -44,14 +44,14 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 {
 	float4 cubeCorners[8];	// corner with position in xyz and density value in w.
 	MCVoxel voxelCorners[8];
-	float tx, ty, tz;			// temp position coordinates
 	float3 cubeLengths = float3(1 / (float)m_sizeX, 1 / (float)m_sizeY, 1 / (float)m_sizeZ);
 
 	for (size_t i = 0; i < 8; i++)
 	{
-		tx = x + MarchingCubeData::vertexOffset[i][0];
-		ty = y + MarchingCubeData::vertexOffset[i][1];
-		tz = z + MarchingCubeData::vertexOffset[i][2];
+		// temp position coordinates
+		float tx = x + MarchingCubeData::vertexOffset[i][0];
+		float ty = y + MarchingCubeData::vertexOffset[i][1];
+		float tz = z + MarchingCubeData::vertexOffset[i][2];
 		MCVoxel value = getTerrainPixel((int)tx, (int)ty, (int)tz);
 		voxelCorners[i] = value;
 
@@ -138,12 +138,16 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			const float3& triPos = tri[ip];
 			const MCVoxel& triVox = triBlendedVoxels[ip];
 			/* Per vertex coloring. */
-			
+
 			// Blend materials
 			float3 voxelColor;
 			float voxelRougness = 0.f;
 			float voxelMetallincess = 0.f;
-			std::vector<std::pair<float, int>> componentWeight;
+			struct ComponentWeight {
+				float weight;
+				int index;
+			};
+			std::vector<ComponentWeight> componentWeight;
 
 			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
 			{
@@ -151,7 +155,7 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 				voxelColor += componentColor[iSub] * subContribution;
 				voxelRougness += componentRoughness[iSub] * subContribution;
 				voxelMetallincess += componentMetallicness[iSub] * subContribution;
-				componentWeight.push_back(std::pair<float, int>(subContribution, (int)iSub));
+				componentWeight.emplace_back(subContribution, (int)iSub);
 			}
 
 			// set vertex
@@ -165,18 +169,17 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			materialData.metallicness = voxelMetallincess;
 
 			// Sort component weights
-			std::sort(std::begin(componentWeight), std::end(componentWeight),
-				[](std::pair<float, int> a, std::pair<float, int> b) {return a.first > b.first; });
+			std::ranges::sort(componentWeight, std::greater{}, &ComponentWeight::weight);
 
-			materialData.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
-			materialData.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
-			materialData.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
-			materialData.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
+			materialData.voxelComponents.x = (float)componentWeight[0].index + Clamp(componentWeight[0].weight, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
+			materialData.voxelComponents.y = (float)componentWeight[1].index + Clamp(componentWeight[1].weight, 0.f, 0.99f);
+			materialData.voxelComponents.z = (float)componentWeight[2].index + Clamp(componentWeight[2].weight, 0.f, 0.99f);
+			materialData.voxelComponents.w = (float)componentWeight[3].index + Clamp(componentWeight[3].weight, 0.f, 0.99f);
 
 			m_vertexBuffer.push_back(vertexData);
 			m_materialBuffer.push_back(materialData);
-			if (triHasMineralMaterial)
-				m_vertexBuffer_mineral.push_back(vertexData);
+			//if (triHasMineralMaterial)
+			//	m_vertexBuffer_mineral.push_back(vertexData);
 		}
 	}
 }
@@ -220,10 +223,12 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstance_terrain->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 
 	// Mineral
-	m_pipelineInstance_mineral->setVertexBuffer(0, m_vertexBuffer_mineral);
-	m_pipelineInstance_mineral->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
-	m_pipelineInstance_mineral->setVertexDrawCall((UINT)m_vertexBuffer_mineral.getBufferElementCapacity());
-	m_pipelineInstance_mineral->setShaderResourceView(0, m_tex_crystalNormalMap.get().getSRV(), PipelineStage::Stage_Fragment);
+	//m_pipelineInstance_mineral->setVertexBuffer(0, m_vertexBuffer_mineral);
+	//m_pipelineInstance_mineral->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	//m_pipelineInstance_mineral->setVertexDrawCall((UINT)m_vertexBuffer_mineral.getBufferElementCapacity());
+	//m_pipelineInstance_mineral->setShaderResourceView(0, m_tex_crystalNormalMap.get().getSRV(), PipelineStage::Stage_Fragment);
+
+	m_pipelineInstance_terrain->setShaderResourceView(0, m_tex_crystalNormalMap.get().getSRV(), PipelineStage::Stage_Fragment);
 
 	// Shadow
 	m_pipelineInstance_shadow->setVertexBuffer(0, m_vertexBuffer);
@@ -255,7 +260,8 @@ void MarchingCube::_draw(const float4x4& matrix)
 	}
 	if (m_vertexBuffer_mineral.getBufferElementCapacity() > 0) {
 		// mineral
-		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_mineral, RenderingSection::PostFirstDeferredRendering);
+		//Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_mineral, RenderingSection::PostFirstDeferredRendering);
+
 	}
 }
 

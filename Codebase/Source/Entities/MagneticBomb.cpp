@@ -120,7 +120,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 		DebugDrawLineBatch batch;
 
 		// draw field sphere
-		const std::string mesh = "smoothsphere.fbx";
+		const std::string mesh = "cone.fbx";
 		const float3 color = calcColor();
 
 		const float4x4 fieldScaleMatrix = float4x4::CreateScale(getScale() * calcFieldScale());
@@ -163,7 +163,7 @@ void MagneticBomb::_draw(const float4x4& matrix)
 		float scaleVal = Map(1.f - abs(sin(m_holdFieldTime * speed)), 0.f, 1.f, minVal, maxVal);
 		float4x4 smallMatrix = float4x4::CreateScale(scaleVal);
 
-		Graphics::getInstance()->debugDraw_magneticField("smoothsphere.fbx", smallMatrix * matrix, float3(0.6f, 0.5f, 1.f) * 0.3f);
+		Graphics::getInstance()->debugDraw_magneticField("cone.fbx", smallMatrix * matrix, float3(0.6f, 0.5f, 1.f) * 0.3f);
 	}
 }
 
