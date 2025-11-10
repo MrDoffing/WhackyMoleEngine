@@ -1,6 +1,17 @@
 {
   "language": "Deutsch",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Spreng dich in die Luft!",
+        "unlock_detonable_bomb": "Zerstöre 75 Mineralien mit Bomben",
+        "unlock_drill": "Grabe 20 Einheiten Gelände mit Nahkampfwerkzeugen.",
+        "unlock_jetpack": "Länger als 2 Sekunden in der Luft bleiben.",
+        "unlock_magnetic_bomb": "Stehle 50 Mineralien von anderen Maulwürfen mit dem Magnet-Powerup",
+        "unlock_rocket": "Besiegen Sie 3 Maulwürfe aus der Ferne.",
+        "unlock_shovel": "Besiege die anderen 10 Maulwürfe."
+      }
+    },
     "bag": "Beutel",
     "benchmark": {
       "run_again": "Erneut ausführen",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Für den Maulwurf, der dachte, Magma sei nur \"würziger Dreck\". Nicht der hellste Kopf, aber sicherlich einer der enthusiastischsten Schürfer.",
         "mininghelmet": "Old Reliable, ein Favorit unter fleißigen Maulwürfen. Dieser robuste Hut hält deinen Kopf sicher und deinen Weg hell, während du dich tief ins Unbekannte gräbst.",
         "partyhat": "Für manche Maulwürfe hört die Party nie auf! Diese unterirdischen Partytiere nehmen die Feier mit, wohin sie auch gehen. Konfetti, Gelächter und fragwürdige Tanzschritte inklusive.",
         "tophat": "Sich durch Höhlen zu graben mag harte, schweißtreibende Arbeit sein, aber das bedeutet nicht, dass man dabei nicht stilvoll aussehen kann. Der Zylinder ist für den kultivierten Maulwurf, der zwischen den Tunneldurchbrüchen eine Tasse Tee genießt."
       },
+      "duncecap": "Schirmmütze",
       "mininghelmet": "Bergbau-Helm",
       "partyhat": "Party-Hut",
       "tophat": "Zylinder"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Mausempfindlichkeit",
       "music_volume": "Musiklautstärke",
       "resolution": "Auflösung",
+      "show_fps": "FPS anzeigen",
       "vibration": "Vibration",
       "video": "Video",
       "windowed": "Fenstermodus"

@@ -1,6 +1,17 @@
 {
   "language": "Italiano",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Fatti saltare in aria!",
+        "unlock_detonable_bomb": "Distruggere 75 minerali con le bombe",
+        "unlock_drill": "Scavare 20 unità di terreno usando strumenti da mischia.",
+        "unlock_jetpack": "Rimanere in volo per più di 2 secondi.",
+        "unlock_magnetic_bomb": "Ruba 50 minerali ad altre talpe usando il potenziamento magnete",
+        "unlock_rocket": "Sconfiggi 3 talpe a distanza.",
+        "unlock_shovel": "Sconfiggere altre 10 talpe."
+      }
+    },
     "bag": "Borsa",
     "benchmark": {
       "run_again": "Esegui di nuovo",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Per la talpa che pensava che il magma fosse solo \"terra piccante\". Non è la mente più brillante, ma di certo è uno dei più entusiasti scavatori in circolazione.",
         "mininghelmet": "Vecchio e affidabile, uno dei preferiti dalle talpe che lavorano sodo. Questo robusto cappello mantiene la testa al sicuro e il cammino luminoso mentre si scava nelle profondità dell'ignoto.",
         "partyhat": "Per alcune talpe la festa non finisce mai! Questi animali da festa sotterranei portano con sé i festeggiamenti ovunque vadano. Coriandoli, risate e discutibili passi di danza inclusi.",
         "tophat": "Scavare nelle grotte può essere un lavoro duro e sudato, ma questo non significa che non si possa avere un aspetto di classe mentre lo si fa. Il cappello a cilindro è per la talpa sofisticata che si gode una tazza di tè tra un crollo e l'altro."
       },
+      "duncecap": "Berretto Dunce",
       "mininghelmet": "Casco da miniera",
       "partyhat": "Cappello da festa",
       "tophat": "Cappello a cilindro"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Sensibilità del mouse",
       "music_volume": "Volume della musica",
       "resolution": "Risoluzione",
+      "show_fps": "Mostra FPS",
       "vibration": "Vibrazioni",
       "video": "Video",
       "windowed": "A finestra"

@@ -1,6 +1,17 @@
 {
   "language": "Suomi",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Räjäytä itsesi!",
+        "unlock_detonable_bomb": "Tuhoa 75 mineraalia pommeilla",
+        "unlock_drill": "Kaiva 20 maastoyksikköä lähitaisteluvälineillä.",
+        "unlock_jetpack": "Pysy ilmassa yli 2 sekuntia.",
+        "unlock_magnetic_bomb": "Varasta 50 mineraalia muilta myyreiltä käyttämällä magneettivoimaa.",
+        "unlock_rocket": "Tappaa 3 myyriä kaukaa.",
+        "unlock_shovel": "Tappakaa muut 10 myyrää."
+      }
+    },
     "bag": "Laukku",
     "benchmark": {
       "run_again": "Suorita uudelleen",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Myyrälle, joka luuli magman olevan vain \"mausteista multaa\". Ei kaikkein älykkäin, mutta varmasti yksi innokkaimmista kaivajista.",
         "mininghelmet": "Old Reliable, ahkerien myyrien suosikki. Tämä tukeva hattu pitää pääsi turvassa ja polkusi kirkkaana, kun kaivautuu syvälle tuntemattomaan.",
         "partyhat": "Joillekin myyrille juhlat eivät lopu koskaan! Nämä maanalaiset juhlaeläimet vievät juhlat mukanaan kaikkialle. Mukana konfettia, naurua ja kyseenalaisia tanssiliikkeitä.",
         "tophat": "Luolissa kaivaminen voi olla kovaa ja hikistä työtä, mutta se ei tarkoita, ettetkö voisi näyttää tyylikkäältä sitä tehdessäsi. Silinterihattu on hienostuneelle myyrälle, joka nauttii kupin teetä tunnelin romahdusten välillä."
       },
+      "duncecap": "Dunce Cap",
       "mininghelmet": "Kaivos kypärä",
       "partyhat": "Juhlahattu",
       "tophat": "Lippalakki"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Hiiren herkkyys",
       "music_volume": "Musiikin äänenvoimakkuus",
       "resolution": "Resoluutio",
+      "show_fps": "Näytä FPS",
       "vibration": "Tärinä",
       "video": "Video",
       "windowed": "Ikkunatila"

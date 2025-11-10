@@ -1,6 +1,17 @@
 {
   "language": "English",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Blow yourself up!",
+        "unlock_detonable_bomb": "Destroy 75 minerals using bombs",
+        "unlock_drill": "Dig 20 units of terrain using melee tools.",
+        "unlock_jetpack": "Stay airborn for more than 2 seconds.",
+        "unlock_magnetic_bomb": "Steal 50 minerals from other moles using the magnet powerup",
+        "unlock_rocket": "Defeat 3 moles from long range.",
+        "unlock_shovel": "Defeat other 10 moles."
+      }
+    },
     "bag": "Bag",
     "benchmark": {
       "run_again": "Run again",
@@ -121,6 +132,18 @@
       "matchmaking": "Searching for a Match ...",
       "no_friends_online": "No Friends Online",
       "toggle": "Friends/Group"
+    },
+    "hats": {
+      "descriptions": {
+        "duncecap": "For the mole who thought magma was just \"spicy dirt\". Not the brightest of minds but certainly one of the most enthusiastic diggers around.",
+        "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
+        "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included.",
+        "tophat": "Digging through caves might be hard, sweaty work, but that doesn't mean you can't look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses."
+      },
+      "duncecap": "Dunce Cap",
+      "mininghelmet": "Mining Helmet",
+      "partyhat": "Party Hat",
+      "tophat": "Top Hat"
     },
     "lobby": {
       "add_bot": "Add bot",
@@ -265,10 +288,10 @@
       "mouse_sensitivity": "Mouse sensitivity",
       "music_volume": "Music volume",
       "resolution": "Resolution",
+      "show_fps": "Show FPS",
       "vibration": "Vibration",
       "video": "Video",
-      "windowed": "Windowed",
-      "show_fps": "Show FPS"
+      "windowed": "Windowed"
     },
     "start": {
       "connection_lost": "Connection lost",
@@ -363,29 +386,6 @@
         "movement": "Movement",
         "timer": "Timer",
         "type": "Type"
-      }
-    },
-    "hats": {
-      "mininghelmet": "Mining Helmet",
-      "tophat": "Top Hat",
-      "partyhat": "Party Hat",
-      "duncecap": "Dunce Cap",
-      "descriptions": {
-        "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
-        "tophat": "Digging through caves might be hard, sweaty work, but that doesn't mean you can't look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses.",
-        "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included.",
-        "duncecap": "For the mole who thought magma was just \"spicy dirt\". Not the brightest of minds but certainly one of the most enthusiastic diggers around."
-      }
-    },
-    "achievements": {
-      "descriptions": {
-        "unlock_shovel": "Defeat other 10 moles.",
-        "unlock_drill": "Dig 20 units of terrain using melee tools.",
-        "unlock_rocket": "Defeat 3 moles from long range.",
-        "unlock_magnetic_bomb": "Steal 50 minerals from other moles using the magnet powerup",
-        "unlock_detonable_bomb": "Destroy 75 minerals using bombs",
-        "unlock_jetpack": "Stay airborn for more than 2 seconds.",
-        "suicide":  "Blow yourself up!"
       }
     },
     "tutorial": {

@@ -1,6 +1,17 @@
 {
   "language": "Mole language",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Squeak squeak SQUEAK!",
+        "unlock_detonable_bomb": "Squeak squeak squeakity squeak squeak!",
+        "unlock_drill": "Squeak squeak squeak squeak squeak squeak squeak!",
+        "unlock_jetpack": "Squeak-squeak squeak squeak squeak squeak!",
+        "unlock_magnetic_bomb": "Squeak squeak squeak squeakity squeak squeak squeak!",
+        "unlock_rocket": "Squeak squeak squeak squeeeak!",
+        "unlock_shovel": "Squeak squeak squeak squeak squeak squeak!"
+      }
+    },
     "bag": "Squeak",
     "benchmark": {
       "run_again": "Squeakity squeak",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Squeak squeakity squeak squeak squeak squeak squeak squeak squeak squeaaak!",
         "mininghelmet": "Squeak squeakity squeak! Squeeeeak squeak squeak-squeak? Squeak squeak squeak, squeak squeak squeakity squeak squeak squeak! Squeak squeak squeak squeak squeak squeak squeeeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak!",
         "partyhat": "Squeak squeak squeak! Squeakity squeak squeak squeeeak, squeak-squeak squeak! Squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak!",
         "tophat": "Squeak squeak squeak, squeak squeak squeak squeak! Squeak squeak squeak squeak squeak squeak squeakity squeak squeak squeak squeak! Squeak squeeeeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak squeak!"
       },
+      "duncecap": "Squeak squeak squeak",
       "mininghelmet": "Squeak squeak",
       "partyhat": "Squeak squeak",
       "tophat": "Squeak squeak"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Squeak squeak",
       "music_volume": "Squeak squeak",
       "resolution": "Squeak",
+      "show_fps": "Squeak squeak squeak",
       "vibration": "Squeak",
       "video": "Squeak",
       "windowed": "Squeak"

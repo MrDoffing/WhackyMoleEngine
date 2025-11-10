@@ -1,6 +1,17 @@
 {
   "language": "Nederlands",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Blaas jezelf op!",
+        "unlock_detonable_bomb": "Vernietig 75 mineralen met bommen",
+        "unlock_drill": "Graaf 20 eenheden van het terrein met behulp van melee gereedschap.",
+        "unlock_jetpack": "Blijf langer dan 2 seconden in de lucht.",
+        "unlock_magnetic_bomb": "Steel 50 mineralen van andere mollen met de magneet powerup",
+        "unlock_rocket": "Versla 3 mollen van grote afstand.",
+        "unlock_shovel": "Versla andere 10 mollen."
+      }
+    },
     "bag": "Tas",
     "benchmark": {
       "run_again": "Opnieuw uitvoeren",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Voor de mol die dacht dat magma gewoon \"pittige aarde\" was. Niet de slimste, maar zeker een van de meest enthousiaste gravers.",
         "mininghelmet": "Old Reliable, een favoriet onder hardwerkende mollen. Deze stevige muts houdt je hoofd veilig en je pad helder terwijl je diep graaft in het onbekende.",
         "partyhat": "Voor sommige mollen houdt het feest nooit op! Deze ondergrondse feestbeesten nemen het feest overal mee naartoe. Inclusief confetti, gelach en dubieuze danspasjes.",
         "tophat": "Graven in grotten is misschien hard en zweterig werk, maar dat betekent niet dat je er niet stijlvol uit kunt zien. De hoge hoed is voor de verfijnde mol die graag een kopje thee drinkt tussen het tunnelgraven door."
       },
+      "duncecap": "Dunce pet",
       "mininghelmet": "Mijnbouw Helm",
       "partyhat": "Feestmuts",
       "tophat": "Hoge hoed"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Muisgevoeligheid",
       "music_volume": "Muziekvolume",
       "resolution": "Resolutie",
+      "show_fps": "Toon FPS",
       "vibration": "Trilling",
       "video": "Video",
       "windowed": "Venstermodus"

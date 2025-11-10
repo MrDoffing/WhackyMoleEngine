@@ -1,6 +1,17 @@
 {
   "language": "Wizard Tongue",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Detonate your own miscast!",
+        "unlock_detonable_bomb": "Shatter 75 crystals with timed sigils.",
+        "unlock_drill": "Carve 20 spans of stone with close sorcery.",
+        "unlock_jetpack": "Ride enchanted winds for more than two seconds.",
+        "unlock_magnetic_bomb": "Draw 50 crystals from rivals with the lodestone boon.",
+        "unlock_rocket": "Banish three foes from afar with comet fire.",
+        "unlock_shovel": "Unmake ten rival moles."
+      }
+    },
     "bag": "Spell Satchel",
     "benchmark": {
       "run_again": "Recast the trial",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Woven for the apprentice who once called magma warm mud. Enthusiastic, if not enlightened.",
         "mininghelmet": "The Emberhood keeps your snout safe while its rune lamp floods the tunnels with guiding light.",
         "partyhat": "Some moles believe every delve deserves confetti; this enchanted cone never stops sprinkling sparks.",
         "tophat": "A satin topper for the refined digger who pauses between collapses for tea and prophecy."
       },
+      "duncecap": "Fool's Cap",
       "mininghelmet": "Emberhood",
       "partyhat": "Festive Focus",
       "tophat": "Sage Topper"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Cursor sensitivity",
       "music_volume": "Chant volume",
       "resolution": "Crystal clarity",
+      "show_fps": "Reveal frame sigils",
       "vibration": "Haptic pulse",
       "video": "Vision",
       "windowed": "Scrying pane"

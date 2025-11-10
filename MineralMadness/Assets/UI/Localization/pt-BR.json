@@ -1,6 +1,17 @@
 {
   "language": "Português (Brasil)",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Explode-te a ti próprio!",
+        "unlock_detonable_bomb": "Destruir 75 minerais com bombas",
+        "unlock_drill": "Escavar 20 unidades de terreno com ferramentas de combate corpo a corpo.",
+        "unlock_jetpack": "Permanecer no ar durante mais de 2 segundos.",
+        "unlock_magnetic_bomb": "Roube 50 minerais de outras toupeiras usando o powerup ímã",
+        "unlock_rocket": "Derrotar 3 toupeiras de longa distância.",
+        "unlock_shovel": "Derrotar as outras 10 toupeiras."
+      }
+    },
     "bag": "Saco",
     "benchmark": {
       "run_again": "Executar novamente",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Para a toupeira que pensava que o magma era apenas \"terra picante\". Não é a mais brilhante das mentes, mas é certamente um dos escavadores mais entusiastas.",
         "mininghelmet": "Velho de confiança, um favorito entre as toupeiras trabalhadoras. Este chapéu robusto mantém a tua cabeça segura e o teu caminho brilhante enquanto te enterras no desconhecido.",
         "partyhat": "Para algumas toupeiras, a festa nunca pára! Estes animais de festa subterrâneos levam a celebração com eles para onde quer que vão. Confettis, risos e movimentos de dança questionáveis incluídos.",
         "tophat": "Escavar cavernas pode ser um trabalho árduo e suado, mas isso não significa que não se possa ter classe enquanto se faz isso. A cartola é para a toupeira sofisticada que gosta de tomar uma chávena de chá entre os desabamentos do túnel."
       },
+      "duncecap": "Boné de palhaço",
       "mininghelmet": "Capacete para minas",
       "partyhat": "Chapéu de festa",
       "tophat": "Cartola"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Sensibilidade do mouse",
       "music_volume": "Volume da música",
       "resolution": "Resolução",
+      "show_fps": "Mostrar FPS",
       "vibration": "Vibração",
       "video": "Vídeo",
       "windowed": "Modo janela"

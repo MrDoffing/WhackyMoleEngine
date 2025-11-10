@@ -1,6 +1,17 @@
 {
   "language": "Pirate",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Blow yer own powder keg!",
+        "unlock_detonable_bomb": "Blast 75 bits o' booty with yer bombs.",
+        "unlock_drill": "Carve 20 paces o' rock usin' boardin' gear.",
+        "unlock_jetpack": "Stay aloft fer more than two heartbeats.",
+        "unlock_magnetic_bomb": "Snag 50 minerals from scallywags wit' the magnet boon.",
+        "unlock_rocket": "Sink three foes from afar.",
+        "unlock_shovel": "Send ten rival moles t' Davy Jones."
+      }
+    },
     "bag": "Satchel",
     "benchmark": {
       "run_again": "Run it again, ye scallywag",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Fer the deckhand who called dynamite 'spicy candles.' Bless their salty heart.",
         "mininghelmet": "Old Copper, a stalwart helm with a lantern that keeps yer skull safe an' lights the darkest shafts.",
         "partyhat": "Fer the merry mate who turns every dig into a deck shindig — streamers flyin', drums poundin', spirits high.",
         "tophat": "A silk stovepipe fit fer a captain who plunders in style, sippin' grog between glorious digs."
       },
+      "duncecap": "Scallywag Cone",
       "mininghelmet": "Miner's Helm",
       "partyhat": "Deck Party Hat",
       "tophat": "Captain's Topper"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Mouse sensitivity",
       "music_volume": "Shanty volume",
       "resolution": "Resolution",
+      "show_fps": "Show frame tally",
       "vibration": "Vibration",
       "video": "Video",
       "windowed": "Porthole"

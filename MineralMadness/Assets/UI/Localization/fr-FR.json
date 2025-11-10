@@ -1,6 +1,17 @@
 {
   "language": "Français",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Faites-vous exploser !",
+        "unlock_detonable_bomb": "Détruire 75 minéraux à l'aide de bombes",
+        "unlock_drill": "Creuser 20 unités de terrain à l'aide d'outils de mêlée.",
+        "unlock_jetpack": "Rester en l'air pendant plus de 2 secondes.",
+        "unlock_magnetic_bomb": "Volez 50 minéraux aux autres taupes à l'aide de l'aimant.",
+        "unlock_rocket": "Vaincre 3 taupes à distance.",
+        "unlock_shovel": "Vaincre les 10 autres taupes."
+      }
+    },
     "bag": "Sac",
     "benchmark": {
       "run_again": "Relancer",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Pour la taupe qui pensait que le magma n'était que de la \"terre épicée\". Ce n'est pas l'esprit le plus brillant, mais c'est certainement l'un des creuseurs les plus enthousiastes du coin.",
         "mininghelmet": "La vieille fiabilité, un favori parmi les taupes qui travaillent dur. Ce chapeau robuste garde votre tête en sécurité et votre chemin éclairé lorsque vous vous enfoncez dans l'inconnu.",
         "partyhat": "Pour certaines taupes, la fête ne s'arrête jamais ! Ces animaux fêtards souterrains emportent la fête avec eux où qu'ils aillent. Confettis, rires et mouvements de danse douteux inclus.",
         "tophat": "Creuser dans les cavernes est peut-être un travail difficile, qui fait transpirer, mais cela ne veut pas dire qu'on ne peut pas avoir l'air classe en le faisant. Le chapeau haut de forme est destiné à la taupe sophistiquée qui apprécie une tasse de thé entre deux effondrements de tunnel."
       },
+      "duncecap": "Bonnet d'écuyer",
       "mininghelmet": "Casque minier",
       "partyhat": "Chapeau de fête",
       "tophat": "Chapeau haut de forme"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Sensibilité de la souris",
       "music_volume": "Volume de la musique",
       "resolution": "Résolution",
+      "show_fps": "Afficher le FPS",
       "vibration": "Vibrations",
       "video": "Vidéo",
       "windowed": "Fenêtré"

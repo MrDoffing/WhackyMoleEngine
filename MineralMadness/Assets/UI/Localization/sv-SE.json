@@ -1,6 +1,17 @@
 {
   "language": "Svenska",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Spräng dig själv i luften!",
+        "unlock_detonable_bomb": "Förstör 75 mineraler med hjälp av bomber",
+        "unlock_drill": "Gräva 20 enheter terräng med hjälp av närstridsverktyg.",
+        "unlock_jetpack": "Håll dig i luften i mer än 2 sekunder.",
+        "unlock_magnetic_bomb": "Stjäl 50 mineraler från andra mullvadar med hjälp av magnet-powerupen",
+        "unlock_rocket": "Besegra 3 mullvadar från långt håll.",
+        "unlock_shovel": "Besegra de övriga 10 mullvadarna."
+      }
+    },
     "bag": "Väska",
     "benchmark": {
       "run_again": "Kör igen",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "För mullvaden som trodde att magma bara var \"kryddig jord\". Inte den smartaste av hjärnor men säkerligen en av de mest entusiastiska grävare som finns.",
         "mininghelmet": "Gammal pålitlig, en favorit bland hårt arbetande mullvadar. Denna robusta hatt håller ditt huvud säkert och din väg ljus när du gräver dig djupt in i det okända.",
         "partyhat": "För vissa mullvadar tar festen aldrig slut! Dessa underjordiska partydjur tar med sig firandet vart de än går. Konfetti, skratt och tvivelaktiga danssteg ingår.",
         "tophat": "Att gräva i grottor må vara ett hårt och svettigt arbete, men det betyder inte att du inte kan se elegant ut medan du gör det. Den höga hatten är för den sofistikerade mullvaden som njuter av en kopp te mellan tunnelkollapserna."
       },
+      "duncecap": "Dunce Cap",
       "mininghelmet": "Gruvhjälm",
       "partyhat": "Partyhatt",
       "tophat": "Hög hatt"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Muskänslighet",
       "music_volume": "Musikvolym",
       "resolution": "Skärmupplösning",
+      "show_fps": "Visa FPS",
       "vibration": "Vibrationer",
       "video": "Video",
       "windowed": "Fönsterläge"

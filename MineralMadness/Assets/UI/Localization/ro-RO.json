@@ -1,6 +1,17 @@
 {
   "language": "Română",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Aruncă-te în aer!",
+        "unlock_detonable_bomb": "Distruge 75 de minerale cu ajutorul bombelor",
+        "unlock_drill": "Săpați 20 de unități de teren folosind unelte melee.",
+        "unlock_jetpack": "Rămâneți în aer pentru mai mult de 2 secunde.",
+        "unlock_magnetic_bomb": "Furați 50 de minerale de la alte cârtițe folosind powerup-ul magnet",
+        "unlock_rocket": "Învinge 3 cârtițe de la distanță mare.",
+        "unlock_shovel": "Învingeți alte 10 cârtițe."
+      }
+    },
     "bag": "Geantă",
     "benchmark": {
       "run_again": "Rulează din nou",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Pentru cârtița care credea că magma este doar \"pământ picant\". Nu era cea mai luminată minte, dar cu siguranță unul dintre cei mai entuziaști săpători din zonă.",
         "mininghelmet": "Old Reliable, o favorită printre cârtițele harnice. Această pălărie robustă îți menține capul în siguranță și calea luminoasă în timp ce sapi adânc în necunoscut.",
         "partyhat": "Pentru unele cârtițe, petrecerea nu se oprește niciodată! Aceste animale de petrecere subterane duc sărbătoarea cu ele oriunde merg. Confetti, râsete și mișcări de dans dubioase incluse.",
         "tophat": "Săpatul prin peșteri poate fi o muncă grea și transpirată, dar asta nu înseamnă că nu poți arăta elegant în timp ce o faci. Pălăria superioară este pentru cârtița sofisticată care se bucură de o ceașcă de ceai între prăbușirile din tunel."
       },
+      "duncecap": "Șapcă Dunce",
       "mininghelmet": "Cască de minerit",
       "partyhat": "Pălărie de petrecere",
       "tophat": "Pălărie de toamnă"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Sensibilitatea mouseului",
       "music_volume": "Volumul muzicii",
       "resolution": "Rezoluție",
+      "show_fps": "Afișează FPS",
       "vibration": "Vibrații",
       "video": "Video",
       "windowed": "Fereastră"

@@ -1,6 +1,17 @@
 {
   "language": "Dansk",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Spræng dig selv i luften!",
+        "unlock_detonable_bomb": "Ødelæg 75 mineraler ved hjælp af bomber",
+        "unlock_drill": "Grav 20 enheder terræn ved hjælp af nærkampsredskaber.",
+        "unlock_jetpack": "Bliv i luften i mere end 2 sekunder.",
+        "unlock_magnetic_bomb": "Stjæl 50 mineraler fra andre muldvarpe ved hjælp af magnet-powerup'en.",
+        "unlock_rocket": "Besejr 3 muldvarpe på lang afstand.",
+        "unlock_shovel": "Besejr de andre 10 muldvarpe."
+      }
+    },
     "bag": "Taske",
     "benchmark": {
       "run_again": "Kør igen",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Til muldvarpen, der troede, at magma bare var \"krydret jord\". Ikke den skarpeste hjerne, men helt sikkert en af de mest entusiastiske gravere, der findes.",
         "mininghelmet": "Gammel pålidelig, en favorit blandt hårdtarbejdende muldvarpe. Denne robuste hat holder dit hoved sikkert og din vej lys, når du graver dig dybt ind i det ukendte.",
         "partyhat": "For nogle muldvarpe stopper festen aldrig! Disse underjordiske festdyr tager festen med sig, hvor end de går. Konfetti, latter og tvivlsomme dansetrin er inkluderet.",
         "tophat": "Det kan være hårdt og svedigt arbejde at grave i huler, men det betyder ikke, at man ikke kan se elegant ud, mens man gør det. Den høje hat er til den sofistikerede muldvarp, som nyder en kop te mellem tunnelkollapsene."
       },
+      "duncecap": "Dunce Cap",
       "mininghelmet": "Minehjelm",
       "partyhat": "Festlig hat",
       "tophat": "Høj hat"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Mussefølsomhed",
       "music_volume": "Musikvolumen",
       "resolution": "Opløsning",
+      "show_fps": "Vis FPS",
       "vibration": "Vibrationer",
       "video": "Video",
       "windowed": "Vindue"

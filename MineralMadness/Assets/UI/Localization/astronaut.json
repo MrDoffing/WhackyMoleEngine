@@ -1,6 +1,17 @@
 {
   "language": "Flight Control",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Trigger your own self-destruct!",
+        "unlock_detonable_bomb": "Vaporize 75 mineral units with remote charges.",
+        "unlock_drill": "Excavate 20 segments of terrain using close-quarters tools.",
+        "unlock_jetpack": "Maintain sustained thrust for more than two seconds.",
+        "unlock_magnetic_bomb": "Reel in 50 minerals from rival crews with the magnet module.",
+        "unlock_rocket": "Eliminate three rival moles from extended range.",
+        "unlock_shovel": "Decommission ten rival moles."
+      }
+    },
     "bag": "Cargo pouch",
     "benchmark": {
       "run_again": "Re-run diagnostics",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "For the cadet who mistook the airlock for a viewport. Still eager, just not quite mission ready.",
         "mininghelmet": "A rugged hard hat with a visor that shrugs off debris and lights the darkest shafts.",
         "partyhat": "Sometimes you need streamers in zero G; this cone keeps the celebration spinning.",
         "tophat": "A classic topper for the officer who enjoys tea service between asteroid belt shifts."
       },
+      "duncecap": "Training cone",
       "mininghelmet": "Utility helmet",
       "partyhat": "Orbit party hat",
       "tophat": "Command topper"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Mouse sensitivity",
       "music_volume": "Music volume",
       "resolution": "Resolution",
+      "show_fps": "Display frame telemetry",
       "vibration": "Vibration",
       "video": "Video",
       "windowed": "Viewport"

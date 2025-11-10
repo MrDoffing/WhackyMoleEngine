@@ -1,6 +1,17 @@
 {
   "language": "Čeština",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Vyhoďte se do vzduchu!",
+        "unlock_detonable_bomb": "Zničte 75 minerálů pomocí bomb",
+        "unlock_drill": "Vykopejte 20 jednotek terénu pomocí nástrojů pro boj zblízka.",
+        "unlock_jetpack": "Zůstaňte ve vzduchu déle než 2 sekundy.",
+        "unlock_magnetic_bomb": "Ukradněte 50 minerálů ostatním krtkům pomocí vylepšení magnetu.",
+        "unlock_rocket": "Porazte 3 krtky z velké vzdálenosti.",
+        "unlock_shovel": "Porazte dalších 10 krtků."
+      }
+    },
     "bag": "Taška",
     "benchmark": {
       "run_again": "Spustit znovu",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Pro krtka, který si myslel, že magma je jen \"kořeněná hlína\". Nepatřil k nejbystřejším mozkům, ale rozhodně byl jedním z nejnadšenějších kopáčů v okolí.",
         "mininghelmet": "Old Reliable, oblíbený mezi pracovitými krtky. Tato robustní čepice vám zajistí bezpečí a jasnou cestu při noření hluboko do neznáma.",
         "partyhat": "Pro některé krtky večírek nikdy nekončí! Tito podzemní pařmeni si oslavu berou všude s sebou. Včetně konfet, smíchu a pochybných tanečních pohybů.",
         "tophat": "Prokopávání jeskyní je sice těžká a zpocená práce, ale to neznamená, že při ní nemůžete vypadat elegantně. Klobouk je pro kultivované krtky, kteří si mezi závaly v tunelech rádi dopřejí šálek čaje."
       },
+      "duncecap": "Čepice Dunce Cap",
       "mininghelmet": "Hornická přilba",
       "partyhat": "Párty klobouk",
       "tophat": "Klobouk na hlavě"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Citlivost myši",
       "music_volume": "Hlasitost hudby",
       "resolution": "Rozlišení",
+      "show_fps": "Zobrazit FPS",
       "vibration": "Vibrace",
       "video": "Video",
       "windowed": "Režim v okně"

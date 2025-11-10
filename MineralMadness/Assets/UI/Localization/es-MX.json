@@ -1,6 +1,17 @@
 {
   "language": "Español (México)",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "¡Vuélate por los aires!",
+        "unlock_detonable_bomb": "Destruye 75 minerales con bombas",
+        "unlock_drill": "Excava 20 unidades de terreno usando herramientas cuerpo a cuerpo.",
+        "unlock_jetpack": "Permanece en el aire más de 2 segundos.",
+        "unlock_magnetic_bomb": "Roba 50 minerales a otros topos con el potenciador imán",
+        "unlock_rocket": "Derrota a 3 topos desde larga distancia.",
+        "unlock_shovel": "Derrota a otros 10 topos."
+      }
+    },
     "bag": "Bolsa",
     "benchmark": {
       "run_again": "Ejecutar de nuevo",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Para el topo que pensaba que el magma era sólo \"tierra picante\". No es la mente más brillante, pero sin duda es uno de los excavadores más entusiastas.",
         "mininghelmet": "Old Reliable, un favorito entre los topos trabajadores. Este robusto sombrero mantiene tu cabeza a salvo y tu camino iluminado mientras te adentras en lo desconocido.",
         "partyhat": "Para algunos topos, ¡la fiesta nunca termina! Estos fiesteros subterráneos llevan la fiesta con ellos allá donde van. Confeti, risas y movimientos de baile cuestionables incluidos.",
         "tophat": "Puede que excavar en cuevas sea un trabajo duro y sudoroso, pero eso no significa que no puedas ir elegante mientras lo haces. El sombrero de copa es para el topo sofisticado que disfruta con una taza de té entre túnel y túnel."
       },
+      "duncecap": "Gorra",
       "mininghelmet": "Casco minero",
       "partyhat": "Sombrero de fiesta",
       "tophat": "Sombrero de copa"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Sensibilidad del ratón",
       "music_volume": "Volumen de la música",
       "resolution": "Resolución",
+      "show_fps": "Mostrar FPS",
       "vibration": "Vibración",
       "video": "Vídeo",
       "windowed": "Ventana"

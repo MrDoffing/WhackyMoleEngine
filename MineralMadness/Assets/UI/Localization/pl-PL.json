@@ -1,6 +1,17 @@
 {
   "language": "Polski",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Wysadź się w powietrze!",
+        "unlock_detonable_bomb": "Zniszcz 75 minerałów za pomocą bomb",
+        "unlock_drill": "Wykop 20 jednostek terenu przy użyciu narzędzi do walki wręcz.",
+        "unlock_jetpack": "Pozostań w powietrzu przez ponad 2 sekundy.",
+        "unlock_magnetic_bomb": "Ukradnij 50 minerałów innym kretom za pomocą ulepszenia magnesu.",
+        "unlock_rocket": "Pokonaj 3 krety z dużej odległości.",
+        "unlock_shovel": "Pokonaj pozostałe 10 kretów."
+      }
+    },
     "bag": "Torba",
     "benchmark": {
       "run_again": "Uruchom ponownie",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Dla kreta, który myślał, że magma to po prostu \"pikantny brud\". Niezbyt bystry umysł, ale z pewnością jeden z najbardziej entuzjastycznych kopaczy w okolicy.",
         "mininghelmet": "Old Reliable, ulubieniec ciężko pracujących kretów. Ten wytrzymały kapelusz zapewnia bezpieczeństwo głowy i jasną ścieżkę podczas zagłębiania się w nieznane.",
         "partyhat": "Dla niektórych kretów impreza nigdy się nie kończy! Te podziemne zwierzęta imprezowe niosą ze sobą święto, gdziekolwiek się udadzą. W zestawie konfetti, śmiech i wątpliwe ruchy taneczne.",
         "tophat": "Przekopywanie jaskiń może być ciężką, spoconą pracą, ale to nie znaczy, że nie można podczas niej wyglądać z klasą. Nakrycie głowy jest dla wyrafinowanego kreta, który lubi filiżankę herbaty między zawaleniami tuneli."
       },
+      "duncecap": "Czapka Dunce Cap",
       "mininghelmet": "Kask górniczy",
       "partyhat": "Kapelusz imprezowy",
       "tophat": "Top Hat"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Wrażliwość myszy",
       "music_volume": "Głośność muzyki",
       "resolution": "Rozdzielczość",
+      "show_fps": "Pokaż FPS",
       "vibration": "Wibracje",
       "video": "Wideo",
       "windowed": "Tryb okienkowy"

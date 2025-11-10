@@ -1,6 +1,17 @@
 {
   "language": "Türkçe",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Kendini havaya uçur!",
+        "unlock_detonable_bomb": "Bombaları kullanarak 75 minerali yok edin",
+        "unlock_drill": "Yakın dövüş aletlerini kullanarak 20 birim arazi kazın.",
+        "unlock_jetpack": "Havada 2 saniyeden fazla kalın.",
+        "unlock_magnetic_bomb": "Mıknatıs güçlendirmesini kullanarak diğer köstebeklerden 50 mineral çalın",
+        "unlock_rocket": "Uzun mesafeden 3 köstebeği yen.",
+        "unlock_shovel": "Diğer 10 köstebeği yen."
+      }
+    },
     "bag": "Çanta",
     "benchmark": {
       "run_again": "Yeniden çalıştır",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "Magmanın sadece \"baharatlı toprak\" olduğunu düşünen köstebek için. En parlak zihinlerden değil ama kesinlikle etraftaki en hevesli kazıcılardan biri.",
         "mininghelmet": "Old Reliable, çalışkan köstebeklerin favorisi. Bu sağlam şapka, bilinmeyenin derinliklerine inerken başınızı güvende ve yolunuzu aydınlık tutar.",
         "partyhat": "Bazı köstebekler için parti hiç bitmez! Bu yeraltı parti hayvanları gittikleri her yere kutlamaları da beraberlerinde götürüyorlar. Konfeti, kahkaha ve şüpheli dans hareketleri dahil.",
         "tophat": "Mağaraları kazmak zor ve terli bir iş olabilir, ancak bu, bunu yaparken şık görünemeyeceğiniz anlamına gelmez. Silindir şapka, tünel çöküşleri arasında bir fincan çay içmekten hoşlanan sofistike köstebekler içindir."
       },
+      "duncecap": "Dunce Cap",
       "mininghelmet": "Madencilik Kaskı",
       "partyhat": "Parti Şapkası",
       "tophat": "Silindir Şapka"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Fare hassasiyeti",
       "music_volume": "Müzik sesi",
       "resolution": "Ekran çözünürlüğü",
+      "show_fps": "FPS Göster",
       "vibration": "Titreşim",
       "video": "Video",
       "windowed": "Pencereli"

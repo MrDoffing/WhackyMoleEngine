@@ -1,6 +1,17 @@
 {
   "language": "Norsk Bokmål",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Spreng deg selv i luften!",
+        "unlock_detonable_bomb": "Ødelegg 75 mineraler ved hjelp av bomber",
+        "unlock_drill": "Grav 20 enheter terreng ved hjelp av nærkampverktøy.",
+        "unlock_jetpack": "Hold deg i luften i mer enn 2 sekunder.",
+        "unlock_magnetic_bomb": "Stjel 50 mineraler fra andre muldvarper ved hjelp av magneten",
+        "unlock_rocket": "Slå tre muldvarper på lang avstand.",
+        "unlock_shovel": "Bekjemp de ti andre muldvarpene."
+      }
+    },
     "bag": "Veske",
     "benchmark": {
       "run_again": "Kjør igjen",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "For muldvarpen som trodde at magma bare var \"krydret jord\". Ikke den smarteste av dem alle, men en av de mest entusiastiske graverne som finnes.",
         "mininghelmet": "Old Reliable, en favoritt blant hardtarbeidende muldvarper. Denne robuste hatten holder hodet ditt trygt og veien lys når du graver deg dypt inn i det ukjente.",
         "partyhat": "For noen muldvarper tar festen aldri slutt! Disse underjordiske festdyrene tar med seg feiringen hvor enn de går. Konfetti, latter og tvilsomme dansetrinn inkludert.",
         "tophat": "Det kan være hardt og svett arbeid å grave seg gjennom huler, men det betyr ikke at du ikke kan se stilig ut mens du gjør det. Flosshatten er for den sofistikerte muldvarpen som nyter en kopp te mellom tunnelkollapsene."
       },
+      "duncecap": "Dunce Cap",
       "mininghelmet": "Gruvehjelm",
       "partyhat": "Partyhatt",
       "tophat": "Flosshatt"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "Musesensitivitet",
       "music_volume": "Musikkvolum",
       "resolution": "Oppløsning",
+      "show_fps": "Vis FPS",
       "vibration": "Vibrasjon",
       "video": "Video",
       "windowed": "Vindu"

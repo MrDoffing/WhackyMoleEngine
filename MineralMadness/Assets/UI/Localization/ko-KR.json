@@ -1,6 +1,17 @@
 {
   "language": "한국어",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "자신을 날려버리세요!",
+        "unlock_detonable_bomb": "폭탄을 사용하여 75개의 광물 파괴하기",
+        "unlock_drill": "근접 도구를 사용하여 20 유닛의 지형을 파십시오.",
+        "unlock_jetpack": "2초 이상 공중에 떠 있는 상태를 유지합니다.",
+        "unlock_magnetic_bomb": "자석 파워업으로 다른 두더지에게서 광물 50개 훔치기",
+        "unlock_rocket": "원거리에서 두더지 3마리를 처치하세요.",
+        "unlock_shovel": "다른 두더지 10마리를 처치하세요."
+      }
+    },
     "bag": "가방",
     "benchmark": {
       "run_again": "다시 실행",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "마그마가 그저 \"매운 흙\"이라고 생각했던 두더지에게. 가장 똑똑한 두더지는 아니지만 가장 열정적으로 땅을 파는 두더지 중 한 명입니다.",
         "mininghelmet": "근면한 두더지들이 가장 좋아하는 올드 릴라이어블. 이 튼튼한 모자는 미지의 땅을 파고 들어갈 때 머리를 안전하게 보호하고 길을 밝게 밝혀줍니다.",
         "partyhat": "어떤 두더지에게는 파티가 멈추지 않아요! 이 지하 파티 동물들은 어디를 가든 축하 파티를 열어요. 색종이 조각, 웃음소리, 의문의 춤 동작까지.",
         "tophat": "동굴을 파는 일은 땀을 뻘뻘 흘리며 힘들지만, 그렇다고 해서 품위 있게 보일 수 없다는 뜻은 아닙니다. 이 모자는 터널이 무너지는 틈틈이 차 한 잔을 즐기는 세련된 두더지를 위한 것입니다."
       },
+      "duncecap": "던스 캡",
       "mininghelmet": "채광 헬멧",
       "partyhat": "파티 모자",
       "tophat": "탑햇"
@@ -275,6 +288,7 @@
       "mouse_sensitivity": "마우스 감도",
       "music_volume": "음악 볼륨",
       "resolution": "해상도",
+      "show_fps": "FPS 표시",
       "vibration": "진동",
       "video": "비디오",
       "windowed": "창 모드"
