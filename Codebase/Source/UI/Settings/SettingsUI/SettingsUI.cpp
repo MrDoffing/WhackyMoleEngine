@@ -32,7 +32,12 @@ void SettingsUI::updateTabKeybinds(float dt)
 
 void SettingsUI::refreshUI()
 {
-	m_background->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x, m_stripHeight * scale), HorAlign::Right, VerAlign::Bottom));
+	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
+	m_background->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x * 0.75f, screenSize.y - (m_screenPadding * 2.0f * scale)), HorAlign::Left, VerAlign::Center));
+	m_background->setTranslation(float2(m_screenPadding * scale, screenSize.y * 0.5f));
 }
 
 SettingsUI::SettingsUI() noexcept {
@@ -41,6 +46,7 @@ SettingsUI::SettingsUI() noexcept {
 	m_root->setIsRootParent(true);
 
 	m_background = std::make_shared<UIRectangle>();
+	m_background->setSolidFillColor(UIPalette::PopUp::Background);
 	m_root->addChild(m_background);
 
 	refreshUI();

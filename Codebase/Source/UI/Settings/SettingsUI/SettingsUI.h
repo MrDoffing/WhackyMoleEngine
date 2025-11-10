@@ -12,7 +12,7 @@ public:
 		LENGTH
 	};
 private:
-	const float m_screenPadding = 200.0f;
+	const float m_screenPadding = 100.0f;
 	const float2 m_backgroundSize = float2();
 
 

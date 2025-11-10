@@ -790,6 +790,7 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	m_settings = std::make_shared<SettingsUI>();
+	m_settings->setIsRootParent();
 
 	m_UIRoot= std::make_shared<UIGroup>();
 	m_UIRoot->setIsRootParent();
@@ -901,6 +902,8 @@ void SettingsUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_buttonBackground->render();
+
+	m_settings->render();
 	
 	m_title->render();
 	m_resetButton->render();
