@@ -8,7 +8,26 @@
 #include "Localization.h"
 #include "UIEvents.h"
 #include "MatchMusicManager.h"
+#include "Settings.h"
 #include <unordered_map>
+#include <algorithm>
+
+namespace
+{
+    bool comparePlayers(const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
+    {
+        if (a.bankedScore != b.bankedScore)
+            return a.bankedScore > b.bankedScore;
+        return a.inventoryScore > b.inventoryScore;
+    }
+
+    bool compareTeams(const ServerToClient::ScoreboardTeamEntry& a, const ServerToClient::ScoreboardTeamEntry& b)
+    {
+        if (a.bankedScore != b.bankedScore)
+            return a.bankedScore > b.bankedScore;
+        return a.inventoryScore > b.inventoryScore;
+    }
+}
 
 void PlayState::onEvent(const Event* e)
 {
@@ -248,56 +267,22 @@ void PlayState::onEvent(const Event* e)
 		m_respawnTimerTick.stop();
 		AudioController::getInstance()->quickPlay("match_end_signal");
 
-		//Determine who is the winner
-		ClientID winner = CLIENT_ID_NULL;
-		ServerToClient::ScoreBoardEntry winner_entry;
-		ServerToClient::ScoreBoardEntry client_entry;
-		for (size_t i = 0; i < Network::getInstance()->m_scoreBoard.size(); i++)
-		{
-			bool isBetter = false;
-			const ServerToClient::ScoreBoardEntry& player_entry = Network::getInstance()->m_scoreBoard[i];
-			if (player_entry.id == CLIENT_ID_NULL)
-				continue;
-			if (player_entry.id == Network::getInstance()->getClientId())
-				client_entry = player_entry;
-			if (winner == CLIENT_ID_NULL) {
-				isBetter = true;
-			}
-			else {
-				// Compare (bankedScore -> inventoryScore -> kills -> deaths)
-				if (player_entry.bankedScore > winner_entry.bankedScore)
-					isBetter = true; // switch winner
-				else if (player_entry.bankedScore == winner_entry.bankedScore) {
-					if (player_entry.inventoryScore > winner_entry.inventoryScore)
-						isBetter = true; // switch winner
-					else if (player_entry.inventoryScore == winner_entry.inventoryScore) {
-						if (player_entry.kills > winner_entry.kills)
-							isBetter = true; // switch winner
-						else if (player_entry.kills == winner_entry.kills) {
-							if (player_entry.deaths < winner_entry.deaths)
-								isBetter = true; // switch winner
-							else if (player_entry.deaths == winner_entry.deaths) {
-								// nah, its a draw, but we dont allow draw so do nothing :)
-								// kind of impossible to reach here in practice
-							}
-						}
-					}
-				}
-			}
-			if (isBetter) {
-				winner = player_entry.id;
-				winner_entry = player_entry;
-			}
-		}
+		//Evaluate if local player is winner
+		const auto& playerEntries = MatchState::getScoreboardEntries(m_sceneManager->getScene());
+		const bool isFirstPlaceLocalPlayer = (playerEntries.front().id == Network::getInstance()->getClientId());
+		m_isWinner = isFirstPlaceLocalPlayer;
 
-		bool isWinner = (winner == Network::getInstance()->getClientId());
-		m_victoryText->setVisibility(isWinner);
-		m_defeatText->setVisibility(!isWinner);
-		m_isWinner = isWinner;
+		// Display victory/defeat
+		m_victoryText->setVisibility(m_isWinner);
+		m_defeatText->setVisibility(!m_isWinner);
 
 		//Log match info to file
-		if (!m_matchLogged)
-			logMatchInfo(client_entry);
+		if (!m_matchLogged) {
+			ClientID localId = Network::getInstance()->getClientId();
+			auto iterEntry = std::find_if(playerEntries.begin(), playerEntries.end(), [&localId](const auto& entry) {return entry.id == localId; });
+			if (iterEntry != playerEntries.end())
+				logMatchInfo(*iterEntry);
+		}
 	}
 	else if (SupplyLoadoutQuickViewEvent::getEventID() == id) {
 		const SupplyLoadoutQuickViewEvent* data = static_cast<const SupplyLoadoutQuickViewEvent*>(e);
@@ -313,7 +298,7 @@ void PlayState::onEvent(const Event* e)
 	}
 }
 
-void PlayState::logMatchInfo(ServerToClient::ScoreBoardEntry playerResults)
+void PlayState::logMatchInfo(ServerToClient::ScoreboardEntry playerResults)
 {
 	std::ofstream file("matchLog.txt", std::ios_base::app);
 	if (file.is_open())
@@ -681,6 +666,7 @@ void PlayState::init()
 
 void PlayState::destruct()
 {
+	Network::getInstance()->getStatsManager().uploadStats(); // upload all stats collected during match
 	Network::getInstance()->networkShutdown();
 }
 
@@ -787,69 +773,71 @@ void PlayState::update(float dt)
 		const bool isTeams = lobbyCom.getLobbySettings().isTeams();
 
 		Profiler::start("Update leaderboard");
-		const std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
-		std::vector<ServerToClient::ScoreBoardData> playerStats;
-		//Push all data into a new vector
-		for (const auto& entry : scoreboardEntries) {
-			ServerToClient::ScoreBoardData data;
-			data.id = entry.id;
-			data.bank = entry.bankedScore;
-			data.inventory = entry.inventoryScore;
-			data.teamIndex = entry.teamIndex;
-			data.name = entry.playerName;
-			data.ping = entry.ping;	//currently this is always 0
-			playerStats.push_back(data);
-		}
-
-		//Sort the list by score in bank + inventory
-		std::vector<ServerToClient::ScoreBoardData> sortedStats = playerStats;
-		qsort(sortedStats.data(), sortedStats.size(), sizeof(ServerToClient::ScoreBoardData), [](const void* a, const void* b) {
-			ServerToClient::ScoreBoardData* ta = (ServerToClient::ScoreBoardData*)a;
-			ServerToClient::ScoreBoardData* tb = (ServerToClient::ScoreBoardData*)b;
-			return (ta->bank == tb->bank ? tb->inventory - ta->inventory : tb->bank - ta->bank);
-			});
+		const std::vector<ServerToClient::ScoreboardEntry> scoreboardEntries = MatchState::getScoreboardEntries(scene);
 
 		const std::vector<LobbyTeamInfo> lobbyTeams = lobbyCom.getLobbyTeams();
 		//If somemone has left the game, clear entries for a clean update
-		if (m_leaderboardUI->getSize() > sortedStats.size()) {
+		if (m_leaderboardUI->getSize() > scoreboardEntries.size()) {
 			m_leaderboardUI->clearEntries();
 		}
 
 		std::unordered_map<int, int> teamDeposits;
+		std::vector<ServerToClient::ScoreboardEntry> orderedEntries = scoreboardEntries;
 		if (isTeams) {
-			for (const auto& stat : sortedStats) {
-				if (stat.teamIndex >= 0)
-					teamDeposits[stat.teamIndex] += stat.bank;
+			for (const auto& entry : scoreboardEntries)
+			{
+				if (entry.teamIndex >= 0)
+					teamDeposits[entry.teamIndex] += entry.bankedScore;
 			}
 
-			std::sort(sortedStats.begin(), sortedStats.end(), [&](const ServerToClient::ScoreBoardData& a, const ServerToClient::ScoreBoardData& b) {
-				const int teamDepositA = (a.teamIndex >= 0 ? teamDeposits[a.teamIndex] : a.bank);
-				const int teamDepositB = (b.teamIndex >= 0 ? teamDeposits[b.teamIndex] : b.bank);
-				if (teamDepositA == teamDepositB) {
-					if (a.bank == b.bank)
-						return a.inventory > b.inventory;
-					return a.bank > b.bank;
+			std::sort(orderedEntries.begin(), orderedEntries.end(), [&](const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
+			{
+				const int teamDepositA = (a.teamIndex >= 0) ? teamDeposits[a.teamIndex] : a.bankedScore;
+				const int teamDepositB = (b.teamIndex >= 0) ? teamDeposits[b.teamIndex] : b.bankedScore;
+				if (teamDepositA != teamDepositB)
+					return teamDepositA > teamDepositB;
+				if (a.teamIndex == b.teamIndex)
+				{
+					if (a.inventoryScore != b.inventoryScore)
+						return a.inventoryScore > b.inventoryScore;
+					return a.bankedScore > b.bankedScore;
 				}
-				return teamDepositA > teamDepositB;
-				});
+				if (a.bankedScore != b.bankedScore)
+					return a.bankedScore > b.bankedScore;
+				return a.inventoryScore > b.inventoryScore;
+			});
+		}
+		else
+		{
+			std::sort(orderedEntries.begin(), orderedEntries.end(), [](const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
+			{
+				if (a.bankedScore != b.bankedScore)
+					return a.bankedScore > b.bankedScore;
+				return a.inventoryScore > b.inventoryScore;
+			});
 		}
 
-		for (int i = 0; i < sortedStats.size(); i++)
+		for (int i = 0; i < orderedEntries.size(); i++)
 		{
-			const auto& entry = sortedStats.at(i);
+			const ServerToClient::ScoreboardEntry& entry = orderedEntries[i];
 			ClientID id = entry.id;
 			int leaderboardPosition = i;
-			std::wstring name = entry.name;
-			int inventory = entry.inventory;
-			int deposit = entry.bank;
+			std::wstring name = entry.playerName;
+			int inventory = entry.inventoryScore;
+			int deposit = entry.bankedScore;
 			if (isTeams && entry.teamIndex >= 0)
-				deposit = teamDeposits[entry.teamIndex];
-			Color color;
-			if (entry.teamIndex >= 0 && entry.teamIndex < (int)lobbyTeams.size())
-				color = TeamVariables::getTeamColor(lobbyTeams[entry.teamIndex].m_teamColor);
+			{
+				auto teamIt = teamDeposits.find(entry.teamIndex);
+				if (teamIt != teamDeposits.end())
+					deposit = teamIt->second;
+			}
+			Color color = TeamVariables::getTeamColor(
+				(entry.teamIndex >= 0 && entry.teamIndex < static_cast<int>(lobbyTeams.size()))
+				? lobbyTeams[entry.teamIndex].m_teamColor
+				: TeamVariables::ColorType::Grey);
 			int ping = (int)std::ceil(entry.ping);
 
-			if (m_leaderboardUI->getSize() < sortedStats.size()) {
+			if (m_leaderboardUI->getSize() < orderedEntries.size()) {
 				m_leaderboardUI->createPlayerEntry();
 			}
 			m_leaderboardUI->updateLeaderboard(i, id, leaderboardPosition, name, inventory, deposit, color.m_color, ping);
@@ -921,7 +909,8 @@ void PlayState::update(float dt)
 		}
 		else {
 			m_UIPowerupSlots->setVisibility(true);
-			m_fpsText->setVisibility(true);
+			m_fpsText->setVisibility(Settings::getShowFpsText());
+			m_protocolText->setVisibility(Settings::getShowFpsText());
 		}
 
 		if (m_gameWon)
@@ -936,6 +925,7 @@ void PlayState::update(float dt)
 					pop_one(false);
 					lobbyManager.leaveMatchLobby();
 					Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::completed_tutorial);
+					Network::getInstance()->getStatsManager().uploadStats(); // upload and give player notification
 					return;
 				}
 				else {
@@ -950,7 +940,18 @@ void PlayState::update(float dt)
 					push<PostMatchScoreState>();
 					GameCompletedEvent ev;
 					ev.dispatch();
+
+					// handle won/lost match user stats upload
+					if (!Network::getInstance()->m_scoreboard.playerEntries.empty()) {
+						const bool isLocalPlayerWinner = Network::getInstance()->m_scoreboard.playerEntries.front().id == Network::getInstance()->getClientId();
+						if (isLocalPlayerWinner)
+							Network::getInstance()->getStatsManager().userStat_wonMatch();
+						else
+							Network::getInstance()->getStatsManager().userStat_lostMatch();
+					}
 				}
+				// upload all stats collected during match
+				Network::getInstance()->getStatsManager().uploadStats();
 			}
 		}
 	}

@@ -166,7 +166,9 @@ void MatchState::onMatchEnd()
 	if (m_matchStateType != MatchStateType::Ended) {
 		m_matchStateType = MatchStateType::Ended;
 
-		Network::getInstance()->m_scoreBoard = getScoreBoardEntries(scene); // store so that PostMatchScoreState may use.
+		// store so that PostMatchScoreState may use.
+		Network::getInstance()->m_scoreboard.playerEntries = getScoreboardEntries(scene);
+		Network::getInstance()->m_scoreboard.teamEntries = getScoreboardTeamEntries(scene);
 
 		GameOverEvent e;
 		e.dispatch();
@@ -252,17 +254,66 @@ void MatchState::init(const LobbySettings& lobbySettings)
 	}
 }
 
-std::vector<ServerToClient::ScoreBoardEntry> MatchState::getScoreBoardEntries(Scene& scene)
+std::vector<ServerToClient::ScoreboardEntry> MatchState::getScoreboardEntries(Scene& scene)
 {
-	std::vector<ServerToClient::ScoreBoardEntry> entries;
-
+	std::vector<ServerToClient::ScoreboardEntry> entries;
 	const std::vector<std::shared_ptr<PlayerState>>* playerStates = scene.getGameObjects<PlayerState>();
 	if (playerStates) {
 		entries.reserve(playerStates->size());
 		for (const auto& playerState : *playerStates)
+			entries.push_back(playerState->getScoreboardEntry());
+		std::qsort(entries.data(), entries.size(), sizeof(*entries.data()), [](const void* a, const void* b) {
+			const ServerToClient::ScoreboardEntry* aEntry = static_cast<const ServerToClient::ScoreboardEntry*>(a);
+			const ServerToClient::ScoreboardEntry* bEntry = static_cast<const ServerToClient::ScoreboardEntry*>(b);
+			if (aEntry->bankedScore != bEntry->bankedScore)
+				return bEntry->bankedScore - aEntry->bankedScore;
+			else if (aEntry->inventoryScore != bEntry->inventoryScore)
+				return bEntry->inventoryScore - aEntry->inventoryScore;
+			else if (aEntry->kills != bEntry->kills)
+				return bEntry->kills - aEntry->kills;
+			else if (aEntry->deaths != bEntry->deaths)
+				return bEntry->deaths - aEntry->deaths;
+			else
+				return 0;
+			});
+	}
+
+	return entries;
+}
+
+std::vector<ServerToClient::ScoreboardTeamEntry> MatchState::getScoreboardTeamEntries(Scene& scene)
+{
+	std::vector<ServerToClient::ScoreboardTeamEntry> entries;
+	const std::vector<std::shared_ptr<PlayerState>>* playerStates = scene.getGameObjects<PlayerState>();
+	if (playerStates) {
+		for (const auto& playerState : *playerStates)
 		{
-			entries.push_back(playerState->getScoreBoardEntry());
+			ServerToClient::ScoreboardEntry playerEntry = playerState->getScoreboardEntry();
+			auto iterEntry = std::find_if(entries.begin(), entries.end(), [&playerEntry](const auto& entry) { return entry.teamIndex == playerEntry.teamIndex; });
+			if (iterEntry == entries.end()) {
+				entries.push_back(ServerToClient::ScoreboardTeamEntry());
+				iterEntry = entries.end() - 1;
+			}
+			iterEntry->bankedScore += playerEntry.bankedScore;
+			iterEntry->inventoryScore += playerEntry.inventoryScore;
+			iterEntry->kills += playerEntry.kills;
+			iterEntry->deaths += playerEntry.deaths;
+
 		}
+		std::qsort(entries.data(), entries.size(), sizeof(*entries.data()), [](const void* a, const void* b) {
+			const ServerToClient::ScoreboardTeamEntry* aEntry = static_cast<const ServerToClient::ScoreboardTeamEntry*>(a);
+			const ServerToClient::ScoreboardTeamEntry* bEntry = static_cast<const ServerToClient::ScoreboardTeamEntry*>(b);
+			if (aEntry->bankedScore != bEntry->bankedScore)
+				return bEntry->bankedScore - aEntry->bankedScore;
+			else if (aEntry->inventoryScore != bEntry->inventoryScore)
+				return bEntry->inventoryScore - aEntry->inventoryScore;
+			else if (aEntry->kills != bEntry->kills)
+				return bEntry->kills - aEntry->kills;
+			else if (aEntry->deaths != bEntry->deaths)
+				return bEntry->deaths - aEntry->deaths;
+			else
+				return 0;
+			});
 	}
 
 	return entries;

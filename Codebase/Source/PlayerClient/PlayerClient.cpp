@@ -674,6 +674,19 @@ void PlayerClient::_update(float dt)
 			m_timeNotOnGround = 0;
 		}
 
+		// handle air time achievement
+		if (!m_unlockedAirTimeAchievement) {
+			if (isOnGround() || m_movementTool->isMovementActive() || !isAlive())
+				m_airTimeTimer = 0.f;
+			else
+				m_airTimeTimer += dt;
+			if (m_airTimeTimer >= m_airTimeThresholdForAchievement) {
+				Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::unlock_jetpack);
+				Network::getInstance()->getStatsManager().uploadStats();
+				m_unlockedAirTimeAchievement = true;
+			}
+		}
+
 		// update powerups
 		updatePowerups(dt);
 

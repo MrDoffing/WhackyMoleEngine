@@ -22,14 +22,6 @@ private:
 		Deaths,
 		LENGTH
 	};
-	struct TeamEntry {
-		int teamIndex = -1;
-		int bankScore = 0;
-		int inventoryScore = 0;
-		int kills = 0;
-		int deaths = 0;
-		std::vector<ServerToClient::ScoreBoardEntry> entries;
-	};
 
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
@@ -57,14 +49,11 @@ private:
 	float m_cameraAnimTimer = 0.f;
 
 private:
-	void initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams);
+	void initScoreboard(const ServerToClient::Scoreboard& scoreboard, bool teams);
 
 	void setupBackgroundPanel(float2 size);
-	std::shared_ptr<UIGroup> createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const;
-	std::shared_ptr<UIGroup> createTeamHeaderEntry(const TeamEntry& teamEntry) const;
-
-	static int scoreboardEntryCompareFunction(const void* a, const void* b);
-	static int teamEntryCompareFunction(const void* a, const void* b);
+	std::shared_ptr<UIGroup> createPlayerEntry(const ServerToClient::ScoreboardEntry& scoreEntry) const;
+	std::shared_ptr<UIGroup> createTeamHeaderEntry(const ServerToClient::ScoreboardTeamEntry& teamEntry) const;
 
 	Color getTeamColor(int teamIndex) const;
 

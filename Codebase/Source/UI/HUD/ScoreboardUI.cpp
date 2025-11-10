@@ -778,5 +778,8 @@ void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, ExplosionT
 
 void ScoreboardUI::clearPlayerEntries()
 {
-	//Do we need to? Turns out no
+	for (const auto& entry : m_scoreboard)
+		m_baseBackground->removeChild(entry);
+	m_scoreboard.clear();
+	setRowCount(0);
 }

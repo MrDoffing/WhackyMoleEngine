@@ -196,6 +196,14 @@ void Dynamite::explode()
 				shardPtr->addForce(force);
 			}
 		}
+
+		// log destruction
+		if (getOwner() == Network::getInstance()->getClientId()) {
+			float totalDestruction = 0.f;
+			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
+				totalDestruction += voxelVolume * destruction[(UINT8)i] / 255.f;
+			Network::getInstance()->getStatsManager().userStat_incrementTerrainDestroyedBomb(totalDestruction);
+		}
 	}
 
 	//Scene::ExplodingLight expLight;
@@ -257,6 +265,10 @@ void Dynamite::explode()
 			{
 				//giveMineralToPlayer(3);
 				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL); 
+
+				if (getOwner() == Network::getInstance()->getClientId() && minerals->at(m)->getHealth() <= 0.f) {
+					Network::getInstance()->getStatsManager().userStat_incrementDestroyedMineralsUsingBombs(1);
+				}
 			}
 		}
 		Profiler::stop();

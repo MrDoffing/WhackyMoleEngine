@@ -2,6 +2,7 @@
 #include "GroupMatchmakingWidget.h"
 #include "Localization.h"
 #include "UIEvents.h"
+#include <algorithm>
 
 void GroupMatchmakingWidget::refreshUI()
 {
@@ -168,23 +169,39 @@ void GroupMatchmakingWidget::getFriends()
 	m_friendList->clearItems();
 	m_friends.clear();
 	m_friendListGroup->setVisibility(false);
+	std::vector<std::shared_ptr<FriendListItem>> friendItems;
 	if (Network::getInstance()->m_steamConnected)
 	{
 		const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
 		const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
 
+		friendItems.reserve(friendCount);
 		for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
 		{
 			const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex((int)iFriend, friendFlags);
 			std::shared_ptr<FriendInfo> friendInfo = std::make_shared<FriendInfo>(steamIdForFriend);
 			std::shared_ptr<FriendListItem> friendItem = std::make_shared<FriendListItem>(friendInfo, UIPosition(float2(0.0f, 0.0f), m_blockSize * scale, HorAlign::Right, VerAlign::Bottom));
-			friendItem->setTranslation(float2(-5.0f, -525.0f + ((m_blockSize.y + m_blockPadding) * iFriend)) * scale);
 			friendItem->setIsRootParent();
-			m_friendListGroup->addChild(friendItem);
-			m_friendList->addItem(friendItem);
-			m_friends.push_back(friendItem);
+			friendItems.push_back(friendItem);
 		}
+
+		std::stable_partition(friendItems.begin(), friendItems.end(),
+			[](const std::shared_ptr<FriendListItem>& friendItem)
+			{
+				return friendItem->getStatus() != FriendListItem::Status::Offline;
+			});
 	}
+
+	m_friends.clear();
+	for (size_t index = 0; index < friendItems.size(); index++)
+	{
+		const auto& friendItem = friendItems.at(index);
+		friendItem->setTranslation(float2(-5.0f, -525.0f + ((m_blockSize.y + m_blockPadding) * index)) * scale);
+		m_friendListGroup->addChild(friendItem);
+		m_friendList->addItem(friendItem);
+		m_friends.push_back(friendItem);
+	}
+
 	m_friendListGroup->setVisibility(true);
 	m_friendList->setContentHeight((((m_blockSize.y + m_blockPadding) * m_friends.size()) + m_blockPadding) * scale);
 }

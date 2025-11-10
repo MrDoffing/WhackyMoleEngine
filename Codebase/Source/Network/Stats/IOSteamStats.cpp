@@ -71,7 +71,7 @@ void IOSteamStats::setStat(const std::string& apiName, float data)
 	}
 }
 
-bool IOSteamStats::getStat(const std::string& apiName, int32& value)
+bool IOSteamStats::getStat(const std::string& apiName, int32& value) const
 {
 	if (isInterfaceUnavailable())
 		return false;
@@ -83,7 +83,7 @@ bool IOSteamStats::getStat(const std::string& apiName, int32& value)
 	return true;
 }
 
-bool IOSteamStats::getStat(const std::string& apiName, float& value)
+bool IOSteamStats::getStat(const std::string& apiName, float& value) const
 {
 	if (isInterfaceUnavailable())
 		return false;
@@ -105,7 +105,7 @@ void IOSteamStats::storeStats()
 	* - OnUserAchievementStored
 	*/
 	if (!SteamUserStats()->StoreStats()) {
-		LOG_WARNING("Failed calling SteamUserStats::SetStat");
+		LOG_WARNING("Failed calling SteamUserStats::StoreStats");
 	}
 }
 
@@ -131,14 +131,14 @@ void IOSteamStats::setAchievement(const std::string& apiName)
 	}
 }
 
-bool IOSteamStats::getAchievement(const std::string& apiName)
+bool IOSteamStats::getAchievement(const std::string& apiName) const
 {
 	if (isInterfaceUnavailable())
 		return false;
 
 	bool achieved = false;
 	if (!SteamUserStats()->GetAchievement(apiName.c_str(), &achieved)) {
-		LOG_WARNING("Failed calling SteamUserStats::SetAchievement " + apiName);
+		LOG_WARNING("Failed calling SteamUserStats::GetAchievement " + apiName);
 		return false;
 	}
 	return achieved;

@@ -87,6 +87,10 @@ private:
 
 	// on ground continuous
 	float m_timeNotOnGround = 0.f;	// m_onGround constantly fluctuates while on ground, even standing still. This hopes to be more reliable for continuous onGround behaviur
+	
+	const float m_airTimeThresholdForAchievement = 2.f; // in seconds
+	float m_airTimeTimer = 0.f; // used only for achievement
+	bool m_unlockedAirTimeAchievement = false;
 
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";

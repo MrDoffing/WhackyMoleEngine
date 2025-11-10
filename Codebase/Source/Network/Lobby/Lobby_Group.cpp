@@ -17,6 +17,7 @@ void Lobby_Group::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 		LOG_MESSAGE("Group lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
 		m_lobbyStatus = LobbyStatus::Partial;
 		m_lobbyId = lobbyId;
+		SteamMatchmaking()->SetLobbyData(lobbyId, "game_version", std::string(GAME_VERSION).c_str()); // string
 		SteamMatchmaking()->SetLobbyData(lobbyId, "lobbyType", std::to_string((int)LobbyType::Group).c_str()); // int
 		this->setGroupState(GroupState::Idle);
 	} break;
@@ -51,12 +52,19 @@ void Lobby_Group::OnLobbyEnter(LobbyEnter_t* pCallback)
 {
 	switch (pCallback->m_EChatRoomEnterResponse)
 	{
-	case EChatRoomEnterResponse::k_EChatRoomEnterResponseSuccess:
-		LOG_MESSAGE("Successfully entered group lobby: " + std::to_string(pCallback->m_ulSteamIDLobby));
-		m_lobbyStatus = LobbyStatus::Healthy;
+	case EChatRoomEnterResponse::k_EChatRoomEnterResponseSuccess: {
+		LOG_MESSAGE("Successfully entered group lobby: " + std::to_string(pCallback->m_ulSteamIDLobby))
+			m_lobbyStatus = LobbyStatus::Healthy;
 		m_lobbyId = CSteamID(pCallback->m_ulSteamIDLobby);
 		updateMembers();
-		break;
+
+		// Verify game version
+		const DataDictionary dict = ExtractLobbyData(m_lobbyId);
+		std::string groupGameVersion = dict.getValueFromKey("game_version");
+		if (groupGameVersion != std::string(GAME_VERSION))
+			leaveLobby();
+
+	} break;
 	default:
 		LOG_WARNING("Failed entering group lobby: " + std::to_string(pCallback->m_ulSteamIDLobby) + " with response: " + std::to_string(pCallback->m_EChatRoomEnterResponse));
 		m_lobbyStatus = LobbyStatus::Broken;

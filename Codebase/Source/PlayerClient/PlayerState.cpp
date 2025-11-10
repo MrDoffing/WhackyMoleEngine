@@ -127,6 +127,7 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		if (Network::getInstance()->getClientId() == attackerId)
 		{
 			RenderHitMarkerEvent hitmarkerEvent;
+			hitmarkerEvent.weapontype = static_cast<NetShared::DamageType>(weaponType);
 			hitmarkerEvent.dispatch();
 		}
 		break;
@@ -305,6 +306,9 @@ void PlayerState::giveBagScore(int score)
 {
 	if (NetworkObjectIdentifier::isHost()) {
 		setBag(m_data.scoreBag + score);
+
+		if (getClientId() == Network::getInstance()->getClientId())
+			Network::getInstance()->getStatsManager().userStat_incrementMineralsCollected(score);
 	}
 	else {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_GiveBagScore, NetworkMessageDestination::Host);
@@ -325,6 +329,9 @@ void PlayerState::giveBankScore(int score)
 		// transfer score
 		setBag(m_data.scoreBag - actualScore);
 		setBank(m_data.scoreBank + actualScore);
+
+		if (getClientId() == Network::getInstance()->getClientId())
+			Network::getInstance()->getStatsManager().userStat_incrementMineralsDeposited(score);
 	}
 	else {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_GiveBankScore, NetworkMessageDestination::Host);
@@ -342,6 +349,9 @@ void PlayerState::earnKill()
 {
 	if (NetworkObjectIdentifier::isHost()) {
 		setKills(m_data.nrOfkills + 1);
+
+		if (getClientId() == Network::getInstance()->getClientId())
+			Network::getInstance()->getStatsManager().userStat_incrementKills(1);
 	}
 	else {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_EarnKill, NetworkMessageDestination::Host);
@@ -355,17 +365,6 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	if (!isAlive())
 		return;
 
-	if (damage > 0.0f)
-	{
-		ClientID localClientId = Network::getInstance()->getClientId();
-		if (sourceID == localClientId && sourceID != getClientId() && sourceID != CLIENT_ID_NULL)
-		{
-			RenderHitMarkerEvent hitmarkerEvent;
-			hitmarkerEvent.weapontype = damageType;
-			hitmarkerEvent.dispatch();
-		}
-	}
-
 	// Dispatch PlayerDamagedEvent
 	PlayerDamagedEvent event;
 	event.damage = damage;
@@ -375,8 +374,9 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	event.dispatch();
 
 	if (NetworkObjectIdentifier::isHost()) {
+		const bool validDamageAgainstOpponent = damage > 0.0f && sourceID != CLIENT_ID_NULL && sourceID != getClientId();
 		const bool isTeamsMode = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams();
-		if (isTeamsMode && damage > 0.0f && sourceID != CLIENT_ID_NULL && sourceID != getClientId()) {
+		if (validDamageAgainstOpponent && isTeamsMode) {
 			const std::vector<std::shared_ptr<PlayerState>>& playerStates = *getScene()->getGameObjects<PlayerState>();
 			auto sourceStateIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const std::shared_ptr<PlayerState>& state) {
 				return state->getClientId() == sourceID;
@@ -394,8 +394,15 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 		resetRegen();
 		onKnockback(knockback);
 
-		if (damage > 0.0f && sourceID != CLIENT_ID_NULL && sourceID != getClientId())
+		if (validDamageAgainstOpponent)
 		{
+			if (sourceID == Network::getInstance()->getClientId())
+			{
+				RenderHitMarkerEvent hitmarkerEvent;
+				hitmarkerEvent.weapontype = damageType;
+				hitmarkerEvent.dispatch();
+			}
+
 			ObjectMessage hitmarkerMessage = createInternalMessage((int)PlayerStateMessage::RenderHitmarker, NetworkMessageDestination::Clients);
 			hitmarkerMessage << sourceID << static_cast<int>(damageType);
 			hitmarkerMessage.send();
@@ -410,12 +417,28 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 				auto stateIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const std::shared_ptr<PlayerState>& state) { return state->getClientId() == sourceID; });
 				if (stateIter != playerStates.end()) {
 					(*stateIter)->earnKill();
+
+					{ // check long range kill
+						const float longRangeThreshold = 5.f;
+						const float validLongRangeKill = float3::Distance(getPlayerObject()->getPosition(), (*stateIter)->getPlayerObject()->getPosition()) >= longRangeThreshold;
+						if (validLongRangeKill)
+							(*stateIter)->earnLongRangeKill();
+					}
 				}
 			}
 
 			ObjectMessage killfeedMessage = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::AddKillfeed, NetworkMessageDestination::All);
 			killfeedMessage << m_data.clientId << sourceID << damageType;
 			killfeedMessage.send();
+
+			{ // check suicide
+				const bool localPlayer = (getClientId() == Network::getInstance()->getClientId());
+				const bool isSuicide = (sourceID == getClientId());
+				if (localPlayer && isSuicide) {
+					Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::suicide);
+					Network::getInstance()->getStatsManager().uploadStats(); // trigger achievement
+				}
+			}
 		}
 	}
 	else
@@ -455,9 +478,15 @@ void PlayerState::syncGrappleStop()
 	msg.send();
 }
 
-const ServerToClient::ScoreBoardEntry PlayerState::getScoreBoardEntry() const
+void PlayerState::owner_earnLongRangeKill()
 {
-	ServerToClient::ScoreBoardEntry entry;
+	if (getClientId() == Network::getInstance()->getClientId())
+		Network::getInstance()->getStatsManager().userStat_incrementLongRangeKills(1);
+}
+
+const ServerToClient::ScoreboardEntry PlayerState::getScoreboardEntry() const
+{
+	ServerToClient::ScoreboardEntry entry;
 	entry.id = m_data.clientId;
 	entry.playerName = m_data.name;
 	entry.inventoryScore = m_data.scoreBag;
@@ -647,7 +676,11 @@ void PlayerState::onDeath()
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnDeath, NetworkMessageDestination::Clients);
 		msg.send();
+
 	}
+
+	if (getClientId() == Network::getInstance()->getClientId())
+		Network::getInstance()->getStatsManager().userStat_incrementDeaths(1);
 
 	// Increment death count (Note: incrementation of kill count is done in dealDamage func)
 	m_data.nrOfDeaths++;

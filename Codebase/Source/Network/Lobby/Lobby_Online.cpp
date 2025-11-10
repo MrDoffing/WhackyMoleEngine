@@ -73,6 +73,7 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 
 		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_lobbyId.ConvertToUint64()));
 
+
 		// Fetch lobby properties
 		DataDictionary lobbyDataDict = ExtractLobbyData(m_lobbyId);
 		m_lobbyName = lobbyDataDict.getValueFromKey("name");
@@ -80,6 +81,11 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 		m_isLockedSettings = lobbyDataDict.getValueFromKey_asBool("isLockedSettings");
 		LobbySettings settings = readSettingsFromLobbyData(lobbyDataDict);
 		initLobbyBasic(settings);
+
+		// Verify game version
+		std::string lobby_game_version = lobbyDataDict.getValueFromKey("game_version");
+		if (lobby_game_version != std::string(GAME_VERSION))
+			leaveLobby();
 
 		break;
 	}

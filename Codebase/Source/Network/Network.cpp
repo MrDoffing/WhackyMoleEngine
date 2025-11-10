@@ -190,7 +190,7 @@ CSteamID Network::getSteamId() const
 {
 	if (SteamUser())
 		return SteamUser()->GetSteamID();
-	else 
+	else
 		return k_steamIDNil;
 }
 

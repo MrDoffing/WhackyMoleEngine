@@ -181,6 +181,10 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 						std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
 						shard->init(particleMeshName, color);
 						shard->setClaimableDelay(0.5f);
+
+						if (getOwner() == Network::getInstance()->getClientId()) {
+							Network::getInstance()->getStatsManager().userStat_incrementStolenMineralsUsingMagnet(1);
+						}
 					}
 				}
 			}

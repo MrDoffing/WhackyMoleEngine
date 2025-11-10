@@ -49,6 +49,7 @@ private:
 	std::shared_ptr<Checkbox> m_bloomBox;
 	std::shared_ptr<Checkbox> m_volLightBox;
 	std::shared_ptr<Checkbox> m_fxaaBox;
+	std::shared_ptr<Checkbox> m_fpsBox;
 
 	std::shared_ptr<Slider> m_vibrationSlider;
 	std::shared_ptr<Slider> m_controllerSensitivitySlider;

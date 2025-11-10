@@ -9,7 +9,12 @@
 // Defines game version of app. 
 // Increment when publishing build to steam.
 // Version numbers represents MAJOR.MINOR.PATCH
-#define GAME_VERSION "1.0.0"
+// If in dev mode, then we will simply use dev as version.
+#if DEV_MODE
+	#define GAME_VERSION "Dev"
+#else
+	#define GAME_VERSION "1.0.0"
+#endif
 
 // Enable Steam Breakpad crash handler APIs across the project
 #ifndef USE_BREAKPAD_HANDLER

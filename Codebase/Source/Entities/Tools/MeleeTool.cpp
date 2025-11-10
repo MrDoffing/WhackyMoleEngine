@@ -62,10 +62,6 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
 			tempEnemy->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.weapontype = NetShared::DamageType::Pickaxe;
-			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
 			m_sound_hit_soft.setPosition(getPosition());
@@ -83,9 +79,6 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
 			tempBot->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
 			m_sound_hit_soft.setPosition(getPosition());
@@ -189,6 +182,12 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 				m_mineralCollection -= mineralValue;
 				scene->m_player->giveBagScore(mineralValue);
 			}
+
+			// log destruction
+			float totalDestruction = 0.f;
+			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
+				totalDestruction += voxelVolume * destruction[(UINT8)i] / 255.f;
+			Network::getInstance()->getStatsManager().userStat_incrementTerrainDestroyedMelee(totalDestruction);
 
 			// Destroy terrain and do hit effect
 			Event_TerrainDestruction event;
