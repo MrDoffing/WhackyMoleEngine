@@ -1,0 +1,399 @@
+{
+  "language": "Pirate",
+  "ui": {
+    "bag": "Satchel",
+    "benchmark": {
+      "run_again": "Run it again, ye scallywag",
+      "show_graph": "Show th' chart",
+      "table_header": "Average 1% low"
+    },
+    "category": {
+      "hats": "Head riggin'",
+      "melee": "Boardin'",
+      "movement": "Movin' about",
+      "throwable": "Heaveables"
+    },
+    "common": {
+      "all": "All hands",
+      "back": "Aft",
+      "cancel": "Belay",
+      "confirm": "Aye, confirm",
+      "continue": "Sail on",
+      "deposit": "Stash",
+      "description": "Scroll",
+      "disabled": "Becalmed",
+      "enabled": "Hoisted",
+      "exit": "Abandon ship",
+      "exit_prompt": "Be ye sure ye want t' leave th' tavern?",
+      "game_mode": "Voyage mode",
+      "game_modes": "Voyage modes",
+      "high": "Full sail",
+      "large": "Great big",
+      "leave": "Disembark",
+      "loading": "Loadin'...",
+      "locked": "Locked",
+      "low": "Low tide",
+      "massive": "Whoppin' huge",
+      "medium": "Half sail",
+      "minimal": "Bare bones",
+      "minimum": "Minimum",
+      "name": "Name",
+      "next": "Next",
+      "no": "Nay",
+      "none": "None",
+      "off": "Off",
+      "ok": "Aye aye",
+      "password": "Passcode",
+      "play": "Set sail",
+      "players": "Crew",
+      "reset": "Reset",
+      "settings": "Riggins",
+      "small": "Smallish",
+      "status": "Status",
+      "tiny": "Wee little",
+      "title": "Title",
+      "too high": "Too blasted high",
+      "unlocked": "Unbarred",
+      "windowed": "Porthole",
+      "yes": "Aye"
+    },
+    "controls": {
+      "actions": "Actions",
+      "controls": "Controls",
+      "deposit_station": "Stash station",
+      "how_to_play": "How t' play",
+      "instructions": "Use yer Pickaxe an' Bombs t' smash an' snatch minerals.\n\nT' sail th' caves easier, yer contractor's fitted ye wit' a grapplin' hook an' a terrain scanner, for th' sake o' efficiency.\n\nT' keep yer loot safe, stash it in one o' th' many carts strewn 'bout th' map. Other moles have short arms an' can't reach inside.\n\nIf ye spy another mole, blast 'em wit' bombs t' make 'em drop their shinies. Ye can also use yer pickaxe up close.\n\nKeep a weather eye fer power-ups. They be scattered across th' level an' hold right useful boons.\n\nFirst mole t' stash enough minerals, or th' one wit' th' most when time runs out, wins!",
+      "keyboard": "Keyboard",
+      "mineral_hotspot": "Mineral hot spot",
+      "nintendo_controller": "Nintendo controller",
+      "playstation_controller": "PlayStation controller",
+      "scanner_icons": "Scanner icons",
+      "xbox_controller": "Xbox controller"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Deckhands",
+      "marketing": "Hawkers",
+      "music": "Shanties",
+      "special_thanks": "Special thanks",
+      "title": "Credits"
+    },
+    "game": {
+      "bank": "Treasure hold",
+      "collect_minerals_to_deposit": "Collect minerals t' stash.",
+      "defeat": "Scuttled",
+      "depositing": "Stashin'...",
+      "disconnected_message": "Server line be cut, ye've been tossed from th' skirmish.",
+      "disconnected_title": "Cast off from th' voyage.",
+      "drill_rocket_launcher_picked_up": "Rocket drill!",
+      "hotspot_spawned": "A hot spot be sprung!",
+      "inventory": "Hold",
+      "loading": "Loadin'...",
+      "mineral_magnet_picked_up": "Mineral magnet grabbed!",
+      "minerals": "Booty",
+      "nuclear_bomb_picked_up": "Nuclear bomb grabbed!",
+      "protocol": "Articles",
+      "respawning_in": "Respawn in:",
+      "station_contested": "Stash station be contested!",
+      "tips": {
+        "deposit_stations": "Stash stations be used t' store all minerals collected by moles!",
+        "global_warming": "On account o' global warmin', unstable mineral deposits may explode an' spit out a dense bubble o' treasure!",
+        "moles_competitive": "On account o' moles' competitive nature, they be terrible at sharin'!",
+        "moles_digging": "Moles can dig up t' 18 feet in one hour!",
+        "moles_insectivores": "Moles be insectivores, eatin' 70-100% o' their weight in worms, grubs, an' insects each day!",
+        "moles_miners": "Wit' a grapplin' hook an' a couple o' sticks o' boom, moles become fearsome miners!",
+        "moles_mystery": "Moles' lust fer minerals has always been one o' th' world's great mysteries!",
+        "moles_pets": "Alas, though adorable, moles shouldn't be kept as pets!",
+        "moles_stress": "Moles be stress sensitive, which be why minin' be done in short bursts!",
+        "moles_underground": "Deep below, moles mostly live on th' blood, sweat, an' tears o' their foes!",
+        "power_ups": "Power-ups that grant moles various boons can be found underground in geodes!"
+      },
+      "victory": "Plunder won!",
+      "waiting_for_players": "Waitin' fer crew...",
+      "you_are_dead": "Ye be dead."
+    },
+    "group": {
+      "create_group": "Form a Crew",
+      "group": "Crew",
+      "idle": "Awaitin' crew captain",
+      "in_match_lobby": "In a Skirmish Tavern",
+      "leave": "Leave crew",
+      "matchmaking": "Huntin' fer a Skirmish ...",
+      "no_friends_online": "No Mates Online",
+      "toggle": "Mates/Crew"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Copper, a stalwart helm with a lantern that keeps yer skull safe an' lights the darkest shafts.",
+        "partyhat": "Fer the merry mate who turns every dig into a deck shindig — streamers flyin', drums poundin', spirits high.",
+        "tophat": "A silk stovepipe fit fer a captain who plunders in style, sippin' grog between glorious digs."
+      },
+      "mininghelmet": "Miner's Helm",
+      "partyhat": "Deck Party Hat",
+      "tophat": "Captain's Topper"
+    },
+    "lobby": {
+      "add_bot": "Add deckhand",
+      "cart_respawn_time": "Stash station respawn time",
+      "column_game_mode": "Voyage mode",
+      "column_players": "Crew",
+      "column_status": "Status",
+      "create": "Create",
+      "creation_title": "Create tavern",
+      "custom": "Custom",
+      "default": "Default",
+      "enter_password": "Enter Passcode",
+      "ffa_4p": "Free fer all (4 crew)",
+      "ffa_8p": "Free fer all (8 crew)",
+      "filter_title": "Tavern filter",
+      "full": "Full",
+      "game_time": "Voyage time",
+      "hotspots": "Hot spots",
+      "in_match": "In skirmish",
+      "invite": "Invite",
+      "join": "Join",
+      "kick": "Keelhaul",
+      "larry_count": "Larry Count",
+      "list_title": "Tavern list",
+      "lock_settings": "Lock th' riggins",
+      "map_size": "Map Size",
+      "minerals": "Booty",
+      "name_prefix": "Mole",
+      "number_of_carts": "Number o' Stash stations",
+      "open": "Open",
+      "players": "Crew",
+      "points_per_cart": "Stash station Booty Capacity",
+      "points_to_win": "Points T' Win",
+      "powerups": "Boons",
+      "private": "Private",
+      "ready": "Ready",
+      "search_name": "Search name",
+      "show_custom": "Show custom",
+      "show_open": "Show only open",
+      "status": "Status",
+      "teams_2v2v2v2": "Crews (2v2v2v2)",
+      "teams_4v4": "Crews (4v4)",
+      "unready": "Unready"
+    },
+    "main_menu": {
+      "contributers": "Credits",
+      "more_fun_with_friends": "More fun wit' mates!",
+      "multiplayer": "Multiplayer",
+      "options": "Options",
+      "play": "Set sail",
+      "press_to_start": "Press anywhere t' start th' tutorial",
+      "singleplayer": "Singleplayer",
+      "title": "Mineral Madness"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Connectin' t' tavern...",
+      "estimatedwaittime": "Estimated wait time",
+      "searchingforlobbies": "Searchin' fer taverns",
+      "startingmatch": "Startin' skirmish...",
+      "waitingforplayers": "Waitin' fer crew ..."
+    },
+    "notifications": {
+      "msg_kicked": "Th' host tossed ye from th' tavern.",
+      "msg_prohibited_group_action": "Ye did a forbidden deed while in a crew.",
+      "msg_prohibited_join_request_to_group": "Can't join a crew while in skirmish.",
+      "msg_wrong_password": "Wrong passcode.",
+      "title_kicked": "Keelhauled from tavern",
+      "title_prohibited_group_action": "Leavin' Crew!",
+      "title_prohibited_join_request_to_group": "Join Request Sunk!",
+      "title_wrong_password": "Tavern Passcode"
+    },
+    "pause": {
+      "how_to_play": "How t' play",
+      "leave": "Abandon skirmish"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Join or forge skirmishes wit' custom settings an' play t' yer heart's content",
+        "title": "Tavern list"
+      },
+      "quickplay": {
+        "description": "Join a skirmish quick-like an' play wit' th' default rules",
+        "title": "Quickplay"
+      },
+      "sandbox": {
+        "description": "Go alone into th' sandbox an' explore at yer own pace",
+        "title": "Sandbox mode"
+      },
+      "title": "Voyage mode"
+    },
+    "position": "Position",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Deaths",
+        "eliminations": "Eliminations",
+        "inventory": "Hold",
+        "score": "Tally"
+      },
+      "title": "Tally"
+    },
+    "quickplay": {
+      "auto_requeue": "Auto re-queue",
+      "expected_time": "Estimated waitin' time:",
+      "find_match": "Find skirmish",
+      "game_modes": {
+        "armageddon": {
+          "description": "Crews (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Free fer all (4 crew)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Free fer all (8 crew)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Crews (2v2v2v2)",
+          "title": "Total war"
+        }
+      },
+      "searching": "Scourin' th' seas...",
+      "stop_searching": "Belay searchin'",
+      "time": "Time in queue:",
+      "title": "Quickplay"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Borderless full sail",
+      "controller_sensitivity": "Controller sensitivity",
+      "controls": "Controls",
+      "customize_controls": "Customize controls",
+      "display_mode": "Display mode",
+      "effects_volume": "Cannon blast volume",
+      "fullscreen": "Full sail",
+      "language": "Tongue",
+      "language_via_steam": "Let Steam decide fer ye",
+      "master_volume": "Cap'n volume",
+      "moss_quality": "Moss quality",
+      "mouse_sensitivity": "Mouse sensitivity",
+      "music_volume": "Shanty volume",
+      "resolution": "Resolution",
+      "vibration": "Vibration",
+      "video": "Video",
+      "windowed": "Porthole"
+    },
+    "start": {
+      "connection_lost": "Connection lost",
+      "connection_lost_title": "Unable t' Hook t' Steam",
+      "error": "Blunder",
+      "feedback_prompt": "Be ye wantin' t' give us feedback?",
+      "how_to_play": "How t' play",
+      "multiplayer_ununavailable": "Multiplayer be unavailable.",
+      "play": "Set sail",
+      "play_modes": "Play modes",
+      "steam_not_connected_title": "Steam not connected",
+      "tutorial_prompt": "Would ye like t' play th' tutorial?"
+    },
+    "tools": {
+      "controls": {
+        "detonable": {
+          "detonate": "Detonate",
+          "detonate_desc": "Detonate planted explosives.",
+          "throw": "Heave",
+          "throw_desc": "Heave th' sticky explosive."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Quickly burrows through terrain."
+        },
+        "dynamite": {
+          "detonate": "Detonate",
+          "detonate_desc": "Detonates any bombs thrown.",
+          "throw": "Heave",
+          "throw_desc": "Heave an explosive bomb, explodin' after a short delay."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Perform a quick dash in yer course.",
+          "hook": "Grapplin' hook",
+          "hook_desc": "Fire th' grapplin' hook an' pull yerself t' safer ground."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propel ye in th' given direction fer a wee flight.",
+          "dash": "Dash",
+          "dash_desc": "Perform a quick dash in yer course."
+        },
+        "magnetic": {
+          "throw": "Heave",
+          "throw_desc": "Heave a magnetic bomb that deals damage in an area, pullin' shards towards it."
+        },
+        "pickaxe": {
+          "swing": "Swing",
+          "swing_desc": "Close-range melee weapon.",
+          "throw": "Heave",
+          "throw_desc": "Heave th' pickaxe like a boomerang t' strike distant targets."
+        },
+        "rocket": {
+          "fire": "Fire away",
+          "fire_desc": "Fire a homin' firework rocket that explodes on impact."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Heavy-hittin' melee swing"
+        }
+      },
+      "descriptions": {
+        "detonable": "Fer th' mole who craves control an' precision. Plant explosives an' detonate 'em in quick succession wit' a single click!",
+        "drill": "Primitive tools have their uses, but when th' age o' industry dawned, why not use a drill? It be grand at diggin' but flimsy in a duel.",
+        "dynamite": "Th' mother o' all explosives! Th' first t' bless a mole's paws. With its might, a new superior species was born. Use it t' dominate any scallywag in yer way.",
+        "grapple": "Fer those who think their arms be too short. Not yer fault—blame yer ancestors. With these, go wherever yer heart desires. Be free like Larry!",
+        "jetpack": "Some sea dog thought rockets were grand an' strapped 'em to themselves. We ain't seen 'em since, but they left some spares. Fun? Aye! Safe? Maybe.",
+        "magnetic": "Some moles dare turn from explosives an' meddle with forces beyond mole society. They call it magnetism—s'posed t' pull all minerals nearby. This be blasphemy an' should ne'er be used!",
+        "pickaxe": "A mole's best mate. Moles must master th' way o' th' pickaxe as pups 'fore they're sent t' th' mines.",
+        "rocket": "Sometimes ye need yer space, yet still want t' greet yer favorite moles. Fire these colorful signs o' affection an' they'll ne'er forget ye.",
+        "shovel": "Some moles reckon th' pickaxe be th' wrong tool, as th' most logical tool fer diggin' be, o' course, a shovel. Grand fer smackin' moles in th' noggin too."
+      },
+      "detonable": "Detonable",
+      "drill": "Drill",
+      "dynamite": "Dynamite",
+      "grapple": "Grapplin' Hook",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetic Bomb",
+      "pickaxe": "Pickaxe",
+      "rocket": "Rocket",
+      "shovel": "Shovel",
+      "stats": {
+        "arc": "Arc",
+        "controlled": "Controlled",
+        "damage": "Damage",
+        "detonation": "Detonation",
+        "explosive": "Explosive",
+        "homing": "Homing",
+        "impact": "Impact",
+        "magnetic": "Magnetic",
+        "movement": "Movement",
+        "timer": "Timer",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Stash yer minerals in th' stash station.",
+        "kill_bots": "Eliminate an opponent",
+        "mine_minerals": "Mine minerals wit' pickaxe.",
+        "pick_up_shards": "Arrr, blast them shiny rocks with yer bomb to make sparkly shards! Then snatch up the shards to claim yer loot, ye scallywag!",
+        "switch_to_bomb": "Switch t' bomb wit':",
+        "use_grappling_hook": "Use yer grapplin' hook:",
+        "use_scanner": "Use yer scanner:"
+      },
+      "play_tutorial": "Play th' tutorial",
+      "task": {
+        "deposit_minerals": "Stash minerals",
+        "kill_bots": "Eliminate opponent",
+        "mine_minerals": "Mine minerals",
+        "pick_up_shards": "Pick up shards",
+        "use_grappling_hook": "Use grapplin' hook",
+        "use_scanner": "Use scanner"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

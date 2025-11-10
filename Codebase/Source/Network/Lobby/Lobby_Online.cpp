@@ -20,6 +20,7 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 		m_lobbyId = lobbyId;
 		LOG_MESSAGE("Lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
 		SteamMatchmaking()->SetLobbyGameServer(lobbyId, INADDR_ANY, SERVER_PORT, lobbyId);
+		SteamMatchmaking()->SetLobbyData(lobbyId, "game_version", GAME_VERSION); // string
 		SteamMatchmaking()->SetLobbyData(lobbyId, "lobbyType", std::to_string((int)LobbyType::Match).c_str()); // int
 		SteamMatchmaking()->SetLobbyData(lobbyId, "name", wstr2str(m_activeLobbyCreationInfo.name).c_str()); // string
 		const bool passwordRequired = !m_activeLobbyCreationInfo.password.empty();

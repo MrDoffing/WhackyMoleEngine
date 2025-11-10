@@ -32,8 +32,8 @@ private:
 	std::shared_ptr<Text> m_keyboardTitle;
 	std::shared_ptr<Text> m_mouseTitle;
 	std::shared_ptr<Text> m_xboxTitle;
-	std::shared_ptr<Text> m_playstationTitle;
-	std::shared_ptr<Text> m_switchTitle;
+	//std::shared_ptr<Text> m_playstationTitle;
+	//std::shared_ptr<Text> m_switchTitle;
 	std::shared_ptr<Text> m_inputPrompt;
 
 	std::vector<std::shared_ptr<Text>> m_functions;
@@ -42,8 +42,8 @@ private:
 	std::vector<std::shared_ptr<ControlEntry>> m_keyboardButtons;
 	std::vector<std::shared_ptr<ControlEntry>> m_mouseButtons;
 	std::vector<std::shared_ptr<ControlEntry>> m_xboxButtons;
-	std::vector<std::shared_ptr<ControlEntry>> m_playstationButtons;
-	std::vector<std::shared_ptr<ControlEntry>> m_switchButtons;
+	//std::vector<std::shared_ptr<ControlEntry>> m_playstationButtons;
+	//std::vector<std::shared_ptr<ControlEntry>> m_switchButtons;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 	std::shared_ptr<Button> m_resetButton;

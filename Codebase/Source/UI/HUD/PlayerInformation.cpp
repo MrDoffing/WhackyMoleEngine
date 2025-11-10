@@ -4,6 +4,14 @@
 #include "PlayerInformation.h"
 #include "Network.h"
 
+void PlayerInformation::updateWeaponAbilityKey()
+{
+	if (m_activeTool == WeaponSwitchEvent::ActiveTool::ExplosiveTool && m_explosionTool == ExplosionToolType::DetonableSticky && m_nrOfDetonablesLeft == 0)
+		m_weaponAbility->setControlFunction(Controls::PRIMARY_SPECIAL);
+	else
+		m_weaponAbility->setControlFunction(Controls::PRIMARY);
+}
+
 void PlayerInformation::renderGrappleCharges()
 {
 
@@ -23,6 +31,14 @@ void PlayerInformation::onEvent(const Event* e)
 	else if (WeaponSwitchEvent::getEventID() == id) {
 		const WeaponSwitchEvent* data = static_cast<const WeaponSwitchEvent*>(e);
 		m_activeTool = data->activeTool;
+
+		updateWeaponAbilityKey();
+	}
+	else if (DetonableInfoEvent::getEventID() == id) {
+		const DetonableInfoEvent* data = static_cast<const DetonableInfoEvent*>(e);
+		m_nrOfDetonablesLeft = data->nrOfDetonablesLeft;
+		
+		updateWeaponAbilityKey();
 	}
 }
 
@@ -35,6 +51,7 @@ PlayerInformation::PlayerInformation() noexcept
 {
 	attach<BombFuseAndExplosionEvent>();
 	attach<WeaponSwitchEvent>();
+	attach<DetonableInfoEvent>();
 
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
@@ -145,12 +162,12 @@ void PlayerInformation::setExplosionTool(ExplosionToolType tool)
 		m_explosionMiniIcon->load(L"Playerinfo_Firework.svg");
 		break;
 	case ExplosionToolType::DetonableSticky:
-		m_explosionIcon->load(L"Playerinfo_Bomb.svg");
-		m_explosionMiniIcon->load(L"Playerinfo_Bomb.svg");
+		m_explosionIcon->load(L"Playerinfo_Detonable.svg");
+		m_explosionMiniIcon->load(L"Playerinfo_Detonable.svg");
 		break;
 	case ExplosionToolType::MagneticBomb:
-		m_explosionIcon->load(L"Playerinfo_Bomb.svg");
-		m_explosionMiniIcon->load(L"Playerinfo_Bomb.svg");
+		m_explosionIcon->load(L"Playerinfo_Magnetic.svg");
+		m_explosionMiniIcon->load(L"Playerinfo_Magnetic.svg");
 		break;
 	}
 }

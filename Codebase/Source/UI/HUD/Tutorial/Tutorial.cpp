@@ -149,7 +149,7 @@ Tutorial::Tutorial()
 	m_textBackground->setSolidFillColor(UIPalette::Tutorial::Background);
 	m_tutorialText = std::make_unique<Text>(UIPosition(), m_tutorialFormat, Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
 	m_tutorialText->setColor(UIPalette::Tutorial::TutorialText);
-	m_tutorialInput = std::make_shared<keyIcon>(float2(0.0f, 0.0f), keyIcon::ButtonSize::MEDIUM, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
+	m_tutorialInput = std::make_shared<keyIcon>(float2(0.0f, 0.0f), keyIcon::ButtonSize::LARGE, Controls::ControlFunction::PRIMARY, ConsoleType::DYNAMIC);
 	m_tutorialGroup->addChild(m_textBackground);
 	m_textBackground->addChild(m_tutorialText);
 	m_textBackground->addChild(m_tutorialInput);	
@@ -393,4 +393,44 @@ void Tutorial::update(float dt)
 		e.dispatch();
 		m_stationActivated = true;
 	}
+}
+
+void Tutorial::reloadLocalization()
+{
+	switch (m_objective)
+	{
+	case Objective::mining:
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.mine_minerals"));
+		m_tutorialInput->setControlFunction(Controls::ControlFunction::PRIMARY);
+		m_tutorialInput->setVisibility(true);
+		break;
+	case Objective::shards:
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.pick_up_shards") + L"\n" + Localization::getWString(L"ui.tutorial.objective.switch_to_bomb"));
+		m_tutorialInput->setControlFunction(Controls::ControlFunction::INTERACT);
+		m_tutorialInput->setVisibility(true);
+		break;
+	case Objective::grapple:
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.use_grappling_hook"));
+		m_tutorialInput->setControlFunction(Controls::ControlFunction::MOVEMENT);
+		m_tutorialInput->setVisibility(true);
+		break;
+	case Objective::scanner:
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.use_scanner"));
+		m_tutorialInput->setControlFunction(Controls::ControlFunction::SCANNER);
+		m_tutorialInput->setVisibility(true);
+		break;
+	case Objective::botKill:
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.kill_bots"));
+		m_tutorialInput->setVisibility(false);
+		break;
+	case Objective::deposit:
+		m_tutorialText->setText(Localization::getWString(L"ui.tutorial.objective.deposit_minerals"));
+		m_tutorialInput->setVisibility(false);
+		break;
+	case Objective::done:
+	default:
+		break;
+	}
+
+	refreshUI();
 }

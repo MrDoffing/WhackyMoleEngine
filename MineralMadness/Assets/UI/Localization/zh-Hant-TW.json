@@ -1,10 +1,17 @@
 {
+  "language": "繁體中文（台灣）",
   "ui": {
     "bag": "袋子",
     "benchmark": {
       "run_again": "再次執行",
       "show_graph": "顯示圖表",
       "table_header": "平均值與最低 1%"
+    },
+    "category": {
+      "hats": "帽子",
+      "melee": "近战",
+      "movement": "运动",
+      "throwable": "可抛"
     },
     "common": {
       "all": "全部",
@@ -21,9 +28,12 @@
       "game_mode": "游戏模式",
       "game_modes": "游戏模式",
       "high": "高",
+      "large": "大型",
       "leave": "离开",
       "loading": "正在載入...",
+      "locked": "锁定",
       "low": "低",
+      "massive": "大规模",
       "medium": "中",
       "minimal": "最低限度",
       "minimum": "最低",
@@ -33,12 +43,17 @@
       "none": "无",
       "off": "关闭",
       "ok": "確定",
+      "password": "密码",
       "play": "開始",
       "players": "玩家",
       "reset": "重置",
       "settings": "設定",
+      "small": "小型",
       "status": "狀態",
+      "tiny": "微小",
       "title": "標題",
+      "too high": "太高",
+      "unlocked": "已解锁",
       "windowed": "視窗模式",
       "yes": "是"
     },
@@ -107,8 +122,19 @@
       "no_friends_online": "没有在线好友",
       "toggle": "朋友/团体"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "老式可靠，勤劳的鼹鼠们的最爱。这顶坚固的帽子可以保护你的头部安全，让你在深入未知领域时保持光明。",
+        "partyhat": "对于一些鼹鼠来说，派对从不间断！这些地下派对动物无论走到哪里，都会把庆祝活动带到哪里。包括彩纸、笑声和可疑的舞蹈动作。",
+        "tophat": "在洞穴中挖掘可能是一项艰苦而又汗流浃背的工作，但这并不意味着你在工作时不能显得优雅。高礼帽是为那些在隧道塌方间隙喜欢喝茶的老练鼹鼠准备的。"
+      },
+      "mininghelmet": "采矿头盔",
+      "partyhat": "派对帽",
+      "tophat": "礼帽"
+    },
     "lobby": {
       "add_bot": "添加机器人",
+      "cart_respawn_time": "存储空间重生时间",
       "column_game_mode": "游戏模式",
       "column_players": "玩家",
       "column_status": "狀態",
@@ -116,6 +142,7 @@
       "creation_title": "建立房間",
       "custom": "自訂",
       "default": "預設",
+      "enter_password": "输入密码",
       "ffa_4p": "人人混戰（4 人）",
       "ffa_8p": "人人混戰（8 人）",
       "filter_title": "大廳篩選",
@@ -128,6 +155,7 @@
       "kick": "踢出",
       "larry_count": "蚯蚓數量",
       "list_title": "房間列表",
+      "lock_settings": "鎖定設定",
       "map_size": "地图尺寸",
       "minerals": "矿物",
       "name_prefix": "鼹鼠",
@@ -168,9 +196,11 @@
       "msg_kicked": "主人把你赶出了大厅。",
       "msg_prohibited_group_action": "你在群体中做了一个禁止的动作。",
       "msg_prohibited_join_request_to_group": "匹配时无法加入组。",
+      "msg_wrong_password": "密码错误。",
       "title_kicked": "被踢出大厅",
       "title_prohibited_group_action": "离队！",
-      "title_prohibited_join_request_to_group": "加入请求失败！"
+      "title_prohibited_join_request_to_group": "加入请求失败！",
+      "title_wrong_password": "大厅密码"
     },
     "pause": {
       "how_to_play": "如何玩",
@@ -238,6 +268,8 @@
       "display_mode": "顯示模式",
       "effects_volume": "音效音量",
       "fullscreen": "全螢幕",
+      "language": "語言",
+      "language_via_steam": "讓 Steam 決定",
       "master_volume": "主音量",
       "moss_quality": "苔蘚品質",
       "mouse_sensitivity": "滑鼠靈敏度",
@@ -261,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "引爆",
+          "detonate_desc": "引爆埋设的炸药。",
+          "throw": "投掷",
+          "throw_desc": "扔粘性炸药。"
+        },
+        "drill": {
+          "excavate": "挖掘",
+          "excavate_desc": "快速钻过地形"
+        },
         "dynamite": {
           "detonate": "引爆",
           "detonate_desc": "引爆所有投掷的炸弹。",
@@ -272,6 +314,16 @@
           "dash_desc": "向你的移动方向快速冲刺。",
           "hook": "抓斗",
           "hook_desc": "弹出抓斗臂，拉向附着地形。"
+        },
+        "jetpack": {
+          "boost": "提升",
+          "boost_desc": "將使用者朝指定方向推進，允許短暫飛行。",
+          "dash": "短跑",
+          "dash_desc": "朝移動方向快速衝刺。"
+        },
+        "magnetic": {
+          "throw": "投掷",
+          "throw_desc": "投掷磁性炸弹，在一定区域内造成伤害，并将矿物碎片吸向炸弹。"
         },
         "pickaxe": {
           "swing": "摇摆",
@@ -289,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "非常适合渴望控制和精确的鼹鼠。只需点击一下按钮，就能埋设炸药并迅速引爆！",
         "drill": "原始工具有它的好处，但当工业时代到来时。为什么不用钻头呢？它具有超强的挖掘能力，但在决斗中却显得微不足道。",
         "dynamite": "炸药之母鼹鼠手中的第一颗炸弹凭借它的威力，一个新的高级物种诞生了。用它来统治任何阻碍你的人。",
         "grapple": "对于那些认为自己胳膊太短的人来说。这不是你的错，是你祖先的错。但有了这些，就不必这样了。抓住并拉动自己，随心所欲。像拉里一样自由！",
@@ -298,6 +351,7 @@
         "rocket": "在某些场合，你确实需要个人空间，但你仍然不想错过与你最喜欢的鼹鼠互动。发射这些色彩斑斓的示爱弹吧，它们将永远不会忘记你。",
         "shovel": "有些鼹鼠认为镐是错误的工具，因为挖掘时最合理的工具当然是铲子。这也是敲打鼹鼠头部的好帮手。"
       },
+      "detonable": "可引爆",
       "drill": "钻孔",
       "dynamite": "炸药",
       "grapple": "抓钩",
@@ -308,6 +362,7 @@
       "shovel": "铲子",
       "stats": {
         "arc": "弧形",
+        "controlled": "受控",
         "damage": "损坏",
         "detonation": "引爆",
         "explosive": "爆炸性",
@@ -324,7 +379,7 @@
         "deposit_minerals": "将您的矿物存入存款站。",
         "kill_bots": "消灭对手",
         "mine_minerals": "使用镐开采矿物。",
-        "pick_up_shards": "从破碎的矿物中拾取碎片。",
+        "pick_up_shards": "用炸弹爆破矿物，产生碎片。捡起碎片，收集它们。",
         "switch_to_bomb": "切换到炸弹：",
         "use_grappling_hook": "使用抓钩",
         "use_scanner": "使用扫描仪"

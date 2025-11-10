@@ -158,6 +158,19 @@ void Settings::loadAllSettingsJson()
 		m_this.m_showTutorialPrompt = node_misc.get("showTutorialPrompt", true).asBool();
 		m_this.m_showFeedbackPrompt = node_misc.get("showFeedbackPrompt", false).asBool();
 	}
+
+	const Json::Value& node_language = node_root["language"];
+	std::string preferredLanguage = "STEAM";
+	if (node_language.isString())
+	{
+		preferredLanguage = node_language.asString();
+	}
+	else if (node_language.isObject())
+	{
+		preferredLanguage = node_language.get("preferred", "STEAM").asString();
+	}
+
+	setPreferredLanguageCode(preferredLanguage);
 }
 
 Json::Value makeKeybind(Controls::ControlFunction function)
@@ -217,6 +230,9 @@ void Settings::saveAllSettingsJson()
 	node_misc["showTutorialPrompt"] = m_this.m_showTutorialPrompt;
 	node_misc["showFeedbackPrompt"] = m_this.m_showFeedbackPrompt;
 
+	Json::Value& node_language = node_root["language"];
+	node_language["preferred"] = m_this.m_preferredLanguageCode;
+
 	file << node_root;
 	file.close();
 }
@@ -239,4 +255,20 @@ bool Settings::getShowFeedbackPrompt()
 void Settings::setShowFeedbackPrompt(bool show)
 {
 	m_this.m_showFeedbackPrompt = show;
+}
+
+std::string Settings::getPreferredLanguageCode()
+{
+	return m_this.m_preferredLanguageCode;
+}
+
+void Settings::setPreferredLanguageCode(const std::string& languageCode)
+{
+	if (languageCode.empty())
+	{
+		m_this.m_preferredLanguageCode = "STEAM";
+		return;
+	}
+
+	m_this.m_preferredLanguageCode = languageCode;
 }

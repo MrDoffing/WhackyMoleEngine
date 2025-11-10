@@ -69,6 +69,9 @@ private:
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
 
+	bool m_isLocalPlayerReady = false;
+	const float m_readyButtonInteractionDelay = 1.5f;
+	float m_readyButtonInteractionTimer = m_readyButtonInteractionDelay;
 	float m_readyButtonAnimationTimer = 0.0f;
 	float m_readyButtonAnimationSpeed = 2.0f;
 	float m_readyButtonClickAnimationSpeed = 2.0f;
@@ -89,6 +92,8 @@ private:
 	std::vector<ColorPickerShard> m_colorPickerShards;
 	std::shared_ptr<UIEllipse> m_colorPickerBoundingArea;
 	Sound m_colorSelectSound;
+	const float m_colorInteractionDelay = 1.5f;
+	float m_colorInteractionTimer = m_colorInteractionDelay;
 	float m_colorPickerAnim = 0.f;
 	const float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
@@ -118,6 +123,7 @@ private:
 		Damage,
 		Movement,
 		Melee,
+		Hats,
 		LENGTH
 	};
 	SetupTabs m_activeSetupTab = SetupTabs::Damage;
@@ -129,6 +135,7 @@ private:
 	void updateSetupTab_damage(float dt);
 	void updateSetupTab_movement(float dt);
 	void updateSetupTab_melee(float dt);
+	void updateSetupTab_hats(float dt);
 
 	// Settings tab
 	LobbySettings m_lobbySettings_local;
@@ -182,6 +189,7 @@ private:
 		std::shared_ptr<UIFlipSelector> hotspots;
 		std::shared_ptr<UIFlipSelector> powerups;
 		std::shared_ptr<UIButton> resetButton;
+		std::shared_ptr<Text> lockSettingsLabel;
 	} m_settingsTab;
 	void setLocalSettings(const LobbySettings& lobbySettings);
 
@@ -266,6 +274,26 @@ private:
 	size_t m_meleeToolVisible = -1;
 	void setVisibleMeleeTool(size_t index);
 
+	// Hat components
+	struct HatDescription {
+		HatType type = HatType::MiningHelmet;
+		std::wstring name;
+		std::string iconName;
+		std::wstring description;
+		bool isLocked = false;
+	};
+	struct HatDescComponents {
+		std::shared_ptr<Text> title;
+		std::shared_ptr<Image> icon;
+		std::shared_ptr<Text> description;
+	};
+	std::shared_ptr<ScrollableContentList> m_hatList;
+	std::vector<HatDescription> m_hatDescriptions;
+	std::vector<ToolListComponents> m_hat_listComponents;
+	HatDescComponents m_hats_descComponents;
+	size_t m_hatsVisible = -1;
+	void setVisibleHat(size_t index);
+
 	SoundEntity m_toolSelectSound;
 
 	// Controller button references
@@ -292,5 +320,8 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
+
+private:
+	void applyLocalizedTexts();
 };
 

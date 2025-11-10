@@ -1,10 +1,17 @@
 {
+  "language": "Română",
   "ui": {
     "bag": "Geantă",
     "benchmark": {
       "run_again": "Rulează din nou",
       "show_graph": "Arată graficul",
       "table_header": "Medie și 1% cel mai mic"
+    },
+    "category": {
+      "hats": "Pălării",
+      "melee": "Melee",
+      "movement": "Mișcarea",
+      "throwable": "Aruncabil"
     },
     "common": {
       "all": "Toate",
@@ -21,9 +28,12 @@
       "game_mode": "Modul de joc",
       "game_modes": "Moduri de joc",
       "high": "Mare",
+      "large": "Mare",
       "leave": "Plecați",
       "loading": "Încărcare...",
+      "locked": "Blocat",
       "low": "Mic",
+      "massive": "Masiv",
       "medium": "Mediu",
       "minimal": "Minimală",
       "minimum": "Minimum",
@@ -33,12 +43,17 @@
       "none": "Niciuna",
       "off": "Oprit",
       "ok": "OK",
+      "password": "Parolă",
       "play": "Joacă",
       "players": "Jucători",
       "reset": "Resetare",
       "settings": "Setări",
+      "small": "Mic",
       "status": "Statut",
+      "tiny": "Micuț",
       "title": "Titlu",
+      "too high": "Prea mare",
+      "unlocked": "Deblocat",
       "windowed": "Fereastră",
       "yes": "Da"
     },
@@ -107,8 +122,19 @@
       "no_friends_online": "Fără prieteni online",
       "toggle": "Prieteni/Grup"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, o favorită printre cârtițele harnice. Această pălărie robustă îți menține capul în siguranță și calea luminoasă în timp ce sapi adânc în necunoscut.",
+        "partyhat": "Pentru unele cârtițe, petrecerea nu se oprește niciodată! Aceste animale de petrecere subterane duc sărbătoarea cu ele oriunde merg. Confetti, râsete și mișcări de dans dubioase incluse.",
+        "tophat": "Săpatul prin peșteri poate fi o muncă grea și transpirată, dar asta nu înseamnă că nu poți arăta elegant în timp ce o faci. Pălăria superioară este pentru cârtița sofisticată care se bucură de o ceașcă de ceai între prăbușirile din tunel."
+      },
+      "mininghelmet": "Cască de minerit",
+      "partyhat": "Pălărie de petrecere",
+      "tophat": "Pălărie de toamnă"
+    },
     "lobby": {
       "add_bot": "Adaugă bot",
+      "cart_respawn_time": "Timpul de respawn al depozitării",
       "column_game_mode": "Modul de joc",
       "column_players": "Jucători",
       "column_status": "Statut",
@@ -116,6 +142,7 @@
       "creation_title": "Creează lobby",
       "custom": "Personalizat",
       "default": "Implicit",
+      "enter_password": "Introduceți parola",
       "ffa_4p": "Liber pentru toți (4 jucători)",
       "ffa_8p": "Toți contra toți (8 jucători)",
       "filter_title": "Filtru de lobby",
@@ -128,6 +155,7 @@
       "kick": "Elimină",
       "larry_count": "Număr de Larry",
       "list_title": "Lista lobbyurilor",
+      "lock_settings": "Blochează setările",
       "map_size": "Dimensiunea hărții",
       "minerals": "Minerale",
       "name_prefix": "Mole",
@@ -168,9 +196,11 @@
       "msg_kicked": "Gazda v-a dat afară din hol.",
       "msg_prohibited_group_action": "Ați făcut o acțiune interzisă în cadrul unui grup.",
       "msg_prohibited_join_request_to_group": "Nu vă puteți alătura unui grup când sunteți în meci.",
+      "msg_wrong_password": "Parolă greșită.",
       "title_kicked": "Dat afară din hol",
       "title_prohibited_group_action": "Părăsirea grupului!",
-      "title_prohibited_join_request_to_group": "Cererea de aderare a eșuat!"
+      "title_prohibited_join_request_to_group": "Cererea de aderare a eșuat!",
+      "title_wrong_password": "Parola Lobby"
     },
     "pause": {
       "how_to_play": "Cum să joci",
@@ -238,6 +268,8 @@
       "display_mode": "Modul de afișare",
       "effects_volume": "Volum efecte sonore",
       "fullscreen": "Ecran complet",
+      "language": "Limbă",
+      "language_via_steam": "Lasă Steam să decidă",
       "master_volume": "Volum principal",
       "moss_quality": "Calitatea mușchiului",
       "mouse_sensitivity": "Sensibilitatea mouseului",
@@ -261,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonare",
+          "detonate_desc": "Detonarea explozivilor plantați.",
+          "throw": "Aruncați",
+          "throw_desc": "Aruncați explozivul lipicios."
+        },
+        "drill": {
+          "excavate": "Excavați",
+          "excavate_desc": "Sapă rapid prin teren."
+        },
         "dynamite": {
           "detonate": "Detonare",
           "detonate_desc": "Detonează orice bombă aruncată.",
@@ -272,6 +314,16 @@
           "dash_desc": "Execută un dash rapid în direcția de mișcare.",
           "hook": "Cârlig de prindere",
           "hook_desc": "Trage cârligul și apropie-te de terenul unde s-a prins."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propulsează utilizatorul în direcția dorită, permițându-i să zboare temporar.",
+          "dash": "Dash",
+          "dash_desc": "Execută o cursă rapidă în direcția ta de mișcare."
+        },
+        "magnetic": {
+          "throw": "Aruncați",
+          "throw_desc": "Aruncă o bombă magnetică care produce daune într-o zonă, atrăgând cioburi de minerale spre ea."
         },
         "pickaxe": {
           "swing": "Lovitură",
@@ -289,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfect pentru cârtița care dorește control și precizie. Plantează explozibili și detonează-i în succesiune rapidă cu un clic pe un buton!",
         "drill": "Uneltele primitive au avantajele lor, dar când epoca industrială a intrat în vigoare. De ce să nu folosiți un burghiu? Are o putere de săpare superioară, dar este slabă într-un duel.",
         "dynamite": "Mama tuturor explozivilor! Primul care a împodobit mâna unei cârtițe. Cu puterea sa, s-a născut o nouă specie superioară. Folosește-l pentru a domina pe oricine îți stă în cale.",
         "grapple": "Pentru cei care cred că brațele lor sunt prea scurte. Nu este vina voastră, ci a strămoșilor voștri. Dar cu acestea nu trebuie să fie așa. Prindeți-vă și trageți oriunde vă dorește inima. Fii liber ca un Larry!",
@@ -298,6 +351,7 @@
         "rocket": "În unele ocazii chiar ai nevoie de spațiul tău personal, dar totuși nu vrei să ratezi interacțiunea cu cârtițele tale preferate. Aprindeți aceste mostre colorate de afecțiune și nu vă vor uita niciodată.",
         "shovel": "Unele cârtițe cred pur și simplu că târnăcopul este unealta nepotrivită pentru această sarcină, deoarece cea mai logică unealtă de folosit la săpat este, desigur, lopata. Ideală și pentru a lovi cârtițele în cap."
       },
+      "detonable": "Detonabil",
       "drill": "Burgiu",
       "dynamite": "Dinamită",
       "grapple": "Cârlig de prindere",
@@ -308,6 +362,7 @@
       "shovel": "Lopata",
       "stats": {
         "arc": "Arc",
+        "controlled": "Controlat",
         "damage": "Daune",
         "detonation": "Detonarea",
         "explosive": "Exploziv",
@@ -324,7 +379,7 @@
         "deposit_minerals": "Depune mineralele la stația de depunere.",
         "kill_bots": "Eliminați un adversar",
         "mine_minerals": "Extrage minerale folosind târnăcopul.",
-        "pick_up_shards": "Adună cioburi din mineralele sfărâmate.",
+        "pick_up_shards": "Explodează minerale cu bomba ta pentru a crea cioburi. Ridicați cioburile pentru a le colecta.",
         "switch_to_bomb": "Comută pe bombă cu:",
         "use_grappling_hook": "Folosește cârligul de prindere:",
         "use_scanner": "Folosește scanerul:"

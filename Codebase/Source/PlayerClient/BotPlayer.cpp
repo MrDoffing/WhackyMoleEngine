@@ -324,6 +324,13 @@ void BotPlayer::evaluateGoal()
 			if (!playerState->isInitialized())
 				continue;
 
+			if (Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams()) {
+				const int botTeamIndex = m_playerState->getData().teamIndex;
+				const int otherTeamIndex = playerState->getData().teamIndex;
+				if (botTeamIndex >= 0 && otherTeamIndex >= 0 && botTeamIndex == otherTeamIndex)
+					continue;
+			}
+
 			I_Player& player = *playerState;
 			GameObject& playerObject = *playerState->getPlayerObject();
 			if (playerObject.hasTag(Taggable::Tag_ExcludeAsTargetForBot))
@@ -1260,7 +1267,7 @@ void BotPlayer::setTeammate(bool state)
 	m_isTeammate = state;
 	m_animated_character.getOutline()->setColor(m_playerState->getData().teamColor);
 	m_animated_character.getOutline()->setThickness(0.005f);
-	m_animated_character.getOutline()->hideBehindDepth(!state);
+	m_animated_character.getOutline()->hideBehindDepth(!state && !m_tutorialBot);
 	m_animated_character.getOutline()->setFilledState(false);
 	m_hat.getOutline()->setColor(m_playerState->getData().teamColor);
 	m_hat.getOutline()->setThickness(0.005f);
@@ -1301,6 +1308,7 @@ void BotPlayer::onInitilization()
 		m_playerState->initialize(data, this);
 		I_PlayerForwarder::setPlayerInterface(m_playerState);
 	}
+	const PlayerData& playerData = I_PlayerForwarder::getPlayerData();
 
 	// mineral deposit effect
 	m_depositEffect.link(getScene());
@@ -1321,9 +1329,9 @@ void BotPlayer::onInitilization()
 
 	// Mole
 	m_animated_character.load("Mole.fbx");
-	m_eyeR.load("Mole_Eyes_Happy_R.fbx");
-	m_eyeL.load("Mole_Eyes_Happy_L.fbx");
-	m_hat.load("Mole_Hat_Mining.fbx");
+	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
+	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
+	m_hat.load(hatModelNames[(int)playerData.loadoutInfo.m_hatType]);
 	m_animated_character.renderOutline(true);
 	m_hat.renderOutline(true);
 	m_meshMineralBag.renderOutline(true);

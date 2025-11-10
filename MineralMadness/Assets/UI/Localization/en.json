@@ -1,10 +1,17 @@
 {
+  "language": "English",
   "ui": {
     "bag": "Bag",
     "benchmark": {
       "run_again": "Run again",
       "show_graph": "Show graph",
       "table_header": "Average 1% low"
+    },
+    "category": {
+      "hats": "Hats",
+      "melee": "Melee",
+      "movement": "Movement",
+      "throwable": "Throwable"
     },
     "common": {
       "all": "All",
@@ -21,9 +28,12 @@
       "game_mode": "Game mode",
       "game_modes": "Game modes",
       "high": "High",
+      "large": "Large",
       "leave": "Leave",
       "loading": "Loading...",
+      "locked": "Locked",
       "low": "Low",
+      "massive": "Massive",
       "medium": "Medium",
       "minimal": "Minimal",
       "minimum": "Minimum",
@@ -33,13 +43,17 @@
       "none": "None",
       "off": "Off",
       "ok": "OK",
-      "password":  "Password",
+      "password": "Password",
       "play": "Play",
       "players": "Players",
       "reset": "Reset",
       "settings": "Settings",
+      "small": "Small",
       "status": "Status",
+      "tiny": "Tiny",
       "title": "Title",
+      "too high": "Too high",
+      "unlocked": "Unlocked",
       "windowed": "Windowed",
       "yes": "Yes"
     },
@@ -108,8 +122,19 @@
       "no_friends_online": "No Friends Online",
       "toggle": "Friends/Group"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
+        "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included.",
+        "tophat": "Digging through caves might be hard, sweaty work, but that doesn’t mean you can’t look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses."
+      },
+      "mininghelmet": "Mining Helmet",
+      "partyhat": "Party Hat",
+      "tophat": "Top Hat"
+    },
     "lobby": {
       "add_bot": "Add bot",
+      "cart_respawn_time": "Depositstation respawn time",
       "column_game_mode": "Game mode",
       "column_players": "Players",
       "column_status": "Status",
@@ -117,7 +142,7 @@
       "creation_title": "Create lobby",
       "custom": "Custom",
       "default": "Default",
-      "enter_password":  "Enter Password",
+      "enter_password": "Enter Password",
       "ffa_4p": "Free for all (4 players)",
       "ffa_8p": "Free for all (8 players)",
       "filter_title": "Lobby filter",
@@ -128,16 +153,16 @@
       "invite": "Invite",
       "join": "Join",
       "kick": "Kick",
-      "larry_count": "Worm count",
+      "larry_count": "Larry Count",
       "list_title": "Lobby list",
+      "lock_settings": "Lock settings",
       "map_size": "Map Size",
       "minerals": "Minerals",
       "name_prefix": "Mole",
-      "number_of_carts": "Number of Depositstations",
+      "number_of_carts": "Number of Deposit stations",
       "open": "Open",
       "players": "Players",
       "points_per_cart": "Depositstation Mineral Capacity",
-      "cart_respawn_time": "Depositstation Respawn Time",
       "points_to_win": "Points To Win",
       "powerups": "Powerups",
       "private": "Private",
@@ -243,6 +268,8 @@
       "display_mode": "Display mode",
       "effects_volume": "Sound effect volume",
       "fullscreen": "Fullscreen",
+      "language": "Language",
+      "language_via_steam": "Let Steam decide",
       "master_volume": "Master volume",
       "moss_quality": "Moss quality",
       "mouse_sensitivity": "Mouse sensitivity",
@@ -266,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonate",
+          "detonate_desc": "Detonate planted explosives.",
+          "throw": "Throw",
+          "throw_desc": "Throw the sticky explosive."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Quickly burrows through terrain."
+        },
         "dynamite": {
           "detonate": "Detonate",
           "detonate_desc": "Detonates any bombs thrown.",
@@ -277,6 +314,16 @@
           "dash_desc": "Perform a quick dash in your movement direction.",
           "hook": "Grappling hook",
           "hook_desc": "Ejects grappling hook and pulls to attached terrain."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propel user in given direction allowing for temporary flight.",
+          "dash": "Dash",
+          "dash_desc": "Perform a quick dash in your movement direction."
+        },
+        "magnetic": {
+          "throw": "Throw",
+          "throw_desc": "Throws magnetic bomb that deals damage in an area, pulling mineral shards towards it."
         },
         "pickaxe": {
           "swing": "Swing",
@@ -294,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfect for the mole who desires control and precison. Plant explosives and detonate them in quick succesion with the click of a button!",
         "drill": "Primitive tools have their benefits, but when the industrial age came to fruition, why not use a drill? It comes with superior digging power but is flimsy in a duel.",
         "dynamite": "The mother of all explosives! The very first to grace a mole's hand. With its power, a new superior species was born. Use it to dominate anyone who stands in your way.",
         "grapple": "For those who think their arms are too short. It's not your fault, it's your ancestors'. But with these, it doesn't have to be this way. Grab and pull yourself wherever your heart desires. Be free like Larry!",
@@ -303,16 +351,18 @@
         "rocket": "On some occasions, you really need your personal space, but you still don't want to miss out on interacting with your favourite moles. Fire these colourful displays of affection and they will never forget about you.",
         "shovel": "Some moles simply think that the pickaxe is the wrong tool for the job, as the most logical tool to use when digging is, of course, a shovel. Great for smacking moles in the head as well."
       },
+      "detonable": "Detonable",
       "drill": "Drill",
       "dynamite": "Dynamite",
       "grapple": "Grappling Hook",
       "jetpack": "Jetpack",
-      "magnetic": "Magnetic",
+      "magnetic": "Magnetic Bomb",
       "pickaxe": "Pickaxe",
       "rocket": "Rocket",
       "shovel": "Shovel",
       "stats": {
         "arc": "Arc",
+        "controlled": "Controlled",
         "damage": "Damage",
         "detonation": "Detonation",
         "explosive": "Explosive",
@@ -329,7 +379,7 @@
         "deposit_minerals": "Deposit your minerals in the deposit station.",
         "kill_bots": "Eliminate an opponent",
         "mine_minerals": "Mine minerals using pickaxe.",
-        "pick_up_shards": "Pick up shards from shattered minerals.",
+        "pick_up_shards": "Blast minerals with your bomb to create shards. Pick up the shards to collect them.",
         "switch_to_bomb": "Switch to bomb with:",
         "use_grappling_hook": "Use your grappling hook:",
         "use_scanner": "Use your scanner:"

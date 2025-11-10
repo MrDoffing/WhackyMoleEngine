@@ -12,6 +12,7 @@
 #include "UIEvents.h"
 #include "SettingsUIState.h"
 #include <algorithm>
+#include <cwctype>
 #include <cmath>
 
 void PlayerUI::setState(PlayerUI::State state) {
@@ -243,12 +244,23 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
 
-	bool isLocalPlayerReady = false;
-	LobbyPlayerInfo localPlayerInfo;
-	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
-		isLocalPlayerReady = localPlayerInfo.m_readyState;
-	m_UIReadyButton->setPressed(isLocalPlayerReady); // toggle
-	m_UIReadyButton->updateText(isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
+	if (m_readyButtonInteractionTimer > m_readyButtonInteractionDelay)
+	{
+		m_isLocalPlayerReady = false;
+		LobbyPlayerInfo localPlayerInfo;
+		if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
+		{
+			if (m_isLocalPlayerReady != localPlayerInfo.m_readyState)
+			{
+				m_isLocalPlayerReady = localPlayerInfo.m_readyState;
+				m_UIReadyButton->setPressed(m_isLocalPlayerReady); // toggle
+				m_UIReadyButton->updateText(m_isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
+			}
+		}
+			
+	}
+	else
+		m_readyButtonInteractionTimer += dt;
 
 	m_UIReadyTextCountdown->setVisibility(lobbyCom.isCountdownActive());
 	m_UIReadyTextCountdown->setText(std::to_wstring(lobbyCom.getCountdown()));
@@ -269,7 +281,7 @@ void LobbyV2UIState::updateReadyButton(float dt)
 
 	// Check if local player is the last one not ready
 	bool shouldOscillate = false;
-	if (!isLocalPlayerReady)
+	if (!m_isLocalPlayerReady)
 	{
 		const auto localId = Network::getInstance()->getSteamId();
 		const auto& playerInfos = lobbyCom.getLobbyPlayers();
@@ -308,9 +320,14 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	if (!m_groupMatchmakingWidget->checkMouseIntersection())
 	{
 		m_UIReadyButton->updateInteraction(dt);
-		if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || GP::getInstance()->gamePadPressed(GamePadButton::A)) {
+		if ((m_UIReadyButton->checkMouseIntersection() && IO::mousePressed(IO::LEFT)) || (GP::getInstance()->gamePadPressed(GamePadButton::A) && !m_exitPopup->isVisible())) {
 			bool isReady = !m_UIReadyButton->isPressed();
 			lobbyCom.requestReadyState(isReady);
+
+			m_isLocalPlayerReady = isReady;
+			m_readyButtonInteractionTimer = 0.0f;
+			m_UIReadyButton->setPressed(m_isLocalPlayerReady); // toggle
+			m_UIReadyButton->updateText(m_isLocalPlayerReady ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
 		}
 	}
 
@@ -349,10 +366,17 @@ void LobbyV2UIState::updateColorPicker(float dt)
 		}
 		shard.partGroup->setTranslation(shard.partGroup->getTranslation().x, shard.pos);
 		// selection
-		if (isHovered && IO::mousePressed(IO::LEFT)) {
+		if (shardAvailable && isHovered && IO::mousePressed(IO::LEFT)) {
 			lobbyCom.requestColor((TeamVariables::ColorType)i);
 			m_colorSelectSound.setVolume(1.0f);
 			m_colorSelectSound.setPitch(0.5f + (float)i * 0.05f);
+
+			// update mole color local
+			m_colorPicker_selected = i;
+			m_colorSelectSound.play();
+			Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(i), ShapeLib::Mineral::PartType::Right);
+			m_characterPreview.setColor(col);
+			m_colorInteractionTimer = 0.0f;
 		}
 		{ // selected highlight behaviour
 			shard.highlightOpacity = SmoothInterpolate(shard.highlightOpacity, isSelected ? 1.f : 0.f, 4.f, dt);
@@ -366,18 +390,21 @@ void LobbyV2UIState::updateColorPicker(float dt)
 			shard.partLeft->setSolidFillColor(Color(leftCol, 1.f));
 		}
 	}
-	// update mole color
-	LobbyPlayerInfo localLobbyPlayerInfo;
-	if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localLobbyPlayerInfo)) {
-		int lobbyPlayerColor = (int)localLobbyPlayerInfo.m_playerColor;
-		if (lobbyPlayerColor != m_colorPicker_selected) {
-			m_colorSelectSound.play();
-			m_colorPicker_selected = lobbyPlayerColor;
-			// update mole color
-			Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
-			m_characterPreview.setColor(col);
+	// update mole color from network if it doesn't match local
+	if (m_colorInteractionTimer > m_colorInteractionDelay) {
+		LobbyPlayerInfo localLobbyPlayerInfo;
+		if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localLobbyPlayerInfo)) {
+			int lobbyPlayerColor = (int)localLobbyPlayerInfo.m_playerColor;
+			if (lobbyPlayerColor != m_colorPicker_selected) {
+				m_colorPicker_selected = lobbyPlayerColor;
+				// update mole color
+				Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
+				m_characterPreview.setColor(col);
+			}
 		}
 	}
+	else
+		m_colorInteractionTimer += dt;
 }
 
 void LobbyV2UIState::updateCharacterOverview(float dt)
@@ -703,7 +730,8 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 		}
 	}
 
-	const bool showInviteButton = (lobbyManager.getType() == LobbyMatchType::Online);
+	//const bool showInviteButton = (lobbyManager.getType() == LobbyMatchType::Online);
+	const bool showInviteButton = false; // Hiding button until functionality for it is implemented
 	m_lobbyState_inviteButton->setVisibility(showInviteButton);
 	if (m_lobbyState_inviteButton->isVisible()) {
 		m_lobbyState_inviteButton->updateInteraction(dt);
@@ -779,6 +807,9 @@ void LobbyV2UIState::updateSetupTabLogic(float dt)
 		case LobbyV2UIState::SetupTabs::Melee:
 			updateSetupTab_melee(dt);
 			break;
+		case LobbyV2UIState::SetupTabs::Hats:
+			updateSetupTab_hats(dt);
+			break;
 		}
 	}
 }
@@ -809,9 +840,13 @@ void LobbyV2UIState::updateSetupTab_settings(float dt)
 				m_settingsTab.lockSettings->setPressed(true);
 				newLobbySettings.settingLocked = !m_lobbySettings_local.settingLocked;
 				if (newLobbySettings.settingLocked)
-					m_settingsTab.lockSettings->updateText(L"Locked");
+				{
+					m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.locked"));
+				}
 				else
-					m_settingsTab.lockSettings->updateText(L"Unlocked");
+				{
+					m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.unlocked"));
+				}
 			}
 			else
 				m_settingsTab.lockSettings->setPressed(false);
@@ -1056,6 +1091,66 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 	}
 }
 
+void LobbyV2UIState::updateSetupTab_hats(float dt)
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+
+	HatType currentlySelectedType = loadoutInfo.m_hatType;
+
+	auto iterTool = std::find_if(m_hatDescriptions.begin(), m_hatDescriptions.end(), [&](const HatDescription& desc) {
+		return desc.type == loadoutInfo.m_hatType;
+		});
+	const size_t hatSelected = (iterTool == m_hatDescriptions.end() ? 0 : iterTool - m_hatDescriptions.begin());
+
+	bool isHoveringAnyHat = false;
+	for (size_t i = 0; i < m_hat_listComponents.size(); i++)
+	{
+		const HatDescription& description = m_hatDescriptions[i];
+		ToolListComponents& components = m_hat_listComponents[i];
+		bool isSelected = (hatSelected == i);
+		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
+		if (isHovering) {
+			isHoveringAnyHat = true;
+			setVisibleHat(i);
+		}
+		if (isHovering && IO::mousePressed(IO::LEFT)) {
+			loadoutInfo.m_hatType = description.type;
+		}
+		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color selectedColor = Color(0xf79617, 1.f);
+		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
+		{ // handle icon hovering animation
+			float scale = components.icon->getScale().x;
+			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+			components.icon->setScale(scale);
+		}
+	}
+	if (!isHoveringAnyHat)
+		setVisibleHat(hatSelected);
+	m_hatList->updateInteraction(dt);
+
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (iterTool != m_hatDescriptions.begin()) {
+			auto nextIter = --iterTool;
+			loadoutInfo.m_hatType = nextIter->type;
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		auto nextIter = ++iterTool;
+		if (nextIter != m_hatDescriptions.end()) {
+			loadoutInfo.m_hatType = nextIter->type;
+		}
+	}
+
+	if (currentlySelectedType != loadoutInfo.m_hatType) {
+		m_toolSelectSound.play();
+		m_characterPreview.setHat(loadoutInfo.m_hatType);
+	}
+}
+
 void LobbyV2UIState::updateLobbySettings(float dt)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -1106,9 +1201,13 @@ void LobbyV2UIState::setLocalSettings(const LobbySettings& lobbySettings)
 	m_lobbySettings_local = lobbySettings;
 
 	if (lobbySettings.settingLocked)
-		m_settingsTab.lockSettings->updateText(L"Locked");
+	{
+		m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.locked"));
+	}
 	else
-		m_settingsTab.lockSettings->updateText(L"Unlocked");
+	{
+		m_settingsTab.lockSettings->updateText(Localization::getWString(L"ui.common.unlocked"));
+	}
 	if (lobbySettings.gamemode != GameModeType::None) { // is valid game mode
 		size_t gamemodeIdx = (size_t)lobbySettings.gamemode - 1; // None type is not a valid selection
 		m_settingsTab.gamemode->setSelectedIdx(gamemodeIdx);
@@ -1172,6 +1271,19 @@ void LobbyV2UIState::setVisibleMovementTool(size_t index)
 	}
 }
 
+void LobbyV2UIState::setVisibleHat(size_t index)
+{
+	if (index >= m_hatDescriptions.size())
+		return;
+	if (m_hatsVisible != index) {
+		m_hatsVisible = index;
+		HatDescription desc = m_hatDescriptions[index];
+		m_hats_descComponents.title->setText(desc.name);
+		m_hats_descComponents.description->setText(desc.description);
+		m_hats_descComponents.icon->load(str2wstr(desc.iconName));
+	}
+}
+
 LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 {
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
@@ -1218,12 +1330,24 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			DamageToolDescription desc;
 			desc.type = ExplosionToolType::MagneticBomb;
 			desc.name = Localization::getWString(L"ui.tools.magnetic");
-			desc.iconName = "icon_dynamite.png";
+			desc.iconName = "icon_magnetic.png";
 			desc.description = Localization::getWString(L"ui.tools.descriptions.magnetic");
 			desc.damageStat = 1;
 			desc.statType = Localization::getWString(L"ui.tools.stats.magnetic");
 			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
 			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
+			m_damageToolDescriptions.push_back(desc);
+		}
+		{ // Detonable Bomb
+			DamageToolDescription desc;
+			desc.type = ExplosionToolType::DetonableSticky;
+			desc.name = Localization::getWString(L"ui.tools.detonable");
+			desc.iconName = "icon_detonable.png";
+			desc.description = Localization::getWString(L"ui.tools.descriptions.detonable");
+			desc.damageStat = 2;
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.controlled");
 			m_damageToolDescriptions.push_back(desc);
 		}
 	}
@@ -1278,6 +1402,33 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.speedStat = 4;
 			desc.specialDescription = "";
 			m_meleeToolDescriptions.push_back(desc);
+		}
+	}
+	{ // Hats
+		{ // Mining Helmet
+			HatDescription desc;
+			desc.type = HatType::MiningHelmet;
+			desc.name = Localization::getWString(L"ui.hats.mininghelmet");
+			desc.iconName = "icon_mininghelmet.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.mininghelmet");
+			m_hatDescriptions.push_back(desc);
+
+		}
+		{ // Top Hat
+			HatDescription desc;
+			desc.type = HatType::TopHat;
+			desc.name = Localization::getWString(L"ui.hats.tophat");
+			desc.iconName = "icon_tophat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.tophat");
+			m_hatDescriptions.push_back(desc);
+		}
+		{ // Party Hat
+			HatDescription desc;
+			desc.type = HatType::PartyHat;
+			desc.name = Localization::getWString(L"ui.hats.partyhat");
+			desc.iconName = "icon_partyhat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.partyhat");
+			m_hatDescriptions.push_back(desc);
 		}
 	}
 
@@ -1604,13 +1755,13 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-									L"Lock Settings");
+									Localization::getWString(L"ui.lobby.lock_settings"));
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
 								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"Locked");
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.locked"));
 								node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue);
 								node->setEdgeRoundess(10.f);
 								node->init();
@@ -1829,7 +1980,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_mineralDensityValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -1858,7 +2014,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_mapSizeValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -1887,7 +2048,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_hotspotFrequencyValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -1916,7 +2082,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // element
 								std::vector<std::wstring> options;
 								for (const auto& option : m_lobbySettings_powerupFrequencyValues) {
-									options.push_back(option.text);
+									std::wstring lowercaseText = option.text;
+									std::transform(lowercaseText.begin(), lowercaseText.end(), lowercaseText.begin(), [](wchar_t character) {
+										return std::towlower(character);
+									});
+									std::wstring localizationKey = L"ui.common." + lowercaseText;
+									options.push_back(Localization::getWString(localizationKey));
 								}
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
@@ -2563,6 +2734,139 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					}
 				}
 			}
+			{ // Hats Tab
+				HatDescComponents& descComponents = m_hats_descComponents;
+				std::vector<ToolListComponents>& listComponents = m_hat_listComponents;
+				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				contentGroup->setVisibility(false);
+				m_setupTabContent[4] = contentGroup;
+				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
+				D2D1_RECT_F hatInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
+				D2D1_RECT_F hatDescRect = insetRect(D2D1::RectF(hatInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
+				D2D1_RECT_F hatListRect = insetRect(D2D1::RectF(hatInfoRect.right + 15.f, hatDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				{ // tool info
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::White);
+					}
+
+					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)), 10.f);
+					{ // background for icon
+						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
+						contentGroup->addChild(node);
+						node->setSolidFillColor(Color(0x2b212a, 1.f));
+						node->setSolidOutline(UIPalette::V2::LightPurple, 15.f);
+						node->setRoundness(15.f);
+					}
+					{ // icon
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
+						contentGroup->addChild(node);
+						m_hats_descComponents.icon = node;
+					}
+				}
+				{ // tool description
+					//visualizeRect(contentGroup, toolListRect, UIPalette::CarrotOrange); // DEBUG
+					D2D1_RECT_F rectHatHeader = D2D1::RectF(hatDescRect.left, hatDescRect.top, hatDescRect.right, hatDescRect.top + 50);
+					D2D1_RECT_F rectHatDesc = D2D1::RectF(hatDescRect.left, rectHatHeader.bottom, hatDescRect.right, hatDescRect.bottom);
+					{ // tool name
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectHatHeader),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"HAT NAME");
+						contentGroup->addChild(node);
+						node->setColor(Color(0xf79617, 1.f));
+						descComponents.title = node;
+					}
+					{ // description
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectHatDesc),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							L"Hat description");
+						contentGroup->addChild(node);
+						node->setColor(UIPalette::White);
+						descComponents.description = node;
+					}
+				}
+				{ // hat picker
+					{ // DEBUG rect
+						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
+						//contentGroup->addChild(node);
+						//node->setSolidFillColor(UIPalette::Black);
+					}
+
+					std::shared_ptr<ScrollableContentList> hatList = std::make_shared<ScrollableContentList>(UIPosition(hatListRect));
+					contentGroup->addChild(hatList);
+					m_hatList = hatList;
+					const size_t itemCap = 10;
+					const size_t itemCount = m_hatDescriptions.size();
+					const int itemsPerRow = 4;
+					const float edgePadding = 20.f;
+					const float itemPadding = 30.f;
+					const float itemSize = ((hatListRect.right - hatListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
+					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					hatList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
+					{ // items
+						m_hat_listComponents.resize(itemCount);
+						for (size_t i = 0; i < itemCap; i++)
+						{
+							HatDescription desc;
+							if (i < itemCount)
+								desc = m_hatDescriptions[i];
+							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
+							itemGroup->setUIPosition(UIPosition(itemRect)); // list need a rect to position items correctly
+							itemGroup->setTranslation(
+								hatListRect.left + edgePadding + float(i % itemsPerRow) * (itemSize + itemPadding),
+								hatListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
+							m_hatList->addItem(itemGroup);
+							{ // bounding area
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(UIPalette::Transparent);
+								if (i < itemCount)
+									m_hat_listComponents[i].boundingArea = node;
+							}
+							{ // background
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect));
+								itemGroup->addChild(node);
+								node->setSolidFillColor(Color(0x2b212a, 1.f));
+								node->setSolidOutline(Color(0x3e3546, 1.f), 15.f);
+								node->setRoundness(10.f);
+								if (i < itemCount)
+									m_hat_listComponents[i].highlight = node;
+							}
+							{ // icon
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								node->load(str2wstr(desc.iconName));
+								if (i < itemCount)
+									m_hat_listComponents[i].icon = node;
+							}
+							{ // lock icon
+								const float padding = 7.5f;
+								const D2D1_RECT_F greyoutSize = D2D1::RectF(padding, padding, itemSize - padding, itemSize - padding);
+								std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutSize));
+								itemGroup->addChild(greyout);
+								greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+								if (i < itemCount)
+									listComponents[i].greyout = greyout;
+
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
+								node->setTranslation(iconRect.center());
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].lockIcon = node;
+
+								greyout->setVisibility(desc.isLocked);
+								node->setVisibility(desc.isLocked);
+							}
+						}
+					}
+				}
+			}
 		}
 		{ // footer
 			float footWidth = 720.f;
@@ -2670,6 +2974,23 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 				nodePositionX += size.x + buttonOffsetX;
 			}
+			{ // Hats button
+				float2 size(131.f, 35.f);
+				float2 pos(nodePositionX + size.x / 2, -shadowOffset);
+
+				std::shared_ptr<UIButton> button = std::make_shared<UIButton>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Center));
+				buttonGroup->addChild(button);
+				m_setupTabButtons[(int)SetupTabs::Hats] = button;
+				button->setTranslation(pos);
+				button->setEdgeIndentation(buttonIndent, 0.f, 0.f, buttonIndent);
+				button->setEdgeRoundess(5.f, 8);
+				button->setShadowOffset(shadowOffset);
+				button->setColor(Color(0xb85dcf, 1.f), Color(0x8a30a1, 1.f), UIPalette::White);
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"HATS");
+				button->init();
+
+				nodePositionX += size.x + buttonOffsetX;
+			}
 			{ // RB button
 				float2 size(54.f, 35.f);
 				float2 pos(nodePositionX + size.x / 2, -shadowOffset / 2);
@@ -2695,9 +3016,11 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		Color col = ShapeLib::Mineral::getPartColor(ShapeLib::Mineral::ColorType(m_colorPicker_selected), ShapeLib::Mineral::PartType::Right);
 		m_characterPreview.setColor(col);
 		PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+		m_characterPreview.setHat(loadoutInfo.m_hatType);
 		m_characterPreview.setMeleeTool(loadoutInfo.m_meleeToolType);
 		m_characterPreview.setExplosionTool(loadoutInfo.m_explosionToolType);
 		m_characterPreview.setMovementTool(loadoutInfo.m_movementToolType);
+		m_characterPreview.setCameraDistance(1.2f);
 
 		if (m_activeSetupTab == LobbyV2UIState::SetupTabs::Melee)
 			m_characterPreview.swapToolToMelee();
@@ -2829,6 +3152,149 @@ void LobbyV2UIState::drawUI()
 	Graphics2D::EndDraw();
 }
 
+void LobbyV2UIState::applyLocalizedTexts()
+{
+	// Ready button
+	if (m_UIReadyButton)
+		m_UIReadyButton->updateText(Localization::getWString(L"ui.lobby.ready"));
+
+	// Invite button inside lobby state header
+	if (m_lobbyState_inviteButton)
+		m_lobbyState_inviteButton->updateText(Localization::getWString(L"ui.lobby.invite"));
+
+	// Controller hint buttons
+	if (m_lbButtonReference)
+		m_lbButtonReference->updateText(L"LB");
+	if (m_rbButtonReference)
+		m_rbButtonReference->updateText(L"RB");
+
+	// Setup tab buttons
+	if (m_setupTabButtons[(int)SetupTabs::Settings])
+		m_setupTabButtons[(int)SetupTabs::Settings]->updateText(Localization::getWString(L"ui.common.settings"));
+	if (m_setupTabButtons[(int)SetupTabs::Damage])
+		m_setupTabButtons[(int)SetupTabs::Damage]->updateText(Localization::getWString(L"ui.category.throwable"));
+	if (m_setupTabButtons[(int)SetupTabs::Movement])
+		m_setupTabButtons[(int)SetupTabs::Movement]->updateText(Localization::getWString(L"ui.category.movement"));
+	if (m_setupTabButtons[(int)SetupTabs::Melee])
+		m_setupTabButtons[(int)SetupTabs::Melee]->updateText(Localization::getWString(L"ui.category.melee"));
+	if (m_setupTabButtons[(int)SetupTabs::Hats])
+		m_setupTabButtons[(int)SetupTabs::Hats]->updateText(Localization::getWString(L"ui.category.hats"));
+
+	// Settings tab reset button
+	if (m_settingsTab.resetButton)
+		m_settingsTab.resetButton->updateText(Localization::getWString(L"ui.common.reset"));
+
+	// Settings tab lock label and button
+	if (m_settingsTab.lockSettingsLabel)
+	{
+		m_settingsTab.lockSettingsLabel->setText(Localization::getWString(L"ui.lobby.lock_settings"));
+	}
+	if (m_settingsTab.lockSettings)
+	{
+		std::wstring text;
+		if (m_lobbySettings_local.settingLocked)
+		{
+			text = Localization::getWString(L"ui.common.locked");
+		}
+		else
+		{
+			text = Localization::getWString(L"ui.common.unlocked");
+		}
+		m_settingsTab.lockSettings->updateText(text);
+	}
+
+	// Per-player UI buttons (Add bot / Kick)
+	for (auto& p : m_playerUIs)
+	{
+		if (!p)
+			continue;
+		if (p->addBotButton)
+			p->addBotButton->updateText(Localization::getWString(L"ui.lobby.add_bot"));
+		if (p->kickButton)
+			p->kickButton->updateText(Localization::getWString(L"ui.lobby.kick"));
+	}
+
+	// Refresh tool descriptions if currently visible (to reflect new language)
+	for (auto& desc : m_damageToolDescriptions)
+	{
+		switch (desc.type)
+		{
+		case ExplosionToolType::Dynamite:
+			desc.name = Localization::getWString(L"ui.tools.dynamite");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.dynamite");
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
+			break;
+		case ExplosionToolType::RocketLauncher:
+			desc.name = Localization::getWString(L"ui.tools.rocket");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.rocket");
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.homing");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.impact");
+			break;
+		case ExplosionToolType::MagneticBomb:
+			desc.name = Localization::getWString(L"ui.tools.magnetic");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.magnetic");
+			desc.statType = Localization::getWString(L"ui.tools.stats.magnetic");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
+			break;
+		case ExplosionToolType::DetonableSticky:
+			desc.name = Localization::getWString(L"ui.tools.detonable");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.detonable");
+			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
+			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
+			desc.statDetonation = Localization::getWString(L"ui.tools.stats.controlled");
+			break;
+		default: break;
+		}
+		if (m_damageTools_descComponents.title) m_damageTools_descComponents.title->setText(desc.name);
+		if (m_damageTools_descComponents.description) m_damageTools_descComponents.description->setText(desc.description);
+		if (m_damageTools_descComponents.statType) m_damageTools_descComponents.statType->setText(desc.statType);
+		if (m_damageTools_descComponents.statMovement) m_damageTools_descComponents.statMovement->setText(desc.statMovement);
+		if (m_damageTools_descComponents.statDetonation) m_damageTools_descComponents.statDetonation->setText(desc.statDetonation);
+	}
+	for (auto& desc : m_movementToolDescriptions)
+	{
+		switch (desc.type)
+		{
+		case MovementToolType::Grapple:
+			desc.name = Localization::getWString(L"ui.tools.grapple");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.grapple");
+			break;
+		case MovementToolType::Jetpack:
+			desc.name = Localization::getWString(L"ui.tools.jetpack");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.jetpack");
+			break;
+		default: break;
+		}
+		if (m_movementTools_descComponents.title) m_movementTools_descComponents.title->setText(desc.name);
+		if (m_movementTools_descComponents.description) m_movementTools_descComponents.description->setText(desc.description);
+	}
+	for (auto& desc : m_meleeToolDescriptions)
+	{
+		switch (desc.type)
+		{
+		case MeleeToolType::Pickaxe:
+			desc.name = Localization::getWString(L"ui.tools.pickaxe");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.pickaxe");
+			break;
+			case MeleeToolType::Shovel:
+			desc.name = Localization::getWString(L"ui.tools.shovel");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.shovel");
+			break;
+		case MeleeToolType::Drill:
+			desc.name = Localization::getWString(L"ui.tools.drill");
+			desc.description = Localization::getWString(L"ui.tools.descriptions.drill");
+			break;
+		default: break;
+		}
+		if (m_meleeTools_descComponents.title) m_meleeTools_descComponents.title->setText(desc.name);
+		if (m_meleeTools_descComponents.description) m_meleeTools_descComponents.description->setText(desc.description);
+	}
+}
+
 void LobbyV2UIState::play()
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -2836,6 +3302,8 @@ void LobbyV2UIState::play()
 	setLocalSettings(lobbyCom.getLobbySettings());
 
 	m_lobbyStateUI->setTitle(str2wstr(lobbyCom.getLobbyName()));
+
+	applyLocalizedTexts();
 }
 
 void LobbyV2UIState::pause()

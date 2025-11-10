@@ -66,6 +66,7 @@ private:
 	RightHandToolType m_desiredRightHandTool = RightHandToolType::Melee;
 
 	ObjectRoot m_sceneRoot;
+	float m_cameraDistance = 1.0f;
 	float m_camOrbit = 0;
 	bool m_camOrbitEnabled = false;
 	bool m_camOrbitLocked = false;
@@ -86,9 +87,10 @@ public:
 	bool setMeleeTool(MeleeToolType type);
 	bool setExplosionTool(ExplosionToolType type);
 	bool setMovementTool(MovementToolType type);
-	bool setHat(const std::string& fbxName);
+	bool setHat(HatType type);
 	void setColor(Color color);
 
+	void setCameraDistance(float distance);
 	void lockCameraOrbit(bool state);
 	bool isCameraOrbitLocked() const;
 	std::shared_ptr<UIEllipse> getCameraOrbitHitbox();

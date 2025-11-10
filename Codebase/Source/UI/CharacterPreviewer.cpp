@@ -19,7 +19,7 @@ void CharacterPreviewer::updateInteractions(float dt)
 
 	// Setup perspective
 	Camera& camera = Graphics::getInstance()->getActiveCamera();
-	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f);
+	float3 cameraPos = float3(-0.204f, 0.299f, 0.768f) * m_cameraDistance;
 	Quaternion cameraRot = Quaternion(0.021f, 0.930f, -0.053f, 0.364f);
 	camera.setPosition(cameraPos);
 	camera.setRotation(cameraRot);
@@ -86,7 +86,7 @@ CharacterPreviewer::CharacterPreviewer()
 	m_hat.boneId = 13;
 
 	setEyes("Mole_Eyes_Normal_L.fbx", "Mole_Eyes_Normal_R.fbx");
-	setHat("Mole_Hat_Mining.fbx");
+	//setHat("Mole_Hat_Mining.fbx");
 
 	float2 screenSize((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
@@ -196,17 +196,17 @@ bool CharacterPreviewer::setMeleeTool(MeleeToolType type)
 		case MeleeToolType::Pickaxe:
 			toolLoaded = m_meleeTool.mesh.load("Pickaxe.fbx");
 			m_meleeTool.boneId = 49;
-			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.02f, 0.f, 0.02f));
+			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(-0.02f, 0.f, 0.02f));
 		break;
 		case MeleeToolType::Shovel:
 			toolLoaded = m_meleeTool.mesh.load("shovel.fbx");
 			m_meleeTool.boneId = 49;
-			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.02f, 0.f, 0.02f));
+			m_meleeTool.drawMatrix = float4x4::CreateScale(1.0f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(-0.02f, 0.f, 0.02f));
 		break;
 		case MeleeToolType::Drill:
 			toolLoaded = m_meleeTool.mesh.load("drill.fbx");
 			m_meleeTool.boneId = 49;
-			m_meleeTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(-DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(0.02f, 0.1f, 0.f));
+			m_meleeTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(-DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(-0.02f, 0.1f, 0.f));
 		break;
 	}
 
@@ -233,7 +233,7 @@ bool CharacterPreviewer::setExplosionTool(ExplosionToolType type)
 	case ExplosionToolType::Dynamite:
 		toolLoaded = m_explosionTool.mesh.load("Bomb.fbx");
 		m_explosionTool.boneId = 49;
-		m_explosionTool.drawMatrix = float4x4::CreateScale(0.6f);
+		m_explosionTool.drawMatrix = float4x4::CreateScale(0.6f) * float4x4::CreateTranslation(float3(-0.05f, 0.03f, 0.02f));
 		break;
 	case ExplosionToolType::RocketLauncher:
 		toolLoaded = m_explosionTool.mesh.load("Firework.fbx");
@@ -244,6 +244,11 @@ bool CharacterPreviewer::setExplosionTool(ExplosionToolType type)
 		toolLoaded = m_explosionTool.mesh.load("MagneticBomb.fbx");
 		m_explosionTool.boneId = 49;
 		m_explosionTool.drawMatrix = float4x4::CreateScale(0.3f);
+		break;
+	case ExplosionToolType::DetonableSticky:
+		toolLoaded = m_explosionTool.mesh.load("detonable.fbx");
+		m_explosionTool.boneId = 49;
+		m_explosionTool.drawMatrix = float4x4::CreateScale(0.15f) * float4x4::CreateRotationX(DirectX::XM_PI / 1.7f) * float4x4::CreateRotationY(DirectX::XM_PI / 4.f) * float4x4::CreateTranslation(float3(-0.02f, 0.03f, 0.02f));
 		break;
 	}
 
@@ -271,8 +276,8 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 		toolLoaded = m_movementTool.mesh.load("grapplingHookAnimated.fbx");
 		m_movementTool.animationId = 4;
 		m_movementTool.boneId = 74;
-		//m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(-DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
-		m_movementTool.drawMatrix = float4x4::CreateScale(0.03f) * float4x4::CreateRotationY(DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
+		//m_movementTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationY(-DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
+		m_movementTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationY(DirectX::XM_PI / 3) * float4x4::CreateTranslation(float3(0.f, 0.03f, 0.02f));
 		break;
 	case MovementToolType::Jetpack:
 		toolLoaded = m_movementTool.mesh.load("Jetpack.fbx");
@@ -291,9 +296,9 @@ bool CharacterPreviewer::setMovementTool(MovementToolType type)
 	return toolLoaded;
 }
 
-bool CharacterPreviewer::setHat(const std::string& fbxName)
+bool CharacterPreviewer::setHat(HatType type)
 {
-	return m_hat.mesh.load(fbxName);;
+	return m_hat.mesh.load(hatModelNames[(int)type]);
 }
 
 void CharacterPreviewer::setColor(Color color)
@@ -302,6 +307,11 @@ void CharacterPreviewer::setColor(Color color)
 }
 
 
+
+void CharacterPreviewer::setCameraDistance(float distance)
+{
+	m_cameraDistance = distance;
+}
 
 void CharacterPreviewer::lockCameraOrbit(bool state)
 {

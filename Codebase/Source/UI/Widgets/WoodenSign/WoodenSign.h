@@ -27,4 +27,5 @@ public:
 	WoodenSign() noexcept;
 	virtual ~WoodenSign() = default;
 	void update(float dt);
+	void onEvent(const Event* e) override;
 };

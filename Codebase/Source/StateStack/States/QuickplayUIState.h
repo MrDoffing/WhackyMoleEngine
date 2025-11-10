@@ -12,6 +12,11 @@ private:
 	std::shared_ptr<UIRectangle> m_background;
 	std::shared_ptr<UIRectangle> m_angelRing;
 
+	// Localized text elements
+	std::shared_ptr<Text> m_headerText;
+	std::shared_ptr<Text> m_descriptionText;
+	std::shared_ptr<Text> m_lockText;
+
 	std::shared_ptr<UIGroup> m_lockGroup;
 	bool m_isLocked = false;
 
@@ -35,6 +40,21 @@ public:
 	{
 		m_isLocked = locked;
 		m_lockGroup->setVisibility(locked);
+	}
+	void setTitle(std::wstring title)
+	{
+		if (m_headerText)
+			m_headerText->setText(title);
+	}
+	void setDescription(std::wstring description)
+	{
+		if (m_descriptionText)
+			m_descriptionText->setText(description);
+	}
+	void setLockText(std::wstring text)
+	{
+		if (m_lockText)
+			m_lockText->setText(text);
 	}
 	void toggleLocked()
 	{
@@ -113,6 +133,7 @@ public:
 			float2 pos(0, -m_sectionSize.y / 2 + imageHeight + PADDING * 2);
 			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Top), sectionHeaderTextFormat, title);
 			section->addChild(shape);
+			m_headerText = shape;
 		}
 		{ // description background
 			float2 pos(0, m_sectionSize.y / 2 - PADDING);
@@ -128,6 +149,7 @@ public:
 			std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Bottom), smallDescriptiveTextFormat, description);
 			shape->setColor(D2D1::ColorF::Gray);
 			section->addChild(shape);
+			m_descriptionText = shape;
 		}
 		{ // locked
 			m_lockGroup = std::make_shared<UIGroup>();
@@ -146,6 +168,7 @@ public:
 				float2 size(m_sectionSize.x, 30);
 				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), sectionHeaderTextFormat, L"Disabled");
 				m_lockGroup->addChild(shape);
+				m_lockText = shape;
 			}
 		}
 		setLocked(false);
@@ -175,9 +198,11 @@ private:
 	std::shared_ptr<Button> m_button_matchmake;
 	std::shared_ptr<Checkbox> m_checkbox_autoRequeue;
 	std::shared_ptr<Text> m_text_autoRequeue;
+	std::shared_ptr<Text> m_text_autoRequeueLabel;
 
 	std::shared_ptr<UIGroup> m_searchingSection;
 	std::shared_ptr<UIGroup> m_searching_animGroup;
+	std::shared_ptr<Text> m_searching_animText;
 	std::shared_ptr<Text> m_searching_text;
 	float m_searchAnimtimer = 0;
 
@@ -207,5 +232,8 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
+
+private:
+	void applyLocalizedTexts();
 
 };

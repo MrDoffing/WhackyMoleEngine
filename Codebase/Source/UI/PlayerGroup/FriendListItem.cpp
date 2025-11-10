@@ -186,9 +186,9 @@ void FriendListItem::update(float dt) {
 				LobbyGroupInfo groupInfo = Network::getInstance()->getLobbyManager().getGroupInfo();
 				if (!groupInfo.isInGroup) {
 					Network::getInstance()->getLobbyManager().createGroupLobby();
-					setStatus(Invited);
-					m_invited = true;
 				}
+				setStatus(Invited);
+				m_invited = true;
 				m_invite->setPressed(false);
 			}
 			else if (m_invite->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {

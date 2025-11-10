@@ -6,10 +6,12 @@
 #include "GroupMatchmakingWidget.h"
 #include "Events.h"
 
+class ScrollableList;
+
 class SettingsUIState : public StateItem, public CommonMenuFoundation, public EventListener
 {
 private:
-	enum Tab { VIDEO, AUDIO, CONTROLS };
+	enum Tab { VIDEO, AUDIO, CONTROLS, LANGUAGE };
 
 	std::shared_ptr<UIGroup> m_UIRoot;
 
@@ -29,7 +31,21 @@ private:
 	std::shared_ptr<Button> m_videoButton;
 	std::shared_ptr<Button> m_audioButton;
 	std::shared_ptr<Button> m_controlsButton;
+	std::shared_ptr<Button> m_languageTabButton;
 	std::shared_ptr<Button> m_mapButton;
+	std::shared_ptr<Text> m_languageLabel;
+	std::shared_ptr<ScrollableList> m_languageList;
+
+	// Language selection data
+	std::vector<std::pair<std::wstring, std::string>> m_languageOptions; // display name, language code (or "STEAM")
+	int m_languageIndex = 0;
+
+	std::shared_ptr<TextFormat> m_buttonTextFormat;
+	std::shared_ptr<TextFormat> m_mainTitleTextFormat;
+	std::shared_ptr<TextFormat> m_titleTextFormat;
+	std::shared_ptr<TextFormat> m_sliderBodyFormat;
+	std::shared_ptr<TextFormat> m_dropDownBodyFormat;
+	std::shared_ptr<TextFormat> m_mapButtonFormat;
 
 	std::shared_ptr<Checkbox> m_vsyncBox;
 	std::shared_ptr<Checkbox> m_bloomBox;
@@ -60,6 +76,7 @@ private:
 	void updateVideoTab();
 	void updateAudioTab();
 	void updateControlsTab();
+	void updateLanguageTab();
 
 	void setCurrentResolution();
 	void setCurrentMossQuality();
@@ -67,6 +84,13 @@ private:
 	void updateScreenMode();
 	void updateResolution();
 	void updateMossQuality();
+	void applyLanguageSelection(int selectedIndex);
+	void refreshLocalization();
+	void applyLocalizationToStaticText();
+	void buildLanguageControls();
+	void buildVideoControls();
+	void buildAudioControls();
+	void buildControlsTabControls();
 
 	bool m_leaveState = false;
 	void onEvent(const Event* e) override;

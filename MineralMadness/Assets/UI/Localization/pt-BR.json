@@ -1,10 +1,17 @@
 {
+  "language": "Português (Brasil)",
   "ui": {
     "bag": "Saco",
     "benchmark": {
       "run_again": "Executar novamente",
       "show_graph": "Mostrar gráfico",
       "table_header": "Média e 1% mais baixo"
+    },
+    "category": {
+      "hats": "Chapéus",
+      "melee": "Corpo a corpo",
+      "movement": "Movimento",
+      "throwable": "Lançável"
     },
     "common": {
       "all": "Todos",
@@ -21,9 +28,12 @@
       "game_mode": "Modo de jogo",
       "game_modes": "Modos de jogo",
       "high": "Alto",
+      "large": "Grande",
       "leave": "Sair",
       "loading": "Carregando...",
+      "locked": "Bloqueado",
       "low": "Baixo",
+      "massive": "Enorme",
       "medium": "Médio",
       "minimal": "Mínimo",
       "minimum": "Mínimo",
@@ -33,12 +43,17 @@
       "none": "Nenhum",
       "off": "Desligado",
       "ok": "OK",
+      "password": "Palavra-passe",
       "play": "Jogar",
       "players": "Jogadores",
       "reset": "Reiniciar",
       "settings": "Configurações",
+      "small": "Pequeno",
       "status": "Estado",
+      "tiny": "Minúsculo",
       "title": "Título",
+      "too high": "Demasiado elevado",
+      "unlocked": "Desbloqueado",
       "windowed": "Modo janela",
       "yes": "Sim"
     },
@@ -107,8 +122,19 @@
       "no_friends_online": "Sem amigos online",
       "toggle": "Amigos/Grupo"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Velho de confiança, um favorito entre as toupeiras trabalhadoras. Este chapéu robusto mantém a tua cabeça segura e o teu caminho brilhante enquanto te enterras no desconhecido.",
+        "partyhat": "Para algumas toupeiras, a festa nunca pára! Estes animais de festa subterrâneos levam a celebração com eles para onde quer que vão. Confettis, risos e movimentos de dança questionáveis incluídos.",
+        "tophat": "Escavar cavernas pode ser um trabalho árduo e suado, mas isso não significa que não se possa ter classe enquanto se faz isso. A cartola é para a toupeira sofisticada que gosta de tomar uma chávena de chá entre os desabamentos do túnel."
+      },
+      "mininghelmet": "Capacete para minas",
+      "partyhat": "Chapéu de festa",
+      "tophat": "Cartola"
+    },
     "lobby": {
       "add_bot": "Adicionar bot",
+      "cart_respawn_time": "Tempo de ressurgimento da estação de depósito",
       "column_game_mode": "Modo de jogo",
       "column_players": "Jogadores",
       "column_status": "Estado",
@@ -116,6 +142,7 @@
       "creation_title": "Criar lobby",
       "custom": "Personalizado",
       "default": "Predefinição",
+      "enter_password": "Introduzir palavra-passe",
       "ffa_4p": "Livre para todos (4 jogadores)",
       "ffa_8p": "Livre para todos (8 jogadores)",
       "filter_title": "Filtro do lobby",
@@ -128,6 +155,7 @@
       "kick": "Expulsar",
       "larry_count": "Quantidade de minhocas",
       "list_title": "Lista de lobbies",
+      "lock_settings": "Bloquear configurações",
       "map_size": "Tamanho do mapa",
       "minerals": "Minerais",
       "name_prefix": "Toupeira",
@@ -168,9 +196,11 @@
       "msg_kicked": "O anfitrião expulsou-o do átrio.",
       "msg_prohibited_group_action": "Praticou uma ação proibida quando estava em grupo.",
       "msg_prohibited_join_request_to_group": "Não é possível juntar-se a um grupo quando se está numa partida.",
+      "msg_wrong_password": "Palavra-passe errada.",
       "title_kicked": "Expulso do átrio",
       "title_prohibited_group_action": "Grupo de partida!",
-      "title_prohibited_join_request_to_group": "O pedido de adesão falhou!"
+      "title_prohibited_join_request_to_group": "O pedido de adesão falhou!",
+      "title_wrong_password": "Palavra-passe do átrio"
     },
     "pause": {
       "how_to_play": "Como jogar",
@@ -238,6 +268,8 @@
       "display_mode": "Modo de exibição",
       "effects_volume": "Volume dos efeitos sonoros",
       "fullscreen": "Tela cheia",
+      "language": "Idioma",
+      "language_via_steam": "Deixar o Steam decidir",
       "master_volume": "Volume principal",
       "moss_quality": "Qualidade do musgo",
       "mouse_sensitivity": "Sensibilidade do mouse",
@@ -261,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonar",
+          "detonate_desc": "Detonar explosivos plantados.",
+          "throw": "Atirador",
+          "throw_desc": "Atirar o explosivo pegajoso."
+        },
+        "drill": {
+          "excavate": "Escavar",
+          "excavate_desc": "Escava rapidamente o terreno."
+        },
         "dynamite": {
           "detonate": "Detonar",
           "detonate_desc": "Detona as bombas lançadas.",
@@ -272,6 +314,16 @@
           "dash_desc": "Execute um dash rápido na direção do movimento.",
           "hook": "Gancho",
           "hook_desc": "Dispare o gancho e puxe-se até o terreno onde ele prendeu."
+        },
+        "jetpack": {
+          "boost": "Impulso",
+          "boost_desc": "Impulsiona o usuário em uma determinada direção, permitindo um voo temporário.",
+          "dash": "Traço",
+          "dash_desc": "Executar uma corrida rápida na direção do seu movimento."
+        },
+        "magnetic": {
+          "throw": "Atirador",
+          "throw_desc": "Lança uma bomba magnética que causa dano numa área, puxando fragmentos de minerais para ela."
         },
         "pickaxe": {
           "swing": "Golpe",
@@ -289,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfeito para a toupeira que deseja controlo e precisão. Coloca explosivos e detona-os em sucessão rápida com um clique num botão!",
         "drill": "As ferramentas primitivas têm as suas vantagens, mas quando a era industrial se tornou realidade. Porque não usar um berbequim? Tem um poder de escavação superior, mas é frágil num duelo.",
         "dynamite": "A mãe de todos os explosivos! O primeiro a agraciar a mão de uma toupeira. Com o seu poder, nasceu uma nova espécie superior. Usa-o para dominar todos os que se atravessarem no teu caminho.",
         "grapple": "Para aqueles que acham que os seus braços são demasiado curtos. A culpa não é vossa, é dos vossos antepassados. Mas com estes não tem de ser assim. Agarrem-se e puxem-se para onde o vosso coração desejar. Sê livre como um Larry!",
@@ -298,6 +351,7 @@
         "rocket": "Nalgumas ocasiões, precisas mesmo do teu espaço pessoal, mas não queres deixar de interagir com as tuas toupeiras preferidas. Dispara estas demonstrações coloridas de afeto e elas nunca se esquecerão de ti.",
         "shovel": "Algumas toupeiras pensam simplesmente que a picareta é a ferramenta errada para o trabalho, uma vez que a ferramenta mais lógica para escavar é, obviamente, a pá. Também é óptima para bater na cabeça das toupeiras."
       },
+      "detonable": "Detonável",
       "drill": "Broca",
       "dynamite": "Dinamite",
       "grapple": "Gancho",
@@ -308,6 +362,7 @@
       "shovel": "Pá",
       "stats": {
         "arc": "Arco",
+        "controlled": "Controlado",
         "damage": "Danos",
         "detonation": "Detonação",
         "explosive": "Explosivo",
@@ -324,7 +379,7 @@
         "deposit_minerals": "Depositar os seus Minerais na Estação de Depósito.",
         "kill_bots": "Eliminar um adversário",
         "mine_minerals": "Extrair minerais com a picareta.",
-        "pick_up_shards": "Apanhar fragmentos de minerais estilhaçados.",
+        "pick_up_shards": "Rebenta minerais com a tua bomba para criar fragmentos. Apanha os fragmentos para os recolher.",
         "switch_to_bomb": "Mudar para a bomba com:",
         "use_grappling_hook": "Usa o teu gancho:",
         "use_scanner": "Utilize o seu scanner:"

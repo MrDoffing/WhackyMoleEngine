@@ -19,6 +19,7 @@ public:
 
 	void update(float dt);
 	void setTimer(float time = 0.f);
+	void setText(const std::wstring& text);
 	void onEvent(const Event* e) override;
 };
 

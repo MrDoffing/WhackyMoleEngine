@@ -1,0 +1,399 @@
+{
+  "language": "Proper english",
+  "ui": {
+    "bag": "Holdall",
+    "benchmark": {
+      "run_again": "Have another bash",
+      "show_graph": "Show the squiggly lines",
+      "table_header": "Average 1% low"
+    },
+    "category": {
+      "hats": "Proper toppers",
+      "melee": "Fisticuffs",
+      "movement": "Getting about",
+      "throwable": "Chuckables"
+    },
+    "common": {
+      "all": "All",
+      "back": "Back we trot",
+      "cancel": "Call it off",
+      "confirm": "Righto",
+      "continue": "On we go",
+      "deposit": "Lob in",
+      "description": "Blurb",
+      "disabled": "Switched off",
+      "enabled": "Switched on",
+      "exit": "Do one",
+      "exit_prompt": "Fancy legging it from the lobby, do you?",
+      "game_mode": "Game flavour",
+      "game_modes": "Game flavours",
+      "high": "Proper lush",
+      "large": "Rather large",
+      "leave": "Buzz off",
+      "loading": "Hold tight...",
+      "locked": "Locked",
+      "low": "Bit naff",
+      "massive": "Positively enormous",
+      "medium": "Alright-ish",
+      "minimal": "Bare minimum",
+      "minimum": "Minimum",
+      "name": "Name",
+      "next": "Next",
+      "no": "Nah",
+      "none": "Nowt",
+      "off": "Off",
+      "ok": "Cheers",
+      "password": "Passphrase",
+      "play": "Have a go",
+      "players": "Punters",
+      "reset": "Back to bog‑standard",
+      "settings": "Fiddly bits",
+      "small": "Diddy",
+      "status": "State of play",
+      "tiny": "Teeny-weeny",
+      "title": "Title",
+      "too high": "Much too high",
+      "unlocked": "Unlocked",
+      "windowed": "In a little box",
+      "yes": "Too right"
+    },
+    "controls": {
+      "actions": "Actions",
+      "controls": "Controls",
+      "deposit_station": "Deposit station",
+      "how_to_play": "How to have a go",
+      "instructions": "Give your pickaxe and bombs a good bit of welly to smash and nab minerals.\n\nTo make getting about less of a faff, your contractor’s sorted you with a grappling hook and a terrain scanner — lovely jubbly.\n\nTo keep your shinies safe, bung them in one of the carts dotted about. Other moles are all short‑armed, bless ’em.\n\nIf you bump into another mole, give ’em a proper wallop with a bomb so they drop their bits and bobs. Up close, the pickaxe does the business.\n\nKeep an eye out for cheeky power‑ups — scattered all over and chock‑a‑block with tasty boosts.\n\nFirst mole to stash enough minerals — or the one with the most when time’s up — wins. Bob’s your uncle!",
+      "keyboard": "Keyboard",
+      "mineral_hotspot": "Mineral hotspot",
+      "nintendo_controller": "Nintendo controller",
+      "playstation_controller": "PlayStation controller",
+      "scanner_icons": "Scanner icons",
+      "xbox_controller": "Xbox controller"
+    },
+    "credits": {
+      "audio": "Audio",
+      "developers": "Developers",
+      "marketing": "Marketing",
+      "music": "Music",
+      "special_thanks": "Special thanks",
+      "title": "Credits"
+    },
+    "game": {
+      "bank": "Bank",
+      "collect_minerals_to_deposit": "Collect minerals to lob in.",
+      "defeat": "Right dog’s dinner",
+      "depositing": "Bunging it in...",
+      "disconnected_message": "The line’s gone a bit pear‑shaped — you’ve been booted from the match.",
+      "disconnected_title": "Disconnected from the caper.",
+      "drill_rocket_launcher_picked_up": "Rocket drill!",
+      "hotspot_spawned": "A hotspot’s popped up!",
+      "inventory": "Kit",
+      "loading": "Hold tight...",
+      "mineral_magnet_picked_up": "Mineral magnet nabbed!",
+      "minerals": "Minerals",
+      "nuclear_bomb_picked_up": "Nuclear bomb nicked!",
+      "protocol": "Protocol",
+      "respawning_in": "Back in:",
+      "station_contested": "Deposit station’s a right barney!",
+      "tips": {
+        "deposit_stations": "Deposit stations keep all your lovely shinies nice and tidy.",
+        "global_warming": "Thanks to a proper heat‑up, dodgy deposits might go kaboom and shower the place in goodies!",
+        "moles_competitive": "Moles are a competitive lot — sharing’s not really their cuppa.",
+        "moles_digging": "Moles can dig up to 18 feet in an hour — graft, that.",
+        "moles_insectivores": "Moles are insectivores, scoffing 70–100% of their weight daily. Greedy blighters!",
+        "moles_miners": "Give a mole a grappling hook and some bang‑bang and it’s off to the races.",
+        "moles_mystery": "Why moles fancy minerals so much is one of life’s great mysteries, innit.",
+        "moles_pets": "Cute as they are, moles make naff pets — leave ’em be.",
+        "moles_stress": "Moles get knackered fast — best to mine in short bursts.",
+        "moles_underground": "Down below, moles thrive on the blood, sweat and tears of their rivals — proper British spirit!",
+        "power_ups": "Power‑ups lurk in geodes and give you cracking little boosts."
+      },
+      "victory": "Lovely jubbly!",
+      "waiting_for_players": "Waiting for the lot...",
+      "you_are_dead": "You’ve had it."
+    },
+    "group": {
+      "create_group": "Start a crew",
+      "group": "Crew",
+      "idle": "Waiting for the guv’nor",
+      "in_match_lobby": "In a match lobby",
+      "leave": "Leave crew",
+      "matchmaking": "Hunting for a dust‑up ...",
+      "no_friends_online": "No mates online",
+      "toggle": "Friends/Crew"
+    },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Faithful, the miner's trusty bonnet that keeps your noggin safe and the tunnel lit while you graft.",
+        "partyhat": "For the mole who never leaves a knees-up — tassels, tooters, and good cheer wherever they burrow.",
+        "tophat": "For the refined burrower who fancies a spot of spelunking between tea breaks — dig smart, look smarter."
+      },
+      "mininghelmet": "Miner's Helmet",
+      "partyhat": "Party Hat",
+      "tophat": "Top Hat"
+    },
+    "lobby": {
+      "add_bot": "Add bot",
+      "cart_respawn_time": "Deposit station respawn time",
+      "column_game_mode": "Game flavour",
+      "column_players": "Punters",
+      "column_status": "Status",
+      "create": "Create",
+      "creation_title": "Spin up a lobby",
+      "custom": "Custom",
+      "default": "Default",
+      "enter_password": "Enter passphrase",
+      "ffa_4p": "Free‑for‑all (4 players)",
+      "ffa_8p": "Free‑for‑all (8 players)",
+      "filter_title": "Lobby filter",
+      "full": "Chock‑a‑block",
+      "game_time": "Game time",
+      "hotspots": "Hotspots",
+      "in_match": "In match",
+      "invite": "Invite",
+      "join": "Join",
+      "kick": "Give the boot",
+      "larry_count": "Larry count",
+      "list_title": "Lobby list",
+      "lock_settings": "Lock the settings",
+      "map_size": "Map size",
+      "minerals": "Minerals",
+      "name_prefix": "Mole",
+      "number_of_carts": "Number of deposit stations",
+      "open": "Open",
+      "players": "Punters",
+      "points_per_cart": "Deposit station capacity",
+      "points_to_win": "Points to win",
+      "powerups": "Power‑ups",
+      "private": "Private",
+      "ready": "Ready",
+      "search_name": "Search name",
+      "show_custom": "Show custom",
+      "show_open": "Only show open",
+      "status": "Status",
+      "teams_2v2v2v2": "Teams (2v2v2v2)",
+      "teams_4v4": "Teams (4v4)",
+      "unready": "Unready"
+    },
+    "main_menu": {
+      "contributers": "Credits",
+      "more_fun_with_friends": "More fun with your mates!",
+      "multiplayer": "Multiplayer",
+      "options": "Options",
+      "play": "Have a go",
+      "press_to_start": "Tap anywhere to start the tutorial",
+      "singleplayer": "Singleplayer",
+      "title": "Mineral Madness"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Connecting to lobby...",
+      "estimatedwaittime": "Estimated wait time",
+      "searchingforlobbies": "Having a gander for lobbies",
+      "startingmatch": "Kicking off...",
+      "waitingforplayers": "Waiting for the lot ..."
+    },
+    "notifications": {
+      "msg_kicked": "Host has given you the heave‑ho.",
+      "msg_prohibited_group_action": "That’s not on while you’re in a crew.",
+      "msg_prohibited_join_request_to_group": "Can’t join a crew mid‑match, mate.",
+      "msg_wrong_password": "Wrong passphrase.",
+      "title_kicked": "Booted from lobby",
+      "title_prohibited_group_action": "Leaving crew!",
+      "title_prohibited_join_request_to_group": "Join request binned!",
+      "title_wrong_password": "Lobby passphrase"
+    },
+    "pause": {
+      "how_to_play": "How to have a go",
+      "leave": "Leave match"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Join or cobble together matches with custom bits and bobs and muck about to your heart’s content",
+        "title": "Lobby list"
+      },
+      "quickplay": {
+        "description": "Hop in sharpish and play with the bog‑standard rules",
+        "title": "Quickplay"
+      },
+      "sandbox": {
+        "description": "Go solo in sandbox and have a nice little potter",
+        "title": "Sandbox mode"
+      },
+      "title": "Game flavour"
+    },
+    "position": "Position",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Deaths",
+        "eliminations": "Eliminations",
+        "inventory": "Kit",
+        "score": "Tally"
+      },
+      "title": "Scoreboard"
+    },
+    "quickplay": {
+      "auto_requeue": "Auto re‑queue",
+      "expected_time": "Estimated waiting time:",
+      "find_match": "Find match",
+      "game_modes": {
+        "armageddon": {
+          "description": "Teams (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Free‑for‑all (4 players)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Free‑for‑all (8 players)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Teams (2v2v2v2)",
+          "title": "Total war"
+        }
+      },
+      "searching": "Having a rummage...",
+      "stop_searching": "That’ll do, stop",
+      "time": "Time in queue:",
+      "title": "Quickplay"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Borderless fullscreen",
+      "controller_sensitivity": "Controller sensitivity",
+      "controls": "Controls",
+      "customize_controls": "Tweak controls",
+      "display_mode": "Display mode",
+      "effects_volume": "Sound effect volume",
+      "fullscreen": "Fullscreen",
+      "language": "Language",
+      "language_via_steam": "Allow Steam to decide",
+      "master_volume": "Master volume",
+      "moss_quality": "Moss quality",
+      "mouse_sensitivity": "Mouse sensitivity",
+      "music_volume": "Music volume",
+      "resolution": "Resolution",
+      "vibration": "Vibration",
+      "video": "Video",
+      "windowed": "Windowed"
+    },
+    "start": {
+      "connection_lost": "Connection lost",
+      "connection_lost_title": "Unable to connect to Steam",
+      "error": "Error",
+      "feedback_prompt": "Fancy giving us a bit of feedback?",
+      "how_to_play": "How to have a go",
+      "multiplayer_ununavailable": "Multiplayer’s not having it.",
+      "play": "Have a go",
+      "play_modes": "Play modes",
+      "steam_not_connected_title": "Steam not connected",
+      "tutorial_prompt": "Fancy a quick tutorial, mate?"
+    },
+    "tools": {
+      "controls": {
+        "detonable": {
+          "detonate": "Detonate",
+          "detonate_desc": "Set off any planted bang‑bang.",
+          "throw": "Chuck",
+          "throw_desc": "Chuck the sticky explosive. Mind your fingers."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Burrows through like the clappers."
+        },
+        "dynamite": {
+          "detonate": "Detonate",
+          "detonate_desc": "Sets off any bombs you’ve lobbed.",
+          "throw": "Chuck",
+          "throw_desc": "Lob an explosive that goes pop after a tick."
+        },
+        "grapple": {
+          "dash": "Dash",
+          "dash_desc": "Quick dart in your direction of travel.",
+          "hook": "Grappling hook",
+          "hook_desc": "Fires a hook and hauls you to solid ground — sorted."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Give it the beans for a cheeky bit of airtime.",
+          "dash": "Dash",
+          "dash_desc": "Quick dart in your direction of travel."
+        },
+        "magnetic": {
+          "throw": "Chuck",
+          "throw_desc": "Lob a magnetic banger that pulls shards in like nobody’s business."
+        },
+        "pickaxe": {
+          "swing": "Swing",
+          "swing_desc": "Close‑range thwackery.",
+          "throw": "Chuck",
+          "throw_desc": "Bung the pickaxe like a proper boomerang to clout far‑off targets."
+        },
+        "rocket": {
+          "fire": "Fire away",
+          "fire_desc": "Let loose a homing firework that goes off with a bang."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "A meaty wallop, that."
+        }
+      },
+      "descriptions": {
+        "detonable": "For the mole who likes things just so. Plant explosives and, with a cheeky click, set ’em off in quick succession — lovely stuff.",
+        "drill": "Old‑school tools are all well and good, but once the industrial age rocked up, why not go full drill? Cracking at digging, a bit flimsy in a scrap.",
+        "dynamite": "The big mum of boom. The first love of any self‑respecting mole. Wield with gusto and make a right palaver for anyone in your way.",
+        "grapple": "For short‑armed legends. Not your fault — blame your ancestors. With this, go anywhere you fancy. Be free, like Larry!",
+        "jetpack": "Someone thought rockets were brilliant and strapped ’em on. Not seen them since, but they left a few behind. Fun? Proper. Safe? Ish.",
+        "magnetic": "Some moles dabble with ‘magnetism’ — pulls minerals in like a bargain bin on a Saturday. Heresy to some, handy to you.",
+        "pickaxe": "A mole’s best mate. Master it as a pup and you’ll be chuffed to bits in the mines.",
+        "rocket": "Sometimes you need a bit of personal space. Send a colourful ‘do one’ and they’ll get the message, sharpish.",
+        "shovel": "Some swear the shovel’s the sensible choice for digging. Also grand for a quick clout to the noggin."
+      },
+      "detonable": "Detonable",
+      "drill": "Drill",
+      "dynamite": "Dynamite",
+      "grapple": "Grappling Hook",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetic Bomb",
+      "pickaxe": "Pickaxe",
+      "rocket": "Rocket",
+      "shovel": "Shovel",
+      "stats": {
+        "arc": "Arc",
+        "controlled": "Controlled",
+        "damage": "Damage",
+        "detonation": "Detonation",
+        "explosive": "Explosive",
+        "homing": "Homing",
+        "impact": "Impact",
+        "magnetic": "Magnetic",
+        "movement": "Movement",
+        "timer": "Timer",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Drop your minerals off at the station, nice and tidy.",
+        "kill_bots": "See off an opponent",
+        "mine_minerals": "Mine minerals with your pickaxe.",
+        "pick_up_shards": "Blast rocks into shards with a cheeky bomb, then scoop ’em up — job’s a good ’un.",
+        "switch_to_bomb": "Switch to bomb with:",
+        "use_grappling_hook": "Use your grappling hook:",
+        "use_scanner": "Use your scanner:"
+      },
+      "play_tutorial": "Play the tutorial",
+      "task": {
+        "deposit_minerals": "Deposit minerals",
+        "kill_bots": "Eliminate opponent",
+        "mine_minerals": "Mine minerals",
+        "pick_up_shards": "Pick up shards",
+        "use_grappling_hook": "Use grappling hook",
+        "use_scanner": "Use scanner"
+      },
+      "title": "Tutorial:"
+    }
+  }
+}

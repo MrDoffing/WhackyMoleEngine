@@ -333,35 +333,29 @@ StartUI::StartUI() noexcept
 	m_searchingTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_searchingTextFont, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 
 	m_playButton = std::make_shared<UIButton>();
-	m_playButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.quickplay.title"));
 	m_playButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_playButton->setControllerSelected(true);
 	m_root->addChild(m_playButton);
 
 	m_arcadeButton = std::make_shared<UIButton>();
-	m_arcadeButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.play_modes"));
 	m_arcadeButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_animatedButtonGroup->addChild(m_arcadeButton);
 
 	m_sandboxButton = std::make_shared<UIButton>();
-	m_sandboxButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.sandbox.title"));
 	m_sandboxButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_animatedButtonGroup->addChild(m_sandboxButton);
 
 	m_howToPlayButton = std::make_shared<UIButton>();
-	m_howToPlayButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
 	m_howToPlayButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_animatedButtonGroup->addChild(m_howToPlayButton);
 
 	m_creditsButton = std::make_shared<UIButton>();
-	m_creditsButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.credits.title"));
 	m_creditsButton->setColor(UIPalette::Button::Miscellaneous::Base, UIPalette::Button::Miscellaneous::Shadow, UIPalette::Button::Miscellaneous::Text);
 	m_animatedButtonGroup->addChild(m_creditsButton);
 
 	m_discord = std::make_shared<SVGLoader>(UIPosition(), L"Discord-Symbol-White.svg");
 
 	m_discordButton = std::make_shared<UIButton>();
-	m_discordButton->setText(m_buttonTextFormat, L"Discord");
 	m_discordButton->setColor(UIPalette::Button::Discord::Base, UIPalette::Button::Discord::Shadow, UIPalette::Button::Discord::Text);
 	m_animatedButtonGroup->addChild(m_discordButton);
 
@@ -373,7 +367,7 @@ StartUI::StartUI() noexcept
 	m_searchingSection->addChild(m_searching_text);
 
 	//set Hirachiry for controller navigation
-	m_playButton->setNeighbour(UINode::down, m_sandboxButton);
+	m_playButton->setNeighbour(UINode::down, m_arcadeButton);
 
 	m_arcadeButton->setNeighbour(UINode::up, m_playButton);
 	m_arcadeButton->setNeighbour(UINode::down, m_sandboxButton);
@@ -408,6 +402,19 @@ void StartUI::update(float dt) {
 void StartUI::toggleSearch(bool search)
 {
 	m_searchingSection->setVisibility(search);
+}
+
+void StartUI::applyLocalizedTexts()
+{
+	m_playButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.quickplay.title"));
+	m_arcadeButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.play_modes"));
+	m_sandboxButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.sandbox.title"));
+	m_howToPlayButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
+	m_creditsButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.credits.title"));
+	m_discordButton->setText(m_buttonTextFormat, L"Discord");
+
+	// Rebuild layout now that text exists, so text nodes are attached and metrics are valid
+	refreshUI();
 }
 
 void StartUI::setPlayButtonText(std::wstring text)
@@ -518,6 +525,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 
 	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
 	m_groupMatchmakingWidget->setIsRootParent();
+	m_groupMatchmakingWidget->setBackButtonLocalizationKey(L"ui.common.exit");
 
 	//Set controller support
 	//->setNeighbour(UINode::Neighbour::down, m_groupMatchmakingWidget->getNeighbour(UINode::Neighbour::down))
@@ -709,6 +717,7 @@ void StartUIState::drawUI()
 
 void StartUIState::play()
 {
+	m_startUI->applyLocalizedTexts();
 	m_startUI->stopMatchmakingIfActive();
 }
 

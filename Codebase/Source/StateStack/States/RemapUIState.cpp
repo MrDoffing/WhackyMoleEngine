@@ -132,11 +132,9 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
 
 	m_title = std::make_unique<Text>(UIPosition(float2(0.0f, 25.0f), float2(1000.0f, 150.0f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, L"CONTROLS");
-	m_keyboardTitle = std::make_unique<Text>(UIPosition(float2(-400.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"MOUSE");
-	m_mouseTitle = std::make_unique<Text>(UIPosition(float2(-200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"KEYBOARD");
-	m_playstationTitle = std::make_unique<Text>(UIPosition(float2(0.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"XBOX");
-	m_xboxTitle = std::make_unique<Text>(UIPosition(float2(200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"PLAYSTATION");
-	m_switchTitle = std::make_unique<Text>(UIPosition(float2(400.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"SWITCH");
+	m_keyboardTitle = std::make_unique<Text>(UIPosition(float2(-200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"MOUSE");
+	m_mouseTitle = std::make_unique<Text>(UIPosition(float2(0.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"KEYBOARD");
+	m_xboxTitle = std::make_unique<Text>(UIPosition(float2(200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"CONTROLLER");
 
 	m_inputPrompt = std::make_unique<Text>(UIPosition(float2(0.0f, 80.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), promptTextFormat, L"TEST TEST");
 	m_inputPrompt->setText(L"Waiting for input . . . Press " + Controls::getBinding(Controls::PAUSE) + L" to clear slot");
@@ -157,8 +155,6 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	m_UIRoot->addChild(m_keyboardTitle);
 	m_UIRoot->addChild(m_mouseTitle);
 	m_UIRoot->addChild(m_xboxTitle);
-	m_UIRoot->addChild(m_playstationTitle);
-	m_UIRoot->addChild(m_switchTitle);
 	m_UIRoot->addChild(m_inputPrompt);
 
 	float2 pos;
@@ -178,14 +174,14 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	float rowSize = 100.0f;
 	for (auto keys : keybinds)
 	{
-		pos = float2(-500.0f, 250.0f + (rowSize * row));
+		pos = float2(-300.0f, 250.0f + (rowSize * row));
 		std::shared_ptr<Text> textNode = std::make_shared<Text>(UIPosition(pos, float2(500.0f, 70.0f), HorAlign::Right, VerAlign::Center), functionTextFormat, keys.second);
 		m_functions.push_back(textNode);
 		m_UIRoot->addChild(textNode);
 
-		for (size_t column = 0; column < static_cast<int>(ConsoleType::NR_OF_CONSOLES); column++)
+		for (size_t column = 0; column < 3; column++)
 		{
-			pos = float2(-400.0f + (200.0f * column), 250.0f + (rowSize * row));
+			pos = float2(-200.0f + (200.0f * column), 250.0f + (rowSize * row));
 			std::shared_ptr<ControlEntry> node = std::make_shared<ControlEntry>(pos, UIPosition(float2(pos.x, pos.y + 5.0f), float2(75.0f, 20.0f), HorAlign::Center, VerAlign::Top), keys.first, static_cast<ConsoleType>(column));
 			m_UIRoot->addChild(node);
 
@@ -195,10 +191,6 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 				m_mouseButtons.push_back(node);
 			else if (column == static_cast<int>(ConsoleType::XBOX))
 				m_xboxButtons.push_back(node);
-			else if (column == static_cast<int>(ConsoleType::PLAYSTATION))
-				m_playstationButtons.push_back(node);
-			else if (column == static_cast<int>(ConsoleType::SWITCH))
-				m_switchButtons.push_back(node);
 		}
 
 		row++;
@@ -255,8 +247,6 @@ void RemapUIState::update(float dt)
 			m_keyboardButtons.at(i)->updateInput(dt);
 			m_mouseButtons.at(i)->updateInput(dt);
 			m_xboxButtons.at(i)->updateInput(dt);
-			m_playstationButtons.at(i)->updateInput(dt);
-			m_switchButtons.at(i)->updateInput(dt);
 
 
 			if (m_keyboardButtons.at(i)->newKeyBind(dt))
@@ -274,18 +264,6 @@ void RemapUIState::update(float dt)
 				//currently we remap xbox, switch and playstation at the same time
 				m_remapGamePad = true;
 				m_remapFunction = m_xboxButtons.at(i)->getFunction();
-			}
-			else if (m_playstationButtons.at(i)->newKeyBind(dt))
-			{
-				//currently we remap xbox, switch and playstation at the same time
-				m_remapGamePad = true;
-				m_remapFunction = m_playstationButtons.at(i)->getFunction();
-			}
-			else if (m_switchButtons.at(i)->newKeyBind(dt))
-			{
-				//currently we remap xbox, switch and playstation at the same time
-				m_remapGamePad = true;
-				m_remapFunction = m_switchButtons.at(i)->getFunction();
 			}
 		}
 	}

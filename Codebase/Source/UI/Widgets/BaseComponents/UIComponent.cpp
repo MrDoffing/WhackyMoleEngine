@@ -194,6 +194,13 @@ void UIComponent::checkControllerSelection() {
 }
 	*/
 
+	if (m_selectedNeighbour != nullptr)
+	{
+		m_selectedNeighbour->setControllerSelected(true);
+		this->setControllerSelected(false);
+		m_selectedNeighbour = nullptr;
+	}
+
 	if (isControllerSelected()) {
 		if (GP::getInstance()->leftStickY() == 0.0f) {
 			m_stickInUse = false;
@@ -201,35 +208,27 @@ void UIComponent::checkControllerSelection() {
 		if (Controls::controlReleased(Controls::LEFT) || (GP::getInstance()->leftStickX() < -0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::left) != nullptr){
 				m_stickInUse = true;
-				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::left));
-				component->setControllerSelected(true);
-				this->setControllerSelected(false);
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::left));
 			}
 		}
 		else if (Controls::controlPressed(Controls::RIGHT) || (GP::getInstance()->leftStickX() > 0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::right) != nullptr) {
 				m_stickInUse = true;
-				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::right));
-				component->setControllerSelected(true);
-				this->setControllerSelected(false);
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::right));
 			}
 
 		}
 		else if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickY() < -0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::down) != nullptr) {
 				m_stickInUse = true;
-				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::down));
-				component->setControllerSelected(true);
-				this->setControllerSelected(false);
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::down));
 			}
 
 		}
 		else if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickY() > 0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::up) != nullptr) {
 				m_stickInUse = true;
-				UIComponent* component = static_cast<UIComponent*>(getNeighbour(UINode::up));
-				component->setControllerSelected(true);
-				this->setControllerSelected(false);
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::up));
 			}
 		}
 	}

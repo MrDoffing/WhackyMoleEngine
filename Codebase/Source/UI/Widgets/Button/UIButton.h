@@ -49,6 +49,9 @@ private:
 	static std::unique_ptr<Sound> m_hoverSound;
 	static std::unique_ptr<Sound> m_clickSound;
 
+	//Scaling
+	bool m_lastHoverState = false;
+
 private:
 	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override {};
@@ -66,7 +69,7 @@ public:
 	void updateText(std::wstring text);
 	void setColor(Color front, Color shadow, Color text = Color(float3::One, 1.f));
 	void setOutlineThickness(float thickness);
-
+	void scaleTextToFit();
 	void init();
 
 	void updateInteraction(float dt);

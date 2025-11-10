@@ -31,7 +31,7 @@ private:
 	const float2 m_inviteSVGSize = float2(50.0f, 27.5f);
 
 	const float m_buttonIndent = 5.0f;
-	const float m_buttonSize = 35.0f;
+	const float m_buttonSize = 45.0f;
 	const float m_buttonPadding = 10.0f;
 	const float m_buttonRoundness = 10.0f;
 	const float m_buttonShadow = 5.0f;

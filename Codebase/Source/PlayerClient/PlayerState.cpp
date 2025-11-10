@@ -5,6 +5,7 @@
 #include "EnemyPlayer.h"
 #include "BotPlayer.h"
 #include "MineralDrop.h"
+#include "UIEvents.h"
 
 DirectX::BoundingBox PlayerState::getLocalBoundingBox() const
 {
@@ -116,6 +117,18 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		float3 knockback;
 		message >> knockback;
 		onKnockback(knockback);
+		break;
+	}
+	case PlayerStateMessage::RenderHitmarker:
+	{
+		ClientID attackerId;
+		int32_t weaponType;
+		message >> attackerId >> weaponType;
+		if (Network::getInstance()->getClientId() == attackerId)
+		{
+			RenderHitMarkerEvent hitmarkerEvent;
+			hitmarkerEvent.dispatch();
+		}
 		break;
 	}
 	case PlayerStateMessage::AddKillfeed:
@@ -342,6 +355,17 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	if (!isAlive())
 		return;
 
+	if (damage > 0.0f)
+	{
+		ClientID localClientId = Network::getInstance()->getClientId();
+		if (sourceID == localClientId && sourceID != getClientId() && sourceID != CLIENT_ID_NULL)
+		{
+			RenderHitMarkerEvent hitmarkerEvent;
+			hitmarkerEvent.weapontype = damageType;
+			hitmarkerEvent.dispatch();
+		}
+	}
+
 	// Dispatch PlayerDamagedEvent
 	PlayerDamagedEvent event;
 	event.damage = damage;
@@ -351,10 +375,31 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	event.dispatch();
 
 	if (NetworkObjectIdentifier::isHost()) {
+		const bool isTeamsMode = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams();
+		if (isTeamsMode && damage > 0.0f && sourceID != CLIENT_ID_NULL && sourceID != getClientId()) {
+			const std::vector<std::shared_ptr<PlayerState>>& playerStates = *getScene()->getGameObjects<PlayerState>();
+			auto sourceStateIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const std::shared_ptr<PlayerState>& state) {
+				return state->getClientId() == sourceID;
+				});
+			if (sourceStateIter != playerStates.end()) {
+				const int sourceTeam = (*sourceStateIter)->getData().teamIndex;
+				const int targetTeam = m_data.teamIndex;
+				if (sourceTeam >= 0 && targetTeam >= 0 && sourceTeam == targetTeam)
+					return;
+			}
+		}
+
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);
 		resetRegen();
 		onKnockback(knockback);
+
+		if (damage > 0.0f && sourceID != CLIENT_ID_NULL && sourceID != getClientId())
+		{
+			ObjectMessage hitmarkerMessage = createInternalMessage((int)PlayerStateMessage::RenderHitmarker, NetworkMessageDestination::Clients);
+			hitmarkerMessage << sourceID << static_cast<int>(damageType);
+			hitmarkerMessage.send();
+		}
 
 
 		if (!isAlive()) {

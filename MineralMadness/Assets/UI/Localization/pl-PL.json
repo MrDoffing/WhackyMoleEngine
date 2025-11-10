@@ -1,10 +1,17 @@
 {
+  "language": "Polski",
   "ui": {
     "bag": "Torba",
     "benchmark": {
       "run_again": "Uruchom ponownie",
       "show_graph": "Pokaż wykres",
       "table_header": "Średnia i 1% najniższych"
+    },
+    "category": {
+      "hats": "Czapki",
+      "melee": "Walka wręcz",
+      "movement": "Ruch",
+      "throwable": "Rzucalny"
     },
     "common": {
       "all": "Wszystkie",
@@ -21,9 +28,12 @@
       "game_mode": "Tryb gry",
       "game_modes": "Tryby gry",
       "high": "Wysoki",
+      "large": "Duży",
       "leave": "Urlop",
       "loading": "Ładowanie...",
+      "locked": "Zablokowany",
       "low": "Niski",
+      "massive": "Masywny",
       "medium": "Średni",
       "minimal": "Minimalny",
       "minimum": "Minimum",
@@ -33,12 +43,17 @@
       "none": "Brak",
       "off": "Wyłączone",
       "ok": "OK",
+      "password": "Hasło",
       "play": "Graj",
       "players": "Gracze",
       "reset": "Resetuj",
       "settings": "Ustawienia",
+      "small": "Mały",
       "status": "Status",
+      "tiny": "Malutki",
       "title": "Tytuł",
+      "too high": "Zbyt wysoka",
+      "unlocked": "Odblokowany",
       "windowed": "Tryb okienkowy",
       "yes": "Tak"
     },
@@ -107,8 +122,19 @@
       "no_friends_online": "Brak znajomych online",
       "toggle": "Przyjaciele/grupa"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, ulubieniec ciężko pracujących kretów. Ten wytrzymały kapelusz zapewnia bezpieczeństwo głowy i jasną ścieżkę podczas zagłębiania się w nieznane.",
+        "partyhat": "Dla niektórych kretów impreza nigdy się nie kończy! Te podziemne zwierzęta imprezowe niosą ze sobą święto, gdziekolwiek się udadzą. W zestawie konfetti, śmiech i wątpliwe ruchy taneczne.",
+        "tophat": "Przekopywanie jaskiń może być ciężką, spoconą pracą, ale to nie znaczy, że nie można podczas niej wyglądać z klasą. Nakrycie głowy jest dla wyrafinowanego kreta, który lubi filiżankę herbaty między zawaleniami tuneli."
+      },
+      "mininghelmet": "Kask górniczy",
+      "partyhat": "Kapelusz imprezowy",
+      "tophat": "Top Hat"
+    },
     "lobby": {
       "add_bot": "Dodaj bota",
+      "cart_respawn_time": "Czas odradzania się stacji depozytowej",
       "column_game_mode": "Tryb gry",
       "column_players": "Gracze",
       "column_status": "Status",
@@ -116,6 +142,7 @@
       "creation_title": "Utwórz lobby",
       "custom": "Niestandardowe",
       "default": "Domyślny",
+      "enter_password": "Wprowadź hasło",
       "ffa_4p": "Każdy na każdego (4 graczy)",
       "ffa_8p": "Każdy na każdego (8 graczy)",
       "filter_title": "Filtr lobby",
@@ -128,6 +155,7 @@
       "kick": "Wyrzuć",
       "larry_count": "Liczba dżdżownic",
       "list_title": "Lista lobby",
+      "lock_settings": "Zablokuj ustawienia",
       "map_size": "Rozmiar mapy",
       "minerals": "Minerały",
       "name_prefix": "Kret",
@@ -168,9 +196,11 @@
       "msg_kicked": "Gospodarz wyrzucił cię z lobby.",
       "msg_prohibited_group_action": "Wykonałeś zakazaną czynność w grupie.",
       "msg_prohibited_join_request_to_group": "Nie można dołączyć do grupy podczas meczu.",
+      "msg_wrong_password": "Błędne hasło.",
       "title_kicked": "Wyrzucony z lobby",
       "title_prohibited_group_action": "Opuszczanie grupy!",
-      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!"
+      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!",
+      "title_wrong_password": "Hasło do lobby"
     },
     "pause": {
       "how_to_play": "Jak grać",
@@ -238,6 +268,8 @@
       "display_mode": "Tryb wyświetlania",
       "effects_volume": "Głośność efektów dźwiękowych",
       "fullscreen": "Pełny ekran",
+      "language": "Język",
+      "language_via_steam": "Pozwól Steamowi zdecydować",
       "master_volume": "Głośność główna",
       "moss_quality": "Jakość mchu",
       "mouse_sensitivity": "Wrażliwość myszy",
@@ -261,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonacja",
+          "detonate_desc": "Detonacja podłożonych ładunków wybuchowych.",
+          "throw": "Rzut",
+          "throw_desc": "Rzuć lepki materiał wybuchowy."
+        },
+        "drill": {
+          "excavate": "Wykop",
+          "excavate_desc": "Szybko przebija się przez teren."
+        },
         "dynamite": {
           "detonate": "Detonacja",
           "detonate_desc": "Detonuje wszystkie rzucone bomby.",
@@ -272,6 +314,16 @@
           "dash_desc": "Wykonaj szybki dash w kierunku ruchu.",
           "hook": "Lina z hakiem",
           "hook_desc": "Wystrzel linę z hakiem i przyciągnij się do zaczepionego terenu."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Napędza użytkownika w określonym kierunku, umożliwiając tymczasowy lot.",
+          "dash": "Kreska",
+          "dash_desc": "Wykonaj szybki doskok w kierunku ruchu."
+        },
+        "magnetic": {
+          "throw": "Rzut",
+          "throw_desc": "Rzuca bombą magnetyczną, która zadaje obrażenia na danym obszarze, przyciągając do siebie odłamki minerałów."
         },
         "pickaxe": {
           "swing": "Zamach",
@@ -289,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Idealny dla kreta, który pragnie kontroli i precyzji. Podkładaj ładunki wybuchowe i detonuj je w szybkim tempie za pomocą jednego przycisku!",
         "drill": "Prymitywne narzędzia mają swoje zalety, ale wraz z nadejściem ery przemysłowej — czemu nie użyć wiertarki? Ma świetną moc kopania, ale w pojedynku jest krucha.",
         "dynamite": "Matka wszystkich materiałów wybuchowych! Pierwszy, który uświetnił ręce kretów. Dzięki jego mocy narodził się nowy, wyższy gatunek. Użyj jej, by zdominować każdego, kto stanie ci na drodze.",
         "grapple": "Dla tych, którzy uważają, że ich ramiona są za krótkie. To nie twoja wina, tylko twoich przodków. Ale z tymi nie musi tak być. Chwyć i pociągnij się, gdziekolwiek zapragnie twoje serce. Bądź wolny jak Larry!",
@@ -298,6 +351,7 @@
         "rocket": "Czasami naprawdę potrzebujesz swojej osobistej przestrzeni, ale nadal nie chcesz przegapić interakcji ze swoimi ulubionymi kretami. Odpal te kolorowe przejawy uczuć, a nigdy o tobie nie zapomną.",
         "shovel": "Niektóre krety po prostu uważają, że kilof jest złym narzędziem do pracy, ponieważ najbardziej logicznym narzędziem do kopania jest oczywiście łopata. Świetnie nadaje się również do uderzania kretów w głowę."
       },
+      "detonable": "Wybuchowy",
       "drill": "Wiertarka",
       "dynamite": "Dynamit",
       "grapple": "Hak do chwytania",
@@ -308,6 +362,7 @@
       "shovel": "Łopata",
       "stats": {
         "arc": "Łuk",
+        "controlled": "Kontrolowany",
         "damage": "Uszkodzenie",
         "detonation": "Detonacja",
         "explosive": "Wybuchowy",
@@ -324,7 +379,7 @@
         "deposit_minerals": "Zdeponuj swoje minerały w stacji depozytowej.",
         "kill_bots": "Wyeliminuj przeciwnika",
         "mine_minerals": "Wydobywaj minerały za pomocą kilofa.",
-        "pick_up_shards": "Podnieś odłamki z rozbitych minerałów.",
+        "pick_up_shards": "Rozbijaj minerały za pomocą bomby, aby tworzyć odłamki. Podnieś odłamki, aby je zebrać.",
         "switch_to_bomb": "Przełącz na bombę:",
         "use_grappling_hook": "Użyj haka:",
         "use_scanner": "Użyj skanera:"

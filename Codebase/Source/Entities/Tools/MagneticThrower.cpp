@@ -197,7 +197,7 @@ MagneticThrower::MagneticThrower()
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
 	event.toolName = Localization::getWString(L"ui.tools.magnetic");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"dynamite.svg",
+		L"magnetic_bomb.svg",
 			Localization::getWString(L"ui.tools.controls.magnetic.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
 			Localization::getWString(L"ui.tools.controls.magnetic.throw_desc")

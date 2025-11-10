@@ -9,7 +9,8 @@
 #include "WoodenSign.h"
 
 // Separate container class to handle the start menu UI logic
-class StartUI : public UIComponent {
+class StartUI : public UIComponent
+{
 private:
 	const float m_buttonHeight = 60.0f;
 	const float m_buttonTextPadding = 50.0f;
@@ -37,7 +38,7 @@ private:
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_discordButton;
 
-	//Join our discord
+	// Join our discord
 	const float2 m_discordSize = float2(126.6f, 96.0f);
 	std::shared_ptr<SVGLoader> m_discord;
 
@@ -70,10 +71,12 @@ private:
 	float findLargestButtonWidth();
 	void updateQuickplaySearching(float dt);
 	void refreshUI() override;
+
 public:
 	StartUI() noexcept;
 	virtual ~StartUI() = default;
 	void update(float dt);
+	void applyLocalizedTexts();
 
 	enum StartMenuButtonType
 	{
@@ -111,6 +114,7 @@ private:
 	std::unique_ptr<Input> m_ipInput;
 
 	bool m_loadSandbox = false;
+
 public:
 	StartUIState();
 	~StartUIState();

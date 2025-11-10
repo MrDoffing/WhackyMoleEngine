@@ -1,10 +1,17 @@
 {
+  "language": "Italiano",
   "ui": {
     "bag": "Borsa",
     "benchmark": {
       "run_again": "Esegui di nuovo",
       "show_graph": "Mostra il grafico",
       "table_header": "Media e 1% più basso"
+    },
+    "category": {
+      "hats": "Cappelli",
+      "melee": "Corpo a corpo",
+      "movement": "Movimento",
+      "throwable": "Lanciabile"
     },
     "common": {
       "all": "Tutti",
@@ -21,9 +28,12 @@
       "game_mode": "Modalità di gioco",
       "game_modes": "Modalità di gioco",
       "high": "Alto",
+      "large": "Grande",
       "leave": "Lasciare",
       "loading": "Caricamento...",
+      "locked": "Bloccato",
       "low": "Basso",
+      "massive": "Massiccio",
       "medium": "Medio",
       "minimal": "Minimo",
       "minimum": "Minimo",
@@ -33,12 +43,17 @@
       "none": "Nessuno",
       "off": "Spento",
       "ok": "OK",
+      "password": "Password",
       "play": "Gioca",
       "players": "Giocatori",
       "reset": "Reimposta",
       "settings": "Impostazioni",
+      "small": "Piccolo",
       "status": "Stato",
+      "tiny": "Minuscolo",
       "title": "Titolo",
+      "too high": "Troppo alto",
+      "unlocked": "Sbloccato",
       "windowed": "Modalità finestra",
       "yes": "Sì"
     },
@@ -107,8 +122,19 @@
       "no_friends_online": "Nessun amico online",
       "toggle": "Amici/Gruppo"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Vecchio e affidabile, uno dei preferiti dalle talpe che lavorano sodo. Questo robusto cappello mantiene la testa al sicuro e il cammino luminoso mentre si scava nelle profondità dell'ignoto.",
+        "partyhat": "Per alcune talpe la festa non finisce mai! Questi animali da festa sotterranei portano con sé i festeggiamenti ovunque vadano. Coriandoli, risate e discutibili passi di danza inclusi.",
+        "tophat": "Scavare nelle grotte può essere un lavoro duro e sudato, ma questo non significa che non si possa avere un aspetto di classe mentre lo si fa. Il cappello a cilindro è per la talpa sofisticata che si gode una tazza di tè tra un crollo e l'altro."
+      },
+      "mininghelmet": "Casco da miniera",
+      "partyhat": "Cappello da festa",
+      "tophat": "Cappello a cilindro"
+    },
     "lobby": {
       "add_bot": "Aggiungi bot",
+      "cart_respawn_time": "Tempo di respawn della stazione di deposito",
       "column_game_mode": "Modalità di gioco",
       "column_players": "Giocatori",
       "column_status": "Stato",
@@ -116,6 +142,7 @@
       "creation_title": "Crea una lobby",
       "custom": "Personalizzato",
       "default": "Predefinito",
+      "enter_password": "Inserire la password",
       "ffa_4p": "Libero per tutti (4 giocatori)",
       "ffa_8p": "Libero per tutti (8 giocatori)",
       "filter_title": "Filtro lobby",
@@ -128,6 +155,7 @@
       "kick": "Espelli",
       "larry_count": "Numero di lombrichi",
       "list_title": "Elenco lobby",
+      "lock_settings": "Blocca le impostazioni",
       "map_size": "Dimensione della mappa",
       "minerals": "Minerali",
       "name_prefix": "Talpa",
@@ -168,9 +196,11 @@
       "msg_kicked": "Il padrone di casa vi ha cacciato dall'atrio.",
       "msg_prohibited_group_action": "Avete fatto un'azione proibita quando siete in gruppo.",
       "msg_prohibited_join_request_to_group": "Non è possibile unirsi a un gruppo durante la partita.",
+      "msg_wrong_password": "Password sbagliata.",
       "title_kicked": "Cacciati dall'atrio",
       "title_prohibited_group_action": "Lasciare il gruppo!",
-      "title_prohibited_join_request_to_group": "Richiesta di adesione fallita!"
+      "title_prohibited_join_request_to_group": "Richiesta di adesione fallita!",
+      "title_wrong_password": "Password dell'atrio"
     },
     "pause": {
       "how_to_play": "Come giocare",
@@ -238,6 +268,8 @@
       "display_mode": "Modalità di visualizzazione",
       "effects_volume": "Volume degli effetti sonori",
       "fullscreen": "Schermo intero",
+      "language": "Lingua",
+      "language_via_steam": "Lascia che Steam decida",
       "master_volume": "Volume master",
       "moss_quality": "Qualità del muschio",
       "mouse_sensitivity": "Sensibilità del mouse",
@@ -261,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonare",
+          "detonate_desc": "Far esplodere gli esplosivi piazzati.",
+          "throw": "Lancio",
+          "throw_desc": "Gettare l'esplosivo appiccicoso."
+        },
+        "drill": {
+          "excavate": "Scavare",
+          "excavate_desc": "Scavare rapidamente nel terreno."
+        },
         "dynamite": {
           "detonate": "Detona",
           "detonate_desc": "Fa esplodere le bombe lanciate.",
@@ -272,6 +314,16 @@
           "dash_desc": "Esegui uno scatto rapido nella tua direzione di movimento.",
           "hook": "Rampino",
           "hook_desc": "Lancia il rampino e ti trascina verso il punto agganciato."
+        },
+        "jetpack": {
+          "boost": "Aumento",
+          "boost_desc": "Spinge l'utente in una determinata direzione, consentendo un volo temporaneo.",
+          "dash": "Trattino",
+          "dash_desc": "Eseguire un rapido scatto nella propria direzione di movimento."
+        },
+        "magnetic": {
+          "throw": "Lancio",
+          "throw_desc": "Lancia una bomba magnetica che infligge danni in un'area, attirando verso di sé frammenti di minerali."
         },
         "pickaxe": {
           "swing": "Colpo",
@@ -289,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfetto per le talpe che desiderano controllo e precisione. Piazzate gli esplosivi e fateli esplodere in rapida successione con un semplice clic!",
         "drill": "Gli strumenti primitivi hanno i loro vantaggi, ma con l'arrivo dell'era industriale, perché non usare un trapano? Ha una potenza di scavo superiore, ma è poco efficace in duello.",
         "dynamite": "La madre di tutti gli esplosivi! Il primo ad abbellire le mani delle talpe. Con il suo potere, è nata una nuova specie superiore. Usatela per dominare chiunque vi ostacoli.",
         "grapple": "Per coloro che pensano di avere le braccia troppo corte. Non è colpa vostra, ma dei vostri antenati. Ma con questi non deve essere per forza così. Afferrate e tirate ovunque il vostro cuore desideri. Siate liberi come un Larry!",
@@ -298,6 +351,7 @@
         "rocket": "In alcune occasioni avete bisogno del vostro spazio personale, ma non volete rinunciare a interagire con le vostre talpe preferite. Date fuoco a queste colorate manifestazioni d'affetto e non si dimenticheranno mai di voi.",
         "shovel": "Alcune talpe pensano semplicemente che il piccone sia l'attrezzo sbagliato per il lavoro, dato che lo strumento più logico da usare quando si scava è ovviamente la pala. Ottimo anche per colpire le talpe in testa."
       },
+      "detonable": "Detonabile",
       "drill": "Trapano",
       "dynamite": "Dinamite",
       "grapple": "Rampino",
@@ -308,6 +362,7 @@
       "shovel": "Pala",
       "stats": {
         "arc": "Arco",
+        "controlled": "Controllato",
         "damage": "Danno",
         "detonation": "Detonazione",
         "explosive": "Esplosivo",
@@ -324,7 +379,7 @@
         "deposit_minerals": "Deposita i minerali nella stazione di deposito.",
         "kill_bots": "Eliminare un avversario",
         "mine_minerals": "Estrai minerali con il piccone.",
-        "pick_up_shards": "Raccogli i frammenti dei minerali in frantumi.",
+        "pick_up_shards": "Fai esplodere i minerali con la tua bomba per creare frammenti. Raccogliete i frammenti per collezionarli.",
         "switch_to_bomb": "Passa alla bomba con:",
         "use_grappling_hook": "Usa il rampino:",
         "use_scanner": "Usa lo scanner:"

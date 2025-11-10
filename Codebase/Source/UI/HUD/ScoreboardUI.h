@@ -73,6 +73,7 @@ public:
 	float getTotalHight();
 
 	void setLeaderboardPosition(int position);
+	void setLeaderboardPositionVisible(bool visible);
 	void setPlayerName(std::wstring name);
 	void setPlayerColor(UINT32 color);
 	void setThrowableTool(ExplosionToolType tool);
@@ -114,6 +115,7 @@ private:
 	float m_scoreboardWidth;
 	float m_scoreboardHeight;
 	float m_nrOfPlayers;
+	float m_playerRowHeight;
 
 	float m_playerScoreboardBlockWidth = 50.0f;
 	std::shared_ptr<UIRectangle> m_baseBackground;
@@ -132,12 +134,14 @@ private:
 	std::vector<std::shared_ptr<playerScoreBlock>> m_scoreboard;
 
 	float getInteralScoreboardHeight();
+	void applyLayoutDimensions();
 	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
 	ScoreboardUI(int nrOfPlayers);
 	~ScoreboardUI() = default;
-	void createPlayerEntry(std::wstring name, UINT32 color, ExplosionToolType explosionTool, MovementToolType movementTool, MeleeToolType meleeTool, int kills, int deaths, int bagAmount, int depositAmount);
+	void setRowCount(int count);
+	void createPlayerEntry(std::wstring name, UINT32 color, ExplosionToolType explosionTool, MovementToolType movementTool, MeleeToolType meleeTool, int kills, int deaths, int bagAmount, int depositAmount, bool showPosition = true, int positionOverride = -1);
 	void clearPlayerEntries();
 };
 

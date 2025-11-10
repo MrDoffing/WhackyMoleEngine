@@ -128,6 +128,7 @@ private:
 
 	bool m_matchLogged = false;
 	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
+	void refreshLocalizedText();
 public:
 	PlayState();
 	~PlayState();

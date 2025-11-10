@@ -1,10 +1,17 @@
 {
+  "language": "Nederlands",
   "ui": {
     "bag": "Tas",
     "benchmark": {
       "run_again": "Opnieuw uitvoeren",
       "show_graph": "Grafiek tonen",
       "table_header": "Gemiddelde en 1% laagste"
+    },
+    "category": {
+      "hats": "Hoeden",
+      "melee": "Melee",
+      "movement": "Beweging",
+      "throwable": "Werpbare"
     },
     "common": {
       "all": "Alle",
@@ -21,9 +28,12 @@
       "game_mode": "Spelmodus",
       "game_modes": "Spelmodi",
       "high": "Hoog",
+      "large": "Groot",
       "leave": "Verlaat",
       "loading": "Aan het laden...",
+      "locked": "Gesloten",
       "low": "Laag",
+      "massive": "Groot",
       "medium": "Medium",
       "minimal": "Minimaal",
       "minimum": "Minimaal",
@@ -33,12 +43,17 @@
       "none": "Geen",
       "off": "Uit",
       "ok": "OK",
+      "password": "Wachtwoord",
       "play": "Spelen",
       "players": "Spelers",
       "reset": "Reset",
       "settings": "Instellingen",
+      "small": "Klein",
       "status": "Status",
+      "tiny": "Piepklein",
       "title": "Titel",
+      "too high": "Te hoog",
+      "unlocked": "Ontgrendeld",
       "windowed": "Venstermodus",
       "yes": "Ja"
     },
@@ -107,8 +122,19 @@
       "no_friends_online": "Geen vrienden online",
       "toggle": "Vrienden/Groep"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, een favoriet onder hardwerkende mollen. Deze stevige muts houdt je hoofd veilig en je pad helder terwijl je diep graaft in het onbekende.",
+        "partyhat": "Voor sommige mollen houdt het feest nooit op! Deze ondergrondse feestbeesten nemen het feest overal mee naartoe. Inclusief confetti, gelach en dubieuze danspasjes.",
+        "tophat": "Graven in grotten is misschien hard en zweterig werk, maar dat betekent niet dat je er niet stijlvol uit kunt zien. De hoge hoed is voor de verfijnde mol die graag een kopje thee drinkt tussen het tunnelgraven door."
+      },
+      "mininghelmet": "Mijnbouw Helm",
+      "partyhat": "Feestmuts",
+      "tophat": "Hoge hoed"
+    },
     "lobby": {
       "add_bot": "Bot toevoegen",
+      "cart_respawn_time": "Depositstation respawn tijd",
       "column_game_mode": "Spelmodus",
       "column_players": "Spelers",
       "column_status": "Status",
@@ -116,6 +142,7 @@
       "creation_title": "Lobby maken",
       "custom": "Aangepast",
       "default": "Standaard",
+      "enter_password": "Voer wachtwoord in",
       "ffa_4p": "Free-for-all (4 spelers)",
       "ffa_8p": "Free-for-all (8 spelers)",
       "filter_title": "Lobbyfilter",
@@ -128,6 +155,7 @@
       "kick": "Verwijderen",
       "larry_count": "Aantal Larry",
       "list_title": "Lobby-lijst",
+      "lock_settings": "Vergrendel instellingen",
       "map_size": "Kaartgrootte",
       "minerals": "Mineralen",
       "name_prefix": "Mol",
@@ -168,9 +196,11 @@
       "msg_kicked": "De gastheer heeft je uit de lobby geschopt.",
       "msg_prohibited_group_action": "Je deed een verboden handeling in een groep.",
       "msg_prohibited_join_request_to_group": "Kan geen lid worden van een groep bij een wedstrijd.",
+      "msg_wrong_password": "Verkeerd wachtwoord.",
       "title_kicked": "Uit de lobby geschopt",
       "title_prohibited_group_action": "Groep verlaten!",
-      "title_prohibited_join_request_to_group": "Aanvraag mislukt!"
+      "title_prohibited_join_request_to_group": "Aanvraag mislukt!",
+      "title_wrong_password": "Lobby Wachtwoord"
     },
     "pause": {
       "how_to_play": "Hoe speel je",
@@ -238,6 +268,8 @@
       "display_mode": "Weergavemodus",
       "effects_volume": "Volume geluidseffecten",
       "fullscreen": "Volledig scherm",
+      "language": "Taal",
+      "language_via_steam": "Laat Steam beslissen",
       "master_volume": "Hoofdvolume",
       "moss_quality": "Moskwaliteit",
       "mouse_sensitivity": "Muisgevoeligheid",
@@ -261,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Ontsteek",
+          "detonate_desc": "Geplaatste explosieven tot ontploffing brengen.",
+          "throw": "Werpen",
+          "throw_desc": "Gooi het kleverige explosief."
+        },
+        "drill": {
+          "excavate": "Opgraven",
+          "excavate_desc": "Graaft snel door terrein."
+        },
         "dynamite": {
           "detonate": "Ontsteek",
           "detonate_desc": "Laat alle gegooide bommen ontploffen.",
@@ -272,6 +314,16 @@
           "dash_desc": "Voer een snelle dash uit in je bewegingsrichting.",
           "hook": "Grijphaak",
           "hook_desc": "Werp de grijphaak uit en trek jezelf naar het bevestigde terrein."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Stuwt de gebruiker in een bepaalde richting waardoor hij tijdelijk kan vliegen.",
+          "dash": "Dash",
+          "dash_desc": "Voer een snelle sprint uit in je bewegingsrichting."
+        },
+        "magnetic": {
+          "throw": "Werpen",
+          "throw_desc": "Werpt een magnetische bom die schade aanricht in een gebied en mineraalscherven naar zich toe trekt."
         },
         "pickaxe": {
           "swing": "Sla",
@@ -289,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Perfect voor de mol die controle en precisie verlangt. Plaats explosieven en breng ze snel tot ontploffing met één druk op de knop!",
         "drill": "Primitief gereedschap heeft zo z’n voordelen, maar met de komst van het industriële tijdperk – waarom geen boormachine? Superieure graafkracht, maar kwetsbaar in een duel.",
         "dynamite": "De moeder van alle explosieven! De allereerste die een mollenhand sierde. Met zijn kracht is een nieuwe superieure soort geboren. Gebruik het om iedereen te domineren die je in de weg staat.",
         "grapple": "Voor degenen die denken dat hun armen te kort zijn. Het is niet jouw schuld, het zijn je voorouders. Maar met deze hoeft het niet zo te zijn. Grijp en trek jezelf waar je hart je begeert. Wees vrij als een Larry!",
@@ -298,6 +351,7 @@
         "rocket": "Bij sommige gelegenheden heb je echt je persoonlijke ruimte nodig, maar toch wil je de interactie met je favoriete mollen niet missen. Vuur deze kleurrijke uitingen van genegenheid af en ze zullen je nooit vergeten.",
         "shovel": "Sommige mollen vinden het pikhouweel gewoon het verkeerde gereedschap, omdat het meest logische gereedschap om te graven natuurlijk een schop is. Ook geweldig om mollen een klap voor hun kop te geven."
       },
+      "detonable": "Ontsteekbaar",
       "drill": "Boor",
       "dynamite": "Dynamiet",
       "grapple": "Grijphaak",
@@ -308,6 +362,7 @@
       "shovel": "Schop",
       "stats": {
         "arc": "Boog",
+        "controlled": "Gecontroleerd",
         "damage": "Schade",
         "detonation": "Ontploffing",
         "explosive": "Explosief",
@@ -324,7 +379,7 @@
         "deposit_minerals": "Stort je Mineralen in het Statiegeldstation.",
         "kill_bots": "Een tegenstander uitschakelen",
         "mine_minerals": "Mineralen delven met houweel.",
-        "pick_up_shards": "Raap scherven op van verbrijzelde Mineralen.",
+        "pick_up_shards": "Blaas mineralen weg met je bom om scherven te maken. Raap de scherven op om ze te verzamelen.",
         "switch_to_bomb": "Schakel over naar bom met:",
         "use_grappling_hook": "Gebruik je grijphaak:",
         "use_scanner": "Gebruik uw scanner:"

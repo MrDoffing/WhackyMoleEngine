@@ -1,6 +1,7 @@
 #pragma once
 #include "_UIWidgets.h"
 #include "FriendListItem.h"
+#include "UIEvents.h"
 
 // Will always automaticaly be placed in the bottom right, so no need to set position
 class GroupMatchmakingWidget : public UIComponent
@@ -41,7 +42,7 @@ private:
 	std::shared_ptr<SVGLoader> m_inviteIcon;
 	std::shared_ptr<SVGLoader> m_hostIcon;
 	const float m_buttonIndent = 5.0f;
-	const float m_buttonSize = 35.0f;
+	const float m_buttonSize = 45.0f;
 	const float m_buttonPadding = 10.0f;
 	const float m_buttonRoundness = 10.0f;
 	const float m_buttonShadow = 5.0f;
@@ -102,13 +103,19 @@ private:
 	float m_currentTimeFriendList = 0.0f;
 	float m_currentTimeGroup = 0.0f;
 
+	std::wstring m_backButtonLocalizationKey;
+	std::wstring m_settingsButtonLocalizationKey;
+
 	void refreshUI() override;
 	void getGroupMembers();
 	void getFriends();
 	std::wstring convertGroupStateToString(GroupState state);
+	void refreshLocalization();
 
 public:
 	GroupMatchmakingWidget(UIPosition position = UIPosition());
+	void setBackButtonText(std::wstring text);
+	void setBackButtonLocalizationKey(const std::wstring& key);
 	void setBackButtonVisibility(bool visible);
 	void setSettingsButtonVisibility(bool visible);
 	bool backButtonPressed();
@@ -116,5 +123,6 @@ public:
 	void update(float dt);
 	void setInviteButtonVisibility(bool visible);
 	bool checkMouseIntersection() override;
+	void onEvent(const Event* e) override;
 };
 

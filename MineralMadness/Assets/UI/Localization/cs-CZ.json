@@ -1,10 +1,17 @@
 {
+  "language": "Čeština",
   "ui": {
     "bag": "Taška",
     "benchmark": {
       "run_again": "Spustit znovu",
       "show_graph": "Zobrazit graf",
       "table_header": "Průměr a 1 % nízké"
+    },
+    "category": {
+      "hats": "Klobouky",
+      "melee": "Boj zblízka",
+      "movement": "Pohyb",
+      "throwable": "Throwable"
     },
     "common": {
       "all": "Všechny",
@@ -21,9 +28,12 @@
       "game_mode": "Herní režim",
       "game_modes": "Herní režimy",
       "high": "Vysoká",
+      "large": "Velké",
       "leave": "Opusťte",
       "loading": "Načítání...",
+      "locked": "Uzamčené stránky",
       "low": "Nízká",
+      "massive": "Masivní",
       "medium": "Střední",
       "minimal": "Minimální",
       "minimum": "Minimum",
@@ -33,12 +43,17 @@
       "none": "Žádné",
       "off": "Vypnuto",
       "ok": "OK",
+      "password": "Heslo",
       "play": "Hrát",
       "players": "Hráči",
       "reset": "Obnovit",
       "settings": "Nastavení",
+      "small": "Malé",
       "status": "Stav",
+      "tiny": "Malinké",
       "title": "Název",
+      "too high": "Příliš vysoká",
+      "unlocked": "Odemčené stránky",
       "windowed": "Režim v okně",
       "yes": "Ano"
     },
@@ -107,8 +122,19 @@
       "no_friends_online": "Žádní přátelé online",
       "toggle": "Přátelé/skupina"
     },
+    "hats": {
+      "descriptions": {
+        "mininghelmet": "Old Reliable, oblíbený mezi pracovitými krtky. Tato robustní čepice vám zajistí bezpečí a jasnou cestu při noření hluboko do neznáma.",
+        "partyhat": "Pro některé krtky večírek nikdy nekončí! Tito podzemní pařmeni si oslavu berou všude s sebou. Včetně konfet, smíchu a pochybných tanečních pohybů.",
+        "tophat": "Prokopávání jeskyní je sice těžká a zpocená práce, ale to neznamená, že při ní nemůžete vypadat elegantně. Klobouk je pro kultivované krtky, kteří si mezi závaly v tunelech rádi dopřejí šálek čaje."
+      },
+      "mininghelmet": "Hornická přilba",
+      "partyhat": "Párty klobouk",
+      "tophat": "Klobouk na hlavě"
+    },
     "lobby": {
       "add_bot": "Přidat bota",
+      "cart_respawn_time": "Doba respawnu v depozitáři",
       "column_game_mode": "Herní režim",
       "column_players": "Hráči",
       "column_status": "Stav",
@@ -116,6 +142,7 @@
       "creation_title": "Vytvořit lobby",
       "custom": "Vlastní",
       "default": "Výchozí",
+      "enter_password": "Zadejte heslo",
       "ffa_4p": "Každý proti každému (4 hráči)",
       "ffa_8p": "Každý proti každému (8 hráčů)",
       "filter_title": "Filtr lobby",
@@ -128,6 +155,7 @@
       "kick": "Vyhodit",
       "larry_count": "Počet Larry",
       "list_title": "Seznam lobby",
+      "lock_settings": "Uzamknout nastavení",
       "map_size": "Velikost mapy",
       "minerals": "Minerály",
       "name_prefix": "Krtek",
@@ -168,9 +196,11 @@
       "msg_kicked": "Hostitel vás vyhodil z haly.",
       "msg_prohibited_group_action": "Ve skupině jste provedli zakázanou akci.",
       "msg_prohibited_join_request_to_group": "Nelze se připojit ke skupině, když je v zápase.",
+      "msg_wrong_password": "Špatné heslo.",
       "title_kicked": "Vykopnutí z haly",
       "title_prohibited_group_action": "Odchod ze skupiny!",
-      "title_prohibited_join_request_to_group": "Žádost o připojení se nezdařila!"
+      "title_prohibited_join_request_to_group": "Žádost o připojení se nezdařila!",
+      "title_wrong_password": "Heslo do lobby"
     },
     "pause": {
       "how_to_play": "Jak hrát",
@@ -238,6 +268,8 @@
       "display_mode": "Režim zobrazení",
       "effects_volume": "Hlasitost efektů",
       "fullscreen": "Celá obrazovka",
+      "language": "Jazyk",
+      "language_via_steam": "Nechat Steam rozhodnout",
       "master_volume": "Hlavní hlasitost",
       "moss_quality": "Kvalita mechu",
       "mouse_sensitivity": "Citlivost myši",
@@ -261,6 +293,16 @@
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Odpálení",
+          "detonate_desc": "Odpalte nastražené výbušniny.",
+          "throw": "Hodit",
+          "throw_desc": "Odhoďte lepkavou výbušninu."
+        },
+        "drill": {
+          "excavate": "Vykopejte",
+          "excavate_desc": "Rychle se prokopává terénem."
+        },
         "dynamite": {
           "detonate": "Odpálit",
           "detonate_desc": "Odpálí všechny hozené bomby.",
@@ -272,6 +314,16 @@
           "dash_desc": "Proveďte rychlý sprint směrem pohybu.",
           "hook": "Záchytný hák",
           "hook_desc": "Vysune záchytný hák a přitáhne vás k uchycenému terénu."
+        },
+        "jetpack": {
+          "boost": "Zvyšte",
+          "boost_desc": "Pohon uživatele v daném směru umožňující dočasný let.",
+          "dash": "Dash",
+          "dash_desc": "Proveďte rychlý úprk ve směru svého pohybu."
+        },
+        "magnetic": {
+          "throw": "Hodit",
+          "throw_desc": "Vrhne magnetickou bombu, která způsobuje poškození v oblasti a přitahuje k sobě úlomky minerálů."
         },
         "pickaxe": {
           "swing": "Sek",
@@ -289,6 +341,7 @@
         }
       },
       "descriptions": {
+        "detonable": "Ideální pro krtka, který touží po kontrole a přesnosti. Umístěte výbušniny a odpalte je v rychlém sledu kliknutím na tlačítko!",
         "drill": "Primitivní nástroje mají své výhody, ale s nástupem průmyslového věku – proč nepoužít vrtačku? Nabízí vynikající sílu pro kopání, ale v souboji je křehká.",
         "dynamite": "Matka všech výbušnin! Úplně první, která se dostala do rukou krtků. S její silou se zrodil nový nadřazený druh. Použijte ji k ovládnutí každého, kdo se vám postaví do cesty.",
         "grapple": "Pro ty, kteří si myslí, že jejich paže jsou příliš krátké. Není to vaše chyba, ale vašich předků. Ale s tímto hákem už to tak být nemusí. Uchopte se a přitáhněte se, kamkoli si vaše srdce přeje. Buďte volní jako Larry!",
@@ -298,6 +351,7 @@
         "rocket": "Při některých příležitostech opravdu potřebujete svůj osobní prostor, ale přesto nechcete přijít o interakci se svými oblíbenými krtky. Vystřelte tyto barevné projevy náklonnosti a oni na vás nikdy nezapomenou.",
         "shovel": "Někteří krtci si jednoduše myslí, že krumpáč je špatný nástroj pro tuto práci, protože nejlogičtějším nástrojem pro kopání je samozřejmě lopata. Skvěle se hodí i na mlácení krtků do hlavy."
       },
+      "detonable": "Odpálitelné",
       "drill": "Vrtačka",
       "dynamite": "Dynamit",
       "grapple": "Záchytný hák",
@@ -308,6 +362,7 @@
       "shovel": "Lopata",
       "stats": {
         "arc": "Oblouk",
+        "controlled": "Řízené",
         "damage": "Poškození",
         "detonation": "Detonace",
         "explosive": "Výbušný",
@@ -324,7 +379,7 @@
         "deposit_minerals": "Uložte minerály do vkladové stanice.",
         "kill_bots": "Eliminovat soupeře",
         "mine_minerals": "Těžte minerály pomocí krumpáče.",
-        "pick_up_shards": "Sbírejte střepy z rozbitých minerálů.",
+        "pick_up_shards": "Rozstřelte minerály bombou a vytvořte střepy. Střepy sbírejte.",
         "switch_to_bomb": "Přepněte na bombu pomocí:",
         "use_grappling_hook": "Použijte záchytný hák:",
         "use_scanner": "Použijte skener:"

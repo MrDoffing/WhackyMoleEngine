@@ -1,7 +1,8 @@
 #pragma once
 #include "_UIWidgets.h"
+#include "EventListener.h"
 
-class PauseMenu
+class PauseMenu : public EventListener
 {
 private:
 	std::shared_ptr<UIGroup> m_mainGroup;
@@ -10,6 +11,7 @@ private:
 
 	int m_selectedButton = -1;
 	void updateHover();
+	void refreshLocalization();
 public:
 	PauseMenu();
 	~PauseMenu();
@@ -18,4 +20,6 @@ public:
 
 	bool settingsButtonPressed();
 	bool backButtonPressed();
+
+	void onEvent(const Event* e) override;
 };

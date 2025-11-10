@@ -2,6 +2,7 @@
 #include "TypedEvent.h"
 #include "NetworkUtility.h"
 #include "Color.h"
+#include <string>
 
 // This header file is where all UI related events will be stored.
 // Examples include: UI button clicks and forwarding of information to the UI.
@@ -13,6 +14,11 @@
 struct DelegateUIScaleEvent : TypedEvent<DelegateUIScaleEvent>
 {
 	float percentage = 1.0f;
+};
+
+struct LocalizationChangedEvent : TypedEvent<LocalizationChangedEvent>
+{
+	std::string languageCode;
 };
 
 // Player events
@@ -64,6 +70,11 @@ struct WeaponSwitchEvent : TypedEvent<WeaponSwitchEvent>
 		MeleeTool,
 		ExplosiveTool
 	} activeTool;
+};
+
+struct DetonableInfoEvent : TypedEvent<DetonableInfoEvent>
+{
+	int nrOfDetonablesLeft = 5;
 };
 
 struct PlayerDeadEvent : TypedEvent<PlayerDeadEvent>
