@@ -32,7 +32,7 @@ void SettingsUI::updateTabKeybinds(float dt)
 
 void SettingsUI::refreshUI()
 {
-
+	m_background->setUIPosition(UIPosition(float2(0.0f, 0.0f), float2(screenSize.x, m_stripHeight * scale), HorAlign::Right, VerAlign::Bottom));
 }
 
 SettingsUI::SettingsUI() noexcept {
@@ -41,6 +41,7 @@ SettingsUI::SettingsUI() noexcept {
 	m_root->setIsRootParent(true);
 
 	m_background = std::make_shared<UIRectangle>();
+	m_root->addChild(m_background);
 
 	refreshUI();
 }

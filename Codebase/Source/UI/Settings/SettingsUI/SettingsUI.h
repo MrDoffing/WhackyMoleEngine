@@ -12,8 +12,11 @@ public:
 		LENGTH
 	};
 private:
-	std::shared_ptr<UIGroup> m_root;
+	const float m_screenPadding = 200.0f;
+	const float2 m_backgroundSize = float2();
 
+
+	std::shared_ptr<UIGroup> m_root;
 	std::shared_ptr<UIRectangle> m_background;
 	Category m_activeTab = Category::GENERAL;
 	std::array<std::shared_ptr<UIButton>, (int)Category::LENGTH> m_tabButtons;
