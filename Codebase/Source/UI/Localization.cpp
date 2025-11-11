@@ -55,6 +55,7 @@ void Localization::initialize() {
         if (steamCode == "swedish") return "sv-SE";
         if (steamCode == "turkish") return "tr-TR";
         if (steamCode == "schinese") return "zh-Hans-CN";
+        if (steamCode == "ukrainian") return "uk-UA";
         if (steamCode == "tchinese") return "zh-Hant-TW";
         return "en";
     };
