@@ -1732,6 +1732,26 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.isLocked = true;
 			m_hatDescriptions.push_back(desc);
 		}
+		{ // Captain Hat
+			HatDescription desc;
+			desc.type = HatType::CaptainHat;
+			desc.name = Localization::getWString(L"ui.hats.duncecap");
+			desc.iconName = "icon_captainhat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.duncecap");
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.suicide");
+			desc.hasAchievementProgressBar = false;
+			m_hatDescriptions.push_back(desc);
+		}
+		{ // Sylvester Hat
+			HatDescription desc;
+			desc.type = HatType::SylvesterHat;
+			desc.name = Localization::getWString(L"ui.hats.duncecap");
+			desc.iconName = "icon_sylvester.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.duncecap");
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.suicide");
+			desc.hasAchievementProgressBar = false;
+			m_hatDescriptions.push_back(desc);
+		}
 	}
 
 	m_UIRoot = std::make_shared<UIGroup>();
