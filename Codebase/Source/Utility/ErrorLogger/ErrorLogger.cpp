@@ -17,7 +17,13 @@ void ErrorLogger::initilize()
 #ifdef DEV_MODE
 	AllocConsole();
 	freopen_s(m_this.m_filePtr.get(), "CONOUT$", "w", stdout);
+	m_this.m_isInitialized = true;
 #endif
+}
+
+bool ErrorLogger::isInitialized()
+{
+	return m_this.m_isInitialized;
 }
 
 
@@ -66,6 +72,9 @@ void ErrorLogger::messageBox(HRESULT res, std::wstring message)
 void ErrorLogger::logWarning(std::string message, HRESULT res, const std::source_location loc)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	_com_error error(res);
 	std::wstring resMessage = error.ErrorMessage();
 	std::string output = message + " | " + wstr2str(resMessage.c_str()) + "\n";
@@ -81,6 +90,8 @@ void ErrorLogger::logWarning(std::string message, HRESULT res, const std::source
 void ErrorLogger::logWarning(std::string message, const std::source_location loc)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
 
 	HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 	SetConsoleTextAttribute(console, 6); // 6 = Yellow
@@ -93,6 +104,9 @@ void ErrorLogger::logWarning(std::string message, const std::source_location loc
 void ErrorLogger::logError(std::string message, HRESULT res, const std::source_location loc)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	_com_error error(res);
 	std::wstring resMessage = error.ErrorMessage();
 	std::string output = message + " | " + wstr2str(resMessage.c_str()) + "\n";
@@ -108,6 +122,9 @@ void ErrorLogger::logError(std::string message, HRESULT res, const std::source_l
 void ErrorLogger::logError(std::string message, const std::source_location loc)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	HANDLE console = GetStdHandle(STD_OUTPUT_HANDLE);
 	SetConsoleTextAttribute(console, 4); // 4 = Red
 	logLocation(loc);
@@ -119,6 +136,9 @@ void ErrorLogger::logError(std::string message, const std::source_location loc)
 void ErrorLogger::log(std::string message)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	std::cout << message + "\n";
 #endif
 }
@@ -126,6 +146,9 @@ void ErrorLogger::log(std::string message)
 void ErrorLogger::logFloat2(std::string description, float2 f2)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	std::cout << description + " : " + std::to_string(f2.x) + ", " + std::to_string(f2.y) + "\n";
 #endif
 }
@@ -133,6 +156,9 @@ void ErrorLogger::logFloat2(std::string description, float2 f2)
 void ErrorLogger::logFloat3(std::string description, float3 f3)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	std::cout << description + " : " + std::to_string(f3.x) + ", " + std::to_string(f3.y) +
 		", " + std::to_string(f3.z) + "\n";
 #endif
@@ -141,6 +167,9 @@ void ErrorLogger::logFloat3(std::string description, float3 f3)
 void ErrorLogger::logFloat4(std::string description, float4 f4)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	std::cout << description + " : " + std::to_string(f4.x) + ", " + std::to_string(f4.y) +
 		", " + std::to_string(f4.z) + ", " + std::to_string(f4.w) + "\n";
 #endif
@@ -149,6 +178,9 @@ void ErrorLogger::logFloat4(std::string description, float4 f4)
 void ErrorLogger::logInt2(std::string description, DirectX::XMINT2 i2)
 {
 #ifdef DEV_MODE
+	if (!isInitialized())
+		return;
+
 	std::cout << description + " : " + std::to_string(i2.x) + ", " + std::to_string(i2.y) + "\n";
 #endif
 }

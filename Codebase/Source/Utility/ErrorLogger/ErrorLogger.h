@@ -6,6 +6,7 @@ class ErrorLogger
 
 public:
 	static void initilize();
+	static bool isInitialized();
 	static void messageBox(std::string message);
 	static void messageBox(HRESULT res, std::wstring message);
 	static void messageBox(HRESULT res, std::string message);
@@ -22,6 +23,7 @@ public:
 private:
 	static ErrorLogger m_this;
 	std::unique_ptr<FILE*> m_filePtr = std::make_unique<FILE*>();
+	bool m_isInitialized = false;
 private:
 	ErrorLogger();
 	~ErrorLogger();
