@@ -222,7 +222,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 		}
 	}
 	if (failedAttempts >= maxAttempts) {
-		LOG_WARNING("Failed placing all decorative objects!")
+		ErrorLogger::logWarning("Failed placing all decorative objects!");
 	}
 	return decorationsParams;
 }

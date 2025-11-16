@@ -75,7 +75,7 @@ bool SoundEntityDesc::read(std::string path)
 		file.close();
 	}
 	else
-		LOG_ERROR("Failed reading from path: " + path);
+		ErrorLogger::logError("Failed reading from path: " + path);
 	return success;
 }
 
@@ -88,7 +88,7 @@ bool SoundEntityDesc::write(std::string path)
 		file.close();
 	}
 	else
-		LOG_ERROR("Failed writing to path: " + path);
+		ErrorLogger::logError("Failed writing to path: " + path);
 	return success;
 }
 

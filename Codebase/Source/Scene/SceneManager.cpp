@@ -751,7 +751,7 @@ void SceneManager::createCave()
 					}
 					else {
 						// should not occur
-						LOG_ERROR("Failed creating bot for match!");
+						ErrorLogger::logError("Failed creating bot for match!");
 					}
 				}
 			}

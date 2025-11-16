@@ -117,7 +117,7 @@ void NetworkObjectIdentifier::collectMessages()
 						catch (const std::exception& e)
 						{
 							std::string logMsg = std::string("Caught exception: ") + std::string(e.what());
-							LOG_ERROR(logMsg.c_str());
+							ErrorLogger::logError(logMsg.c_str());
 						}
 					}
 				}

@@ -185,7 +185,7 @@ bool PlayerState::assertHost() const
 {
 	bool isHost = NetworkObjectIdentifier::isHost();
 	if (!isHost) {
-		LOG_MESSAGE("Called host function when not host!");
+		ErrorLogger::log("Called host function when not host!");
 	}
 	return !isHost;
 }

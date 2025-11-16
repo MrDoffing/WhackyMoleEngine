@@ -152,14 +152,14 @@ std::wstring Localization::getWString(const std::wstring& key) {
             return convertToWString(transIt->second);
         }
         else {
-            LOG_WARNING("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+            ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
 #ifdef DEV_MODE
             logMissingKey(keyStr, m_currentLanguage);
 #endif
         }
     }
     else {
-        LOG_WARNING("Language not found: " + m_currentLanguage);
+        ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
     }
     return key;
 }

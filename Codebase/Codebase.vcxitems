@@ -258,7 +258,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WindowPanel\WindowPanel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ErrorLogger\ErrorLogger.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ErrorLogger\Logger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\Event.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventListener.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventManager.h" />

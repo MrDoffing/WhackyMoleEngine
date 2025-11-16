@@ -27,7 +27,7 @@ namespace UITextFormats
 		case Slider:
 			return CreateFormat(UIFonts::GameUI::General, 10.0f);
 		default:
-			LOG_ERROR("Invalid format type. Cannot create font!");
+			ErrorLogger::logError("Invalid format type. Cannot create font!");
 			return nullptr;
 		}
 	}

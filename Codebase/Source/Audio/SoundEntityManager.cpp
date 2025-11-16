@@ -205,7 +205,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 				std::string sourcePath = asFullPath(files[selectedFileIndex]);
 				std::string targetPath = asFullPath(duplicatedFileName);
 				if (!std::filesystem::copy_file(sourcePath, targetPath))
-					LOG_WARNING("Failed copying file: " + sourcePath);
+					ErrorLogger::logWarning("Failed copying file: " + sourcePath);
 			}
 			if (ImGui::MenuItem("Delete")) {
 				file_del = true;
@@ -236,7 +236,7 @@ void SoundEntityManager::imgui_soundEntityEditor()
 					std::string oldFilePath = asFullPath(files[selectedFileIndex]);
 					std::string newFilePath = asFullPath(fileRenameInput);
 					if (std::rename(oldFilePath.c_str(), newFilePath.c_str()) != 0)
-						LOG_WARNING("Failed renaming file: " + oldFilePath);
+						ErrorLogger::logWarning("Failed renaming file: " + oldFilePath);
 				}
 				ImGui::CloseCurrentPopup();
 			}

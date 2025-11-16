@@ -105,7 +105,7 @@ float StatsManager::getAchievementProgress(Achievement achievement) const
 			return userStatValue / info.userStatMaxValue;
 		}
 	}
-	LOG_MESSAGE("Failed to fetch achievement progress!");
+	ErrorLogger::log("Failed to fetch achievement progress!");
 	return 0.f;
 }
 

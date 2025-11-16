@@ -155,6 +155,4 @@
 
 #include "ExtendedStl.h"
 
-// Logging stuff (Note: Not optimal solution to use two different loggers. Should be refactored.)
 #include "ErrorLogger.h"
-#include "Logger.h"

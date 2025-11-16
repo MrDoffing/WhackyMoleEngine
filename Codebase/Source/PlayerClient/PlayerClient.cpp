@@ -280,7 +280,7 @@ void PlayerClient::onInitilization()
 		m_animated_character.setColor(data.teamColor);
 	}
 	else {
-		LOG_ERROR("PlayerClient didnt find lobby player info.");
+		ErrorLogger::logError("PlayerClient didnt find lobby player info.");
 	}
 
 	Graphics::getInstance()->setActiveCameraIndex(2);
@@ -1052,7 +1052,7 @@ void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachin
 	getPlayerState()->syncAnimation(event);
 	
 	/* DEBUGGING */
-	//LOG_MESSAGE(PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)from) + " -> " + 
+	//ErrorLogger::log(PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)from) + " -> " + 
 	//	PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)to) + 
 	//	" (" + PlayerStateMachine::EventId::ToString((PlayerStateMachine::EventId::Enum)event) + ")");
 	/* --------- */

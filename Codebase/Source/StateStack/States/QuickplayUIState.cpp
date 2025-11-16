@@ -273,7 +273,7 @@ void QuickplayUIState::update(float dt)
 				matchmaker.startMatchmaking();
 			}
 			else {
-				LOG_WARNING("No gamemode selected!"); // TODO hint player that no gamemode is selected
+				ErrorLogger::logWarning("No gamemode selected!"); // TODO hint player that no gamemode is selected
 			}
 		}
 		else

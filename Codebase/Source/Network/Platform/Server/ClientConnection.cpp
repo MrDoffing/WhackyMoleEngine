@@ -26,7 +26,7 @@ void ClientConnection::_send(const DataStream& packet, bool reliable)
 	if (m_hConn == k_HSteamNetConnection_Invalid)
 		return;
 	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
-		LOG_ERROR("Tried sending empty packet!");
+		ErrorLogger::logError("Tried sending empty packet!");
 		return;
 	}
 
