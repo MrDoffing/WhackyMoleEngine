@@ -58,7 +58,7 @@ WindowPanel::WindowPanel(
 	m_headerHeight(headerHeight),
 	m_closable(closable)
 {
-	std::shared_ptr<TextFormat> headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.f);
+	std::shared_ptr<TextFormat> headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 25.f);
 	headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_header = std::make_shared<Text>(UIPosition(), headerTextFormat, header);

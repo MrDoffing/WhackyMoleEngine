@@ -26,7 +26,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 	m_timeText = std::make_shared<Text>(
 		UIPosition(baseCoordinates, textBackgroundSize, HorAlign::Center, VerAlign::Top),
 		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
+			UIFonts::GameUI::General(),
 			m_fontSize,
 			DWRITE_TEXT_ALIGNMENT_LEADING,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
@@ -38,7 +38,7 @@ TimeLimitUI::TimeLimitUI() noexcept
 	m_timeLimitText = std::make_shared<Text>(
 		UIPosition(baseCoordinates, textBackgroundSize, HorAlign::Center, VerAlign::Top),
 		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
+			UIFonts::GameUI::General(),
 			m_fontSize,
 			DWRITE_TEXT_ALIGNMENT_TRAILING,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),

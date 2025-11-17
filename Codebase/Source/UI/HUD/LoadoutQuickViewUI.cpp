@@ -157,22 +157,22 @@ LoadoutQuickViewUI::LoadoutQuickViewUI(UIPosition position)
 	float2 rectPos(rect.left, rect.top);
 	float2 rectSize(rect.right - rect.left, rect.bottom - rect.top);
 
-	m_textFormat_header = std::make_shared<TextFormat>(UIFonts::GameUI::General, 100.0f);
+	m_textFormat_header = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 100.0f);
 	m_textFormat_header->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_textFormat_large = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
+	m_textFormat_large = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 40.0f);
 	m_textFormat_large->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_largeCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
+	m_textFormat_largeCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 40.0f);
 	m_textFormat_largeCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_textFormat_medium = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_textFormat_medium = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	m_textFormat_medium->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_mediumCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_textFormat_mediumCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	m_textFormat_mediumCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-	m_textFormat_small = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	m_textFormat_small = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.0f);
 	m_textFormat_small->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
-	m_textFormat_smallCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	m_textFormat_smallCentered = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.0f);
 	m_textFormat_smallCentered->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 	std::stack<UIGroup*> groupQueue;

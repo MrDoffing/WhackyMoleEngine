@@ -268,11 +268,11 @@ GameInformation::GameInformation() noexcept
 	UINode::addChild(m_root);
 	m_root->addChild(m_leaderboardRoot);
 
-	m_scoreboardPositionFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_positionFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_playerNameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_playerFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_pingFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_pingFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_itemFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_itemFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_mineralPickupFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_mineralPickupFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_scoreboardPositionFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_positionFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_playerNameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_playerFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_pingFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_pingFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_itemFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_itemFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_mineralPickupFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_mineralPickupFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 
 	m_bagIcon = std::make_shared<SVGLoader>(UIPosition(), L"LeaderboardBag.svg");

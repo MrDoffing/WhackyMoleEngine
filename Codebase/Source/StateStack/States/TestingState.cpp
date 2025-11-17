@@ -10,7 +10,7 @@
 TestingState::TestingState() : StateItem("TestingState")
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	m_backButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 50.0f, screenSize.y - 50.0f), float2(200.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Main menu", 10.0f));
 	m_networkButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 300.0f, screenSize.y - 50.0f), float2(200.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Network", 10.0f));
 	m_psButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 650.0f, screenSize.y - 50.0f), float2(300.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Particle Creation", 10.0f));

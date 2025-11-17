@@ -34,7 +34,7 @@ WoodenSign::WoodenSign() noexcept
 	m_message = std::make_shared<Text>(
 		UIPosition(),
 		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General, 
+			UIFonts::GameUI::General(), 
 			m_fontSize, 
 			DWRITE_TEXT_ALIGNMENT_CENTER, 
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),

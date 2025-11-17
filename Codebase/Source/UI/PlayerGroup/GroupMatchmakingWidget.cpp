@@ -107,7 +107,7 @@ void GroupMatchmakingWidget::getGroupMembers()
 			std::shared_ptr<Text> tempName = std::make_shared<Text>(
 				UIPosition(),
 				UITextFormats::CreateFormat(
-					UIFonts::GameUI::General,
+					UIFonts::GameUI::General(),
 					m_nameFontSize * scale,
 					DWRITE_TEXT_ALIGNMENT_CENTER,
 					DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
@@ -263,7 +263,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	m_playerBorder->addChild(m_playerIcon);
 
 
-	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_utilityButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_utilityButtonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	// Create invite button - TODO: remove text and add icon
 	m_createGroup = std::make_shared<UIButton>();

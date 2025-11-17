@@ -47,7 +47,7 @@ LoadingScreen::LoadingScreen() noexcept
 	m_loadingBar->addChild(m_loaded);
 
 	// Loading screen
-	m_textFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_textFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_tipsText = std::make_unique<Text>(UIPosition(), m_textFormat, Localization::getWString(L"ui.common.loading"));
 	m_background->addChild(m_tipsText);
 
