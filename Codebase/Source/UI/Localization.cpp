@@ -117,9 +117,14 @@ void Localization::loadLanguageFile(const std::filesystem::path& filePath) {
         return;
     }
 
+    // Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+    std::locale oldLocale = std::locale::global(std::locale("C"));
     Json::Value root;
     Json::Reader reader;
-    if (!reader.parse(file, root)) {
+    bool parseSuccess = reader.parse(file, root);
+    std::locale::global(oldLocale); // Restore previous locale
+    
+    if (!parseSuccess) {
         return;
     }
 
@@ -210,9 +215,14 @@ void Localization::buildLanguageNameMap()
             continue;
         }
 
+        // Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+        std::locale oldLocale = std::locale::global(std::locale("C"));
         Json::Value root;
         Json::Reader reader;
-        if (!reader.parse(file, root))
+        bool parseSuccess = reader.parse(file, root);
+        std::locale::global(oldLocale); // Restore previous locale
+        
+        if (!parseSuccess)
         {
             continue;
         }

@@ -158,11 +158,9 @@ void PlayerInfo::updatePosition(int position)
 
 void PlayerInfo::updateName(std::wstring name)
 {
-	//Apperantly there is no easy way to convert wstring to uppercase ,so here we are going from wstring to string to wstring #pain
-	std::string str = wstr2str(name);
-	std::transform(str.begin(), str.end(), str.begin(), ::toupper);
-	std::wstring upperName = str2wstr(str);
-	m_player.text->setText(upperName);
+	// Convert wstring to uppercase (locale-independent to avoid Turkish locale issues)
+	toUpperInvariant(name);
+	m_player.text->setText(name);
 	m_player.text->setLineBreakFormat(LineBreakFormat::Truncating);
 }
 

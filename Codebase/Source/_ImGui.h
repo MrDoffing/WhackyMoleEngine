@@ -11,6 +11,8 @@
 #include "implot_internal.h"
 #pragma warning( pop )
 
+#include "WStringConvertHelper.h"
+
 namespace SimpleImGui {
 
 	inline void HelpMarker(const char* desc)
@@ -45,10 +47,9 @@ namespace SimpleImGui {
 			if (subStr == "")
 				return true;
 			if (!caseSensitive) {
-				for (auto& c : subStr)
-					c = std::tolower(c);
-				for (auto& c : fullStr)
-					c = std::tolower(c);
+				// Use locale-independent conversion to avoid Turkish locale issues
+				toLowerInvariant(subStr);
+				toLowerInvariant(fullStr);
 			}
 			int steps = (int)fullStr.length() - (int)subStr.length() + 1;
 			for (int i = 0; i < steps; i++)

@@ -576,10 +576,10 @@ bool LobbyListUIState::checkForSubString(std::wstring mainStr, std::wstring subS
 		return false;
 	if (subStr.length() > mainStr.length())
 		return false;
-	// to lower case
+	// to lower case (locale-independent to avoid Turkish locale issues)
 	if (!caseSensitive) {
-		std::transform(mainStr.begin(), mainStr.end(), mainStr.begin(), ::tolower);
-		std::transform(subStr.begin(), subStr.end(), subStr.begin(), ::tolower);
+		toLowerInvariant(mainStr);
+		toLowerInvariant(subStr);
 	}
 	// check sub string
 	size_t checkSteps = (mainStr.length() - subStr.length()) + 1;

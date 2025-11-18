@@ -59,8 +59,11 @@ void Settings::loadAllSettingsJson()
 		event.dispatch();
 		return;
 	}
+	// Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+	std::locale oldLocale = std::locale::global(std::locale("C"));
 	Json::Value node_root;
 	file >> node_root;
+	std::locale::global(oldLocale); // Restore previous locale
 
 	const Json::Value& node_sound = node_root["sound"];
 	if (node_sound)

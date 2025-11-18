@@ -5,8 +5,11 @@
 
 void SoundEntityDesc::read(std::ifstream& file)
 {
+	// Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+	std::locale oldLocale = std::locale::global(std::locale("C"));
 	Json::Value node_root;
 	file >> node_root;
+	std::locale::global(oldLocale); // Restore previous locale
 	// Looping
 	m_looping = node_root.get("isLooping", m_looping).asBool();
 	// Effect
