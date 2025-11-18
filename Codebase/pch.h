@@ -13,7 +13,7 @@
 #if DEV_MODE
 	#define GAME_VERSION "Dev"
 #else
-	#define GAME_VERSION "1.0.0"
+	#define GAME_VERSION "1.0.2"
 #endif
 
 // Enable Steam Breakpad crash handler APIs across the project
