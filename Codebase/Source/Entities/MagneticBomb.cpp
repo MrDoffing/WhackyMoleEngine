@@ -422,11 +422,12 @@ void MagneticBomb::applyTickDamage()
 		{
 			if (inRange(sharedMineral->getPosition()))
 			{
-				sharedMineral->takeDamage(getTickDamage(), CLIENT_ID_NULL);
 
-				if (getOwner() == Network::getInstance()->getClientId() && sharedMineral->getHealth() <= 0.f) {
+				if (getOwner() == Network::getInstance()->getClientId() && sharedMineral->getHealth() - getTickDamage() <= 0.f) {
 					Network::getInstance()->getStatsManager().userStat_incrementDestroyedMineralsUsingBombs(1);
 				}
+
+				sharedMineral->takeDamage(getTickDamage(), CLIENT_ID_NULL);
 			}
 		}
 	}
