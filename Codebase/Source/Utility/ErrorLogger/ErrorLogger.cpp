@@ -34,7 +34,6 @@ bool ErrorLogger::isInitialized()
 	return m_this.m_isInitialized;
 }
 
-
 void ErrorLogger::closeConsole()
 {
 #ifdef DEV_MODE
@@ -211,25 +210,27 @@ void ErrorLogger::reportToSteam(const std::string& message, const std::source_lo
 	std::string fileName = loc.file_name();
 	// Extract just the filename from the full path
 	size_t lastSlash = fileName.find_last_of("\\/");
-	if (lastSlash != std::string::npos) {
+	if (lastSlash != std::string::npos)
+	{
 		fileName = fileName.substr(lastSlash + 1);
 	}
-	
-	errorMsg << "Error: " << message 
-	         << " | File: " << fileName 
-	         << " | Line: " << loc.line() 
-	         << " | Function: " << loc.function_name();
-	
+
+	errorMsg << "Error: " << message
+		<< " | File: " << fileName
+		<< " | Line: " << loc.line()
+		<< " | Function: " << loc.function_name();
+
 	// Accumulate error for inclusion in crash dumps (64-bit Breakpad compatible)
 	{
 		std::lock_guard<std::mutex> lock(m_steamErrorsMutex);
 		m_steamErrors.push_back(errorMsg.str());
 		// Keep only the most recent errors (oldest first)
-		if (m_steamErrors.size() > MAX_STEAM_ERRORS) {
+		if (m_steamErrors.size() > MAX_STEAM_ERRORS)
+		{
 			m_steamErrors.erase(m_steamErrors.begin());
 		}
 	}
-	
+
 	// Update Steam minidump comment with accumulated errors
 	// This will be included in the next crash dump (works with 64-bit Breakpad)
 	// Use static storage to ensure the string pointer remains valid for Steam API
@@ -241,19 +242,22 @@ void ErrorLogger::reportToSteam(const std::string& message, const std::source_lo
 std::string ErrorLogger::getAccumulatedErrorsForSteam()
 {
 	std::lock_guard<std::mutex> lock(m_steamErrorsMutex);
-	
-	if (m_steamErrors.empty()) {
+
+	if (m_steamErrors.empty())
+	{
 		return "MineralMadness | No errors logged";
 	}
-	
+
 	std::stringstream result;
 	result << "MineralMadness | Recent errors (" << m_steamErrors.size() << "):\n";
-	for (size_t i = 0; i < m_steamErrors.size(); ++i) {
+	for (size_t i = 0; i < m_steamErrors.size(); ++i)
+	{
 		result << "[" << (i + 1) << "] " << m_steamErrors[i];
-		if (i < m_steamErrors.size() - 1) {
+		if (i < m_steamErrors.size() - 1)
+		{
 			result << "\n";
 		}
 	}
-	
+
 	return result.str();
 }
