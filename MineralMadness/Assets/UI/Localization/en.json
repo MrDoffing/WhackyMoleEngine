@@ -138,12 +138,16 @@
         "duncecap": "For the mole who thought magma was just \"spicy dirt\". Not the brightest of minds but certainly one of the most enthusiastic diggers around.",
         "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
         "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included.",
-        "tophat": "Digging through caves might be hard, sweaty work, but that doesn't mean you can't look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses."
+        "tophat": "Digging through caves might be hard, sweaty work, but that doesn't mean you can't look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses.",
+        "captainhat": "Said to be worn by the local bum from Gallows Wharf. Discovered near The Hook and Anchor.",
+        "sylvesterhat": "Worn by the famous fisherman Toby of Gallows Wharf, who bestowed upon himself the self-acclaimed title \"Blub blub blub.\""
       },
       "duncecap": "Dunce Cap",
       "mininghelmet": "Mining Helmet",
       "partyhat": "Party Hat",
-      "tophat": "Top Hat"
+      "tophat": "Top Hat",
+      "captainhat": "Captain's Hat",
+      "sylvesterhat": "Sylvester Hat"
     },
     "lobby": {
       "add_bot": "Add bot",

@@ -1735,20 +1735,18 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // Captain Hat
 			HatDescription desc;
 			desc.type = HatType::CaptainHat;
-			desc.name = Localization::getWString(L"ui.hats.duncecap");
+			desc.name = Localization::getWString(L"ui.hats.captainhat");
 			desc.iconName = "icon_captainhat.png";
-			desc.description = Localization::getWString(L"ui.hats.descriptions.duncecap");
-			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.suicide");
+			desc.description = Localization::getWString(L"ui.hats.descriptions.captainhat");
 			desc.hasAchievementProgressBar = false;
 			m_hatDescriptions.push_back(desc);
 		}
 		{ // Sylvester Hat
 			HatDescription desc;
 			desc.type = HatType::SylvesterHat;
-			desc.name = Localization::getWString(L"ui.hats.duncecap");
+			desc.name = Localization::getWString(L"ui.hats.sylvesterhat");
 			desc.iconName = "icon_sylvester.png";
-			desc.description = Localization::getWString(L"ui.hats.descriptions.duncecap");
-			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.suicide");
+			desc.description = Localization::getWString(L"ui.hats.descriptions.sylvesterhat");
 			desc.hasAchievementProgressBar = false;
 			m_hatDescriptions.push_back(desc);
 		}
