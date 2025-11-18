@@ -191,13 +191,15 @@ void PlayState::onEvent(const Event* e)
 
 		const auto victimIter = std::ranges::find(playerStates, v->victimId, &PlayerState::getClientId);
 		const auto killerIter = std::ranges::find(playerStates, v->killerId, &PlayerState::getClientId);
-		if (victimIter == playerStates.end() || killerIter == playerStates.end())
+		if (victimIter == playerStates.end())
 		{
 			ErrorLogger::logError("Could not find player id");
 			return;
 		}
 		const auto& victimData = (*victimIter)->getData();
-		const auto& killerData = (*killerIter)->getData();
+		PlayerData killerData; // use default data if no killer
+		if (killerIter != playerStates.end())
+			killerData = (*killerIter)->getData();
 
 		Killfeed::KillFeedInput input;
 		input.murderName = killerData.name;
