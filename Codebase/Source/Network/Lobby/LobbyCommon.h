@@ -18,6 +18,16 @@ enum LobbyState {
 	Connecting,
 	InGame
 };
+static std::string LobbyStateAsString(LobbyState state) {
+	switch (state)
+	{
+	case Setup: return "Setup";
+	case Countdown: return "Countdown";
+	case Connecting: return "Connecting";
+	case InGame: return "InGame";
+	default: return "";
+	}
+}
 
 struct MatchmakingFilterSettings {
 	std::bitset<(size_t)GameModeType::LENGTH> m_gamemodeFilter; // true bit represents desired gamemode to search for

@@ -536,7 +536,25 @@ void LobbyManager::imGuiProperties()
 	if (ImGui::Button("Invite to group")) {
 		inviteToGroupLobby();
 	}
-	m_lobbyGroup->imgui_properties();
+	if (ImGui::TreeNode("Lobby Group")) {
+		m_lobbyGroup->imgui_properties();
+		ImGui::TreePop();
+	}
+	if (ImGui::TreeNode("Lobby Match")) {
+		I_LobbyMatchCom& lobbyCom = getLobby();
+		ImGui::Text("Name: %s", lobbyCom.getLobbyName().c_str());
+		ImGui::Text("State: %s", LobbyStateAsString(lobbyCom.getLobbyState()).c_str());
+		if (ImGui::TreeNode("Members")) {
+			const std::vector<LobbyPlayerInfo>& players = lobbyCom.getLobbyPlayers();
+			for (const auto& player : players)
+			{
+				const bool isOwner = (player.m_steamId == lobbyCom.getLobbyOwner());
+				ImGui::Text("%s %s", player.m_name.c_str(), isOwner ? "(owner)" : "");
+			}
+			ImGui::TreePop();
+		}
+		ImGui::TreePop();
+	}
 	// Handle friend invites
 	if (ImGui::TreeNode("Friends playing game")) {
 		const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
