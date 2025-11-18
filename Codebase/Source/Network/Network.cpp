@@ -5,6 +5,7 @@
 #include "Controls.h"
 #include "Events.h"
 #include "Settings.h"
+#include "isteamapps.h"
 
 Network Network::m_this;
 
@@ -98,6 +99,15 @@ void Network::syncTerrainDestruction(float3 position, float radius, float smooth
 	message << ServerToClient::Message::SyncTerrainDestruction;
 	message << data;
 	sendMessageToServer(message);
+}
+
+bool Network::userOwnsApp_DreadlineNetQuota() const
+{
+	if (SteamApps()) {
+		AppId_t app = 3576880; // DreadlineNetQuota AppId
+		return SteamApps()->BIsAppInstalled(app);
+	}
+	return false;
 }
 
 std::queue<DataStream>* Network::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
