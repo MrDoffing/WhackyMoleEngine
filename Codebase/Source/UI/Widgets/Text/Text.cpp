@@ -118,18 +118,25 @@ std::wstring truncateTextWidth(const std::wstring& text, const std::wstring& fon
 		bool characterWasRemoved = false;
 
 		currentLine = lines[i];
-		lineSize = measureText(currentLine + L"...", fontName, fontSize);
+		lineSize = measureText(currentLine, fontName, fontSize);
 
-		while (lineSize.x > maxPixelWidth && currentLine.length() > 0)
+		// Only truncate if the original line doesn't fit
+		if (lineSize.x > maxPixelWidth)
 		{
-			characterWasRemoved = true;
-			currentLine.pop_back();
+			// Now check with ellipsis and truncate if needed
 			lineSize = measureText(currentLine + L"...", fontName, fontSize);
-		}
 
-		if (characterWasRemoved)
-		{
-			currentLine += L"...";
+			while (lineSize.x > maxPixelWidth && currentLine.length() > 0)
+			{
+				characterWasRemoved = true;
+				currentLine.pop_back();
+				lineSize = measureText(currentLine + L"...", fontName, fontSize);
+			}
+
+			if (characterWasRemoved)
+			{
+				currentLine += L"...";
+			}
 		}
 
 		lines[i] = currentLine;

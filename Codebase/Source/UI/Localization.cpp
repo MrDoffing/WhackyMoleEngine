@@ -328,24 +328,27 @@ std::wstring Localization::toSentenceCase(const std::wstring& text) {
     }
     
     std::wstring result = text;
-    std::locale loc("C");
     
-    // Find the first letter character and uppercase it
-    // Only process Latin alphabet characters for safety
-    bool foundFirstLetter = false;
+    // Find the first Unicode letter character and uppercase it
     for (size_t i = 0; i < result.length(); ++i) {
         wchar_t c = result[i];
         
-        // Check if character is a lowercase Latin letter (a-z)
-        if (!foundFirstLetter && c >= L'a' && c <= L'z') {
-            result[i] = std::toupper(c, loc);
-            foundFirstLetter = true;
-        }
-        // If we found the first letter, stop processing
-        // (sentence case only capitalizes the first letter)
-        if (foundFirstLetter && (c == L' ' || c == L'\n' || c == L'\t' || c == L'\r')) {
-            // Skip whitespace, continue looking for next sentence if needed
-            // For simplicity, we only capitalize the very first letter
+        // Use Windows API to check if character is a letter (Unicode-aware)
+        if (IsCharAlphaW(c)) {
+            // Convert just this character to uppercase using Windows API
+            wchar_t charBuffer[2] = { c, L'\0' };
+            int length = LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, charBuffer, 1, nullptr, 0);
+            if (length > 0) {
+                std::vector<wchar_t> upperBuffer(length + 1);
+                LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, charBuffer, 1, upperBuffer.data(), length);
+                upperBuffer[length] = L'\0';
+                
+                // Replace with uppercase version if different
+                if (upperBuffer[0] != c) {
+                    result[i] = upperBuffer[0];
+                }
+            }
+            // Found and processed the first letter, stop processing
             break;
         }
     }
