@@ -154,7 +154,8 @@ std::wstring Localization::getWString(const std::wstring& key) {
     if (langIt != m_translations.end()) {
         auto transIt = langIt->second.find(keyStr);
         if (transIt != langIt->second.end()) {
-            return convertToWString(transIt->second);
+            std::wstring rawText = convertToWString(transIt->second);
+            return toSentenceCase(rawText);
         }
         else {
             ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
@@ -166,11 +167,38 @@ std::wstring Localization::getWString(const std::wstring& key) {
     else {
         ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
     }
-    return key;
+    return toSentenceCase(key);
 }
 
 std::string Localization::getString(const std::wstring& key) {
     return convertToString(getWString(key));
+}
+
+std::wstring Localization::getWStringForButton(const std::wstring& key) {
+    std::string keyStr = convertToString(key);
+    auto langIt = m_translations.find(m_currentLanguage);
+    if (langIt != m_translations.end()) {
+        auto transIt = langIt->second.find(keyStr);
+        if (transIt != langIt->second.end()) {
+            std::wstring rawText = convertToWString(transIt->second);
+            return toButtonCase(rawText);
+        }
+        else {
+            ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+#ifdef DEV_MODE
+            logMissingKey(keyStr, m_currentLanguage);
+#endif
+        }
+    }
+    else {
+        ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
+    }
+    // If translation not found, return key as-is (don't transform localization keys)
+    return key;
+}
+
+std::string Localization::getStringForButton(const std::wstring& key) {
+    return convertToString(getWStringForButton(key));
 }
 
 void Localization::setLanguage(const std::string& languageCode) {
@@ -273,4 +301,54 @@ void Localization::logMissingKey(const std::string& key, const std::string& lang
         file << key << std::endl;
         file.close();
     }
+}
+
+std::wstring Localization::toButtonCase(const std::wstring& text) {
+    if (text.empty()) {
+        return text;
+    }
+    
+    // Use Windows API for proper Unicode uppercase conversion
+    // Only characters that have an uppercase equivalent are converted
+    // Characters without uppercase equivalents (punctuation, numbers, Chinese, Japanese, Arabic, etc.) remain unchanged
+    int length = LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, text.c_str(), (int)text.length(), nullptr, 0);
+    if (length > 0) {
+        std::wstring result;
+        result.resize(length);
+        LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, text.c_str(), (int)text.length(), &result[0], length);
+        return result;
+    }
+    
+    return text;
+}
+
+std::wstring Localization::toSentenceCase(const std::wstring& text) {
+    if (text.empty()) {
+        return text;
+    }
+    
+    std::wstring result = text;
+    std::locale loc("C");
+    
+    // Find the first letter character and uppercase it
+    // Only process Latin alphabet characters for safety
+    bool foundFirstLetter = false;
+    for (size_t i = 0; i < result.length(); ++i) {
+        wchar_t c = result[i];
+        
+        // Check if character is a lowercase Latin letter (a-z)
+        if (!foundFirstLetter && c >= L'a' && c <= L'z') {
+            result[i] = std::toupper(c, loc);
+            foundFirstLetter = true;
+        }
+        // If we found the first letter, stop processing
+        // (sentence case only capitalizes the first letter)
+        if (foundFirstLetter && (c == L' ' || c == L'\n' || c == L'\t' || c == L'\r')) {
+            // Skip whitespace, continue looking for next sentence if needed
+            // For simplicity, we only capitalize the very first letter
+            break;
+        }
+    }
+    
+    return result;
 }

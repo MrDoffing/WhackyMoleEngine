@@ -2,6 +2,7 @@
 #include "Button.h"
 #include "GamePadHandler.h"
 #include "Controls.h"
+#include "Localization.h"
 
 std::unique_ptr<Sound> Button::m_hover;
 std::unique_ptr<Sound> Button::m_click;
@@ -185,8 +186,9 @@ void Button::setTextFormat(std::shared_ptr<TextFormat> format)
 
 void Button::setText(std::wstring text)
 {
-	this->m_text.setText(text);
-	this->m_textShadow.setText(text);
+	std::wstring buttonText = Localization::toButtonCase(text);
+	this->m_text.setText(buttonText);
+	this->m_textShadow.setText(buttonText);
 }
 
 void Button::setScalable(bool scalable)

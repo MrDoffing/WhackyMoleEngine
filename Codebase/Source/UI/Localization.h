@@ -18,6 +18,10 @@ public:
     void initialize();
     static std::wstring getWString(const std::wstring& key);
     static std::string getString(const std::wstring& key);
+    static std::wstring getWStringForButton(const std::wstring& key);
+    static std::string getStringForButton(const std::wstring& key);
+    static std::wstring toButtonCase(const std::wstring& text);
+    static std::wstring toSentenceCase(const std::wstring& text);
     void setLanguage(const std::string& languageCode);
     std::string getCurrentLanguage() const { return m_currentLanguage; }
     const std::unordered_map<std::string, std::filesystem::path>& getLanguageNameToPath() const { return m_languageNameToPath; }
