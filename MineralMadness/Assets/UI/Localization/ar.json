@@ -79,7 +79,7 @@
       "nintendo_controller": "وحدة تحكم نينتندو",
       "playstation_controller": "وحدة تحكم بلايستيشن",
       "scanner_icons": "أيقونات الماسح الضوئي",
-      "xbox_controller": "وحدة تحكم Xbox"
+      "xbox_controller": "وحدة تحكم xbox"
     },
     "credits": {
       "audio": "الصوت",
@@ -282,20 +282,20 @@
       "effects_volume": "مستوى المؤثرات الصوتية",
       "fullscreen": "تكبير الشاشة",
       "language": "اللغة",
-      "language_via_steam": "دع Steam يحدد",
+      "language_via_steam": "دع steam يحدد",
       "master_volume": "مستوى الصوت الرئيسي",
       "moss_quality": "جودة الطحالب",
       "mouse_sensitivity": "حساسية الفأرة",
       "music_volume": "مستوى الموسيقى",
       "resolution": "الدقة",
-      "show_fps": "عرض FPS",
+      "show_fps": "عرض fps",
       "vibration": "الاهتزاز",
       "video": "فيديو",
       "windowed": "الشاشة المصغرة"
     },
     "start": {
       "connection_lost": "انقطع الإتصال",
-      "connection_lost_title": "تعذر الاتصال ب Steam",
+      "connection_lost_title": "تعذر الاتصال ب steam",
       "error": "خطأ",
       "feedback_prompt": "هل تريد إبداء رأيك لنا؟",
       "how_to_play": "كيفية اللعب",

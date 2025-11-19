@@ -40,11 +40,11 @@
       "game_modes": "게임 모드",
       "high": "높음",
       "large": "대형",
-      "leave": "Leave",
+      "leave": "leave",
       "loading": "로드 중...",
       "locked": "잠김",
       "low": "낮음",
-      "massive": "Massive",
+      "massive": "massive",
       "medium": "중간",
       "minimal": "최소",
       "minimum": "최소",
@@ -79,7 +79,7 @@
       "nintendo_controller": "닌텐도 컨트롤러",
       "playstation_controller": "플레이스테이션 컨트롤러",
       "scanner_icons": "스캐너 아이콘",
-      "xbox_controller": "Xbox 컨트롤러"
+      "xbox_controller": "xbox 컨트롤러"
     },
     "credits": {
       "audio": "오디오",
@@ -282,20 +282,20 @@
       "effects_volume": "효과음 볼륨",
       "fullscreen": "전체 화면",
       "language": "언어",
-      "language_via_steam": "Steam에 맡기기",
+      "language_via_steam": "steam에 맡기기",
       "master_volume": "마스터 볼륨",
       "moss_quality": "이끼 품질",
       "mouse_sensitivity": "마우스 감도",
       "music_volume": "음악 볼륨",
       "resolution": "해상도",
-      "show_fps": "FPS 표시",
+      "show_fps": "fps 표시",
       "vibration": "진동",
       "video": "비디오",
       "windowed": "창 모드"
     },
     "start": {
       "connection_lost": "연결 끊김",
-      "connection_lost_title": "Steam에 연결할 수 없습니다.",
+      "connection_lost_title": "steam에 연결할 수 없습니다.",
       "error": "오류",
       "feedback_prompt": "피드백을 주고 싶으신가요?",
       "how_to_play": "플레이 방법",
@@ -330,9 +330,9 @@
           "hook_desc": "훅을 발사해 걸린 지형으로 몸을 끌어당깁니다."
         },
         "jetpack": {
-          "boost": "Boost",
+          "boost": "boost",
           "boost_desc": "주어진 방향으로 사용자를 추진하여 일시적으로 비행할 수 있습니다.",
-          "dash": "Dash",
+          "dash": "dash",
           "dash_desc": "이동 방향으로 빠른 대시를 수행합니다."
         },
         "magnetic": {
@@ -350,7 +350,7 @@
           "fire_desc": "충돌 시 폭발하는 귀환 불꽃 로켓을 발사하세요."
         },
         "shovel": {
-          "dig": "Dig",
+          "dig": "dig",
           "dig_desc": "강력한 타격의 근접 스윙"
         }
       },
@@ -375,7 +375,7 @@
       "rocket": "로켓",
       "shovel": "삽",
       "stats": {
-        "arc": "Arc",
+        "arc": "arc",
         "controlled": "제어",
         "damage": "대미지",
         "detonation": "폭발",
