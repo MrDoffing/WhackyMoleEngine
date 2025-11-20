@@ -111,9 +111,8 @@ I_Resource* ResourceRepository::get(std::string filename, bool asynchronous)
 	I_Resource* resourceOut;
 	m_mutex->lock();
 
-	// set as lowercase
-	for (char& c : filename)
-		c = ::tolower(c);
+	// set as lowercase (locale-independent to avoid Turkish locale issues)
+	toLowerInvariant(filename);
 
 	// find resource
 	int idx = find(filename);
@@ -130,6 +129,7 @@ I_Resource* ResourceRepository::get(std::string filename, bool asynchronous)
 		else
 		{
 			// failure
+			ErrorLogger::logError("ResourceRepository failed to load resource: " + filename);
 			resourceOut = nullptr; // return nullptr
 		}
 	}
@@ -142,9 +142,8 @@ I_Resource* ResourceRepository::create(std::string name, const ResourcePtr data)
 	I_Resource* resourceOut;
 	m_mutex->lock();
 
-	// set as lowercase
-	for (char& c : name)
-		c = ::tolower(c);
+	// set as lowercase (locale-independent to avoid Turkish locale issues)
+	toLowerInvariant(name);
 
 	// find resource
 	int idx = find(name);
@@ -162,6 +161,7 @@ I_Resource* ResourceRepository::create(std::string name, const ResourcePtr data)
 		else
 		{
 			// failure
+			ErrorLogger::logError("ResourceRepository failed to create resource: " + name);
 			resourceOut = nullptr; // return nullptr
 		}
 	}

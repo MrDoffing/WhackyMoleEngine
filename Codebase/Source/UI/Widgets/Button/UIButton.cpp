@@ -2,6 +2,7 @@
 #include "UIButton.h"
 #include "ShapeLib_Utility.h"
 #include "Controls.h"
+#include "Localization.h"
 
 std::unique_ptr<Sound> UIButton::m_hoverSound;
 std::unique_ptr<Sound> UIButton::m_clickSound;
@@ -97,7 +98,7 @@ void UIButton::setShadowOffset(float shadowOffset)
 
 void UIButton::setText(std::shared_ptr<TextFormat> textFormat, std::wstring text)
 {
-	m_text = text;
+	m_text = Localization::toButtonCase(text);
 	m_textFormat = textFormat;
 	m_textUI->setFormat(m_textFormat);
 	m_textUI->setText(m_text);
@@ -105,7 +106,10 @@ void UIButton::setText(std::shared_ptr<TextFormat> textFormat, std::wstring text
 
 void UIButton::updateText(std::wstring text)
 {
-	m_textUI->setText(text);
+	m_text = Localization::toButtonCase(text);
+	if (m_textUI) {
+		m_textUI->setText(m_text);
+	}
 }
 
 void UIButton::setColor(Color front, Color shadow, Color text)

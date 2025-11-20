@@ -11,7 +11,7 @@ CommonMenuFoundation::CommonMenuFoundation()
 	//m_background = std::make_unique<Image>(UIPosition(0.0f, 0.f, (float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y), L"Background_Blur.png");
 
 	std::string gameVersion = "v" + std::string(GAME_VERSION);
-	m_version = std::make_unique<Text>(UIPosition(float2(), float2(100.f, 25.f), HorAlign::Right, VerAlign::Top), UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING), str2wstr(gameVersion));
+	m_version = std::make_unique<Text>(UIPosition(float2(), float2(100.f, 25.f), HorAlign::Right, VerAlign::Top), UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT::DWRITE_TEXT_ALIGNMENT_TRAILING), str2wstr(gameVersion));
 	m_version->setTranslation(clientSize.x - 20.f, 20.f);
 	m_version->setIsRootParent();
 }

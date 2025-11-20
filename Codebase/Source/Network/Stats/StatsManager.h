@@ -18,8 +18,7 @@ public:
 		unlock_magnetic_bomb,
 		unlock_detonable_bomb,
 		unlock_jetpack,
-		unlock_hat_dunce,
-		suicide,
+		suicide, // unlocks hat dunce
 		LENGTH
 	};
 

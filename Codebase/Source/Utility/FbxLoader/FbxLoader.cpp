@@ -81,7 +81,12 @@ bool FbxLoader::loadFbx(Mesh& mesh, const std::string name, const std::string fi
 	ufbx_error error;
 	ufbx_scene* scene = ufbx_load_file(filepath.c_str(), &opts, &error);
 	if (!scene) {
-		fprintf(stderr, "Failed to load scene: %s\n", error.description.data);
+		std::string errorMsg = "FbxLoader: Failed to load scene from file: " + filepath;
+		if (error.description.data) {
+			errorMsg += " | Error: " + std::string(error.description.data);
+		}
+		ErrorLogger::logError(errorMsg);
+		return false;
 	}
 
 	//Pick out the data 
@@ -331,7 +336,12 @@ bool FbxLoader::loadFbxAnimation(AnimatedModel& model, std::string name, std::st
 		ufbx_error error;
 		ufbx_scene* scene = ufbx_load_file(filepath.c_str(), &opts, &error);
 		if (!scene) {
-			fprintf(stderr, "Failed to load scene: %s\n", error.description.data);
+			std::string errorMsg = "FbxLoader: Failed to load scene from file: " + filepath;
+			if (error.description.data) {
+				errorMsg += " | Error: " + std::string(error.description.data);
+			}
+			ErrorLogger::logError(errorMsg);
+			return false;
 		}
 
 		//Pick out the data 

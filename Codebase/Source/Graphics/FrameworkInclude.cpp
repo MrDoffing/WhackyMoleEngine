@@ -42,17 +42,17 @@ HRESULT FrameworkInclude::Open(D3D_INCLUDE_TYPE IncludeType, LPCSTR pFileName, L
 		std::string fullPath = SHADERPATH_HLSL + getDirectoryQueuePath() + filename;
 		filePath = fullPath;
 		pushDirectory(GetDirectoryFromFile(filename)); // Push Queue
-		//LOG_WARNING("Reading Shader File: " + std::string(filePath)); // DEBUG
+		//ErrorLogger::logWarning("Reading Shader File: " + std::string(filePath)); // DEBUG
 	}
 	else if (IncludeType == D3D_INCLUDE_SYSTEM) {
-		LOG_ERROR("Tried to open .hlsli header file from system path. System paths not supported! Use relative paths instead.");
+		ErrorLogger::logError("Tried to open .hlsli header file from system path. System paths not supported! Use relative paths instead.");
 		return E_FAIL;
 	}
 	else
 		return E_FAIL;
 	// Check if file exists
 	if (SimpleFilesystem::fileExists(filePath) == false) {
-		LOG_ERROR("Couldn't find .hlsli header file! \'" + std::string(filePath) + "\'");
+		ErrorLogger::logError("Couldn't find .hlsli header file! \'" + std::string(filePath) + "\'");
 		return E_FAIL;
 	}
 
@@ -72,7 +72,7 @@ HRESULT FrameworkInclude::Close(LPCVOID pData)
 {
 	if (pData == nullptr)
 		return E_FAIL;
-	//LOG_WARNING("Closing shader file!"); // DEBUG
+	//ErrorLogger::logWarning("Closing shader file!"); // DEBUG
 	popDirectory(); // Pop Queue
 	std::free(const_cast<void*>(pData));
 	return S_OK;

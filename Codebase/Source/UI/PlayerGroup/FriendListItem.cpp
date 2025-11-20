@@ -9,9 +9,9 @@ FriendListItem::FriendListItem(std::shared_ptr<FriendInfo> friendInfo, UIPositio
 
 	m_friendInfo = friendInfo;
 
-	m_buttonFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_nameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_nameFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
-	m_statusFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_statusFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+	m_buttonFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_nameFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_nameFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+	m_statusFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_statusFontSize, DWRITE_TEXT_ALIGNMENT_JUSTIFIED, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 
 	m_background = std::make_shared<UIRectangle>();
 	m_background->setSolidFillColor(UIPalette::Group::FriendBackground);

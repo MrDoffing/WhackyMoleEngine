@@ -33,7 +33,7 @@ bool ServerManagerP2P::findClient(HSteamNetConnection hConnHandle, std::shared_p
 void ServerManagerP2P::addClient(std::shared_ptr<I_Connection> client)
 {
 	m_clients.push_back(client);
-	LOG_MESSAGE("Client connected. SteamID: " + std::to_string(client->getSteamId().ConvertToUint64()));
+	ErrorLogger::log("Client connected. SteamID: " + std::to_string(client->getSteamId().ConvertToUint64()));
 
 	// Send clientId to player
 	const int clientIdMessageId = -1;
@@ -78,7 +78,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
 	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
-	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + asString(eNewState));
+	ErrorLogger::log("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + asString(eNewState));
 
 	// Check if a client has connected
 	if (info.m_hListenSocket &&
@@ -89,7 +89,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		EResult res = SteamNetworkingSockets()->AcceptConnection(hConn);
 		if (res != k_EResultOK)
 		{
-			LOG_WARNING("Accept connection failed. Code: " + std::to_string(info.m_eEndReason));
+			ErrorLogger::logWarning("Accept connection failed. Code: " + std::to_string(info.m_eEndReason));
 			SteamNetworkingSockets()->CloseConnection(hConn, k_ESteamNetConnectionEnd_AppException_Generic, "Failed to accept connection", false);
 		}
 	}
@@ -100,7 +100,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
-			LOG_MESSAGE("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
+			ErrorLogger::log("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
 			client->disconnect();
 		}
 	}
@@ -110,7 +110,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
-			LOG_MESSAGE("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
+			ErrorLogger::log("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
 			onDisconnect(client);
 			client->disconnect();
 		}
@@ -122,7 +122,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
-			LOG_WARNING("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
+			ErrorLogger::logWarning("Client connection failed. Code: " + std::to_string(info.m_eEndReason));
 			client->disconnect();
 		}
 	}
@@ -133,7 +133,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 		// Handle disconnect
 		std::shared_ptr<I_Connection> client;
 		if (findClient(hConn, client)) {
-			LOG_WARNING("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
+			ErrorLogger::logWarning("Client connection closed. Code: " + std::to_string(info.m_eEndReason));
 			onDisconnect(client);
 			client->disconnect();
 		}
@@ -151,7 +151,7 @@ void ServerManagerP2P::onNetConnectionStatusChanged(SteamNetConnectionStatusChan
 	}
 	else {
 		// Unhandled state change
-		LOG_WARNING("Unhandled Connection Status Change: " + asString(eOldState) + " -> " + asString(eNewState));
+		ErrorLogger::logWarning("Unhandled Connection Status Change: " + asString(eOldState) + " -> " + asString(eNewState));
 	}
 }
 

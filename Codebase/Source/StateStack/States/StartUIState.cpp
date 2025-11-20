@@ -329,8 +329,8 @@ StartUI::StartUI() noexcept
 	m_searchingSection->addChild(m_searching_animGroup);
 	m_searchingSection->setVisibility(false);
 
-	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_searchingTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_searchingTextFont, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_buttonFontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_searchingTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_searchingTextFont, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 
 	m_playButton = std::make_shared<UIButton>();
 	m_playButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);

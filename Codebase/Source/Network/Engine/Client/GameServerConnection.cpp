@@ -7,17 +7,17 @@
 
 void GameServerConnection::onConnect()
 {
-	LOG_MESSAGE("Connected to server!");
+	ErrorLogger::log("Connected to server!");
 }
 
 void GameServerConnection::onConnectAttemptFailure()
 {
-	LOG_WARNING("Failed to connect to server!");
+	ErrorLogger::logWarning("Failed to connect to server!");
 }
 
 void GameServerConnection::onDisconnect()
 {
-	LOG_MESSAGE("Disconnected from server!");
+	ErrorLogger::log("Disconnected from server!");
 }
 
 void GameServerConnection::onMessage(int id, DataStream receivedMessage)
@@ -76,11 +76,11 @@ void GameServerConnection::onMessage(int id, DataStream receivedMessage)
 					objMessages.m_messageQueue.push(std::move(receivedMessage));
 				}
 				else {
-					LOG_MESSAGE("Received out of range static network id: " + std::to_string(networkID));
+					ErrorLogger::log("Received out of range static network id: " + std::to_string(networkID));
 				}
 			}
 			else {
-				LOG_MESSAGE("Received out of range network object allocation type: " + std::to_string(allocationType));
+				ErrorLogger::log("Received out of range network object allocation type: " + std::to_string(allocationType));
 			}
 		}
 		break;
@@ -96,7 +96,7 @@ void GameServerConnection::onMessage(int id, DataStream receivedMessage)
 		break;
 	}
 	default:
-		LOG_MESSAGE("Unhandled packet received with id: " + std::to_string(id));
+		ErrorLogger::log("Unhandled packet received with id: " + std::to_string(id));
 		break;
 	}
 }

@@ -815,12 +815,12 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_groupMatchmakingWidget->setIsRootParent();
 
 	//Create text formats
-	m_buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	m_mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
-	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
-	m_sliderBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 14.0f);
-	m_dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 16.0f);
-	m_mapButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
+	m_buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	m_mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);
+	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 18.0f);
+	m_sliderBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 14.0f);
+	m_dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 16.0f);
+	m_mapButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 24.0f);
 
 	m_titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_dropDownBodyFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);

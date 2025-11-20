@@ -4,7 +4,7 @@
 void IOSteamStats::OnUserStatsReceived(UserStatsReceived_t* pCallback)
 {
 	if (m_printSteamCallbacks)
-		LOG_MESSAGE("OnUserStatsReceived");
+		ErrorLogger::log("OnUserStatsReceived");
 	const bool localUser = (pCallback->m_steamIDUser == SteamUser()->GetSteamID());
 	if (localUser) {
 		m_userStatsReceived = true;
@@ -14,7 +14,7 @@ void IOSteamStats::OnUserStatsReceived(UserStatsReceived_t* pCallback)
 void IOSteamStats::OnUserStatsStored(UserStatsStored_t* pCallback)
 {
 	if (m_printSteamCallbacks)
-		LOG_MESSAGE("OnUserStatsStored");
+		ErrorLogger::log("OnUserStatsStored");
 }
 
 void IOSteamStats::OnUserAchievementStored(UserAchievementStored_t* pCallback)
@@ -24,7 +24,7 @@ void IOSteamStats::OnUserAchievementStored(UserAchievementStored_t* pCallback)
 		const std::string progressString = (pCallback->m_nMaxProgress > 1) ?
 			std::to_string(pCallback->m_nCurProgress) + "/" + std::to_string(pCallback->m_nMaxProgress) :
 			"";
-		LOG_MESSAGE("OnUserAchievementStored - " + achievementName + " " + progressString);
+		ErrorLogger::log("OnUserAchievementStored - " + achievementName + " " + progressString);
 	}
 }
 
@@ -42,7 +42,7 @@ void IOSteamStats::requestCurrentStats()
 	* - OnUserStatsReceived
 	*/
 	if (!SteamUserStats()->RequestCurrentStats()) {
-		LOG_WARNING("Failed calling SteamUserStats::RequestCurrentStats!");
+		ErrorLogger::logWarning("Failed calling SteamUserStats::RequestCurrentStats!");
 	}
 }
 
@@ -57,7 +57,7 @@ void IOSteamStats::setStat(const std::string& apiName, int32 data)
 		return;
 
 	if (!SteamUserStats()->SetStat(apiName.c_str(), data)) {
-		LOG_WARNING("Failed calling SteamUserStats::SetStat " + apiName);
+		ErrorLogger::logWarning("Failed calling SteamUserStats::SetStat " + apiName);
 	}
 }
 
@@ -67,7 +67,7 @@ void IOSteamStats::setStat(const std::string& apiName, float data)
 		return;
 
 	if (!SteamUserStats()->SetStat(apiName.c_str(), data)) {
-		LOG_WARNING("Failed calling SteamUserStats::SetStat " + apiName);
+		ErrorLogger::logWarning("Failed calling SteamUserStats::SetStat " + apiName);
 	}
 }
 
@@ -77,7 +77,7 @@ bool IOSteamStats::getStat(const std::string& apiName, int32& value) const
 		return false;
 
 	if (!SteamUserStats()->GetStat(apiName.c_str(), &value)) {
-		LOG_WARNING("Failed calling SteamUserStats::GetStat " + apiName);
+		ErrorLogger::logWarning("Failed calling SteamUserStats::GetStat " + apiName);
 		return false;
 	}
 	return true;
@@ -89,7 +89,7 @@ bool IOSteamStats::getStat(const std::string& apiName, float& value) const
 		return false;
 
 	if (!SteamUserStats()->GetStat(apiName.c_str(), &value)) {
-		LOG_WARNING("Failed calling SteamUserStats::GetStat " + apiName);
+		ErrorLogger::logWarning("Failed calling SteamUserStats::GetStat " + apiName);
 		return false;
 	}
 	return true;
@@ -105,7 +105,7 @@ void IOSteamStats::storeStats()
 	* - OnUserAchievementStored
 	*/
 	if (!SteamUserStats()->StoreStats()) {
-		LOG_WARNING("Failed calling SteamUserStats::StoreStats");
+		ErrorLogger::logWarning("Failed calling SteamUserStats::StoreStats");
 	}
 }
 
@@ -116,7 +116,7 @@ void IOSteamStats::resetAllStats(bool achievementsToo)
 		return;
 
 	if (!SteamUserStats()->ResetAllStats(achievementsToo)) {
-		LOG_WARNING("Failed calling SteamUserStats::ResetAllStats");
+		ErrorLogger::logWarning("Failed calling SteamUserStats::ResetAllStats");
 	}
 #endif
 }
@@ -127,7 +127,7 @@ void IOSteamStats::setAchievement(const std::string& apiName)
 		return;
 
 	if (!SteamUserStats()->SetAchievement(apiName.c_str())) {
-		LOG_WARNING("Failed calling SteamUserStats::SetAchievement " + apiName);
+		ErrorLogger::logWarning("Failed calling SteamUserStats::SetAchievement " + apiName);
 	}
 }
 
@@ -138,7 +138,7 @@ bool IOSteamStats::getAchievement(const std::string& apiName) const
 
 	bool achieved = false;
 	if (!SteamUserStats()->GetAchievement(apiName.c_str(), &achieved)) {
-		LOG_WARNING("Failed calling SteamUserStats::GetAchievement " + apiName);
+		ErrorLogger::logWarning("Failed calling SteamUserStats::GetAchievement " + apiName);
 		return false;
 	}
 	return achieved;

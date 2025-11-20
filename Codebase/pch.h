@@ -13,7 +13,7 @@
 #if DEV_MODE
 	#define GAME_VERSION "Dev"
 #else
-	#define GAME_VERSION "1.0.0"
+	#define GAME_VERSION "1.0.3"
 #endif
 
 // Enable Steam Breakpad crash handler APIs across the project
@@ -31,9 +31,7 @@
 #include <comdef.h>
 #include <CommonStates.h>
 #include <GamePad.h>
-#include <chrono>
 #include <deque>
-#include <dwrite.h>
 #include <dxgi1_6.h>
 #include <fstream>
 #include <functional>
@@ -54,12 +52,10 @@
 #include <queue>
 #include <stack>
 #include <sstream>
-#include <string>
 #include <map>
 #include <thread>
 #include <time.h>
 #include <vector>
-#include <array>
 #include <bitset>
 #include <wincodec.h>
 #include <Windows.h>
@@ -74,7 +70,6 @@
 // OpenAL
 #include <AL/al.h>
 #include <AL/alc.h>
-#include <AL/alext.h>
 #include <AL/alext.h>
 #include <AL/efx.h>
 #include <AL/efx-presets.h>
@@ -106,7 +101,6 @@
 #include <dcommon.h>
 #include <dwrite.h>
 #include <dwrite_3.h>
-#include <windowsx.h>
 
 // Don't think we will need the effects so for now they are like this
 #include <d2d1effectauthor.h>
@@ -155,6 +149,4 @@
 
 #include "ExtendedStl.h"
 
-// Logging stuff (Note: Not optimal solution to use two different loggers. Should be refactored.)
 #include "ErrorLogger.h"
-#include "Logger.h"

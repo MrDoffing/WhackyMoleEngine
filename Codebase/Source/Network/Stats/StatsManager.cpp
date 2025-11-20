@@ -105,7 +105,7 @@ float StatsManager::getAchievementProgress(Achievement achievement) const
 			return userStatValue / info.userStatMaxValue;
 		}
 	}
-	LOG_MESSAGE("Failed to fetch achievement progress!");
+	ErrorLogger::log("Failed to fetch achievement progress!");
 	return 0.f;
 }
 
@@ -297,7 +297,7 @@ StatsManager::StatsManager()
 			m_achievementsInfo[i] = { "suicide" };
 			break;
 		default:
-			LOG_WARNING("Missing Achievement info for idx " + std::to_string(i))
+			ErrorLogger::messageBox("Missing Achievement info for idx " + std::to_string(i));
 				break;
 		}
 	}
@@ -341,7 +341,7 @@ StatsManager::StatsManager()
 			m_userStatsInfo[i] = { "long_range_kills", UserStatDataType::Int };
 			break;
 		default:
-			LOG_WARNING("Missing UserStat info for idx " + std::to_string(i))
+			ErrorLogger::messageBox("Missing UserStat info for idx " + std::to_string(i));
 				break;
 		}
 	}

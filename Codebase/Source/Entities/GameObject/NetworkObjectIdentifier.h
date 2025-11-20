@@ -109,14 +109,14 @@ namespace { // hide from global scope
 			const bool isHost = network.isHost();
 			assert(isHost);
 			if (!isHost)
-				LOG_WARNING("Remote object tried calling host function!");
+				ErrorLogger::logWarning("Remote object tried calling host function!");
 			return !isHost;
 		}
 		bool assertBindId(BindID bindId) const {
 			const bool valid = (bindId != BIND_ID_NULL && bindId < (UINT32)bindings.size());
 			assert(valid);
 			if (!valid) {
-				LOG_WARNING("Invalid bind id!");
+				ErrorLogger::logWarning("Invalid bind id!");
 			}
 			return !valid;
 		}

@@ -11,23 +11,23 @@ namespace UITextFormats
 		switch (formatType)
 		{
 		case Button:
-			return CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
+			return CreateFormat(UIFonts::GameUI::General(), 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
 		case TitleText:
-			return CreateFormat(UIFonts::GameUI::General, 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
+			return CreateFormat(UIFonts::GameUI::General(), 50.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
 		case GeneralText:
-			return CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING);
+			return CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING);
 		case GeneralLargeText:
-			return CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_LEADING);
+			return CreateFormat(UIFonts::GameUI::General(), 30.0f, DWRITE_TEXT_ALIGNMENT_LEADING);
 		case ListText:
-			return CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+			return CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 		case OptionsText:
-			return CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_LEADING);
+			return CreateFormat(UIFonts::GameUI::General(), 20.0f, DWRITE_TEXT_ALIGNMENT_LEADING);
 		case RulesText:
-			return CreateFormat(UIFonts::GameUI::General, 18.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
+			return CreateFormat(UIFonts::GameUI::General(), 18.0f, DWRITE_TEXT_ALIGNMENT_CENTER);
 		case Slider:
-			return CreateFormat(UIFonts::GameUI::General, 10.0f);
+			return CreateFormat(UIFonts::GameUI::General(), 10.0f);
 		default:
-			LOG_ERROR("Invalid format type. Cannot create font!");
+			ErrorLogger::logError("Invalid format type. Cannot create font!");
 			return nullptr;
 		}
 	}

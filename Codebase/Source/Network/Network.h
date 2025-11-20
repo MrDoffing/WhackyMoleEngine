@@ -102,6 +102,8 @@ public:
 
 	void syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause);
 
+	bool userOwnsApp_DreadlineNetQuota() const;
+
 	// -- In-game variables --
 
 	//True if Steam connection was succesful

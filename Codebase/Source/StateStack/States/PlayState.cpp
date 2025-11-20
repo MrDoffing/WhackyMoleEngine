@@ -191,13 +191,15 @@ void PlayState::onEvent(const Event* e)
 
 		const auto victimIter = std::ranges::find(playerStates, v->victimId, &PlayerState::getClientId);
 		const auto killerIter = std::ranges::find(playerStates, v->killerId, &PlayerState::getClientId);
-		if (victimIter == playerStates.end() || killerIter == playerStates.end())
+		if (victimIter == playerStates.end())
 		{
 			ErrorLogger::logError("Could not find player id");
 			return;
 		}
 		const auto& victimData = (*victimIter)->getData();
-		const auto& killerData = (*killerIter)->getData();
+		PlayerData killerData; // use default data if no killer
+		if (killerIter != playerStates.end())
+			killerData = (*killerIter)->getData();
 
 		Killfeed::KillFeedInput input;
 		input.murderName = killerData.name;
@@ -446,22 +448,22 @@ PlayState::PlayState() : StateItem("PlayState")
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
 
 	// UI
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
-	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	std::shared_ptr<TextFormat> textBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.0f);
+	std::shared_ptr<TextFormat> textDeadMessage = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 
-	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
-	std::shared_ptr<TextFormat> textLoading = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	std::shared_ptr<TextFormat> textObjective = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
-	std::shared_ptr<TextFormat> textTips = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> textTimeLimit = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 40.0f);
+	std::shared_ptr<TextFormat> textLoading = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	std::shared_ptr<TextFormat> textObjective = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 18.0f);
+	std::shared_ptr<TextFormat> textTips = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 
-	std::shared_ptr<TextFormat> textIconFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> textIconFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 
-	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
-	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
-	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(UIFonts::GameUI::General, 40.0f);
-	std::shared_ptr<TextFormat> textPowerupPickup = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	std::shared_ptr<TextFormat> textFPS = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.0f);
+	std::shared_ptr<TextFormat> textNetworkProtocol = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.0f);
+	std::shared_ptr<TextFormat> textHotspotSpawnNotice = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 40.0f);
+	std::shared_ptr<TextFormat> textPowerupPickup = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	std::shared_ptr<TextFormat> textControlsFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.0f);
 
 	textIconFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textBodyFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -478,7 +480,7 @@ PlayState::PlayState() : StateItem("PlayState")
 	//Victory and Defeat
 	m_victoryText = std::make_shared<CustomText>(UIPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
+			UIFonts::GameUI::General(),
 			150.0f,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
@@ -492,7 +494,7 @@ PlayState::PlayState() : StateItem("PlayState")
 
 	m_defeatText = std::make_shared<CustomText>(UIPosition(float2(0.0f, 0.0f), float2(500.0f, 318.0f), HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
+			UIFonts::GameUI::General(),
 			150.0f,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),

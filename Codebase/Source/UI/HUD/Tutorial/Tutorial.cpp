@@ -142,8 +142,8 @@ Tutorial::Tutorial()
 	m_root->addChild(m_tutorialGroup);
 	m_root->addChild(m_objectiveGroup);
 
-	m_objectiveFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_objectiveFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	m_tutorialFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_objectiveFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_objectiveFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_objectiveFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_tutorialFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_objectiveFontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	m_textBackground = std::make_shared<UIRectangle>();
 	m_textBackground->setSolidFillColor(UIPalette::Tutorial::Background);

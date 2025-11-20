@@ -19,7 +19,7 @@ TutorialUIState::TutorialUIState() : StateItem("TutorialUIState")
 	m_root->setIsRootParent(true);
 
 	m_startText = std::make_shared<Text>(UIPosition(float2(0, 0), float2(1000.f, 200.f), HorAlign::Center, VerAlign::Bottom),
-		UITextFormats::CreateFormat(UIFonts::GameUI::General, m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+		UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 		Localization::getInstance().getWString(L"ui.main_menu.press_to_start")
 	);
 	m_startText->setOpacity(0.0f);

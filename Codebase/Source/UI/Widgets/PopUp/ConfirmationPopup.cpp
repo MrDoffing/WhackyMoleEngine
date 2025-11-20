@@ -68,13 +68,13 @@ ConfirmationPopup::ConfirmationPopup(std::wstring text, float2 popUpSize)
 	m_root->addChild(m_frame);
 	m_frame->addChild(m_background);
 
-	m_TextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_fontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
+	m_TextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_fontSize, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR);
 	m_text = std::make_shared<Text>(UIPosition(), m_TextFormat, text);
 	m_text->setColor(UIPalette::PopUp::Text);
 	m_background->addChild(m_text);
 
 
-	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General, m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+	m_buttonTextFormat = UITextFormats::CreateFormat(UIFonts::GameUI::General(), m_fontSize, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
 	m_yesButton = std::make_shared<UIButton>();
 	m_yesButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.common.yes"));

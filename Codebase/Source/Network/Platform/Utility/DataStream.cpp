@@ -7,7 +7,7 @@ void DataStream::assertReadSize(size_t bytes) const
 	bool assertCheck = (bytes <= remainingBytes && bytes > 0);
 	assert(assertCheck);
 	if (!assertCheck) {
-		LOG_ERROR("Assert failed! Read more than capacity!");
+		ErrorLogger::logError("Assert failed! Read more than capacity!");
 		throw std::exception("Read more than DataStream capacity!");
 	}
 }
@@ -30,7 +30,7 @@ size_t DataStream::getReadCount() const
 void DataStream::append(const void* data, std::size_t sizeInBytes)
 {
     if (data == nullptr || sizeInBytes == 0) {
-        LOG_ERROR("Cannot append null data!");
+        ErrorLogger::logError("Cannot append null data!");
         return;
     }
 

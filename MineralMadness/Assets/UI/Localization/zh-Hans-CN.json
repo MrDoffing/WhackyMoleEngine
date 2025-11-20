@@ -77,9 +77,9 @@
       "keyboard": "键盘",
       "mineral_hotspot": "矿点热点",
       "nintendo_controller": "任天堂控制器",
-      "playstation_controller": "PlayStation 控制器",
+      "playstation_controller": "playstation 控制器",
       "scanner_icons": "扫描仪图标",
-      "xbox_controller": "Xbox 控制器"
+      "xbox_controller": "xbox 控制器"
     },
     "credits": {
       "audio": "音频",
@@ -185,7 +185,7 @@
       "show_open": "仅看开放",
       "status": "状态",
       "teams_2v2v2v2": "团队（2v2v2v2）",
-      "teams_4v4": "团队（4V4）",
+      "teams_4v4": "团队（4v4）",
       "unready": "未准备"
     },
     "main_menu": {
@@ -250,7 +250,7 @@
       "find_match": "查找匹配",
       "game_modes": {
         "armageddon": {
-          "description": "团队（4V4）",
+          "description": "团队（4v4）",
           "title": "世界末日"
         },
         "brawl": {
@@ -282,13 +282,13 @@
       "effects_volume": "音效音量",
       "fullscreen": "全屏",
       "language": "语言",
-      "language_via_steam": "让 Steam 决定",
+      "language_via_steam": "让 steam 决定",
       "master_volume": "主音量",
       "moss_quality": "苔藓质量",
       "mouse_sensitivity": "鼠标灵敏度",
       "music_volume": "音乐音量",
       "resolution": "分辨率",
-      "show_fps": "显示 FPS",
+      "show_fps": "显示 fps",
       "vibration": "振动",
       "video": "视频",
       "windowed": "窗口模式"

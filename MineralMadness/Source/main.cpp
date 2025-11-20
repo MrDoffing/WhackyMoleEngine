@@ -4,6 +4,7 @@
 #include "MarchingCubeHandler.h"
 #include "Timer.h"
 #include "Localization.h"
+#include "ErrorLogger.h"
 
 //Should fix the issue with the wrong GPU being used
 extern "C" {
@@ -21,16 +22,29 @@ extern "C" {
 int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, _In_ LPWSTR lpCmdLine, _In_ int nCmdShow)
 {
 	// Steam Breakpad crash handler setup (must be before SteamAPI_Init)
+	// This works for 64-bit applications (unlike the old Steam Error Reporting API)
+	// Use static storage to ensure string pointers remain valid for Steam API
 	static std::string g_breakpadComment;
 	static auto BreakpadPreMinidumpCallback = [](void* /*context*/)
 	{
-		SteamAPI_SetMiniDumpComment(g_breakpadComment.c_str());
+		// Get accumulated errors from ErrorLogger and include in minidump
+		// This ensures runtime errors are captured in crash reports
+		// Use static storage to ensure the string persists for Steam to read
+		static std::string errorInfo;
+		static std::string buildInfo;
+		static std::string fullComment;
+		
+		errorInfo = ErrorLogger::getAccumulatedErrorsForSteam();
+		buildInfo = std::string("MineralMadness | build=") + __DATE__ + " " + __TIME__;
+		fullComment = buildInfo + "\n" + errorInfo;
+		SteamAPI_SetMiniDumpComment(fullComment.c_str());
 	};
 
-	// Error message
-	g_breakpadComment = std::string("MineralMadness crash | build=") + __DATE__ + " " + __TIME__;
-
+	// Initialize Breakpad crash handler (64-bit compatible)
 	SteamAPI_UseBreakpadCrashHandler("MineralMadness", __DATE__, __TIME__, false, nullptr, BreakpadPreMinidumpCallback);
+	
+	// Set initial comment (use static storage to ensure pointer remains valid)
+	g_breakpadComment = std::string("MineralMadness | build=") + __DATE__ + " " + __TIME__;
 	SteamAPI_SetMiniDumpComment(g_breakpadComment.c_str());
 
 	//Memory leak check

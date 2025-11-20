@@ -514,7 +514,7 @@ std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
 	switch (toolType)
 	{
 	default:
-		LOG_WARNING("Melee Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
+		ErrorLogger::logWarning("Melee Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
 		[[fallthrough]];
 	case MeleeToolType::Pickaxe:
 		toolPtr = std::make_unique<PickaxeTool>();

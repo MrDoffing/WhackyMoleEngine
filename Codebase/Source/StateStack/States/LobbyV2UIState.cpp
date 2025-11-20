@@ -136,7 +136,7 @@ PlayerUI::PlayerUI(UIPosition position) {
 		this->nameStartRect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			UIPosition(nameStartRect),
-			UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General(), cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"NAME");
 		node->setLineBreakFormat(LineBreakFormat::Truncating);
 		cellGroup->addChild(node);
@@ -152,7 +152,7 @@ PlayerUI::PlayerUI(UIPosition position) {
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
 			node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
-			node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.add_bot"));
+			node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.add_bot"));
 			node->setVisibility(false);
 			node->init();
 			cellGroup->addChild(node);
@@ -174,7 +174,7 @@ PlayerUI::PlayerUI(UIPosition position) {
 		node->setEdgeRoundess(5.f);
 		node->setShadowOffset(shadowOffset);
 		node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
-		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.kick"));
+		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.kick"));
 		node->setVisibility(false);
 		node->init();
 		cellGroup->addChild(node);
@@ -499,7 +499,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
 			node->setText(
-				UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				Localization::getWString(L"ui.lobby.invite"));
 			node->setColor(UIPalette::V2::Green, UIPalette::V2::DarkGreen, UIPalette::White);
 			node->init();
@@ -542,7 +542,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 							{ // shadow
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(rect.move(10.f, 4.f)),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								Color col = TeamVariables::getTeamColor(teamInfo.m_teamColor);
 								float3 hsv = rgb2hsv(col.getRGB());
@@ -554,7 +554,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(rect.move(10.f, 0)),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								bodyGroup->addChild(node);
 							}
@@ -1836,7 +1836,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			node->setEdgeRoundess(10.f);
 			node->setShadowOffset(8.f);
 			node->setText(
-				UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				Localization::getWString(L"ui.lobby.ready"));
 			node->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
 			node->init();
@@ -1855,7 +1855,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			float2 size(100, 50);
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				UIPosition(pos, size, HorAlign::Center, VerAlign::Top),
-				UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General(), 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"X"
 			);
 			parent->addChild(node);
@@ -2074,14 +2074,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.lock_settings"));
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
 								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.locked"));
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.locked"));
 								node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue);
 								node->setEdgeRoundess(10.f);
 								node->init();
@@ -2109,7 +2109,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.common.game_mode"));
 								itemGroup->addChild(node);
 							}
@@ -2137,7 +2137,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.game_time"));
 								itemGroup->addChild(node);
 							}
@@ -2163,7 +2163,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.points_to_win"));
 								itemGroup->addChild(node);
 							}
@@ -2189,7 +2189,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.number_of_carts"));
 								itemGroup->addChild(node);
 							}
@@ -2215,7 +2215,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.points_per_cart"));
 								itemGroup->addChild(node);
 							}
@@ -2241,7 +2241,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.cart_respawn_time"));
 								itemGroup->addChild(node);
 							}
@@ -2267,7 +2267,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.larry_count"));
 								itemGroup->addChild(node);
 							}
@@ -2293,7 +2293,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.minerals"));
 								itemGroup->addChild(node);
 							}
@@ -2327,7 +2327,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.map_size"));
 								itemGroup->addChild(node);
 							}
@@ -2361,7 +2361,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.hotspots"));
 								itemGroup->addChild(node);
 							}
@@ -2395,7 +2395,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.powerups"));
 								itemGroup->addChild(node);
 							}
@@ -2429,14 +2429,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.common.reset"));
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
 								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.reset"));
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.reset"));
 								node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed);
 								node->setEdgeRoundess(10.f);
 								node->init();
@@ -2468,7 +2468,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						float2 pos = float2((i % itemsPerWidth) * stepX, (i / itemsPerWidth) * stepY) + lockedScreenRect.edge(HorAlign::Left, VerAlign::Top) + float2(0.f, 20.f);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(float2::Zero, size),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 35.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 35.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"LOCKED");
 						node->setTranslation(pos + size / 2);
 						node->setColor(Color(float3(0.3f), 0.5f));
@@ -2531,7 +2531,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(damageStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.damage"));
 								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -2564,7 +2564,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(typeStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.type"));
 								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -2572,7 +2572,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(typeStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								unlockedGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -2583,7 +2583,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(movementStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.movement"));
 								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -2591,7 +2591,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(movementStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								unlockedGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -2602,7 +2602,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(detonationStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.detonation"));
 								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -2610,7 +2610,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(detonationStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
 								unlockedGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
@@ -2629,7 +2629,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -2638,7 +2638,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"???");
 						node->setColor(Color(0xf79617, 1.f));
 						lockedGroup->addChild(node);
@@ -2646,7 +2646,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -2656,7 +2656,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						D2D1_RECT_F unlockDescRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, rectToolHeader.bottom + 60);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(unlockDescRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Unlock description");
 						node->setColor(UIPalette::White);
 						lockedGroup->addChild(node);
@@ -2692,7 +2692,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 						std::shared_ptr<Text> progressText = std::make_shared<Text>(
 							UIPosition(progressionRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"0%");
 						progressGroup->addChild(progressText);
 						descComponents.progressText = progressText;
@@ -2848,7 +2848,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -2857,7 +2857,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"???");
 						node->setColor(Color(0xf79617, 1.f));
 						lockedGroup->addChild(node);
@@ -2865,7 +2865,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -2875,7 +2875,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						D2D1_RECT_F unlockDescRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, rectToolHeader.bottom + 60);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(unlockDescRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Unlock description");
 						node->setColor(UIPalette::White);
 						lockedGroup->addChild(node);
@@ -2911,7 +2911,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 						std::shared_ptr<Text> progressText = std::make_shared<Text>(
 							UIPosition(progressionRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"0%");
 						progressGroup->addChild(progressText);
 						descComponents.progressText = progressText;
@@ -3061,7 +3061,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(damageStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.damage"));
 								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -3094,7 +3094,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(speedStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.movement"));
 								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
@@ -3135,7 +3135,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
 						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -3144,7 +3144,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"???");
 						node->setColor(Color(0xf79617, 1.f));
 						lockedGroup->addChild(node);
@@ -3152,7 +3152,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
 						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -3162,7 +3162,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						D2D1_RECT_F unlockDescRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, rectToolHeader.bottom + 60);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(unlockDescRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Unlock description");
 						node->setColor(UIPalette::White);
 						lockedGroup->addChild(node);
@@ -3198,7 +3198,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 						std::shared_ptr<Text> progressText = std::make_shared<Text>(
 							UIPosition(progressionRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"0%");
 						progressGroup->addChild(progressText);
 						descComponents.progressText = progressText;
@@ -3348,7 +3348,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectHatHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"HAT NAME");
 						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
@@ -3357,7 +3357,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectHatHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"???");
 						node->setColor(Color(0xf79617, 1.f));
 						lockedGroup->addChild(node);
@@ -3365,7 +3365,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectHatDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Hat description");
 						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
@@ -3375,7 +3375,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						D2D1_RECT_F unlockDescRect = D2D1::RectF(hatDescRect.left, rectHatHeader.bottom, hatDescRect.right, rectHatHeader.bottom + 60);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(unlockDescRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Unlock description");
 						node->setColor(UIPalette::White);
 						lockedGroup->addChild(node);
@@ -3411,7 +3411,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 						std::shared_ptr<Text> progressText = std::make_shared<Text>(
 							UIPosition(progressionRect),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"0%");
 						progressGroup->addChild(progressText);
 						descComponents.progressText = progressText;
@@ -3543,7 +3543,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3560,7 +3560,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0x2d71b7, 1.f), Color(0x2b3c75, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3577,7 +3577,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"THROWABLE");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"THROWABLE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3594,7 +3594,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3611,7 +3611,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3628,7 +3628,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xb85dcf, 1.f), Color(0x8a30a1, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"HATS");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"HATS");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3645,7 +3645,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -4025,7 +4025,7 @@ void LobbyStateUI::refreshUI()
 	{ // title text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			UIPosition(headerRect),
-			UITextFormats::CreateFormat(UIFonts::GameUI::General, headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General(), headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			m_title);
 		node->setColor(UIPalette::White);
 		m_group->addChild(node);

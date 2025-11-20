@@ -55,7 +55,7 @@ std::unique_ptr<ExplosionTool> CreateExplosionTool(ExplosionToolType toolType)
 	switch (toolType)
 	{
 	default:
-		LOG_WARNING("Explosion Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
+		ErrorLogger::logWarning("Explosion Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
 		// Fall through
 	case ExplosionToolType::Dynamite:
 		toolPtr = std::make_unique<DynamiteThrower>();

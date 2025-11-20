@@ -9,16 +9,16 @@ CreditsUIState::CreditsUIState() : StateItem("CreditsUIState")
 void CreditsUIState::init()
 {
     // Create text formats
-    std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 48.0f);
+    std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 48.0f);
     titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-    std::shared_ptr<TextFormat> categoryFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 28.0f);
+    std::shared_ptr<TextFormat> categoryFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 28.0f);
     categoryFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-    std::shared_ptr<TextFormat> creditsFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
+    std::shared_ptr<TextFormat> creditsFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 24.0f);
     creditsFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
-    std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+    std::shared_ptr<TextFormat> buttonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 
     // Get screen dimensions for centering
     DirectX::XMINT2 screenSize = Graphics::getInstance()->getClientSize();

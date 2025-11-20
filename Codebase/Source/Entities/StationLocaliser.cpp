@@ -102,7 +102,7 @@ void StationLocaliser::showStation(int stationId)
 	{
 		m_stationIcons[stationId] = StationFlash();
 
-		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 50.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(UIPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 		m_stationIcons[stationId].inventoryText->setScale(0.3f);

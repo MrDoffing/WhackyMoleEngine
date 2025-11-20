@@ -264,11 +264,13 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
-				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL); 
+				const float damage = 50.f;
 
-				if (getOwner() == Network::getInstance()->getClientId() && minerals->at(m)->getHealth() <= 0.f) {
+				if (getOwner() == Network::getInstance()->getClientId() && minerals->at(m)->getHealth() - damage < 0.f) {
 					Network::getInstance()->getStatsManager().userStat_incrementDestroyedMineralsUsingBombs(1);
 				}
+
+				minerals->at(m)->takeDamage(damage, CLIENT_ID_NULL);
 			}
 		}
 		Profiler::stop();

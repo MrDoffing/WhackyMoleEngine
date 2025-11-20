@@ -76,10 +76,10 @@
       "instructions": "使用镐和炸弹摧毁和收集矿物。\n\n为了方便您在洞穴中穿梭，承包商为您提供了抓钩和地形扫描仪，因为他们坚信效率的重要性。\n\n为了保证矿石的安全，请将它们存放在地图上的各种推车中。其他鼹鼠的手臂很短，够不到里面。\n\n如果遇到其他鼹鼠，尽量用炸弹把它们炸死，让它们扔掉矿石。您还可以近距离使用镐。\n\n留意电源。它们散布在整个关卡中，包含一些非常有用的升级。\n\n在时间耗尽时，第一个存入足够矿石的鼹鼠或矿石数量最多的鼹鼠获胜！",
       "keyboard": "鍵盤",
       "mineral_hotspot": "礦點熱區",
-      "nintendo_controller": "Nintendo 控制器",
-      "playstation_controller": "PlayStation 控制器",
+      "nintendo_controller": "nintendo 控制器",
+      "playstation_controller": "playstation 控制器",
       "scanner_icons": "扫描仪图标",
-      "xbox_controller": "Xbox 控制器"
+      "xbox_controller": "xbox 控制器"
     },
     "credits": {
       "audio": "音訊",
@@ -185,7 +185,7 @@
       "show_open": "只看開放",
       "status": "狀態",
       "teams_2v2v2v2": "團隊（2v2v2v2）",
-      "teams_4v4": "团队（4V4）",
+      "teams_4v4": "团队（4v4）",
       "unready": "未準備"
     },
     "main_menu": {
@@ -250,7 +250,7 @@
       "find_match": "查找匹配",
       "game_modes": {
         "armageddon": {
-          "description": "团队（4V4）",
+          "description": "团队（4v4）",
           "title": "世界末日"
         },
         "brawl": {
@@ -282,13 +282,13 @@
       "effects_volume": "音效音量",
       "fullscreen": "全螢幕",
       "language": "語言",
-      "language_via_steam": "讓 Steam 決定",
+      "language_via_steam": "讓 steam 決定",
       "master_volume": "主音量",
       "moss_quality": "苔蘚品質",
       "mouse_sensitivity": "滑鼠靈敏度",
       "music_volume": "音樂音量",
       "resolution": "解析度",
-      "show_fps": "显示 FPS",
+      "show_fps": "显示 fps",
       "vibration": "震動",
       "video": "視訊",
       "windowed": "視窗模式"
