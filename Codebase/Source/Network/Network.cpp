@@ -110,6 +110,14 @@ bool Network::userOwnsApp_DreadlineNetQuota() const
 	return false;
 }
 
+bool Network::userOwnsApp(AppId_t appId) const
+{
+	if (SteamApps()) {
+		return SteamApps()->BIsAppInstalled(appId);
+	}
+	return false;
+}
+
 std::queue<DataStream>* Network::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
 {
 	if (m_serverConnection)
