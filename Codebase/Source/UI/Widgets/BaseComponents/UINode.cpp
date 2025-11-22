@@ -11,7 +11,7 @@ UINode* UINode::getParent() const
 	return m_parent;
 }
 
-UINode* UINode::getNeighbour(Neighbour neighbour) const
+const std::shared_ptr<UINode>& UINode::getNeighbour(Neighbour neighbour) const
 {
 	if (neighbour == Neighbour::left)
 		return m_leftNeighbour;
@@ -56,19 +56,19 @@ bool UINode::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& no
 		return false; // empty object
 
 	if (neighbour == Neighbour::left) {
-		m_leftNeighbour = node.get();
+		m_leftNeighbour = node;
 		return true;
 	}
 	else if (neighbour == Neighbour::right) {
-		m_rightNeighbour = node.get();
+		m_rightNeighbour = node;
 		return true;
 	}
 	else if (neighbour == Neighbour::up) {
-		m_upNeighbour = node.get();
+		m_upNeighbour = node;
 		return true;
 	}
 	else if (neighbour == Neighbour::down) {
-		m_downNeighbour = node.get();
+		m_downNeighbour = node;
 		return true;
 	}
 	return false;

@@ -399,6 +399,55 @@ void StartUI::update(float dt) {
 	updateQuickplaySearching(dt);
 }
 
+const std::shared_ptr<UINode>& StartUI::getNeighbour(Neighbour neighbour) const
+{
+	if (neighbour == Neighbour::left)
+		return m_discordButton;
+	else if (neighbour == Neighbour::right)
+		return m_discordButton;
+	else if (neighbour == Neighbour::up)
+		return m_discordButton;
+	else if (neighbour == Neighbour::down)
+		return m_discordButton;
+	else
+		return nullptr;
+}
+
+bool StartUI::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node)
+{
+	if (node.get() == nullptr)
+		return false; // empty object
+
+	if (neighbour == Neighbour::left) {
+		m_playButton->setNeighbour(Neighbour::left, node);
+		m_arcadeButton->setNeighbour(Neighbour::left, node);
+		m_sandboxButton->setNeighbour(Neighbour::left, node);
+		m_howToPlayButton->setNeighbour(Neighbour::left, node);
+		m_creditsButton->setNeighbour(Neighbour::left, node);
+		m_discordButton->setNeighbour(Neighbour::left, node);
+		m_discordButton->setNeighbour(Neighbour::left, node);
+		return true;
+	}
+	else if (neighbour == Neighbour::right) {
+		m_playButton->setNeighbour(Neighbour::right, node);
+		m_arcadeButton->setNeighbour(Neighbour::right, node);
+		m_sandboxButton->setNeighbour(Neighbour::right, node);
+		m_howToPlayButton->setNeighbour(Neighbour::right, node);
+		m_creditsButton->setNeighbour(Neighbour::right, node);
+		m_discordButton->setNeighbour(Neighbour::right, node);
+		m_discordButton->setNeighbour(Neighbour::right, node);
+		return true;
+	}
+	else if (neighbour == Neighbour::up) {
+		return false;
+	}
+	else if (neighbour == Neighbour::down) {
+		m_discordButton->setNeighbour(Neighbour::down, node);
+		return true;
+	}
+	return false;
+}
+
 void StartUI::toggleSearch(bool search)
 {
 	m_searchingSection->setVisibility(search);
@@ -528,7 +577,10 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 	m_groupMatchmakingWidget->setBackButtonLocalizationKey(L"ui.common.exit");
 
 	//Set controller support
-	//->setNeighbour(UINode::Neighbour::down, m_groupMatchmakingWidget->getNeighbour(UINode::Neighbour::down))
+	m_startUI->setNeighbour(UINode::Neighbour::down, m_groupMatchmakingWidget->getNeighbour(UINode::Neighbour::down));
+	m_startUI->setNeighbour(UINode::Neighbour::left, m_groupMatchmakingWidget->getNeighbour(UINode::Neighbour::left));
+	m_startUI->setNeighbour(UINode::Neighbour::right, m_groupMatchmakingWidget->getNeighbour(UINode::Neighbour::right));
+	m_groupMatchmakingWidget->setNeighbour(UINode::Neighbour::up, m_startUI->getNeighbour(UINode::Neighbour::up));
 
 
 	if (!Network::getInstance()->m_steamConnected)

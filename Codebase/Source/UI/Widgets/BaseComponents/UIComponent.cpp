@@ -208,27 +208,27 @@ void UIComponent::checkControllerSelection() {
 		if (Controls::controlReleased(Controls::LEFT) || (GP::getInstance()->leftStickX() < -0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::left) != nullptr){
 				m_stickInUse = true;
-				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::left));
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::left).get());
 			}
 		}
 		else if (Controls::controlPressed(Controls::RIGHT) || (GP::getInstance()->leftStickX() > 0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::right) != nullptr) {
 				m_stickInUse = true;
-				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::right));
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::right).get());
 			}
 
 		}
 		else if (Controls::controlPressed(Controls::DOWN) || (GP::getInstance()->leftStickY() < -0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::down) != nullptr) {
 				m_stickInUse = true;
-				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::down));
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::down).get());
 			}
 
 		}
 		else if (Controls::controlPressed(Controls::UP) || (GP::getInstance()->leftStickY() > 0.5f && !m_stickInUse)) {
 			if (getNeighbour(UINode::up) != nullptr) {
 				m_stickInUse = true;
-				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::up));
+				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::up).get());
 			}
 		}
 	}

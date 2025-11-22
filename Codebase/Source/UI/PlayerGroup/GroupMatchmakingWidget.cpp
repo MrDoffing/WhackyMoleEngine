@@ -321,11 +321,12 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
 	*/
 
-
-
-	this->setNeighbour(Neighbour::left, m_settingsButton);
-	this->setNeighbour(Neighbour::down, m_createGroup);
-	this->setNeighbour(Neighbour::right, m_createGroup);
+	m_friendList->setNeighbour(Neighbour::left, m_createGroup);
+	m_friendList->setNeighbour(Neighbour::right, m_createGroup);
+	m_createGroup->setNeighbour(Neighbour::up, m_friendList);
+	m_settingsButton->setNeighbour(Neighbour::right, m_createGroup);
+	m_settingsButton->setNeighbour(Neighbour::left, m_backButton);
+	m_backButton->setNeighbour(Neighbour::right, m_settingsButton);
 
 	m_backButtonLocalizationKey = L"ui.common.back";
 	m_settingsButtonLocalizationKey = L"ui.common.settings";
@@ -335,6 +336,63 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	EventListener::attach<LocalizationChangedEvent>();
 
 	setUIPosition(position);
+}
+
+const std::shared_ptr<UINode>& GroupMatchmakingWidget::getNeighbour(Neighbour neighbour) const
+{
+	if (neighbour == Neighbour::left)
+		if (m_settingsButton->isVisible())
+		{
+			return m_settingsButton;
+		}
+		else
+		{
+			return m_backButton;
+		}
+	else if (neighbour == Neighbour::right)
+		if (m_createGroup->isVisible())
+		{
+			return m_createGroup;
+		}
+		else
+		{
+			return nullptr;
+		}
+	else if (neighbour == Neighbour::up)
+		return nullptr;
+	else if (neighbour == Neighbour::down)
+		if (m_createGroup->isVisible())
+		{
+			return m_createGroup;
+		}
+		else
+		{
+			return m_backButton;
+		}
+	else
+		return nullptr;
+}
+
+bool GroupMatchmakingWidget::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node)
+{
+	if (node.get() == nullptr)
+		return false; // empty object
+
+	if (neighbour == Neighbour::left) {
+		return false;
+	}
+	else if (neighbour == Neighbour::right) {
+		return false;
+	}
+	else if (neighbour == Neighbour::up) {
+		m_settingsButton->setNeighbour(Neighbour::up, node);
+		m_backButton->setNeighbour(Neighbour::up, node);
+		return true;
+	}
+	else if (neighbour == Neighbour::down) {
+		return false;
+	}
+	return false;
 }
 
 void GroupMatchmakingWidget::setBackButtonText(std::wstring text)
