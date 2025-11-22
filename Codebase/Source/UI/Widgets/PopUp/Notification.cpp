@@ -73,8 +73,8 @@ Notification::Notification(float2 position, std::wstring title, std::wstring tex
 	//Steph has a 2K screen so it's just easier for me to make things after my screen first and then change
 	m_localScale = 0.5f;
 	float scale = getGlobalScale();
-	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_fontSize);
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_fontSize);
+	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_fontSize);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_fontSize);
 	titleFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);

@@ -324,10 +324,6 @@ void BoomerangPickaxe::onCollision(GameObject* object)
 			float3 knockback = Normalize(object->getPosition() - getPosition()) * 2.f;
 			playerInterface->dealDamage(m_damageOnHit, m_clientId, NetShared::DamageType::Pickaxe, knockback);
 
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.weapontype = NetShared::DamageType::Pickaxe;
-			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
 		}

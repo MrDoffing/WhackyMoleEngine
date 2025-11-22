@@ -304,7 +304,7 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 	else
 		m_controllerType = L"NA";
 
-	m_keyboardFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, calcuateSize(m_size, m_keyFontSize));
+	m_keyboardFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), calcuateSize(m_size, m_keyFontSize));
 
 	m_keyTextNormal = std::make_shared<Text>(
 		UIPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),

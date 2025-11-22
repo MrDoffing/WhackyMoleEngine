@@ -31,11 +31,17 @@ enum class HatType : UINT8 {
 	MiningHelmet,
 	TopHat,
 	PartyHat,
+	DunceCap,
+	BowlerHat,
+	MelonCap,
 	LENGTH
 };
 
 const std::vector<std::string> hatModelNames = {
 	"Mole_Hat_Mining.fbx",
 	"Mole_Hat_TopHat.fbx",
-	"Mole_Hat_PartyHat.fbx"
+	"Mole_Hat_PartyHat.fbx",
+	"Mole_Hat_DunceCap.fbx",
+	"Mole_Hat_Bowler.fbx",
+	"Mole_Hat_MelonCap.fbx"
 };

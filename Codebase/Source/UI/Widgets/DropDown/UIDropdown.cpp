@@ -113,7 +113,7 @@ UIDropdown::UIDropdown(UIPosition position)
 	{ // Selection Text Pre
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			UIPosition(rect),
-			UITextFormats::CreateFormat(UIFonts::GameUI::General, (rect.bottom - rect.top) * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General(), (rect.bottom - rect.top) * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<UNSET>");
 		m_group->addChild(node);
 		m_selectionText_pre = node;
@@ -121,7 +121,7 @@ UIDropdown::UIDropdown(UIPosition position)
 	{ // Selection Text Cur
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			UIPosition(rect),
-			UITextFormats::CreateFormat(UIFonts::GameUI::General, (rect.bottom - rect.top) * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General(), (rect.bottom - rect.top) * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"<UNSET>");
 		m_group->addChild(node);
 		m_selectionText_cur = node;
@@ -130,7 +130,7 @@ UIDropdown::UIDropdown(UIPosition position)
 	const float2 buttonSize = float2(rect.bottom - rect.top - 10.f, rect.bottom - rect.top - 10.f - buttonShadow);
 	{ // Button Left
 		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(rect.left + 8.f, (rect.top + rect.bottom) / 2 - buttonShadow / 2), buttonSize, HorAlign::Left, VerAlign::Center));
-		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, (rect.bottom - rect.top) * 0.6f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"<");
+		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), (rect.bottom - rect.top) * 0.6f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"<");
 		node->setShadowOffset(buttonShadow);
 		node->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
 		node->setEdgeRoundess(8.f);
@@ -140,7 +140,7 @@ UIDropdown::UIDropdown(UIPosition position)
 	}
 	{ // Button Right
 		std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(rect.right - 8.f, (rect.top + rect.bottom) / 2 - buttonShadow / 2), buttonSize, HorAlign::Right, VerAlign::Center));
-		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, (rect.bottom - rect.top) * 0.6f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L">");
+		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), (rect.bottom - rect.top) * 0.6f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L">");
 		node->setShadowOffset(buttonShadow);
 		node->setColor(UIPalette::V2::Orange, UIPalette::V2::DarkOrange, UIPalette::White);
 		node->setEdgeRoundess(8.f);

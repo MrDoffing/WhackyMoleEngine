@@ -136,7 +136,7 @@ PlayerUI::PlayerUI(UIPosition position) {
 		this->nameStartRect = D2D1::RectF(cellRect.left + 60.f, cellRect.top, cellRect.right, cellRect.bottom);
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			UIPosition(nameStartRect),
-			UITextFormats::CreateFormat(UIFonts::GameUI::General, cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General(), cellSize.y / 2, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			L"NAME");
 		node->setLineBreakFormat(LineBreakFormat::Truncating);
 		cellGroup->addChild(node);
@@ -152,7 +152,7 @@ PlayerUI::PlayerUI(UIPosition position) {
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
 			node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue, UIPalette::White);
-			node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.add_bot"));
+			node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.add_bot"));
 			node->setVisibility(false);
 			node->init();
 			cellGroup->addChild(node);
@@ -174,7 +174,7 @@ PlayerUI::PlayerUI(UIPosition position) {
 		node->setEdgeRoundess(5.f);
 		node->setShadowOffset(shadowOffset);
 		node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed, UIPalette::White);
-		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.kick"));
+		node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.lobby.kick"));
 		node->setVisibility(false);
 		node->init();
 		cellGroup->addChild(node);
@@ -499,7 +499,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 			node->setEdgeRoundess(5.f);
 			node->setShadowOffset(shadowOffset);
 			node->setText(
-				UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				Localization::getWString(L"ui.lobby.invite"));
 			node->setColor(UIPalette::V2::Green, UIPalette::V2::DarkGreen, UIPalette::White);
 			node->init();
@@ -542,7 +542,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 							{ // shadow
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(rect.move(10.f, 4.f)),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								Color col = TeamVariables::getTeamColor(teamInfo.m_teamColor);
 								float3 hsv = rgb2hsv(col.getRGB());
@@ -554,7 +554,7 @@ void LobbyV2UIState::setupLobbyStateUI()
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(rect.move(10.f, 0)),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), rect.height() * 0.6f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									teamInfo.m_teamName);
 								bodyGroup->addChild(node);
 							}
@@ -730,8 +730,7 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 		}
 	}
 
-	//const bool showInviteButton = (lobbyManager.getType() == LobbyMatchType::Online);
-	const bool showInviteButton = false; // Hiding button until functionality for it is implemented
+	const bool showInviteButton = (lobbyManager.getType() == LobbyMatchType::Online);
 	m_lobbyState_inviteButton->setVisibility(showInviteButton);
 	if (m_lobbyState_inviteButton->isVisible()) {
 		m_lobbyState_inviteButton->updateInteraction(dt);
@@ -742,6 +741,97 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 				m_lobbyState_inviteButton->setPressed(false);
 		}
 	}
+}
+
+int LobbyV2UIState::getUnlockProgress_damage(ExplosionToolType type)
+{
+	int progress = 0;
+
+	switch (type)
+	{
+	case ExplosionToolType::Dynamite:
+		progress = 100;
+		break;
+	case ExplosionToolType::RocketLauncher:
+		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_rocket));
+		break;
+	case ExplosionToolType::MagneticBomb:
+		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_magnetic_bomb));
+		break;
+	case ExplosionToolType::DetonableSticky:
+		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_detonable_bomb));
+		break;
+	}
+
+	progress = Clamp<int>(progress, 0, 100);
+
+	return progress;
+}
+
+int LobbyV2UIState::getUnlockProgress_movement(MovementToolType type)
+{
+	int progress = 0;
+
+	switch (type)
+	{
+	case MovementToolType::Grapple:
+		progress = 100;
+		break;
+	case MovementToolType::Jetpack:
+		progress = 0;
+		break;
+	}
+
+	progress = Clamp<int>(progress, 0, 100);
+
+	return progress;
+}
+
+int LobbyV2UIState::getUnlockProgress_melee(MeleeToolType type)
+{
+	int progress = 0;
+
+	switch (type)
+	{
+	case MeleeToolType::Pickaxe:
+		progress = 100;
+		break;
+	case MeleeToolType::Shovel:
+		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_shovel));
+		break;
+	case MeleeToolType::Drill:
+		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_drill));
+		break;
+	}
+
+	progress = Clamp<int>(progress, 0, 100);
+
+	return progress;
+}
+
+int LobbyV2UIState::getUnlockProgress_hats(HatType type)
+{
+	int progress = 0;
+
+	switch (type)
+	{
+	case HatType::MiningHelmet:
+		progress = 100;
+		break;
+	case HatType::TopHat:
+		progress = 0;
+		break;
+	case HatType::PartyHat:
+		progress = 0;
+		break;
+	case HatType::DunceCap:
+		progress = 0;
+		break;
+	}
+
+	progress = Clamp<int>(progress, 0, 100);
+
+	return progress;
 }
 
 void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
@@ -924,46 +1014,73 @@ void LobbyV2UIState::updateSetupTab_damage(float dt)
 		});
 	const size_t damageToolSelected = (iterTool == m_damageToolDescriptions.end() ? 0 : iterTool - m_damageToolDescriptions.begin());
 
+	int currentIndex = m_damageToolVisible;
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (currentIndex - 1 >= 0) {
+			currentIndex--;
+			setVisibleDamageTool(currentIndex);
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		if (currentIndex + 1< m_damageToolDescriptions.size()) {
+			currentIndex++;
+			setVisibleDamageTool(currentIndex);
+		}
+	}
+
 	bool isHoveringAnyTool = false;
 	for (size_t i = 0; i < m_damageTools_listComponents.size(); i++)
 	{
-		const DamageToolDescription& description = m_damageToolDescriptions[i];
+		DamageToolDescription& description = m_damageToolDescriptions[i];
 		ToolListComponents& components = m_damageTools_listComponents[i];
+
+		if (description.isLocked && Network::getInstance()->getStatsManager().getAchievement(description.unlockAchievement))
+			description.isLocked = false;
+
+		components.greyout->setVisibility(description.isLocked);
+		components.lockIcon->setVisibility(description.isLocked);
+
 		bool isSelected = (damageToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
+		bool isHovering = (!Controls::usingGamePad() && components.boundingArea->checkMouseIntersection()) || (Controls::usingGamePad() && currentIndex == i);
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleDamageTool(i);
 		}
-		if (isHovering && IO::mousePressed(IO::LEFT)) {
+		if (isHovering && (IO::mousePressed(IO::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::Y)) && !description.isLocked) {
 			loadoutInfo.m_explosionToolType = description.type;
 		}
 		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color hoverColor = Color(0x403C48, 1.f);
 		const Color selectedColor = Color(0xf79617, 1.f);
-		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		if (isSelected)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), selectedColor.getRGBA(), 8.f, dt));
+		else if (isHovering)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), hoverColor.getRGBA(), 8.f, dt));
+		else
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), defaultColor.getRGBA(), 8.f, dt));
 		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
 		{ // handle icon hovering animation
-			float scale = components.icon->getScale().x;
-			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
-			components.icon->setScale(scale);
+			if (description.isLocked)
+			{
+				float scale = components.lockIcon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.05f : 1.f, 8.f, dt);
+				components.lockIcon->setScale(scale);
+			}
+			else
+			{
+				float scale = components.icon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+				components.icon->setScale(scale);
+			}
 		}
-	}
-	if (!isHoveringAnyTool)
-		setVisibleDamageTool(damageToolSelected);
-	m_damageToolList->updateInteraction(dt);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
-		if (iterTool != m_damageToolDescriptions.begin()) {
-			auto nextIter = --iterTool;
-			loadoutInfo.m_explosionToolType = nextIter->type;
-		}
+		if (Controls::usingGamePad())
+			components.controlerSelectIcon->setVisibility(isHovering);
 	}
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
-		auto nextIter = ++iterTool;
-		if (nextIter != m_damageToolDescriptions.end()) {
-			loadoutInfo.m_explosionToolType = nextIter->type;
-		}
+	if (!isHoveringAnyTool) {
+		setVisibleDamageTool(damageToolSelected);
 	}
+	m_damageToolList->updateInteraction(dt);
 
 	if (currentlySelectedType != loadoutInfo.m_explosionToolType) {
 		m_toolSelectSound.play();
@@ -984,46 +1101,73 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 		});
 	const size_t movementToolSelected = (iterTool == m_movementToolDescriptions.end() ? 0 : iterTool - m_movementToolDescriptions.begin());
 
+	int currentIndex = m_movementToolVisible;
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (currentIndex - 1 >= 0) {
+			currentIndex--;
+			setVisibleMovementTool(currentIndex);
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		if (currentIndex + 1 < m_movementToolDescriptions.size()) {
+			currentIndex++;
+			setVisibleMovementTool(currentIndex);
+		}
+	}
+
 	bool isHoveringAnyTool = false;
 	for (size_t i = 0; i < m_movementTools_listComponents.size(); i++)
 	{
-		const MovementToolDescription& description = m_movementToolDescriptions[i];
+		MovementToolDescription& description = m_movementToolDescriptions[i];
 		ToolListComponents& components = m_movementTools_listComponents[i];
+
+		if (description.isLocked && Network::getInstance()->getStatsManager().getAchievement(description.unlockAchievement))
+			description.isLocked = false;
+
+		components.greyout->setVisibility(description.isLocked);
+		components.lockIcon->setVisibility(description.isLocked);
+
 		bool isSelected = (movementToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
+		bool isHovering = (!Controls::usingGamePad() && components.boundingArea->checkMouseIntersection()) || (Controls::usingGamePad() && currentIndex == i);
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleMovementTool(i);
 		}
-		if (isHovering && IO::mousePressed(IO::LEFT)) {
+		if (isHovering && (IO::mousePressed(IO::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::Y)) && !description.isLocked) {
 			loadoutInfo.m_movementToolType = description.type;
 		}
 		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color hoverColor = Color(0x403C48, 1.f);
 		const Color selectedColor = Color(0xf79617, 1.f);
-		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		if (isSelected)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), selectedColor.getRGBA(), 8.f, dt));
+		else if (isHovering)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), hoverColor.getRGBA(), 8.f, dt));
+		else
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), defaultColor.getRGBA(), 8.f, dt));
 		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
 		{ // handle icon hovering animation
-			float scale = components.icon->getScale().x;
-			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
-			components.icon->setScale(scale);
+			if (description.isLocked)
+			{
+				float scale = components.lockIcon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.05f : 1.f, 8.f, dt);
+				components.lockIcon->setScale(scale);
+			}
+			else
+			{
+				float scale = components.icon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+				components.icon->setScale(scale);
+			}
 		}
-	}
-	if (!isHoveringAnyTool)
-		setVisibleMovementTool(movementToolSelected);
-	m_movementToolList->updateInteraction(dt);
+		if (!isHoveringAnyTool) {
+			setVisibleMovementTool(movementToolSelected);
+		}
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
-		if (iterTool != m_movementToolDescriptions.begin()) {
-			auto nextIter = --iterTool;
-			loadoutInfo.m_movementToolType = nextIter->type;
-		}
+		if (Controls::usingGamePad())
+			components.controlerSelectIcon->setVisibility(isHovering);
 	}
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
-		auto nextIter = ++iterTool;
-		if (nextIter != m_movementToolDescriptions.end()) {
-			loadoutInfo.m_movementToolType = nextIter->type;
-		}
-	}
+	m_movementToolList->updateInteraction(dt);
 
 	if (currentlySelectedType != loadoutInfo.m_movementToolType) {
 		m_toolSelectSound.play();
@@ -1044,46 +1188,73 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 		});
 	const size_t meleeToolSelected = (iterTool == m_meleeToolDescriptions.end() ? 0 : iterTool - m_meleeToolDescriptions.begin());
 
+	int currentIndex = m_meleeToolVisible;
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (currentIndex - 1>= 0) {
+			currentIndex--;
+			setVisibleMeleeTool(currentIndex);
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		if (currentIndex + 1 < m_meleeToolDescriptions.size()) {
+			currentIndex++;
+			setVisibleMeleeTool(currentIndex);
+		}
+	}
+
 	bool isHoveringAnyTool = false;
 	for (size_t i = 0; i < m_meleeTools_listComponents.size(); i++)
 	{
-		const MeleeToolDescription& description = m_meleeToolDescriptions[i];
+		MeleeToolDescription& description = m_meleeToolDescriptions[i];
 		ToolListComponents& components = m_meleeTools_listComponents[i];
+
+		if (description.isLocked && Network::getInstance()->getStatsManager().getAchievement(description.unlockAchievement))
+			description.isLocked = false;
+
+		components.greyout->setVisibility(description.isLocked);
+		components.lockIcon->setVisibility(description.isLocked);
+
 		bool isSelected = (meleeToolSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
+		bool isHovering = (!Controls::usingGamePad() && components.boundingArea->checkMouseIntersection()) || (Controls::usingGamePad() && currentIndex == i);
 		if (isHovering) {
 			isHoveringAnyTool = true;
 			setVisibleMeleeTool(i);
 		}
-		if (isHovering && IO::mousePressed(IO::LEFT)) {
+		if (isHovering && (IO::mousePressed(IO::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::Y)) && !description.isLocked) {
 			loadoutInfo.m_meleeToolType = description.type;
 		}
 		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color hoverColor = Color(0x403C48, 1.f);
 		const Color selectedColor = Color(0xf79617, 1.f);
-		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		if (isSelected)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), selectedColor.getRGBA(), 8.f, dt));
+		else if (isHovering)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), hoverColor.getRGBA(), 8.f, dt));
+		else
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), defaultColor.getRGBA(), 8.f, dt));
 		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
 		{ // handle icon hovering animation
-			float scale = components.icon->getScale().x;
-			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
-			components.icon->setScale(scale);
+			if (description.isLocked)
+			{
+				float scale = components.lockIcon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.05f : 1.f, 8.f, dt);
+				components.lockIcon->setScale(scale);
+			}
+			else
+			{
+				float scale = components.icon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+				components.icon->setScale(scale);
+			}
 		}
-	}
-	if (!isHoveringAnyTool)
-		setVisibleMeleeTool(meleeToolSelected);
-	m_meleeToolList->updateInteraction(dt);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
-		if (iterTool != m_meleeToolDescriptions.begin()) {
-			auto nextIter = --iterTool;
-			loadoutInfo.m_meleeToolType = nextIter->type;
-		}
+		if (Controls::usingGamePad())
+			components.controlerSelectIcon->setVisibility(isHovering);
 	}
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
-		auto nextIter = ++iterTool;
-		if (nextIter != m_meleeToolDescriptions.end()) {
-			loadoutInfo.m_meleeToolType = nextIter->type;
-		}
+	if (!isHoveringAnyTool) {
+		setVisibleMeleeTool(meleeToolSelected);
 	}
+	m_meleeToolList->updateInteraction(dt);
 
 	if (currentlySelectedType != loadoutInfo.m_meleeToolType) {
 		m_toolSelectSound.play();
@@ -1104,46 +1275,73 @@ void LobbyV2UIState::updateSetupTab_hats(float dt)
 		});
 	const size_t hatSelected = (iterTool == m_hatDescriptions.end() ? 0 : iterTool - m_hatDescriptions.begin());
 
+	int currentIndex = m_hatsVisible;
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
+		if (currentIndex - 1 >= 0) {
+			currentIndex--;
+			setVisibleHat(currentIndex);
+		}
+	}
+	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
+		if (currentIndex + 1 < m_hatDescriptions.size()) {
+			currentIndex++;
+			setVisibleHat(currentIndex);
+		}
+	}
+
 	bool isHoveringAnyHat = false;
 	for (size_t i = 0; i < m_hat_listComponents.size(); i++)
 	{
-		const HatDescription& description = m_hatDescriptions[i];
+		HatDescription& description = m_hatDescriptions[i];
 		ToolListComponents& components = m_hat_listComponents[i];
+
+		if (description.isLocked && Network::getInstance()->getStatsManager().getAchievement(description.unlockAchievement))
+			description.isLocked = false;
+
+		components.greyout->setVisibility(description.isLocked);
+		components.lockIcon->setVisibility(description.isLocked);
+
 		bool isSelected = (hatSelected == i);
-		bool isHovering = components.boundingArea->checkMouseIntersection() && !description.isLocked;
+		bool isHovering = (!Controls::usingGamePad() && components.boundingArea->checkMouseIntersection()) || (Controls::usingGamePad() && currentIndex == i);
 		if (isHovering) {
 			isHoveringAnyHat = true;
 			setVisibleHat(i);
 		}
-		if (isHovering && IO::mousePressed(IO::LEFT)) {
+		if (isHovering && (IO::mousePressed(IO::LEFT) || GP::getInstance()->gamePadPressed(GamePadButton::Y)) && !description.isLocked) {
 			loadoutInfo.m_hatType = description.type;
 		}
 		const Color defaultColor = Color(0x6b6478, 1.f);
+		const Color hoverColor = Color(0x403C48, 1.f);
 		const Color selectedColor = Color(0xf79617, 1.f);
-		components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), isSelected ? selectedColor.getRGBA() : defaultColor.getRGBA(), 8.f, dt));
+		if (isSelected)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), selectedColor.getRGBA(), 8.f, dt));
+		else if (isHovering)
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), hoverColor.getRGBA(), 8.f, dt));
+		else
+			components.highlightColor = Color(SmoothInterpolate(components.highlightColor.getRGBA(), defaultColor.getRGBA(), 8.f, dt));
 		components.highlight->getOutlineBrush().setSolidColor(components.highlightColor);
 		{ // handle icon hovering animation
-			float scale = components.icon->getScale().x;
-			scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
-			components.icon->setScale(scale);
+			if (description.isLocked)
+			{
+				float scale = components.lockIcon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.05f : 1.f, 8.f, dt);
+				components.lockIcon->setScale(scale);
+			}
+			else
+			{
+				float scale = components.icon->getScale().x;
+				scale = SmoothInterpolate(scale, isHovering ? 1.1f : 1.f, 8.f, dt);
+				components.icon->setScale(scale);
+			}
 		}
-	}
-	if (!isHoveringAnyHat)
-		setVisibleHat(hatSelected);
-	m_hatList->updateInteraction(dt);
 
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
-		if (iterTool != m_hatDescriptions.begin()) {
-			auto nextIter = --iterTool;
-			loadoutInfo.m_hatType = nextIter->type;
-		}
+		if (Controls::usingGamePad())
+			components.controlerSelectIcon->setVisibility(isHovering);
 	}
-	if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
-		auto nextIter = ++iterTool;
-		if (nextIter != m_hatDescriptions.end()) {
-			loadoutInfo.m_hatType = nextIter->type;
-		}
+	if (!isHoveringAnyHat) {
+		setVisibleHat(hatSelected);
 	}
+	m_hatList->updateInteraction(dt);
 
 	if (currentlySelectedType != loadoutInfo.m_hatType) {
 		m_toolSelectSound.play();
@@ -1167,31 +1365,6 @@ void LobbyV2UIState::updateLobbySettings(float dt)
 		if (m_lobbySettings_local != incomingLobbySettings) {
 			// update local ui
 			setLocalSettings(incomingLobbySettings);
-		}
-	}
-}
-
-void LobbyV2UIState::setVisibleMeleeTool(size_t index)
-{
-	if (index >= m_meleeToolDescriptions.size())
-		return;
-	if (m_meleeToolVisible != index) {
-		m_meleeToolVisible = index;
-		MeleeToolDescription desc = m_meleeToolDescriptions[index];
-		m_meleeTools_descComponents.title->setText(desc.name);
-		m_meleeTools_descComponents.description->setText(desc.description);
-		m_meleeTools_descComponents.icon->load(str2wstr(desc.iconName));
-		for (size_t i = 0; i < m_meleeTools_descComponents.damagePins.size(); i++)
-		{
-			int statIndex = (int)m_meleeTools_descComponents.damagePins.size() - (int)i;
-			bool visible = (statIndex <= desc.damageStat);
-			m_meleeTools_descComponents.damagePins[i]->setVisibility(visible);
-		}
-		for (size_t i = 0; i < m_meleeTools_descComponents.speedPins.size(); i++)
-		{
-			int statIndex = (int)m_meleeTools_descComponents.damagePins.size() - (int)i;
-			bool visible = (statIndex <= desc.speedStat);
-			m_meleeTools_descComponents.speedPins[i]->setVisibility(visible);
 		}
 	}
 }
@@ -1246,15 +1419,31 @@ void LobbyV2UIState::setVisibleDamageTool(size_t index)
 		m_damageTools_descComponents.title->setText(desc.name);
 		m_damageTools_descComponents.description->setText(desc.description);
 		m_damageTools_descComponents.icon->load(str2wstr(desc.iconName));
+		m_damageTools_descComponents.unlockDescription->setText(desc.unlockDescription);
+
+		int progress = getUnlockProgress_damage(desc.type);
+		UIPosition progressBar = m_damageTools_descComponents.progressBarFull->getUIPosition();
+		UIPosition newProgress = UIPosition(
+			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+			HorAlign::Left, VerAlign::Center
+		);
+		m_damageTools_descComponents.progressBarFill->setUIPosition(newProgress);
+		m_damageTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		m_damageTools_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
+
 		for (size_t i = 0; i < m_damageTools_descComponents.damagePins.size(); i++)
 		{
 			int statIndex = (int)m_damageTools_descComponents.damagePins.size() - (int)i;
 			bool visible = (statIndex <= desc.damageStat);
 			m_damageTools_descComponents.damagePins[i]->setVisibility(visible);
 		}
+
 		m_damageTools_descComponents.statType->setText(desc.statType);
 		m_damageTools_descComponents.statMovement->setText(desc.statMovement);
 		m_damageTools_descComponents.statDetonation->setText(desc.statDetonation);
+		m_damageTools_descComponents.lockedGroup->setVisibility(desc.isLocked);
+		m_damageTools_descComponents.unlockedGroup->setVisibility(!desc.isLocked);
 	}
 }
 
@@ -1268,6 +1457,61 @@ void LobbyV2UIState::setVisibleMovementTool(size_t index)
 		m_movementTools_descComponents.title->setText(desc.name);
 		m_movementTools_descComponents.description->setText(desc.description);
 		m_movementTools_descComponents.icon->load(str2wstr(desc.iconName));
+		m_movementTools_descComponents.unlockDescription->setText(desc.unlockDescription);
+
+		int progress = getUnlockProgress_movement(desc.type);
+		UIPosition progressBar = m_movementTools_descComponents.progressBarFull->getUIPosition();
+		UIPosition newProgress = UIPosition(
+			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+			HorAlign::Left, VerAlign::Center
+		);
+		m_movementTools_descComponents.progressBarFill->setUIPosition(newProgress);
+		m_movementTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		m_movementTools_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
+
+		m_movementTools_descComponents.lockedGroup->setVisibility(desc.isLocked);
+		m_movementTools_descComponents.unlockedGroup->setVisibility(!desc.isLocked);
+	}
+}
+
+void LobbyV2UIState::setVisibleMeleeTool(size_t index)
+{
+	if (index >= m_meleeToolDescriptions.size())
+		return;
+	if (m_meleeToolVisible != index) {
+		m_meleeToolVisible = index;
+		MeleeToolDescription desc = m_meleeToolDescriptions[index];
+		m_meleeTools_descComponents.title->setText(desc.name);
+		m_meleeTools_descComponents.description->setText(desc.description);
+		m_meleeTools_descComponents.icon->load(str2wstr(desc.iconName));
+		m_meleeTools_descComponents.unlockDescription->setText(desc.unlockDescription);
+
+		int progress = getUnlockProgress_melee(desc.type);
+		UIPosition progressBar = m_meleeTools_descComponents.progressBarFull->getUIPosition();
+		UIPosition newProgress = UIPosition(
+			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+			HorAlign::Left, VerAlign::Center
+		);
+		m_meleeTools_descComponents.progressBarFill->setUIPosition(newProgress);
+		m_meleeTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		m_meleeTools_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
+
+		for (size_t i = 0; i < m_meleeTools_descComponents.damagePins.size(); i++)
+		{
+			int statIndex = (int)m_meleeTools_descComponents.damagePins.size() - (int)i;
+			bool visible = (statIndex <= desc.damageStat);
+			m_meleeTools_descComponents.damagePins[i]->setVisibility(visible);
+		}
+		for (size_t i = 0; i < m_meleeTools_descComponents.speedPins.size(); i++)
+		{
+			int statIndex = (int)m_meleeTools_descComponents.damagePins.size() - (int)i;
+			bool visible = (statIndex <= desc.speedStat);
+			m_meleeTools_descComponents.speedPins[i]->setVisibility(visible);
+		}
+		m_meleeTools_descComponents.lockedGroup->setVisibility(desc.isLocked);
+		m_meleeTools_descComponents.unlockedGroup->setVisibility(!desc.isLocked);
 	}
 }
 
@@ -1281,6 +1525,21 @@ void LobbyV2UIState::setVisibleHat(size_t index)
 		m_hats_descComponents.title->setText(desc.name);
 		m_hats_descComponents.description->setText(desc.description);
 		m_hats_descComponents.icon->load(str2wstr(desc.iconName));
+		m_hats_descComponents.unlockDescription->setText(desc.unlockDescription);
+
+		int progress = getUnlockProgress_hats(desc.type);
+		UIPosition progressBar = m_hats_descComponents.progressBarFull->getUIPosition();
+		UIPosition newProgress = UIPosition(
+			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+			HorAlign::Left, VerAlign::Center
+		);
+		m_hats_descComponents.progressBarFill->setUIPosition(newProgress);
+		m_hats_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		m_hats_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
+
+		m_hats_descComponents.lockedGroup->setVisibility(desc.isLocked);
+		m_hats_descComponents.unlockedGroup->setVisibility(!desc.isLocked);
 	}
 }
 
@@ -1324,6 +1583,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
 			desc.statMovement = Localization::getWString(L"ui.tools.stats.homing");
 			desc.statDetonation = Localization::getWString(L"ui.tools.stats.impact");
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.unlock_rocket");
+			desc.hasAchievementProgressBar = true;
+			desc.unlockAchievement = StatsManager::Achievement::unlock_rocket;
+			desc.isLocked = true;
 			m_damageToolDescriptions.push_back(desc);
 		}
 		{ // Magnetic Bomb
@@ -1336,6 +1599,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.statType = Localization::getWString(L"ui.tools.stats.magnetic");
 			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
 			desc.statDetonation = Localization::getWString(L"ui.tools.stats.timer");
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.unlock_magnetic_bomb");
+			desc.hasAchievementProgressBar = true;
+			desc.unlockAchievement = StatsManager::Achievement::unlock_magnetic_bomb;
+			desc.isLocked = true;
 			m_damageToolDescriptions.push_back(desc);
 		}
 		{ // Detonable Bomb
@@ -1348,6 +1615,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.statType = Localization::getWString(L"ui.tools.stats.explosive");
 			desc.statMovement = Localization::getWString(L"ui.tools.stats.arc");
 			desc.statDetonation = Localization::getWString(L"ui.tools.stats.controlled");
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.unlock_detonable_bomb");
+			desc.hasAchievementProgressBar = true;
+			desc.unlockAchievement = StatsManager::Achievement::unlock_detonable_bomb;
+			desc.isLocked = true;
 			m_damageToolDescriptions.push_back(desc);
 		}
 	}
@@ -1366,6 +1637,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.name = Localization::getWString(L"ui.tools.jetpack");
 			desc.iconName = "icon_jetpack.png";
 			desc.description = Localization::getWString(L"ui.tools.descriptions.jetpack");
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.unlock_jetpack");
+			desc.hasAchievementProgressBar = false;
+			desc.unlockAchievement = StatsManager::Achievement::unlock_jetpack;
+			desc.isLocked = true;
 			m_movementToolDescriptions.push_back(desc);
 		}
 	}
@@ -1390,6 +1665,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.damageStat = 4;
 			desc.speedStat = 1;
 			desc.specialDescription = "";
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.unlock_shovel");
+			desc.hasAchievementProgressBar = true;
+			desc.unlockAchievement = StatsManager::Achievement::unlock_shovel;
+			desc.isLocked = true;
 			m_meleeToolDescriptions.push_back(desc);
 		}
 		{ // Drill
@@ -1401,6 +1680,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.damageStat = 1;
 			desc.speedStat = 4;
 			desc.specialDescription = "";
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.unlock_drill");
+			desc.hasAchievementProgressBar = true;
+			desc.unlockAchievement = StatsManager::Achievement::unlock_drill;
+			desc.isLocked = true;
 			m_meleeToolDescriptions.push_back(desc);
 		}
 	}
@@ -1412,7 +1695,6 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.iconName = "icon_mininghelmet.png";
 			desc.description = Localization::getWString(L"ui.hats.descriptions.mininghelmet");
 			m_hatDescriptions.push_back(desc);
-
 		}
 		{ // Top Hat
 			HatDescription desc;
@@ -1420,6 +1702,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.name = Localization::getWString(L"ui.hats.tophat");
 			desc.iconName = "icon_tophat.png";
 			desc.description = Localization::getWString(L"ui.hats.descriptions.tophat");
+			//desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.<TODO>");
+			//desc.hasAchievementProgressBar = true;
+			//desc.unlockAchievement = StatsManager::Achievement::<TODO>;
+			//desc.isLocked = true;
 			m_hatDescriptions.push_back(desc);
 		}
 		{ // Party Hat
@@ -1428,6 +1714,46 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.name = Localization::getWString(L"ui.hats.partyhat");
 			desc.iconName = "icon_partyhat.png";
 			desc.description = Localization::getWString(L"ui.hats.descriptions.partyhat");
+			//desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.<TODO>");
+			//desc.hasAchievementProgressBar = true;
+			//desc.unlockAchievement = StatsManager::Achievement::<TODO>;
+			//desc.isLocked = true;
+			m_hatDescriptions.push_back(desc);
+		}
+		{ // Dunce Cap
+			HatDescription desc;
+			desc.type = HatType::DunceCap;
+			desc.name = Localization::getWString(L"ui.hats.duncecap");
+			desc.iconName = "icon_duncecap.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.duncecap");
+			desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.suicide");
+			desc.hasAchievementProgressBar = false;
+			desc.unlockAchievement = StatsManager::Achievement::suicide;
+			desc.isLocked = true;
+			m_hatDescriptions.push_back(desc);
+		}
+		{ // Bowler Hat
+			HatDescription desc;
+			desc.type = HatType::BowlerHat;
+			desc.name = Localization::getWString(L"ui.hats.bowler");
+			desc.iconName = "icon_bowler.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.bowler");
+			//desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.<TODO>");
+			//desc.hasAchievementProgressBar = true;
+			//desc.unlockAchievement = StatsManager::Achievement::<TODO>;
+			//desc.isLocked = true;
+			m_hatDescriptions.push_back(desc);
+		}
+		{ // Melon Cap
+			HatDescription desc;
+			desc.type = HatType::MelonCap;
+			desc.name = Localization::getWString(L"ui.hats.meloncap");
+			desc.iconName = "icon_meloncap.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.meloncap");
+			//desc.unlockDescription = Localization::getWString(L"ui.achievements.descriptions.<TODO>");
+			//desc.hasAchievementProgressBar = true;
+			//desc.unlockAchievement = StatsManager::Achievement::<TODO>;
+			//desc.isLocked = true;
 			m_hatDescriptions.push_back(desc);
 		}
 	}
@@ -1516,7 +1842,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			node->setEdgeRoundess(10.f);
 			node->setShadowOffset(8.f);
 			node->setText(
-				UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				Localization::getWString(L"ui.lobby.ready"));
 			node->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
 			node->init();
@@ -1535,7 +1861,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			float2 size(100, 50);
 			std::shared_ptr<Text> node = std::make_shared<Text>(
 				UIPosition(pos, size, HorAlign::Center, VerAlign::Top),
-				UITextFormats::CreateFormat(UIFonts::GameUI::General, 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+				UITextFormats::CreateFormat(UIFonts::GameUI::General(), 50.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 				L"X"
 			);
 			parent->addChild(node);
@@ -1754,14 +2080,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.lock_settings"));
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
 								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.locked"));
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 30.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.locked"));
 								node->setColor(UIPalette::V2::Blue, UIPalette::V2::DarkBlue);
 								node->setEdgeRoundess(10.f);
 								node->init();
@@ -1789,7 +2115,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.common.game_mode"));
 								itemGroup->addChild(node);
 							}
@@ -1817,7 +2143,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.game_time"));
 								itemGroup->addChild(node);
 							}
@@ -1843,7 +2169,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.points_to_win"));
 								itemGroup->addChild(node);
 							}
@@ -1869,7 +2195,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.number_of_carts"));
 								itemGroup->addChild(node);
 							}
@@ -1895,7 +2221,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.points_per_cart"));
 								itemGroup->addChild(node);
 							}
@@ -1921,7 +2247,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.cart_respawn_time"));
 								itemGroup->addChild(node);
 							}
@@ -1947,7 +2273,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.larry_count"));
 								itemGroup->addChild(node);
 							}
@@ -1973,7 +2299,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.minerals"));
 								itemGroup->addChild(node);
 							}
@@ -2007,7 +2333,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.map_size"));
 								itemGroup->addChild(node);
 							}
@@ -2041,7 +2367,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.hotspots"));
 								itemGroup->addChild(node);
 							}
@@ -2075,7 +2401,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.powerups"));
 								itemGroup->addChild(node);
 							}
@@ -2109,14 +2435,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.common.reset"));
 								itemGroup->addChild(node);
 							}
 							{ // element
 								const float2 size(200.f, 45.f);
 								std::shared_ptr<UIButton> node = std::make_shared<UIButton>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));
-								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.reset"));
+								node->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), Localization::getWString(L"ui.common.reset"));
 								node->setColor(UIPalette::V2::Red, UIPalette::V2::DarkRed);
 								node->setEdgeRoundess(10.f);
 								node->init();
@@ -2148,7 +2474,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						float2 pos = float2((i % itemsPerWidth) * stepX, (i / itemsPerWidth) * stepY) + lockedScreenRect.edge(HorAlign::Left, VerAlign::Top) + float2(0.f, 20.f);
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(float2::Zero, size),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 35.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 35.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"LOCKED");
 						node->setTranslation(pos + size / 2);
 						node->setColor(Color(float3(0.3f), 0.5f));
@@ -2161,8 +2487,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				DamageToolDescComponents& descComponents = m_damageTools_descComponents;
 				std::vector<ToolListComponents>& listComponents = m_damageTools_listComponents;
 				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				std::shared_ptr<UIGroup> unlockedGroup = std::make_shared<UIGroup>();
+				std::shared_ptr<UIGroup> lockedGroup = std::make_shared<UIGroup>();
 				contentGroup->setVisibility(false);
 				m_setupTabContent[1] = contentGroup;
+				descComponents.unlockedGroup = unlockedGroup;
+				descComponents.lockedGroup = lockedGroup;
 				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
 				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
 				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
@@ -2187,6 +2517,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						contentGroup->addChild(node);
 						descComponents.icon = node;
 					}
+					{ // lock icon
+						UIRect greyoutRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 17.5f);
+						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
+						greyout->setRoundness(10.f);
+						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+						lockedGroup->addChild(greyout);
+
+						std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(iconRect.inset(30)), L"Lobby_Lock.svg");
+						lockedGroup->addChild(node);
+					}
 					{ // stats
 						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
 						D2D1_RECT_F damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
@@ -2197,9 +2537,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(damageStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.damage"));
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
 							{ // pins
@@ -2208,7 +2548,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								{
 									{ // background pin
 										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-										contentGroup->addChild(node);
+										unlockedGroup->addChild(node);
 										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
 										node->setSolidFillColor(Color(0x2b212a, 1.f));
 										node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
@@ -2216,7 +2556,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									}
 									{ // colored pin
 										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-										contentGroup->addChild(node);
+										unlockedGroup->addChild(node);
 										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
 										node->setSolidFillColor(Color(0xb22334, 1.f));
 										node->setSolidOutline(Color(0xb22334, 1.f), 3.f);
@@ -2230,17 +2570,17 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(typeStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.type"));
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(typeStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
 								descComponents.statType = node;
 							}
@@ -2249,17 +2589,17 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(movementStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.movement"));
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(movementStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
 								descComponents.statMovement = node;
 							}
@@ -2268,17 +2608,17 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(detonationStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.detonation"));
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
 							{ // value
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(detonationStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_TRAILING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									L"VALUE");
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(Color(0xf79617, 1.f));
 								descComponents.statDetonation = node;
 							}
@@ -2295,22 +2635,80 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
 						descComponents.title = node;
+					}
+					{
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectToolHeader),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"???");
+						node->setColor(Color(0xf79617, 1.f));
+						lockedGroup->addChild(node);
 					}
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
 						descComponents.description = node;
 					}
+					{ // unlock description
+						D2D1_RECT_F unlockDescRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, rectToolHeader.bottom + 60);
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(unlockDescRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							L"Unlock description");
+						node->setColor(UIPalette::White);
+						lockedGroup->addChild(node);
+						descComponents.unlockDescription = node;
+					}
+					{ // progression bar
+						D2D1_RECT_F progressionRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom + 75, toolDescRect.right - 10, toolDescRect.bottom);
+						D2D1_RECT_F progressionFillRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.left - 5, progressionRect.bottom - 5);
+						D2D1_RECT_F progressionFullRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.right - 5, progressionRect.bottom - 5);
+
+						std::shared_ptr<UIGroup> progressGroup = std::make_shared<UIGroup>();
+						lockedGroup->addChild(progressGroup);
+						descComponents.progressGroup = progressGroup;
+
+						std::shared_ptr<UIRectangle> progressBar = std::make_shared<UIRectangle>(UIPosition(progressionRect));
+						progressBar->setRoundness(15.f);
+						progressBar->setSolidOutline(UIPalette::V2::FlipSelectorBackgroundEdge, 10.f);
+						progressBar->setSolidFillColor(UIPalette::V2::FlipSelectorBackground);
+						progressGroup->addChild(progressBar);
+
+						std::shared_ptr<UIRectangle> progressBarFill = std::make_shared<UIRectangle>(UIPosition(progressionFillRect));
+						progressBarFill->setRoundness(10.f);
+						progressBarFill->setSolidFillColor(UIPalette::V2::Green);
+						progressGroup->addChild(progressBarFill);
+						descComponents.progressBarFill = progressBarFill;
+
+						std::shared_ptr<UIRectangle> progressBarFull = std::make_shared<UIRectangle>(UIPosition(progressionFullRect));
+						progressBarFull->setRoundness(10.f);
+						progressBarFull->setSolidFillColor(Color(0.0f, 0.0f, 0.0f, 0.0f));
+						progressBarFull->setVisibility(false);
+						progressGroup->addChild(progressBarFull);
+						descComponents.progressBarFull = progressBarFull;
+
+						std::shared_ptr<Text> progressText = std::make_shared<Text>(
+							UIPosition(progressionRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"0%");
+						progressGroup->addChild(progressText);
+						descComponents.progressText = progressText;
+					}
 				}
+
+				lockedGroup->setVisibility(false);
+				contentGroup->addChild(unlockedGroup);
+				contentGroup->addChild(lockedGroup);
+
 				{ // tool picker
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
@@ -2386,6 +2784,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								greyout->setVisibility(desc.isLocked);
 								node->setVisibility(desc.isLocked);
 							}
+							{ // Xbox Y select icon
+								float2 size(45, 45);
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
+								node->setTranslation(float2(iconRect.left, iconRect.top));
+								node->setVisibility(false);
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].controlerSelectIcon = node;
+							}
 						}
 					}
 				}
@@ -2394,8 +2802,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				MovementToolDescComponents& descComponents = m_movementTools_descComponents;
 				std::vector<ToolListComponents>& listComponents = m_movementTools_listComponents;
 				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				std::shared_ptr<UIGroup> unlockedGroup = std::make_shared<UIGroup>();
+				std::shared_ptr<UIGroup> lockedGroup = std::make_shared<UIGroup>();
 				contentGroup->setVisibility(false);
 				m_setupTabContent[2] = contentGroup;
+				descComponents.unlockedGroup = unlockedGroup;
+				descComponents.lockedGroup = lockedGroup;
 				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
 				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
 				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
@@ -2407,7 +2819,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					UIRect iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
@@ -2419,6 +2831,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
 						contentGroup->addChild(node);
 						m_movementTools_descComponents.icon = node;
+					}
+					{ // lock icon
+						UIRect greyoutRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 17.5f);
+						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
+						greyout->setRoundness(10.f);
+						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+						lockedGroup->addChild(greyout);
+
+						std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(iconRect.inset(30)), L"Lobby_Lock.svg");
+						lockedGroup->addChild(node);
 					}
 					{ // stats
 						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
@@ -2432,22 +2854,78 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
 						descComponents.title = node;
+					}
+					{
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectToolHeader),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"???");
+						node->setColor(Color(0xf79617, 1.f));
+						lockedGroup->addChild(node);
 					}
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
 						descComponents.description = node;
 					}
+					{ // unlock description
+						D2D1_RECT_F unlockDescRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, rectToolHeader.bottom + 60);
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(unlockDescRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							L"Unlock description");
+						node->setColor(UIPalette::White);
+						lockedGroup->addChild(node);
+						descComponents.unlockDescription = node;
+					}
+					{ // progression bar
+						D2D1_RECT_F progressionRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom + 75, toolDescRect.right - 10, toolDescRect.bottom);
+						D2D1_RECT_F progressionFillRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.left - 5, progressionRect.bottom - 5);
+						D2D1_RECT_F progressionFullRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.right - 5, progressionRect.bottom - 5);
+
+						std::shared_ptr<UIGroup> progressGroup = std::make_shared<UIGroup>();
+						lockedGroup->addChild(progressGroup);
+						descComponents.progressGroup = progressGroup;
+
+						std::shared_ptr<UIRectangle> progressBar = std::make_shared<UIRectangle>(UIPosition(progressionRect));
+						progressBar->setRoundness(15.f);
+						progressBar->setSolidOutline(UIPalette::V2::FlipSelectorBackgroundEdge, 10.f);
+						progressBar->setSolidFillColor(UIPalette::V2::FlipSelectorBackground);
+						progressGroup->addChild(progressBar);
+
+						std::shared_ptr<UIRectangle> progressBarFill = std::make_shared<UIRectangle>(UIPosition(progressionFillRect));
+						progressBarFill->setRoundness(10.f);
+						progressBarFill->setSolidFillColor(UIPalette::V2::Green);
+						progressGroup->addChild(progressBarFill);
+						descComponents.progressBarFill = progressBarFill;
+
+						std::shared_ptr<UIRectangle> progressBarFull = std::make_shared<UIRectangle>(UIPosition(progressionFullRect));
+						progressBarFull->setRoundness(10.f);
+						progressBarFull->setSolidFillColor(Color(0.0f, 0.0f, 0.0f, 0.0f));
+						progressBarFull->setVisibility(false);
+						progressGroup->addChild(progressBarFull);
+						descComponents.progressBarFull = progressBarFull;
+
+						std::shared_ptr<Text> progressText = std::make_shared<Text>(
+							UIPosition(progressionRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"0%");
+						progressGroup->addChild(progressText);
+						descComponents.progressText = progressText;
+					}
 				}
+				lockedGroup->setVisibility(false);
+				contentGroup->addChild(unlockedGroup);
+				contentGroup->addChild(lockedGroup);
 				{ // tool picker
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
@@ -2523,6 +3001,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								greyout->setVisibility(desc.isLocked);
 								node->setVisibility(desc.isLocked);
 							}
+							{ // Xbox Y select icon
+								float2 size(45, 45);
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
+								node->setTranslation(float2(iconRect.left, iconRect.top));
+								node->setVisibility(false);
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].controlerSelectIcon = node;
+							}
 						}
 					}
 				}
@@ -2531,8 +3019,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				MeleeToolDescComponents& descComponents = m_meleeTools_descComponents;
 				std::vector<ToolListComponents>& listComponents = m_meleeTools_listComponents;
 				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				std::shared_ptr<UIGroup> unlockedGroup = std::make_shared<UIGroup>();
+				std::shared_ptr<UIGroup> lockedGroup = std::make_shared<UIGroup>();
 				contentGroup->setVisibility(false);
 				m_setupTabContent[3] = contentGroup;
+				descComponents.unlockedGroup = unlockedGroup;
+				descComponents.lockedGroup = lockedGroup;
 				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
 				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
 				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
@@ -2544,7 +3036,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					UIRect iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
@@ -2557,6 +3049,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						contentGroup->addChild(node);
 						m_meleeTools_descComponents.icon = node;
 					}
+					{ // lock icon
+						UIRect greyoutRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 17.5f);
+						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
+						greyout->setRoundness(10.f);
+						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+						lockedGroup->addChild(greyout);
+
+						std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(iconRect.inset(30)), L"Lobby_Lock.svg");
+						lockedGroup->addChild(node);
+					}
 					{ // stats
 						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
 						D2D1_RECT_F damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
@@ -2565,9 +3067,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(damageStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.damage"));
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
 							{ // pins
@@ -2576,7 +3078,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								{
 									{ // background pin
 										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-										contentGroup->addChild(node);
+										unlockedGroup->addChild(node);
 										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
 										node->setSolidFillColor(Color(0x2b212a, 1.f));
 										node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
@@ -2584,7 +3086,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									}
 									{ // colored pin
 										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-										contentGroup->addChild(node);
+										unlockedGroup->addChild(node);
 										node->setTranslation(damageStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, damageStatRect.top);
 										node->setSolidFillColor(Color(0xb22334, 1.f));
 										node->setSolidOutline(Color(0xb22334, 1.f), 3.f);
@@ -2598,9 +3100,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
 									UIPosition(speedStatRect),
-									UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+									UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.tools.stats.movement"));
-								contentGroup->addChild(node);
+								unlockedGroup->addChild(node);
 								node->setColor(UIPalette::White);
 							}
 							{ // pins
@@ -2609,7 +3111,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								{
 									{ // background pin
 										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-										contentGroup->addChild(node);
+										unlockedGroup->addChild(node);
 										node->setTranslation(speedStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, speedStatRect.top);
 										node->setSolidFillColor(Color(0x2b212a, 1.f));
 										node->setSolidOutline(Color(0x7f708a, 1.f), 3.f);
@@ -2617,7 +3119,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									}
 									{ // colored pin
 										std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
-										contentGroup->addChild(node);
+										unlockedGroup->addChild(node);
 										node->setTranslation(speedStatRect.right - (0.5f + iPin) * 0.78f * pinScale - 5.f * iPin, speedStatRect.top);
 										node->setSolidFillColor(Color(0xf79617, 1.f));
 										node->setSolidOutline(Color(0xf79617, 1.f), 3.f);
@@ -2639,22 +3141,78 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"TOOL NAME");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
 						descComponents.title = node;
+					}
+					{
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectToolHeader),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"???");
+						node->setColor(Color(0xf79617, 1.f));
+						lockedGroup->addChild(node);
 					}
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectToolDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Tool description");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
 						descComponents.description = node;
 					}
+					{ // unlock description
+						D2D1_RECT_F unlockDescRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom, toolDescRect.right, rectToolHeader.bottom + 60);
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(unlockDescRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							L"Unlock description");
+						node->setColor(UIPalette::White);
+						lockedGroup->addChild(node);
+						descComponents.unlockDescription = node;
+					}
+					{ // progression bar
+						D2D1_RECT_F progressionRect = D2D1::RectF(toolDescRect.left, rectToolHeader.bottom + 75, toolDescRect.right - 10, toolDescRect.bottom);
+						D2D1_RECT_F progressionFillRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.left - 5, progressionRect.bottom - 5);
+						D2D1_RECT_F progressionFullRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.right - 5, progressionRect.bottom - 5);
+
+						std::shared_ptr<UIGroup> progressGroup = std::make_shared<UIGroup>();
+						lockedGroup->addChild(progressGroup);
+						descComponents.progressGroup = progressGroup;
+
+						std::shared_ptr<UIRectangle> progressBar = std::make_shared<UIRectangle>(UIPosition(progressionRect));
+						progressBar->setRoundness(15.f);
+						progressBar->setSolidOutline(UIPalette::V2::FlipSelectorBackgroundEdge, 10.f);
+						progressBar->setSolidFillColor(UIPalette::V2::FlipSelectorBackground);
+						progressGroup->addChild(progressBar);
+
+						std::shared_ptr<UIRectangle> progressBarFill = std::make_shared<UIRectangle>(UIPosition(progressionFillRect));
+						progressBarFill->setRoundness(10.f);
+						progressBarFill->setSolidFillColor(UIPalette::V2::Green);
+						progressGroup->addChild(progressBarFill);
+						descComponents.progressBarFill = progressBarFill;
+
+						std::shared_ptr<UIRectangle> progressBarFull = std::make_shared<UIRectangle>(UIPosition(progressionFullRect));
+						progressBarFull->setRoundness(10.f);
+						progressBarFull->setSolidFillColor(Color(0.0f, 0.0f, 0.0f, 0.0f));
+						progressBarFull->setVisibility(false);
+						progressGroup->addChild(progressBarFull);
+						descComponents.progressBarFull = progressBarFull;
+
+						std::shared_ptr<Text> progressText = std::make_shared<Text>(
+							UIPosition(progressionRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"0%");
+						progressGroup->addChild(progressText);
+						descComponents.progressText = progressText;
+					}
 				}
+				lockedGroup->setVisibility(false);
+				contentGroup->addChild(unlockedGroup);
+				contentGroup->addChild(lockedGroup);
 				{ // tool picker
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
@@ -2730,6 +3288,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								greyout->setVisibility(desc.isLocked);
 								node->setVisibility(desc.isLocked);
 							}
+							{ // Xbox Y select icon
+								float2 size(45, 45);
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
+								node->setTranslation(float2(iconRect.left, iconRect.top));
+								node->setVisibility(false);
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].controlerSelectIcon = node;
+							}
 						}
 					}
 				}
@@ -2738,8 +3306,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				HatDescComponents& descComponents = m_hats_descComponents;
 				std::vector<ToolListComponents>& listComponents = m_hat_listComponents;
 				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
+				std::shared_ptr<UIGroup> unlockedGroup = std::make_shared<UIGroup>();
+				std::shared_ptr<UIGroup> lockedGroup = std::make_shared<UIGroup>();
 				contentGroup->setVisibility(false);
 				m_setupTabContent[4] = contentGroup;
+				descComponents.unlockedGroup = unlockedGroup;
+				descComponents.lockedGroup = lockedGroup;
 				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
 				D2D1_RECT_F hatInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
 				D2D1_RECT_F hatDescRect = insetRect(D2D1::RectF(hatInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
@@ -2751,7 +3323,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					D2D1_RECT_F iconRect = insetRect(D2D1::RectF(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)), 10.f);
+					UIRect iconRect = insetRect(D2D1::RectF(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)), 10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
@@ -2764,6 +3336,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						contentGroup->addChild(node);
 						m_hats_descComponents.icon = node;
 					}
+					{ // lock icon
+						UIRect greyoutRect = insetRect(D2D1::RectF(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)), 17.5f);
+						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
+						greyout->setRoundness(10.f);
+						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
+						lockedGroup->addChild(greyout);
+
+						std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(iconRect.inset(30)), L"Lobby_Lock.svg");
+						lockedGroup->addChild(node);
+					}
 				}
 				{ // tool description
 					//visualizeRect(contentGroup, toolListRect, UIPalette::CarrotOrange); // DEBUG
@@ -2772,22 +3354,78 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					{ // tool name
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectHatHeader),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 							L"HAT NAME");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(Color(0xf79617, 1.f));
 						descComponents.title = node;
+					}
+					{
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(rectHatHeader),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 40.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"???");
+						node->setColor(Color(0xf79617, 1.f));
+						lockedGroup->addChild(node);
 					}
 					{ // description
 						std::shared_ptr<Text> node = std::make_shared<Text>(
 							UIPosition(rectHatDesc),
-							UITextFormats::CreateFormat(UIFonts::GameUI::General, 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.0f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
 							L"Hat description");
-						contentGroup->addChild(node);
+						unlockedGroup->addChild(node);
 						node->setColor(UIPalette::White);
 						descComponents.description = node;
 					}
+					{ // unlock description
+						D2D1_RECT_F unlockDescRect = D2D1::RectF(hatDescRect.left, rectHatHeader.bottom, hatDescRect.right, rectHatHeader.bottom + 60);
+						std::shared_ptr<Text> node = std::make_shared<Text>(
+							UIPosition(unlockDescRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_NEAR),
+							L"Unlock description");
+						node->setColor(UIPalette::White);
+						lockedGroup->addChild(node);
+						descComponents.unlockDescription = node;
+					}
+					{ // progression bar
+						D2D1_RECT_F progressionRect = D2D1::RectF(hatDescRect.left, rectHatHeader.bottom + 75, hatDescRect.right - 10, hatDescRect.bottom);
+						D2D1_RECT_F progressionFillRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.left - 5, progressionRect.bottom - 5);
+						D2D1_RECT_F progressionFullRect = D2D1::RectF(progressionRect.left + 5, progressionRect.top + 5, progressionRect.right - 5, progressionRect.bottom - 5);
+
+						std::shared_ptr<UIGroup> progressGroup = std::make_shared<UIGroup>();
+						lockedGroup->addChild(progressGroup);
+						descComponents.progressGroup = progressGroup;
+
+						std::shared_ptr<UIRectangle> progressBar = std::make_shared<UIRectangle>(UIPosition(progressionRect));
+						progressBar->setRoundness(15.f);
+						progressBar->setSolidOutline(UIPalette::V2::FlipSelectorBackgroundEdge, 10.f);
+						progressBar->setSolidFillColor(UIPalette::V2::FlipSelectorBackground);
+						progressGroup->addChild(progressBar);
+
+						std::shared_ptr<UIRectangle> progressBarFill = std::make_shared<UIRectangle>(UIPosition(progressionFillRect));
+						progressBarFill->setRoundness(10.f);
+						progressBarFill->setSolidFillColor(UIPalette::V2::Green);
+						progressGroup->addChild(progressBarFill);
+						descComponents.progressBarFill = progressBarFill;
+
+						std::shared_ptr<UIRectangle> progressBarFull = std::make_shared<UIRectangle>(UIPosition(progressionFullRect));
+						progressBarFull->setRoundness(10.f);
+						progressBarFull->setSolidFillColor(Color(0.0f, 0.0f, 0.0f, 0.0f));
+						progressBarFull->setVisibility(false);
+						progressGroup->addChild(progressBarFull);
+						descComponents.progressBarFull = progressBarFull;
+
+						std::shared_ptr<Text> progressText = std::make_shared<Text>(
+							UIPosition(progressionRect),
+							UITextFormats::CreateFormat(UIFonts::GameUI::General(), 25.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+							L"0%");
+						progressGroup->addChild(progressText);
+						descComponents.progressText = progressText;
+					}
 				}
+				lockedGroup->setVisibility(false);
+				contentGroup->addChild(unlockedGroup);
+				contentGroup->addChild(lockedGroup);
 				{ // hat picker
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolListRect));
@@ -2863,6 +3501,16 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								greyout->setVisibility(desc.isLocked);
 								node->setVisibility(desc.isLocked);
 							}
+							{ // Xbox Y select icon
+								float2 size(45, 45);
+								UIRect iconRect = insetRect(itemRect, 20.f);
+								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
+								node->setTranslation(float2(iconRect.left, iconRect.top));
+								node->setVisibility(false);
+								itemGroup->addChild(node);
+								if (i < itemCount)
+									listComponents[i].controlerSelectIcon = node;
+							}
 						}
 					}
 				}
@@ -2901,7 +3549,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"LB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2918,7 +3566,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0x2d71b7, 1.f), Color(0x2b3c75, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"SETTINGS");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2935,7 +3583,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"THROWABLE");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"THROWABLE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2952,7 +3600,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MOVEMENT");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2969,7 +3617,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xf79617, 1.f), Color(0xfb6b1d, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"MELEE");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -2986,7 +3634,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(shadowOffset);
 				button->setColor(Color(0xb85dcf, 1.f), Color(0x8a30a1, 1.f), UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"HATS");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"HATS");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3003,7 +3651,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				button->setEdgeRoundess(5.f, 8);
 				button->setShadowOffset(0.f);
 				button->setColor(Color(0x625565, 1.f), UIPalette::Transparent, UIPalette::White);
-				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
+				button->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 20.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER), L"RB");
 				button->init();
 
 				nodePositionX += size.x + buttonOffsetX;
@@ -3029,6 +3677,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 	}
 
 	setActiveSetupTab(SetupTabs::Damage);
+	setVisibleDamageTool(0);
+	setVisibleMeleeTool(0);
+	setVisibleMovementTool(0);
+	setVisibleHat(0);
 }
 
 void LobbyV2UIState::init()
@@ -3379,7 +4031,7 @@ void LobbyStateUI::refreshUI()
 	{ // title text
 		std::shared_ptr<Text> node = std::make_shared<Text>(
 			UIPosition(headerRect),
-			UITextFormats::CreateFormat(UIFonts::GameUI::General, headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
+			UITextFormats::CreateFormat(UIFonts::GameUI::General(), headerSize.y - 10.f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 			m_title);
 		node->setColor(UIPalette::White);
 		m_group->addChild(node);

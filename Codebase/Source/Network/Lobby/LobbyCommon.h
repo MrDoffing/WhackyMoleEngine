@@ -18,6 +18,16 @@ enum LobbyState {
 	Connecting,
 	InGame
 };
+static std::string LobbyStateAsString(LobbyState state) {
+	switch (state)
+	{
+	case Setup: return "Setup";
+	case Countdown: return "Countdown";
+	case Connecting: return "Connecting";
+	case InGame: return "InGame";
+	default: return "";
+	}
+}
 
 struct MatchmakingFilterSettings {
 	std::bitset<(size_t)GameModeType::LENGTH> m_gamemodeFilter; // true bit represents desired gamemode to search for
@@ -245,7 +255,14 @@ struct DataDictionary {
 	float getValueFromKey_asFloat(std::string key, float defaultValue = 0.f) const {
 		std::string value;
 		if (getValueFromKey(key, value)) {
-			return (float)std::atof(value.c_str());
+			// Use locale-independent parsing to avoid comma decimal separator issues
+			char* endPtr = nullptr;
+			float result = std::strtof(value.c_str(), &endPtr);
+			if (endPtr == value.c_str() || *endPtr != '\0') {
+				// Parsing failed, return default
+				return defaultValue;
+			}
+			return result;
 		}
 		else {
 			return defaultValue; // key not found, return default value

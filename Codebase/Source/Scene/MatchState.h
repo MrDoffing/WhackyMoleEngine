@@ -53,7 +53,10 @@ public:
 	void onInitilization() override;
 	void init(const LobbySettings& lobbySettings);
 
-	static std::vector<ServerToClient::ScoreBoardEntry> getScoreBoardEntries(Scene& scene);
+	// Returns scoreboard info. Is sorted on winning player.
+	static std::vector<ServerToClient::ScoreboardEntry> getScoreboardEntries(Scene& scene);
+	// Returns scoreboard info. Is sorted on winning team.
+	static std::vector<ServerToClient::ScoreboardTeamEntry> getScoreboardTeamEntries(Scene& scene);
 
 	MatchState();
 };

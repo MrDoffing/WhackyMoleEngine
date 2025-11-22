@@ -127,7 +127,7 @@ private:
 	void onEvent(const Event* e) override;
 
 	bool m_matchLogged = false;
-	void logMatchInfo(ServerToClient::ScoreBoardEntry playerResults);
+	void logMatchInfo(ServerToClient::ScoreboardEntry playerResults);
 	void refreshLocalizedText();
 public:
 	PlayState();

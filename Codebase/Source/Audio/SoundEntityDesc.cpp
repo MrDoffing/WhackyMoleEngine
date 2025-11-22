@@ -5,8 +5,11 @@
 
 void SoundEntityDesc::read(std::ifstream& file)
 {
+	// Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+	std::locale oldLocale = std::locale::global(std::locale("C"));
 	Json::Value node_root;
 	file >> node_root;
+	std::locale::global(oldLocale); // Restore previous locale
 	// Looping
 	m_looping = node_root.get("isLooping", m_looping).asBool();
 	// Effect
@@ -75,7 +78,7 @@ bool SoundEntityDesc::read(std::string path)
 		file.close();
 	}
 	else
-		LOG_ERROR("Failed reading from path: " + path);
+		ErrorLogger::logError("Failed reading from path: " + path);
 	return success;
 }
 
@@ -88,7 +91,7 @@ bool SoundEntityDesc::write(std::string path)
 		file.close();
 	}
 	else
-		LOG_ERROR("Failed writing to path: " + path);
+		ErrorLogger::logError("Failed writing to path: " + path);
 	return success;
 }
 

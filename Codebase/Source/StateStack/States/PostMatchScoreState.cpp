@@ -4,161 +4,224 @@
 #include "GamePadHandler.h"
 #include "Localization.h"
 #include "GameplayEvents.h"
+#include <algorithm>
+#include <unordered_map>
+#include <cwctype>
 
-void PostMatchScoreState::initScoreboard(std::vector<ServerToClient::ScoreBoardEntry> entries, bool teams)
+namespace
 {
-	m_scoreboardPanelContent = std::make_shared<UIGroup>();
-	if (teams)
+    bool comparePlayers(const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
+    {
+        if (a.bankedScore == b.bankedScore)
+            return a.inventoryScore > b.inventoryScore;
+        return a.bankedScore > b.bankedScore;
+    }
+
+    bool compareTeams(const ServerToClient::ScoreboardTeamEntry& a, const ServerToClient::ScoreboardTeamEntry& b)
+    {
+        if (a.bankedScore == b.bankedScore)
+            return a.inventoryScore > b.inventoryScore;
+        return a.bankedScore > b.bankedScore;
+    }
+}
+
+void PostMatchScoreState::initScoreboard(const ServerToClient::Scoreboard& scoreboard, bool teams)
+{
+	auto applyAnimationColours = [&](const std::vector<ServerToClient::ScoreboardEntry>& orderedPlayers)
 	{
-		// Sort by individual performance so we get a deterministic processing order
-		qsort(entries.data(), entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
+		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
+		if (!animatedObjects)
+			return;
 
-		std::vector<TeamEntry> teamEntries;
-		teamEntries.reserve(entries.size());
-
-		for (const auto& playerEntry : entries)
+		size_t nrOfAnimationToColor = min(orderedPlayers.size(), static_cast<size_t>(animatedObjects->size()));
+		std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
+		for (size_t i = 0; i < animatedObjectsCopy.size(); i++)
 		{
-			if (playerEntry.teamIndex < 0)
-				continue;
+			if (i < nrOfAnimationToColor)
+				animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(orderedPlayers[i].teamIndex).getRGB());
+			else
+				animatedObjectsCopy[i]->detachFromParent();
+		}
+	};
 
-			auto teamIter = std::find_if(teamEntries.begin(), teamEntries.end(),
-				[&](const TeamEntry& entry) { return entry.teamIndex == playerEntry.teamIndex; });
+	auto renderFFA = [&](const std::vector<ServerToClient::ScoreboardEntry>& players)
+	{
+		std::vector<ServerToClient::ScoreboardEntry> sortedPlayers = players;
+		std::sort(sortedPlayers.begin(), sortedPlayers.end(), comparePlayers);
 
-			if (teamIter == teamEntries.end())
-			{
-				teamEntries.push_back(TeamEntry());
-				teamEntries.back().teamIndex = playerEntry.teamIndex;
-				teamIter = std::prev(teamEntries.end());
-			}
+		int rowCount = static_cast<int>(sortedPlayers.size());
+		if (rowCount <= 0)
+			rowCount = 1;
+		m_scoreboard->setRowCount(rowCount);
 
-			TeamEntry& team = *teamIter;
-			team.bankScore += playerEntry.bankedScore;
-			team.inventoryScore += playerEntry.inventoryScore;
-			team.kills += playerEntry.kills;
-			team.deaths += playerEntry.deaths;
-			team.entries.push_back(playerEntry);
+		for (const auto& entry : sortedPlayers)
+		{
+			m_scoreboard->createPlayerEntry(
+				entry.playerName,
+				getTeamColor(entry.teamIndex).m_color,
+				entry.loadout.m_explosionToolType,
+				entry.loadout.m_movementToolType,
+				entry.loadout.m_meleeToolType,
+				entry.kills,
+				entry.deaths,
+				entry.inventoryScore,
+				entry.bankedScore);
 		}
 
-		// Sort teams based on total deposited score (then inventory)
-		if (!teamEntries.empty())
-			qsort(teamEntries.data(), teamEntries.size(), sizeof(TeamEntry), teamEntryCompareFunction);
+		applyAnimationColours(sortedPlayers);
+	};
 
-		// Sort players inside each team for consistent listing
-		for (TeamEntry& teamEntry : teamEntries)
-			if (!teamEntry.entries.empty())
-				qsort(teamEntry.entries.data(), teamEntry.entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
+	m_scoreboard->clearPlayerEntries();
+	m_scoreboard->setVisibility(true);
 
-		const std::vector<LobbyTeamInfo> lobbyTeams = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	if (m_scoreboardPanel)
+	{
+		m_group->removeChild(m_scoreboardPanel);
+		m_scoreboardPanel.reset();
+		m_scoreboardPanelHeader.reset();
+		m_scoreboardPanelContent.reset();
+	}
 
-		int totalRows = 0;
-		for (const TeamEntry& teamEntry : teamEntries)
-			totalRows += 1 + (int)teamEntry.entries.size();
-		if (totalRows > 0)
-			m_scoreboard->setRowCount(totalRows);
+	if (!teams)
+	{
+		renderFFA(scoreboard.playerEntries);
+		return;
+	}
 
-		int teamRank = 1;
-		for (const TeamEntry& teamEntry : teamEntries)
+	struct TeamDisplayEntry
+	{
+		ServerToClient::ScoreboardTeamEntry summary{};
+		std::vector<ServerToClient::ScoreboardEntry> players;
+	};
+
+	std::unordered_map<int, TeamDisplayEntry> teamMap;
+
+	for (const auto& teamEntry : scoreboard.teamEntries)
+	{
+		if (teamEntry.teamIndex < 0)
+			continue;
+		TeamDisplayEntry entry;
+		entry.summary = teamEntry;
+		entry.summary.teamIndex = teamEntry.teamIndex;
+		teamMap[teamEntry.teamIndex] = entry;
+	}
+
+	const bool hasSummaries = !scoreboard.teamEntries.empty();
+
+	for (const auto& playerEntry : scoreboard.playerEntries)
+	{
+		if (playerEntry.teamIndex < 0)
+			continue;
+
+		TeamDisplayEntry& teamEntry = teamMap[playerEntry.teamIndex];
+		if (teamEntry.summary.teamIndex < 0)
 		{
-			if (teamEntry.teamIndex < 0 || teamEntry.teamIndex >= (int)lobbyTeams.size())
-				continue;
+			teamEntry.summary.teamIndex = playerEntry.teamIndex;
+			teamEntry.summary.bankedScore = 0;
+			teamEntry.summary.inventoryScore = 0;
+			teamEntry.summary.kills = 0;
+			teamEntry.summary.deaths = 0;
+		}
 
-			const LobbyTeamInfo& teamInfo = lobbyTeams[teamEntry.teamIndex];
-			Color teamColor = TeamVariables::getTeamColor(teamInfo.m_teamColor);
-			PlayerLoadoutInfo representativeLoadout{};
-			if (!teamEntry.entries.empty())
-				representativeLoadout = teamEntry.entries.front().loadout;
+		teamEntry.players.push_back(playerEntry);
 
-			// Team summary row
-			std::wstring teamDisplayName = teamInfo.m_teamName;
-			std::transform(teamDisplayName.begin(), teamDisplayName.end(), teamDisplayName.begin(), ::towupper);
+		if (!hasSummaries)
+		{
+			teamEntry.summary.bankedScore += playerEntry.bankedScore;
+			teamEntry.summary.inventoryScore += playerEntry.inventoryScore;
+			teamEntry.summary.kills += playerEntry.kills;
+			teamEntry.summary.deaths += playerEntry.deaths;
+		}
+	}
 
+	std::vector<TeamDisplayEntry> teamDisplay;
+	teamDisplay.reserve(teamMap.size());
+	for (auto& [teamIndex, data] : teamMap)
+	{
+		if (data.summary.teamIndex < 0 && data.players.empty())
+			continue;
+
+		if (data.summary.teamIndex < 0)
+			data.summary.teamIndex = teamIndex;
+
+		std::sort(data.players.begin(), data.players.end(), comparePlayers);
+		teamDisplay.push_back(std::move(data));
+	}
+
+	if (teamDisplay.empty())
+	{
+		renderFFA(scoreboard.playerEntries);
+		return;
+	}
+
+	std::sort(teamDisplay.begin(), teamDisplay.end(), [](const TeamDisplayEntry& a, const TeamDisplayEntry& b) {
+		return compareTeams(a.summary, b.summary);
+		});
+
+	const std::vector<LobbyTeamInfo> lobbyTeams = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+
+	int totalRows = 0;
+	for (const auto& entry : teamDisplay)
+		totalRows += 1 + static_cast<int>(entry.players.size());
+	if (totalRows <= 0)
+		totalRows = 1;
+
+	m_scoreboard->setRowCount(totalRows);
+
+	std::vector<ServerToClient::ScoreboardEntry> orderedPlayers;
+	orderedPlayers.reserve(scoreboard.playerEntries.size());
+
+	const std::wstring indent = L"    ";
+	int teamRank = 1;
+	for (const auto& display : teamDisplay)
+	{
+		const int teamIndex = display.summary.teamIndex;
+		if (teamIndex < 0 || teamIndex >= static_cast<int>(lobbyTeams.size()))
+			continue;
+
+		const LobbyTeamInfo& teamInfo = lobbyTeams[teamIndex];
+		Color teamColor = TeamVariables::getTeamColor(teamInfo.m_teamColor);
+
+		PlayerLoadoutInfo representativeLoadout{};
+		if (!display.players.empty())
+			representativeLoadout = display.players.front().loadout;
+
+		std::wstring teamName = teamInfo.m_teamName;
+		std::transform(teamName.begin(), teamName.end(), teamName.begin(), [](wchar_t ch) { return static_cast<wchar_t>(std::towupper(ch)); });
+
+		m_scoreboard->createPlayerEntry(
+			teamName,
+			teamColor.m_color,
+			representativeLoadout.m_explosionToolType,
+			representativeLoadout.m_movementToolType,
+			representativeLoadout.m_meleeToolType,
+			display.summary.kills,
+			display.summary.deaths,
+			display.summary.inventoryScore,
+			display.summary.bankedScore,
+			true,
+			teamRank);
+		teamRank++;
+
+		for (const auto& playerEntry : display.players)
+		{
+			std::wstring playerName = indent + playerEntry.playerName;
 			m_scoreboard->createPlayerEntry(
-				teamDisplayName,
+				playerName,
 				teamColor.m_color,
-				representativeLoadout.m_explosionToolType,
-				representativeLoadout.m_movementToolType,
-				representativeLoadout.m_meleeToolType,
-				teamEntry.kills,
-				teamEntry.deaths,
-				teamEntry.inventoryScore,
-				teamEntry.bankScore,
-				true,
-				teamRank);
-			teamRank++;
-
-			// Player rows inside the team
-			const std::wstring indent = L"    ";
-
-			for (const auto& playerEntry : teamEntry.entries)
-			{
-				std::wstring playerDisplayName = indent + playerEntry.playerName;
-
-				m_scoreboard->createPlayerEntry(
-					playerDisplayName,
-					teamColor.m_color,
-					playerEntry.loadout.m_explosionToolType,
-					playerEntry.loadout.m_movementToolType,
-					playerEntry.loadout.m_meleeToolType,
-					playerEntry.kills,
-					playerEntry.deaths,
-					playerEntry.inventoryScore,
-					playerEntry.bankedScore,
-					false);
-			}
-		}
-
-		// Update celebration moles to reflect final team colors
-		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
-		if (animatedObjects)
-		{
-			size_t nrOfAnimationToColor = min(entries.size(), (int)animatedObjects->size());
-			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
-			for (size_t i = 0; i < animatedObjectsCopy.size(); i++)
-			{
-				if (i < nrOfAnimationToColor)
-					animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(entries[i].teamIndex).getRGB());
-				else
-					animatedObjectsCopy[i]->detachFromParent();
-			}
+				playerEntry.loadout.m_explosionToolType,
+				playerEntry.loadout.m_movementToolType,
+				playerEntry.loadout.m_meleeToolType,
+				playerEntry.kills,
+				playerEntry.deaths,
+				playerEntry.inventoryScore,
+				playerEntry.bankedScore,
+				false);
+			orderedPlayers.push_back(playerEntry);
 		}
 	}
-	else
-	{
-		// sort scoreboard
-		qsort(entries.data(), entries.size(), sizeof(ServerToClient::ScoreBoardEntry), scoreboardEntryCompareFunction);
 
-		m_scoreboard->setRowCount((int)entries.size());
-
-		// set scoreboard entries
-		for (size_t i = 0; i < entries.size(); i++)
-		{
-			m_scoreboard->createPlayerEntry(
-				entries[i].playerName,
-				getTeamColor(entries[i].teamIndex).m_color,
-				entries[i].loadout.m_explosionToolType,
-				entries[i].loadout.m_movementToolType,
-				entries[i].loadout.m_meleeToolType,
-				entries[i].kills, entries[i].deaths,
-				entries[i].inventoryScore,
-				entries[i].bankedScore
-			);
-		}
-
-		// set colors on moles
-		const std::vector<std::shared_ptr<AnimationObject>>* animatedObjects = m_rootScene->getGameObjects<AnimationObject>();
-		if (animatedObjects)
-		{
-			int nrOfAnimationToColor = (int)min(entries.size(), animatedObjects->size());
-			std::vector<std::shared_ptr<AnimationObject>> animatedObjectsCopy = *animatedObjects;
-			for (int i = 0; i < animatedObjectsCopy.size(); i++)
-			{
-				if (i < nrOfAnimationToColor)
-					animatedObjectsCopy[i]->getAnimation().setColor(getTeamColor(entries[i].teamIndex).getRGB());
-				else
-					animatedObjectsCopy[i]->detachFromParent();
-			}
-		}
-	}
+	applyAnimationColours(orderedPlayers);
 }
 
 void PostMatchScoreState::setupBackgroundPanel(float2 size)
@@ -199,7 +262,7 @@ void PostMatchScoreState::setupBackgroundPanel(float2 size)
 	}
 }
 
-std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const
+std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToClient::ScoreboardEntry& scoreEntry) const
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 	bool isPlayer = (scoreEntry.id != CLIENT_ID_NULL);
@@ -251,7 +314,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createPlayerEntry(const ServerToCl
 	return group;
 }
 
-std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEntry& teamEntry) const
+std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const ServerToClient::ScoreboardTeamEntry& teamEntry) const
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 
@@ -261,7 +324,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 
 	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
 		teamName,
-		std::to_wstring(teamEntry.bankScore),
+		std::to_wstring(teamEntry.bankedScore),
 		std::to_wstring(teamEntry.inventoryScore),
 		std::to_wstring(teamEntry.kills),
 		std::to_wstring(teamEntry.deaths),
@@ -313,26 +376,6 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const TeamEn
 	return group;
 }
 
-int PostMatchScoreState::scoreboardEntryCompareFunction(const void* a, const void* b)
-{
-	const ServerToClient::ScoreBoardEntry* ta = static_cast<const ServerToClient::ScoreBoardEntry*>(a);
-	const ServerToClient::ScoreBoardEntry* tb = static_cast<const ServerToClient::ScoreBoardEntry*>(b);
-	if (ta->bankedScore == tb->bankedScore)
-		return tb->inventoryScore - ta->inventoryScore; // sort on inventory score
-	else
-		return tb->bankedScore - ta->bankedScore; // sort on bank score
-}
-
-int PostMatchScoreState::teamEntryCompareFunction(const void* a, const void* b)
-{
-	const TeamEntry* ta = static_cast<const TeamEntry*>(a);
-	const TeamEntry* tb = static_cast<const TeamEntry*>(b);
-	if (ta->bankScore == tb->bankScore)
-		return tb->inventoryScore - ta->inventoryScore; // sort on inventory score
-	else
-		return tb->bankScore - ta->bankScore; // sort on bank score
-}
-
 Color PostMatchScoreState::getTeamColor(int teamIndex) const
 {
 	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
@@ -353,30 +396,30 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	EventListener::attach<ForceLeaveScoreboardStateEvent>();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
-	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreBoard.size());
+	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreboard.playerEntries.size());
 
 
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
-	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.f);
+	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.f);
 	smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	m_descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.0f);
 	m_descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	m_headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	m_headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
@@ -422,12 +465,11 @@ void PostMatchScoreState::update(float dt)
 	}
 
 	// init scoreboard
-	auto& playerScores = Network::getInstance()->m_scoreBoard;
-	if (playerScores.size() > 0 && !m_hasInitScore)
-	{
+	const auto& scoreboard = Network::getInstance()->m_scoreboard;
+	if (scoreboard.playerEntries.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(playerScores, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams());
+		initScoreboard(scoreboard, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams());
 	}
 
 	m_rootScene->update(dt);

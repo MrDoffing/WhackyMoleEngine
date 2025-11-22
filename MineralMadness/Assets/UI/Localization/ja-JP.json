@@ -1,6 +1,17 @@
 {
   "language": "日本語",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "自爆しろ！",
+        "unlock_detonable_bomb": "爆弾を使って75の鉱物を破壊する",
+        "unlock_drill": "近接武器を使って地形を20ユニット掘る。",
+        "unlock_jetpack": "2秒以上滞空する。",
+        "unlock_magnetic_bomb": "磁石のパワーアップを使って、他のモグラからミネラルを50個盗む。",
+        "unlock_rocket": "遠距離からモグラを3匹倒す。",
+        "unlock_shovel": "他の10人のモグラを倒す。"
+      }
+    },
     "bag": "バッグ",
     "benchmark": {
       "run_again": "再実行",
@@ -42,7 +53,7 @@
       "no": "いいえ",
       "none": "なし",
       "off": "オフ",
-      "ok": "OK",
+      "ok": "ok",
       "password": "パスワード",
       "play": "プレイ",
       "players": "プレイヤー",
@@ -66,9 +77,9 @@
       "keyboard": "キーボード",
       "mineral_hotspot": "鉱物ホットスポット",
       "nintendo_controller": "任天堂コントローラー",
-      "playstation_controller": "PlayStation コントローラー",
+      "playstation_controller": "playstation コントローラー",
       "scanner_icons": "スキャナーアイコン",
-      "xbox_controller": "Xboxコントローラー"
+      "xbox_controller": "xboxコントローラー"
     },
     "credits": {
       "audio": "オーディオ",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "マグマをただの「辛い土」だと思っていたモグラのために。頭脳明晰とは言えないが、最も熱心な発掘者の一人であることは間違いない。",
         "mininghelmet": "オールド・リライアブルは、働き者のモグラたちのお気に入り。この頑丈な帽子は、未知の世界に深く潜り込んでいくあなたの頭を安全に守り、道を明るく照らします。",
         "partyhat": "一部のモグラにとって、パーティーは決して終わらない！この地下のパーティ動物たちは、どこへ行くにもお祝いを携えていく。紙吹雪、笑い、怪しいダンスも含まれます。",
         "tophat": "洞窟を掘り進むのは汗だくの重労働かもしれないが、だからといって上品に見えないわけにはいかない。このトップハットは、トンネル崩落の合間に紅茶を楽しむ洗練されたモグラのためのものだ。"
       },
+      "duncecap": "ダンスキャップ",
       "mininghelmet": "鉱山用ヘルメット",
       "partyhat": "パーティーハット",
       "tophat": "トップハット"
@@ -143,8 +156,8 @@
       "custom": "カスタム",
       "default": "デフォルト",
       "enter_password": "パスワード入力",
-      "ffa_4p": "FFA（4人）",
-      "ffa_8p": "FFA（8人）",
+      "ffa_4p": "ffa（4人）",
+      "ffa_8p": "ffa（8人）",
       "filter_title": "ロビーフィルター",
       "full": "満員",
       "game_time": "試合時間",
@@ -269,19 +282,20 @@
       "effects_volume": "効果音",
       "fullscreen": "フルスクリーン",
       "language": "言語",
-      "language_via_steam": "Steamに任せる",
+      "language_via_steam": "steamに任せる",
       "master_volume": "マスターボリューム",
       "moss_quality": "コケの質",
       "mouse_sensitivity": "マウス感度",
       "music_volume": "音楽の音量",
       "resolution": "画面解像度",
+      "show_fps": "fpsを表示",
       "vibration": "振動",
       "video": "ビデオ",
       "windowed": "ウィンドウモード"
     },
     "start": {
       "connection_lost": "接続が切断されました",
-      "connection_lost_title": "Steamに接続できない",
+      "connection_lost_title": "steamに接続できない",
       "error": "エラー",
       "feedback_prompt": "ご意見をお聞かせください。",
       "how_to_play": "遊び方",

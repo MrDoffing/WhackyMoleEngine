@@ -79,7 +79,7 @@ PlayerInformation::PlayerInformation() noexcept
 	m_bombFuseText = std::make_shared<Text>(
 		UIPosition(bombTextCoordinates, m_iconSize, HorAlign::Center, VerAlign::Center),
 		UITextFormats::CreateFormat(
-			UIFonts::GameUI::General,
+			UIFonts::GameUI::General(),
 			m_fontSize,
 			DWRITE_TEXT_ALIGNMENT_CENTER,
 			DWRITE_PARAGRAPH_ALIGNMENT_CENTER),

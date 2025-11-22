@@ -102,13 +102,14 @@ public:
 
 	void syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause);
 
+	bool userOwnsApp_DreadlineNetQuota() const;
+
 	// -- In-game variables --
 
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
 
-	std::vector<ServerToClient::ScoreBoardEntry> m_scoreBoard; // only used to transfer info from PlayState to PostMatchScoreState
-
+	ServerToClient::Scoreboard m_scoreboard; // only used to transfer info from PlayState to PostMatchScoreState
 };
 
 template<typename STRUCT>

@@ -8,6 +8,7 @@
 #include "Controls.h"
 #include "MeshRepository.h"
 #include "PlayerState.h"
+#include "Network.h"
 
 
 void DepositStation::initSpotLights()
@@ -37,7 +38,7 @@ void DepositStation::updateSpotlights(float dt)
 			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Depositing);
 		}
 	}
-	else if (getNrOfPlayersInStationRange() > 1)
+	else if (isContestedByOpponents())
 	{
 		for (int i = 0; i < 2; i++)
 		{
@@ -156,6 +157,46 @@ int DepositStation::getNrOfPlayersInStationRange()
 		}
 	}
 	return playersInRange;
+}
+
+bool DepositStation::isContestedByOpponents() const
+{
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	std::vector<int> teamsInRange;
+	teamsInRange.reserve(players.size());
+	for (const auto& player : players)
+	{
+		if (player && isPlayerWithinDepositVolume(*player))
+		{
+			teamsInRange.push_back(player->getData().teamIndex);
+		}
+	}
+
+	if (teamsInRange.size() <= 1)
+		return false;
+
+	const auto& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
+	if (!lobbySettings.isTeams())
+		return true;
+
+	bool primaryTeamSet = false;
+	int primaryTeam = -1;
+	for (int teamIndex : teamsInRange)
+	{
+		if (!primaryTeamSet)
+		{
+			if (teamIndex < 0)
+				return true;
+			primaryTeam = teamIndex;
+			primaryTeamSet = true;
+		}
+		else if (teamIndex < 0 || teamIndex != primaryTeam)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 bool DepositStation::isPlayerDepositing()
@@ -617,8 +658,8 @@ void DepositStation::_update(float dt)
 	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
 	// Check how many players is within range
-	int playersInRange = this->getNrOfPlayersInStationRange();
-	
+	bool contested = isContestedByOpponents();
+
 	if (m_isOpen && playerWithinHeight && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
@@ -629,7 +670,7 @@ void DepositStation::_update(float dt)
 		}
 
 		// Check if station is contested and updated UI
-		if (playersInRange > 1)
+		if (contested)
 		{
 			if (!m_contested)
 			{

@@ -75,7 +75,7 @@ PowerupSlots::PowerupSlots()
 	}
 	m_emptyBackgroundBrush.createRadialGradient(float2(0, 0), float2(1, 1) * m_radius, float2(0, 0), Color(0x333333, 0.75f), Color(0x111111, 0.75f));
 
-	std::shared_ptr<TextFormat> helpFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	std::shared_ptr<TextFormat> helpFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 25.0f);
 	m_buttonText = Text(UIPosition(float2(), float2(250, 30), HorAlign::Center, VerAlign::Center), helpFormat, Controls::getBinding(Controls::ACTIVATE_POWER_UP));
 	float helpTextRad = DegreeToRadian(-180);
 	float2 helpTextOffset = float2(cos(helpTextRad), sin(helpTextRad)) * (m_radius + 25);

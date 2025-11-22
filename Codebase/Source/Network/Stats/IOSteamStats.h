@@ -22,13 +22,13 @@ public:
 
 	void setStat(const std::string& apiName, int32 data);
 	void setStat(const std::string& apiName, float data);
-	bool getStat(const std::string& apiName, int32& value);
-	bool getStat(const std::string& apiName, float& value);
+	bool getStat(const std::string& apiName, int32& value) const;
+	bool getStat(const std::string& apiName, float& value) const;
 
 	/* Unlocks achievement */
 	void setAchievement(const std::string& apiName);
 	/* Returns true if achievement is unlocked */
-	bool getAchievement(const std::string& apiName);
+	bool getAchievement(const std::string& apiName) const;
 
 	/* Shall be called to upload stats/achievements */
 	void storeStats();

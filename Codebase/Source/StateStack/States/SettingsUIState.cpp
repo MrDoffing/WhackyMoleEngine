@@ -294,7 +294,7 @@ void SettingsUIState::buildVideoControls()
 
 	float currentFov = g->getCamera(2).projectionProperties().m_fieldOfView * 180.0f / 3.14159f;
 	m_fovSlider = std::make_shared<Slider>(
-		UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center),
+		UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.35f), float2(150.0f, 15.0f), HorAlign::Center, VerAlign::Center),
 		m_titleTextFormat,
 		m_sliderBodyFormat,
 		L"FOV",
@@ -302,6 +302,13 @@ void SettingsUIState::buildVideoControls()
 		90.0f,
 		currentFov,
 		200.0f);
+
+	m_fpsBox = std::make_shared<Checkbox>(
+		UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.4f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center),
+		m_titleTextFormat,
+		Localization::getWString(L"ui.settings.show_fps"),
+		200.0f);
+	m_fpsBox->setCheckedStatus(Settings::getShowFpsText());
 
 	m_fxaaBox = std::make_shared<Checkbox>(
 		UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.45f), float2(25.0f, 25.0f), HorAlign::Center, VerAlign::Center),
@@ -453,6 +460,8 @@ void SettingsUIState::updateVideoTab()
 		{
 			g->setFov(72.0f);
 			m_fovSlider->setCurrentValue(72.0f);
+			Settings::setShowFpsText(false);
+			m_fpsBox->setCheckedStatus(false);
 			g->setFxaaEnabled(true);
 			m_fxaaBox->setCheckedStatus(true);
 			g->setBloomEnabled(true);
@@ -479,6 +488,15 @@ void SettingsUIState::updateVideoTab()
 		if (m_fovSlider->checkMouseHold())
 		{
 			g->setFov(m_fovSlider->getSliderValue(), 2);
+		}
+
+		if (m_fpsBox->checkIfMouseChecked())
+		{
+			Settings::setShowFpsText(true);
+		}
+		else if (m_fpsBox->checkIfMouseUnchecked())
+		{
+			Settings::setShowFpsText(false);
 		}
 
 		if (m_fxaaBox->checkIfMouseChecked())
@@ -800,12 +818,12 @@ SettingsUIState::SettingsUIState() : StateItem("SettingsUIState")
 	m_groupMatchmakingWidget->setIsRootParent();
 
 	//Create text formats
-	m_buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	m_mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
-	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 18.0f);
-	m_sliderBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 14.0f);
-	m_dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 16.0f);
-	m_mapButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
+	m_buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	m_mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);
+	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 18.0f);
+	m_sliderBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 14.0f);
+	m_dropDownBodyFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 16.0f);
+	m_mapButtonFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 24.0f);
 
 	m_titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	m_dropDownBodyFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
@@ -922,6 +940,7 @@ void SettingsUIState::drawUI()
 
 		m_fovSlider->render();
 
+		m_fpsBox->render();
 		m_fxaaBox->render();
 		m_bloomBox->render();
 		m_volLightBox->render();

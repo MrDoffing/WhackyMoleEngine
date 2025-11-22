@@ -116,6 +116,7 @@ public:
 
 	//Return number of players and bots within deposit radius. Used by BotPlayer as well.
 	int getNrOfPlayersInStationRange();
+	bool isContestedByOpponents() const;
 	// Return true if one player is within deposit radius and have minerals in bag.
 	bool isPlayerDepositing();
 	

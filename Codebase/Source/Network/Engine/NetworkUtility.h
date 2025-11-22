@@ -182,17 +182,29 @@ struct ServerToClient
 		float ping = -1.0f;
 	};
 
-	struct ScoreBoardEntry
+	struct ScoreboardEntry
 	{
 		ClientID id = CLIENT_ID_NULL;
 		int teamIndex = -1;
 		std::wstring playerName = L"";
 		int bankedScore = -1;
-		int inventoryScore = -1; //Tie breaker
+		int inventoryScore = -1;
 		int kills = -1;
 		int deaths = -1;
 		float ping = -1;
 		PlayerLoadoutInfo loadout{};
+	};
+	struct ScoreboardTeamEntry {
+		int teamIndex = -1;
+		int bankedScore = -1;
+		int inventoryScore = -1;
+		int kills = -1;
+		int deaths = -1;
+		ScoreboardTeamEntry(int _teamIndex = -1) : teamIndex(_teamIndex) {}
+	};
+	struct Scoreboard {
+		std::vector<ScoreboardEntry> playerEntries;
+		std::vector<ScoreboardTeamEntry> teamEntries;
 	};
 
 	struct Killfeed
@@ -288,7 +300,7 @@ inline DataStream& operator >>(DataStream& packet, ClientToServer::Message& data
 }
 
 //ScoreBoardEntry
-inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreBoardEntry& data)
+inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreboardEntry& data)
 {
 	packet << data.playerName;
 	packet << data.bankedScore;
@@ -299,7 +311,7 @@ inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreB
 	packet << data.deaths;
 	return packet;
 }
-inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardEntry& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreboardEntry& data)
 {
 	packet >> data.playerName;
 	packet >> data.bankedScore;
@@ -311,7 +323,7 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardEnt
 	return packet;
 }
 
-inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::ScoreBoardEntry& right)
+inline bool operator!=(ServerToClient::ScoreboardEntry& left, ServerToClient::ScoreboardEntry& right)
 {
 	bool different = false;
 	if (left.id != right.id ||

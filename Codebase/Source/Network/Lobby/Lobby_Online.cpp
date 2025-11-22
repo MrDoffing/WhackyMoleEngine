@@ -8,7 +8,7 @@
 void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 {
 	if (bIOFailure) {
-		LOG_ERROR("Failed creating lobby. IO Failure!");
+		ErrorLogger::logError("Failed creating lobby. IO Failure!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		return;
 	}
@@ -18,7 +18,7 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 	case EResult::k_EResultOK: {
 		m_lobbyStatus = LobbyStatus::Partial;
 		m_lobbyId = lobbyId;
-		LOG_MESSAGE("Lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
+		ErrorLogger::log("Lobby created. LobbyId: " + std::to_string(pCallback->m_ulSteamIDLobby));
 		SteamMatchmaking()->SetLobbyGameServer(lobbyId, INADDR_ANY, SERVER_PORT, lobbyId);
 		SteamMatchmaking()->SetLobbyData(lobbyId, "game_version", GAME_VERSION); // string
 		SteamMatchmaking()->SetLobbyData(lobbyId, "lobbyType", std::to_string((int)LobbyType::Match).c_str()); // int
@@ -36,27 +36,27 @@ void Lobby_Online::OnLobbyCreated(LobbyCreated_t* pCallback, bool bIOFailure)
 		writeSettingsToLobbyData(settings);
 	} break;
 	case EResult::k_EResultNoConnection:
-		LOG_WARNING("Failed creating lobby. Returned with failure (No Connection)!");
+		ErrorLogger::logWarning("Failed creating lobby. Returned with failure (No Connection)!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultTimeout:
-		LOG_WARNING("Failed creating lobby. Returned with failure (Timeout)!");
+		ErrorLogger::logWarning("Failed creating lobby. Returned with failure (Timeout)!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultFail:
-		LOG_WARNING("Failed creating lobby. Returned with failure (Fail)!");
+		ErrorLogger::logWarning("Failed creating lobby. Returned with failure (Fail)!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultAccessDenied:
-		LOG_WARNING("Failed creating lobby. Returned with failure (Denied)!");
+		ErrorLogger::logWarning("Failed creating lobby. Returned with failure (Denied)!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	case EResult::k_EResultLimitExceeded:
-		LOG_WARNING("Failed creating lobby. Returned with failure (Limit Exceeded)!");
+		ErrorLogger::logWarning("Failed creating lobby. Returned with failure (Limit Exceeded)!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	default:
-		LOG_WARNING("Failed creating lobby. Unhandled result!");
+		ErrorLogger::logWarning("Failed creating lobby. Unhandled result!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	}
@@ -71,7 +71,8 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 		m_lobbyId = pCallback->m_ulSteamIDLobby;
 		m_isOwner = isLobbyOwner();
 
-		LOG_MESSAGE("Entered Lobby. LobbyId: " + std::to_string(m_lobbyId.ConvertToUint64()));
+		ErrorLogger::log("Entered Lobby. LobbyId: " + std::to_string(m_lobbyId.ConvertToUint64()));
+
 
 		// Fetch lobby properties
 		DataDictionary lobbyDataDict = ExtractLobbyData(m_lobbyId);
@@ -81,14 +82,19 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 		LobbySettings settings = readSettingsFromLobbyData(lobbyDataDict);
 		initLobbyBasic(settings);
 
+		// Verify game version
+		std::string lobby_game_version = lobbyDataDict.getValueFromKey("game_version");
+		if (lobby_game_version != std::string(GAME_VERSION))
+			leaveLobby();
+
 		break;
 	}
 	case k_EChatRoomEnterResponseError:
-		LOG_WARNING("Failed entering lobby! (ResponseError)");
+		ErrorLogger::logWarning("Failed entering lobby! (ResponseError)");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	default:
-		LOG_ERROR("Failed entering lobby. LobbyEnter_t callback returned invalid enter response!");
+		ErrorLogger::logError("Failed entering lobby. LobbyEnter_t callback returned invalid enter response!");
 		m_lobbyStatus = LobbyStatus::Broken;
 		break;
 	}
@@ -96,16 +102,16 @@ void Lobby_Online::OnLobbyEnter(LobbyEnter_t* pCallback)
 
 void Lobby_Online::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 {
-	LOG_MESSAGE("LobbyDataUpdate: " + std::to_string(pCallback->m_ulSteamIDLobby));
+	ErrorLogger::log("LobbyDataUpdate: " + std::to_string(pCallback->m_ulSteamIDLobby));
 	if (pCallback->m_bSuccess) {
 		if (pCallback->m_ulSteamIDMember == pCallback->m_ulSteamIDLobby) {
 			// lobby received update
-			LOG_MESSAGE(" - Lobby Data Updated");
+			ErrorLogger::log(" - Lobby Data Updated");
 			onLobbyDataUpdate();
 		}
 		else {
 			// member received update
-			LOG_MESSAGE(" - Member Updated: " + std::to_string(pCallback->m_ulSteamIDMember));
+			ErrorLogger::log(" - Member Updated: " + std::to_string(pCallback->m_ulSteamIDMember));
 			CSteamID memberId = pCallback->m_ulSteamIDMember;
 			onMemberUpdate(memberId);
 			// Handle owner migration
@@ -116,7 +122,7 @@ void Lobby_Online::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 		}
 	}
 	else {
-		LOG_WARNING(" - Update failed!");
+		ErrorLogger::logWarning(" - Update failed!");
 	}
 }
 
@@ -127,7 +133,7 @@ void Lobby_Online::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 	if (flags & EPersonaChange::k_EPersonaChangeName) {
 		onMemberChangeName(steamId);
 		const std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
-		LOG_MESSAGE("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(steamId.ConvertToUint64()));
+		ErrorLogger::log("Received Persona Name (" + personaName + ") for steamId: " + std::to_string(steamId.ConvertToUint64()));
 	}
 }
 
@@ -251,38 +257,38 @@ void Lobby_Online::OnLobbyChatMsg(LobbyChatMsg_t* pCallback)
 		handleChatMessage(steamIdSender, message);
 	}
 	else {
-		LOG_MESSAGE("Unhandled ChatEntryType " + std::to_string(type));
+		ErrorLogger::log("Unhandled ChatEntryType " + std::to_string(type));
 	}
 }
 
 void Lobby_Online::OnLobbyChatUpdate(LobbyChatUpdate_t* pCallback)
 {
-	LOG_MESSAGE("OnLobbyChatUpdate:" + std::to_string(pCallback->m_ulSteamIDLobby));
-	LOG_MESSAGE(" - Owner:" + std::to_string(SteamMatchmaking()->GetLobbyOwner(pCallback->m_ulSteamIDLobby).ConvertToUint64()));
+	ErrorLogger::log("OnLobbyChatUpdate:" + std::to_string(pCallback->m_ulSteamIDLobby));
+	ErrorLogger::log(" - Owner:" + std::to_string(SteamMatchmaking()->GetLobbyOwner(pCallback->m_ulSteamIDLobby).ConvertToUint64()));
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeEntered) {
 		// player entered lobby
 		CSteamID steamIdNewMember = pCallback->m_ulSteamIDUserChanged;
-		LOG_MESSAGE(" - Player entered lobby: " + std::to_string(steamIdNewMember.ConvertToUint64()));
+		ErrorLogger::log(" - Player entered lobby: " + std::to_string(steamIdNewMember.ConvertToUint64()));
 		onMemberJoined(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeLeft) {
 		CSteamID steamIdLeftMember = pCallback->m_ulSteamIDUserChanged;
-		LOG_MESSAGE(" - Player left lobby: " + std::to_string(steamIdLeftMember.ConvertToUint64()));
+		ErrorLogger::log(" - Player left lobby: " + std::to_string(steamIdLeftMember.ConvertToUint64()));
 		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeDisconnected) {
 		CSteamID steamIdDisconnectedMember = pCallback->m_ulSteamIDUserChanged;
-		LOG_MESSAGE(" - Player disconnected from lobby: " + std::to_string(steamIdDisconnectedMember.ConvertToUint64()));
+		ErrorLogger::log(" - Player disconnected from lobby: " + std::to_string(steamIdDisconnectedMember.ConvertToUint64()));
 		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeKicked) {
 		CSteamID steamIdKickedMember = pCallback->m_ulSteamIDUserChanged;
-		LOG_MESSAGE(" - Player kicked from lobby: " + std::to_string(steamIdKickedMember.ConvertToUint64()));
+		ErrorLogger::log(" - Player kicked from lobby: " + std::to_string(steamIdKickedMember.ConvertToUint64()));
 		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 	if (pCallback->m_rgfChatMemberStateChange & EChatMemberStateChange::k_EChatMemberStateChangeBanned) {
 		CSteamID steamIdBannedMember = pCallback->m_ulSteamIDUserChanged;
-		LOG_MESSAGE(" - Player banned from lobby: " + std::to_string(steamIdBannedMember.ConvertToUint64()));
+		ErrorLogger::log(" - Player banned from lobby: " + std::to_string(steamIdBannedMember.ConvertToUint64()));
 		onMemberLeft(pCallback->m_ulSteamIDUserChanged);
 	}
 }
@@ -504,7 +510,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		break;
 	}
 	default:
-		LOG_MESSAGE("Unhandled message type: " + std::to_string(tempType));
+		ErrorLogger::log("Unhandled message type: " + std::to_string(tempType));
 		break;
 	}
 }
@@ -748,10 +754,10 @@ void Lobby_Online::joinLobby(CLobbyID lobbyId)
 {
 	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
 		SteamMatchmaking()->JoinLobby(lobbyId);
-		LOG_MESSAGE("Joining lobby: " + std::to_string(lobbyId.ConvertToUint64()));
+		ErrorLogger::log("Joining lobby: " + std::to_string(lobbyId.ConvertToUint64()));
 	}
 	else {
-		LOG_MESSAGE("Failed joining lobby. Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
+		ErrorLogger::log("Failed joining lobby. Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
 	}
 }
 
@@ -759,12 +765,12 @@ void Lobby_Online::leaveLobby()
 {
 	CLobbyID lobbyId = m_lobbyId;
 	if (lobbyId.IsValid() && lobbyId.IsLobby()) {
-		LOG_MESSAGE("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
+		ErrorLogger::log("Leaving lobby: " + std::to_string(lobbyId.ConvertToUint64()));
 		SteamMatchmaking()->LeaveLobby(lobbyId);
 		Lobby_Online::clear();
 	}
 	else {
-		LOG_MESSAGE("Failed leaving lobby: Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
+		ErrorLogger::log("Failed leaving lobby: Lobby Id invalid: " + std::to_string(lobbyId.ConvertToUint64()));
 	}
 }
 

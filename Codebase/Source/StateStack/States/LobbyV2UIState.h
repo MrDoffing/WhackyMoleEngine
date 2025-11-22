@@ -118,6 +118,11 @@ private:
 	void updateLobbyStateUI();
 	void updateLobbyPlayers(float dt);
 
+	int getUnlockProgress_damage(ExplosionToolType type);
+	int getUnlockProgress_movement(MovementToolType type);
+	int getUnlockProgress_melee(MeleeToolType type);
+	int getUnlockProgress_hats(HatType type);
+
 	enum class SetupTabs {
 		Settings,
 		Damage,
@@ -200,6 +205,7 @@ private:
 		std::shared_ptr<Image> icon;
 		std::shared_ptr<SVGLoader> lockIcon;
 		std::shared_ptr<UIRectangle> greyout;
+		std::shared_ptr<SVGLoader> controlerSelectIcon;
 	};
 	// Damage tool components
 	struct DamageToolDescription {
@@ -211,11 +217,21 @@ private:
 		std::wstring statType;
 		std::wstring statMovement;
 		std::wstring statDetonation;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
 		bool isLocked = false;
 	};
 	struct DamageToolDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
 		std::shared_ptr<Text> title;
 		std::shared_ptr<Image> icon;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
 		std::shared_ptr<Text> description;
 		std::array<std::shared_ptr<UIShape>, 5> damagePins;
 		std::shared_ptr<Text> statType;
@@ -235,12 +251,22 @@ private:
 		std::wstring name;
 		std::string iconName;
 		std::wstring description;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
 		bool isLocked = false;
 	};
 	struct MovementToolDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
 		std::shared_ptr<Text> title;
 		std::shared_ptr<Image> icon;
 		std::shared_ptr<Text> description;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
 	};
 	std::shared_ptr<ScrollableContentList> m_movementToolList;
 	std::vector<MovementToolDescription> m_movementToolDescriptions;
@@ -258,14 +284,24 @@ private:
 		int damageStat = 0; // out of 5
 		int speedStat = 0; // out of 5
 		std::string specialDescription;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
 		bool isLocked = false;
 	};
 	struct MeleeToolDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
 		std::shared_ptr<Text> title;
 		std::shared_ptr<Image> icon;
 		std::shared_ptr<Text> description;
 		std::array<std::shared_ptr<UIShape>, 5> damagePins;
 		std::array<std::shared_ptr<UIShape>, 5> speedPins;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
 	};
 	std::shared_ptr<ScrollableContentList> m_meleeToolList;
 	std::vector<MeleeToolDescription> m_meleeToolDescriptions;
@@ -280,12 +316,22 @@ private:
 		std::wstring name;
 		std::string iconName;
 		std::wstring description;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
 		bool isLocked = false;
 	};
 	struct HatDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
 		std::shared_ptr<Text> title;
 		std::shared_ptr<Image> icon;
 		std::shared_ptr<Text> description;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
 	};
 	std::shared_ptr<ScrollableContentList> m_hatList;
 	std::vector<HatDescription> m_hatDescriptions;

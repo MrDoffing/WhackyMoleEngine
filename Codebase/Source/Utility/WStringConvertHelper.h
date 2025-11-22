@@ -1,7 +1,9 @@
 #pragma once
 #include <string>
 #include <vector>
-#include "Logger.h"
+#include <locale>
+#include <algorithm>
+#include "ErrorLogger.h"
 
 static std::wstring str2wstr(const std::string& s)
 {
@@ -14,12 +16,42 @@ static std::wstring str2wstr(const std::string& s)
 static std::string wstr2str(const std::wstring& ws) {
 	size_t len = std::wcstombs(nullptr, ws.c_str(), 0);		// call with nullptr as destination to fetch length needed
 	if (len == 0)
-	{
-		LOG_WARNING("wstr2str() called with empty string.");
-	}
+		ErrorLogger::logWarning("wstr2str() called with empty string.");
 	std::vector<char> str(len + 1);		// +1 for nullTerminator
 	std::wcstombs(str.data(), ws.c_str(), str.size());
 	return std::string(str.data());
+}
+
+// Locale-independent string to lowercase (uses C locale to avoid Turkish locale issues)
+static void toLowerInvariant(std::string& str) {
+	std::locale loc("C");
+	std::transform(str.begin(), str.end(), str.begin(), [&loc](char c) {
+		return std::tolower(c, loc);
+	});
+}
+
+// Locale-independent string to uppercase (uses C locale to avoid Turkish locale issues)
+static void toUpperInvariant(std::string& str) {
+	std::locale loc("C");
+	std::transform(str.begin(), str.end(), str.begin(), [&loc](char c) {
+		return std::toupper(c, loc);
+	});
+}
+
+// Locale-independent wstring to lowercase (uses C locale to avoid Turkish locale issues)
+static void toLowerInvariant(std::wstring& str) {
+	std::locale loc("C");
+	std::transform(str.begin(), str.end(), str.begin(), [&loc](wchar_t c) {
+		return std::tolower(c, loc);
+	});
+}
+
+// Locale-independent wstring to uppercase (uses C locale to avoid Turkish locale issues)
+static void toUpperInvariant(std::wstring& str) {
+	std::locale loc("C");
+	std::transform(str.begin(), str.end(), str.begin(), [&loc](wchar_t c) {
+		return std::toupper(c, loc);
+	});
 }
 
 

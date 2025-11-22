@@ -49,7 +49,7 @@ void Host_ServerConnection::onMessage_selfInvoke(DataStream packet)
 void Host_ServerConnection::_send(const DataStream& packet, bool reliable)
 {
 	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
-		LOG_ERROR("Tried sending empty packet!");
+		ErrorLogger::logError("Tried sending empty packet!");
 		return;
 	}
 	HostConnection::deliverLocalPacket(packet, reliable);

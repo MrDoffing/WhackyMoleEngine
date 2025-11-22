@@ -14,15 +14,15 @@ playerScoreBlock::playerScoreBlock() noexcept
 	float2 size = float2(50.0f, 50.0f);
 
 	//Create text formats
-	m_generalBlockTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_generalBlockTextFontSize);
+	m_generalBlockTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_generalBlockTextFontSize);
 	m_generalBlockTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_generalBlockTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_bigBlockTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_bigBlockTextFontSize);
+	m_bigBlockTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_bigBlockTextFontSize);
 	m_bigBlockTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_bigBlockTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_nameTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_bigBlockTextFontSize);
+	m_nameTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_bigBlockTextFontSize);
 	m_nameTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	m_nameTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
@@ -590,11 +590,11 @@ ScoreboardUI::ScoreboardUI(int nrOfPlayers)
 	float2 size = float2(50.0f, 50.0f);
 
 	//Create formats
-	m_headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_headerFontSize);
+	m_headerTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_headerFontSize);
 	m_headerTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_headerTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_titleFontSize);
+	m_titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_titleFontSize);
 	m_titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	m_titleTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
@@ -778,5 +778,8 @@ void ScoreboardUI::createPlayerEntry(std::wstring name, UINT32 color, ExplosionT
 
 void ScoreboardUI::clearPlayerEntries()
 {
-	//Do we need to? Turns out no
+	for (const auto& entry : m_scoreboard)
+		m_baseBackground->removeChild(entry);
+	m_scoreboard.clear();
+	setRowCount(0);
 }

@@ -13,7 +13,7 @@ void ControlEntry::draw(const D2D1::Matrix3x2F& transform)
 ControlEntry::ControlEntry(float2 pos, UIPosition position, Controls::ControlFunction function, ConsoleType type) noexcept
 {
 	m_inputButton = std::make_shared<UIButton>(position);
-	m_inputButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General, 10.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L". . . . .");
+	m_inputButton->setText(UITextFormats::CreateFormat(UIFonts::GameUI::General(), 10.0f, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),L". . . . .");
 	m_inputButton->setColor(Color(0x3e3546, 1.f), Color(0x2e222f, 1.f), UIPalette::White);
 	m_inputButton->setEdgeIndentation(0.f, 0.f, 0.f, 0.f);
 	m_inputButton->setEdgeRoundess(5.f);
@@ -125,11 +125,11 @@ RemapUIState::RemapUIState() : StateItem("RemapUIState")
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
 	//Create text formats
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	std::shared_ptr<TextFormat> functionTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	std::shared_ptr<TextFormat> functionTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	functionTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_TRAILING);
-	std::shared_ptr<TextFormat> promptTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 24.0f);
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
+	std::shared_ptr<TextFormat> promptTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 24.0f);
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);
 
 	m_title = std::make_unique<Text>(UIPosition(float2(0.0f, 25.0f), float2(1000.0f, 150.0f), HorAlign::Center, VerAlign::Top), mainTitleTextFormat, L"CONTROLS");
 	m_keyboardTitle = std::make_unique<Text>(UIPosition(float2(-200.0f, 150.0f), float2(1000.0f, 45.0f), HorAlign::Center, VerAlign::Top), buttonTextFormat, L"MOUSE");

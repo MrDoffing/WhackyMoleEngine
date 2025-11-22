@@ -59,8 +59,11 @@ void Settings::loadAllSettingsJson()
 		event.dispatch();
 		return;
 	}
+	// Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+	std::locale oldLocale = std::locale::global(std::locale("C"));
 	Json::Value node_root;
 	file >> node_root;
+	std::locale::global(oldLocale); // Restore previous locale
 
 	const Json::Value& node_sound = node_root["sound"];
 	if (node_sound)
@@ -157,6 +160,7 @@ void Settings::loadAllSettingsJson()
 	{
 		m_this.m_showTutorialPrompt = node_misc.get("showTutorialPrompt", true).asBool();
 		m_this.m_showFeedbackPrompt = node_misc.get("showFeedbackPrompt", false).asBool();
+		m_this.m_showFpsText = node_misc.get("showFpsText", false).asBool();
 	}
 
 	const Json::Value& node_language = node_root["language"];
@@ -229,6 +233,7 @@ void Settings::saveAllSettingsJson()
 	Json::Value& node_misc = node_root["misc"];
 	node_misc["showTutorialPrompt"] = m_this.m_showTutorialPrompt;
 	node_misc["showFeedbackPrompt"] = m_this.m_showFeedbackPrompt;
+	node_misc["showFpsText"] = m_this.m_showFpsText;
 
 	Json::Value& node_language = node_root["language"];
 	node_language["preferred"] = m_this.m_preferredLanguageCode;
@@ -255,6 +260,16 @@ bool Settings::getShowFeedbackPrompt()
 void Settings::setShowFeedbackPrompt(bool show)
 {
 	m_this.m_showFeedbackPrompt = show;
+}
+
+bool Settings::getShowFpsText()
+{
+	return m_this.m_showFpsText;
+}
+
+void Settings::setShowFpsText(bool show)
+{
+	m_this.m_showFpsText = show;
 }
 
 std::string Settings::getPreferredLanguageCode()

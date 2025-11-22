@@ -55,7 +55,7 @@ Killfeed::Killfeed(UIPosition position) noexcept
 void Killfeed::addKill(KillFeedInput input)
 {
 	// Create objects and place them out correctly based on the amount currently in the killfeed
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, m_fontSize);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_fontSize);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	int row = (int)m_killfeed.size();
 

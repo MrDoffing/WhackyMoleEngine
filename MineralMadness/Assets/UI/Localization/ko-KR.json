@@ -1,6 +1,17 @@
 {
   "language": "한국어",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "자신을 날려버리세요!",
+        "unlock_detonable_bomb": "폭탄을 사용하여 75개의 광물 파괴하기",
+        "unlock_drill": "근접 도구를 사용하여 20 유닛의 지형을 파십시오.",
+        "unlock_jetpack": "2초 이상 공중에 떠 있는 상태를 유지합니다.",
+        "unlock_magnetic_bomb": "자석 파워업으로 다른 두더지에게서 광물 50개 훔치기",
+        "unlock_rocket": "원거리에서 두더지 3마리를 처치하세요.",
+        "unlock_shovel": "다른 두더지 10마리를 처치하세요."
+      }
+    },
     "bag": "가방",
     "benchmark": {
       "run_again": "다시 실행",
@@ -29,11 +40,11 @@
       "game_modes": "게임 모드",
       "high": "높음",
       "large": "대형",
-      "leave": "Leave",
+      "leave": "leave",
       "loading": "로드 중...",
       "locked": "잠김",
       "low": "낮음",
-      "massive": "Massive",
+      "massive": "massive",
       "medium": "중간",
       "minimal": "최소",
       "minimum": "최소",
@@ -68,7 +79,7 @@
       "nintendo_controller": "닌텐도 컨트롤러",
       "playstation_controller": "플레이스테이션 컨트롤러",
       "scanner_icons": "스캐너 아이콘",
-      "xbox_controller": "Xbox 컨트롤러"
+      "xbox_controller": "xbox 컨트롤러"
     },
     "credits": {
       "audio": "오디오",
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": "마그마가 그저 \"매운 흙\"이라고 생각했던 두더지에게. 가장 똑똑한 두더지는 아니지만 가장 열정적으로 땅을 파는 두더지 중 한 명입니다.",
         "mininghelmet": "근면한 두더지들이 가장 좋아하는 올드 릴라이어블. 이 튼튼한 모자는 미지의 땅을 파고 들어갈 때 머리를 안전하게 보호하고 길을 밝게 밝혀줍니다.",
         "partyhat": "어떤 두더지에게는 파티가 멈추지 않아요! 이 지하 파티 동물들은 어디를 가든 축하 파티를 열어요. 색종이 조각, 웃음소리, 의문의 춤 동작까지.",
         "tophat": "동굴을 파는 일은 땀을 뻘뻘 흘리며 힘들지만, 그렇다고 해서 품위 있게 보일 수 없다는 뜻은 아닙니다. 이 모자는 터널이 무너지는 틈틈이 차 한 잔을 즐기는 세련된 두더지를 위한 것입니다."
       },
+      "duncecap": "던스 캡",
       "mininghelmet": "채광 헬멧",
       "partyhat": "파티 모자",
       "tophat": "탑햇"
@@ -269,19 +282,20 @@
       "effects_volume": "효과음 볼륨",
       "fullscreen": "전체 화면",
       "language": "언어",
-      "language_via_steam": "Steam에 맡기기",
+      "language_via_steam": "steam에 맡기기",
       "master_volume": "마스터 볼륨",
       "moss_quality": "이끼 품질",
       "mouse_sensitivity": "마우스 감도",
       "music_volume": "음악 볼륨",
       "resolution": "해상도",
+      "show_fps": "fps 표시",
       "vibration": "진동",
       "video": "비디오",
       "windowed": "창 모드"
     },
     "start": {
       "connection_lost": "연결 끊김",
-      "connection_lost_title": "Steam에 연결할 수 없습니다.",
+      "connection_lost_title": "steam에 연결할 수 없습니다.",
       "error": "오류",
       "feedback_prompt": "피드백을 주고 싶으신가요?",
       "how_to_play": "플레이 방법",
@@ -316,9 +330,9 @@
           "hook_desc": "훅을 발사해 걸린 지형으로 몸을 끌어당깁니다."
         },
         "jetpack": {
-          "boost": "Boost",
+          "boost": "boost",
           "boost_desc": "주어진 방향으로 사용자를 추진하여 일시적으로 비행할 수 있습니다.",
-          "dash": "Dash",
+          "dash": "dash",
           "dash_desc": "이동 방향으로 빠른 대시를 수행합니다."
         },
         "magnetic": {
@@ -336,7 +350,7 @@
           "fire_desc": "충돌 시 폭발하는 귀환 불꽃 로켓을 발사하세요."
         },
         "shovel": {
-          "dig": "Dig",
+          "dig": "dig",
           "dig_desc": "강력한 타격의 근접 스윙"
         }
       },
@@ -361,7 +375,7 @@
       "rocket": "로켓",
       "shovel": "삽",
       "stats": {
-        "arc": "Arc",
+        "arc": "arc",
         "controlled": "제어",
         "damage": "대미지",
         "detonation": "폭발",

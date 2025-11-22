@@ -1,6 +1,17 @@
 {
   "language": null,
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": null,
+        "unlock_detonable_bomb": null,
+        "unlock_drill": null,
+        "unlock_jetpack": null,
+        "unlock_magnetic_bomb": null,
+        "unlock_rocket": null,
+        "unlock_shovel": null
+      }
+    },
     "bag": null,
     "benchmark": {
       "run_again": null,
@@ -124,10 +135,12 @@
     },
     "hats": {
       "descriptions": {
+        "duncecap": null,
         "mininghelmet": null,
         "partyhat": null,
         "tophat": null
       },
+      "duncecap": null,
       "mininghelmet": null,
       "partyhat": null,
       "tophat": null
@@ -275,6 +288,7 @@
       "mouse_sensitivity": null,
       "music_volume": null,
       "resolution": null,
+      "show_fps": null,
       "vibration": null,
       "video": null,
       "windowed": null

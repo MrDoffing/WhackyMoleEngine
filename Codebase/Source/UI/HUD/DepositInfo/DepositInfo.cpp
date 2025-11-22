@@ -19,7 +19,7 @@ void DepositInfo::checkStationId(int id)
 
 		m_stationIcons[id].stationIcon = std::make_shared<SVGLoader>(UIPosition(baseCoords, float2(60.0f, 60.0f), HorAlign::Center, VerAlign::Top), L"DepositStation.svg");
 
-		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 25.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 
 		m_stationIcons[id].inventoryText = std::make_shared<Text>(

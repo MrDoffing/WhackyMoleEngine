@@ -65,9 +65,12 @@ private: /* FUNCTION */
 	void onKnockback(float3 knockback) override;
 	void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) override {}
 
+	// used to register long range kill achievement
+	BIND_OWNER(earnLongRangeKill);
+
 public: /* FUNCTION */
 	const PlayerData& getData() const { return m_data; }
-	const ServerToClient::ScoreBoardEntry getScoreBoardEntry() const;
+	const ServerToClient::ScoreboardEntry getScoreboardEntry() const;
 
 	void initialize(const PlayerData& data, PlayerObject* playerPtr);
 	bool isInitialized() const;

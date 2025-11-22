@@ -20,7 +20,7 @@ NetworkState::~NetworkState()
 void NetworkState::init()
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	m_backButton = std::unique_ptr<Button>(new Button(UIPosition(float2(0.0f + 50.0f, screenSize.y - 50.0f), float2(150.0f, 50.0f), HorAlign::Left, VerAlign::Bottom), textFormat, L"Back", 10.0f));
 
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));

@@ -258,7 +258,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WindowPanel\WindowPanel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ErrorLogger\ErrorLogger.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ErrorLogger\Logger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\Event.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventListener.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventManager.h" />
@@ -543,6 +542,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UINode.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIRect.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITextFormats.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIFonts.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITransform.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Button\UIButton.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.cpp" />

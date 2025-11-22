@@ -55,6 +55,7 @@ void Localization::initialize() {
         if (steamCode == "swedish") return "sv-SE";
         if (steamCode == "turkish") return "tr-TR";
         if (steamCode == "schinese") return "zh-Hans-CN";
+        if (steamCode == "ukrainian") return "uk-UA";
         if (steamCode == "tchinese") return "zh-Hant-TW";
         return "en";
     };
@@ -116,9 +117,14 @@ void Localization::loadLanguageFile(const std::filesystem::path& filePath) {
         return;
     }
 
+    // Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+    std::locale oldLocale = std::locale::global(std::locale("C"));
     Json::Value root;
     Json::Reader reader;
-    if (!reader.parse(file, root)) {
+    bool parseSuccess = reader.parse(file, root);
+    std::locale::global(oldLocale); // Restore previous locale
+    
+    if (!parseSuccess) {
         return;
     }
 
@@ -148,23 +154,51 @@ std::wstring Localization::getWString(const std::wstring& key) {
     if (langIt != m_translations.end()) {
         auto transIt = langIt->second.find(keyStr);
         if (transIt != langIt->second.end()) {
-            return convertToWString(transIt->second);
+            std::wstring rawText = convertToWString(transIt->second);
+            return toSentenceCase(rawText);
         }
         else {
-            LOG_WARNING("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+            ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
 #ifdef DEV_MODE
             logMissingKey(keyStr, m_currentLanguage);
 #endif
         }
     }
     else {
-        LOG_WARNING("Language not found: " + m_currentLanguage);
+        ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
     }
-    return key;
+    return toSentenceCase(key);
 }
 
 std::string Localization::getString(const std::wstring& key) {
     return convertToString(getWString(key));
+}
+
+std::wstring Localization::getWStringForButton(const std::wstring& key) {
+    std::string keyStr = convertToString(key);
+    auto langIt = m_translations.find(m_currentLanguage);
+    if (langIt != m_translations.end()) {
+        auto transIt = langIt->second.find(keyStr);
+        if (transIt != langIt->second.end()) {
+            std::wstring rawText = convertToWString(transIt->second);
+            return toButtonCase(rawText);
+        }
+        else {
+            ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+#ifdef DEV_MODE
+            logMissingKey(keyStr, m_currentLanguage);
+#endif
+        }
+    }
+    else {
+        ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
+    }
+    // If translation not found, return key as-is (don't transform localization keys)
+    return key;
+}
+
+std::string Localization::getStringForButton(const std::wstring& key) {
+    return convertToString(getWStringForButton(key));
 }
 
 void Localization::setLanguage(const std::string& languageCode) {
@@ -209,9 +243,14 @@ void Localization::buildLanguageNameMap()
             continue;
         }
 
+        // Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+        std::locale oldLocale = std::locale::global(std::locale("C"));
         Json::Value root;
         Json::Reader reader;
-        if (!reader.parse(file, root))
+        bool parseSuccess = reader.parse(file, root);
+        std::locale::global(oldLocale); // Restore previous locale
+        
+        if (!parseSuccess)
         {
             continue;
         }
@@ -262,4 +301,57 @@ void Localization::logMissingKey(const std::string& key, const std::string& lang
         file << key << std::endl;
         file.close();
     }
+}
+
+std::wstring Localization::toButtonCase(const std::wstring& text) {
+    if (text.empty()) {
+        return text;
+    }
+    
+    // Use Windows API for proper Unicode uppercase conversion
+    // Only characters that have an uppercase equivalent are converted
+    // Characters without uppercase equivalents (punctuation, numbers, Chinese, Japanese, Arabic, etc.) remain unchanged
+    int length = LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, text.c_str(), (int)text.length(), nullptr, 0);
+    if (length > 0) {
+        std::wstring result;
+        result.resize(length);
+        LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, text.c_str(), (int)text.length(), &result[0], length);
+        return result;
+    }
+    
+    return text;
+}
+
+std::wstring Localization::toSentenceCase(const std::wstring& text) {
+    if (text.empty()) {
+        return text;
+    }
+    
+    std::wstring result = text;
+    
+    // Find the first Unicode letter character and uppercase it
+    for (size_t i = 0; i < result.length(); ++i) {
+        wchar_t c = result[i];
+        
+        // Use Windows API to check if character is a letter (Unicode-aware)
+        if (IsCharAlphaW(c)) {
+            // Convert just this character to uppercase using Windows API
+            wchar_t charBuffer[2] = { c, L'\0' };
+            int length = LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, charBuffer, 1, nullptr, 0);
+            if (length > 0) {
+                std::vector<wchar_t> upperBuffer(length + 1);
+                LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, charBuffer, 1, upperBuffer.data(), length);
+                upperBuffer[length] = L'\0';
+                
+                // Replace with uppercase version if different
+                if (upperBuffer[0] != c) {
+                    result[i] = upperBuffer[0];
+                }
+            }
+            // Found and processed the first letter, stop processing
+            break;
+        }
+    }
+    
+    return result;
 }

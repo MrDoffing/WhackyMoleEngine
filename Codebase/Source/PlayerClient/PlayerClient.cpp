@@ -280,7 +280,7 @@ void PlayerClient::onInitilization()
 		m_animated_character.setColor(data.teamColor);
 	}
 	else {
-		LOG_ERROR("PlayerClient didnt find lobby player info.");
+		ErrorLogger::logError("PlayerClient didnt find lobby player info.");
 	}
 
 	Graphics::getInstance()->setActiveCameraIndex(2);
@@ -674,6 +674,19 @@ void PlayerClient::_update(float dt)
 			m_timeNotOnGround = 0;
 		}
 
+		// handle air time achievement
+		if (!m_unlockedAirTimeAchievement) {
+			if (isOnGround() || m_movementTool->isMovementActive() || !isAlive())
+				m_airTimeTimer = 0.f;
+			else
+				m_airTimeTimer += dt;
+			if (m_airTimeTimer >= m_airTimeThresholdForAchievement) {
+				Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::unlock_jetpack);
+				Network::getInstance()->getStatsManager().uploadStats();
+				m_unlockedAirTimeAchievement = true;
+			}
+		}
+
 		// update powerups
 		updatePowerups(dt);
 
@@ -1039,7 +1052,7 @@ void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachin
 	getPlayerState()->syncAnimation(event);
 	
 	/* DEBUGGING */
-	//LOG_MESSAGE(PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)from) + " -> " + 
+	//ErrorLogger::log(PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)from) + " -> " + 
 	//	PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)to) + 
 	//	" (" + PlayerStateMachine::EventId::ToString((PlayerStateMachine::EventId::Enum)event) + ")");
 	/* --------- */

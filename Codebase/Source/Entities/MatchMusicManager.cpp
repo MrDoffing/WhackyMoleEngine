@@ -61,33 +61,16 @@ bool MatchMusicManager::isAnyCloseToWinning() const
 		return false;
 	Scene& scene = *getScene();
 
-	std::vector<ServerToClient::ScoreBoardEntry> scoreboardEntries = MatchState::getScoreBoardEntries(scene);
+	std::vector<ServerToClient::ScoreboardEntry> scoreboardEntries = MatchState::getScoreboardEntries(scene);
+	std::vector<ServerToClient::ScoreboardTeamEntry> scoreboardTeamEntries = MatchState::getScoreboardTeamEntries(scene);
 
 	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
 	int pointsToWin = lobbySettings.pointsGoal;
 	if (lobbySettings.isTeams()) { // is teams
-		struct TeamScore {
-			int playerCount = 0;
-			int bankScore = 0;
-			int inventoryScore = 0;
-		};
-		std::array<TeamScore, 8> teamScores;
-		// Create teams and accumulate scores
-		for (size_t iPlayer = 0; iPlayer < scoreboardEntries.size(); iPlayer++)
-		{
-			const ServerToClient::ScoreBoardEntry& playerStat = scoreboardEntries[iPlayer];
-			// accumulate score to team
-			TeamScore& team = teamScores[playerStat.teamIndex];
-			team.playerCount++;
-			team.bankScore += playerStat.bankedScore;
-			team.inventoryScore += playerStat.inventoryScore;
-		}
 		// check if any team is close to winning
 		bool isAnyTeamCloseToWin = false;
-		for (size_t iTeam = 0; iTeam < teamScores.size(); iTeam++) {
-			if (teamScores[iTeam].playerCount == 0)
-				continue; // skip empty teams
-			isAnyTeamCloseToWin |= (teamScores[iTeam].bankScore + teamScores[iTeam].inventoryScore >= pointsToWin);
+		for (size_t iTeam = 0; iTeam < scoreboardTeamEntries.size(); iTeam++) {
+			isAnyTeamCloseToWin |= (scoreboardTeamEntries[iTeam].bankedScore + scoreboardTeamEntries[iTeam].inventoryScore >= pointsToWin);
 			if (isAnyTeamCloseToWin)
 				break;
 		}
@@ -98,7 +81,7 @@ bool MatchMusicManager::isAnyCloseToWinning() const
 		bool isPlayerCloseToWin = false;
 		for (size_t i = 0; i < scoreboardEntries.size(); i++)
 		{
-			const ServerToClient::ScoreBoardEntry& playerStat = scoreboardEntries[i];
+			const ServerToClient::ScoreboardEntry& playerStat = scoreboardEntries[i];
 			int totalPoints = playerStat.bankedScore + playerStat.inventoryScore;
 			if (totalPoints >= pointsToWin) {
 				isPlayerCloseToWin = true;
