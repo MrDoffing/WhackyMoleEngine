@@ -89,8 +89,8 @@ public:
 		NR_OF_BUTTONS
 	};
 
-	const std::shared_ptr<UINode>& getNeighbour(Neighbour neighbour) const override;
-	bool setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node) override;
+	const std::shared_ptr<UINode> getNeighbour(Neighbour neighbour) const override;
+	bool setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> node) override;
 	void toggleSearch(bool search);
 	void setPlayButtonText(std::wstring text);
 	void stopMatchmakingIfActive();

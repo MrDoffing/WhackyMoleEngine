@@ -338,7 +338,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	setUIPosition(position);
 }
 
-const std::shared_ptr<UINode>& GroupMatchmakingWidget::getNeighbour(Neighbour neighbour) const
+const std::shared_ptr<UINode> GroupMatchmakingWidget::getNeighbour(Neighbour neighbour) const
 {
 	if (neighbour == Neighbour::left)
 		if (m_settingsButton->isVisible())
@@ -373,7 +373,7 @@ const std::shared_ptr<UINode>& GroupMatchmakingWidget::getNeighbour(Neighbour ne
 		return nullptr;
 }
 
-bool GroupMatchmakingWidget::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node)
+bool GroupMatchmakingWidget::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> node)
 {
 	if (node.get() == nullptr)
 		return false; // empty object

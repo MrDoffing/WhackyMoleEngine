@@ -399,7 +399,7 @@ void StartUI::update(float dt) {
 	updateQuickplaySearching(dt);
 }
 
-const std::shared_ptr<UINode>& StartUI::getNeighbour(Neighbour neighbour) const
+const std::shared_ptr<UINode> StartUI::getNeighbour(Neighbour neighbour) const
 {
 	if (neighbour == Neighbour::left)
 		return m_discordButton;
@@ -413,7 +413,7 @@ const std::shared_ptr<UINode>& StartUI::getNeighbour(Neighbour neighbour) const
 		return nullptr;
 }
 
-bool StartUI::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node)
+bool StartUI::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> node)
 {
 	if (node.get() == nullptr)
 		return false; // empty object

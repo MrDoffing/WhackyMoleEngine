@@ -30,8 +30,8 @@ public:
 	bool addChild(const std::shared_ptr<UINode>& node, bool attachToNodeTree = true);
 	// Creates node and adds as child
 
-	virtual const std::shared_ptr<UINode>& getNeighbour(Neighbour neighbour) const;
-	virtual bool setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node);
+	virtual const std::shared_ptr<UINode> getNeighbour(Neighbour neighbour) const;
+	virtual bool setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> node);
 	bool removeNeighbour(Neighbour neighbour);
 
 	template<class NODE>

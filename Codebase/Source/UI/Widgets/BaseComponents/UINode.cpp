@@ -11,7 +11,7 @@ UINode* UINode::getParent() const
 	return m_parent;
 }
 
-const std::shared_ptr<UINode>& UINode::getNeighbour(Neighbour neighbour) const
+const std::shared_ptr<UINode> UINode::getNeighbour(Neighbour neighbour) const
 {
 	if (neighbour == Neighbour::left)
 		return m_leftNeighbour;
@@ -50,7 +50,7 @@ bool UINode::addChild(const std::shared_ptr<UINode>& node, bool attachToNodeTree
 	return true;
 }
 
-bool UINode::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node)
+bool UINode::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> node)
 {
 	if (node.get() == nullptr)
 		return false; // empty object

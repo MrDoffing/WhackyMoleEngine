@@ -93,8 +93,8 @@ private:
 
 public:
 	GroupMatchmakingWidget(UIPosition position = UIPosition());
-	const std::shared_ptr<UINode>& getNeighbour(Neighbour neighbour) const override;
-	bool setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode>& node) override;
+	const std::shared_ptr<UINode> getNeighbour(Neighbour neighbour) const override;
+	bool setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> node) override;
 	void setBackButtonText(std::wstring text);
 	void setBackButtonLocalizationKey(const std::wstring& key);
 	void setBackButtonVisibility(bool visible);
