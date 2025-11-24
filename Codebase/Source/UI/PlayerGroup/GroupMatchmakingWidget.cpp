@@ -321,9 +321,7 @@ GroupMatchmakingWidget::GroupMatchmakingWidget(UIPosition position)
 	contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
 	*/
 
-	m_friendList->setNeighbour(Neighbour::left, m_createGroup);
-	m_friendList->setNeighbour(Neighbour::right, m_createGroup);
-	m_createGroup->setNeighbour(Neighbour::up, m_friendList);
+	m_createGroup->setNeighbour(Neighbour::left, m_settingsButton);
 	m_settingsButton->setNeighbour(Neighbour::right, m_createGroup);
 	m_settingsButton->setNeighbour(Neighbour::left, m_backButton);
 	m_backButton->setNeighbour(Neighbour::right, m_settingsButton);
@@ -385,6 +383,7 @@ bool GroupMatchmakingWidget::setNeighbour(Neighbour neighbour, const std::shared
 		return false;
 	}
 	else if (neighbour == Neighbour::up) {
+		m_createGroup->setNeighbour(Neighbour::up, node);
 		m_settingsButton->setNeighbour(Neighbour::up, node);
 		m_backButton->setNeighbour(Neighbour::up, node);
 		return true;

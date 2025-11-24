@@ -47,7 +47,7 @@ SettingsUI::SettingsUI() noexcept {
 
 	m_background = std::make_shared<UIRectangle>();
 	m_background->setSolidFillColor(UIPalette::PopUp::Background);
-	m_root->addChild(m_background);
+	//m_root->addChild(m_background);
 
 	refreshUI();
 }
