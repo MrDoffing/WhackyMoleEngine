@@ -101,19 +101,10 @@ void Network::syncTerrainDestruction(float3 position, float radius, float smooth
 	sendMessageToServer(message);
 }
 
-bool Network::userOwnsApp_DreadlineNetQuota() const
-{
-	if (SteamApps()) {
-		AppId_t app = 3576880; // DreadlineNetQuota AppId
-		return SteamApps()->BIsAppInstalled(app);
-	}
-	return false;
-}
-
 bool Network::userOwnsApp(AppId_t appId) const
 {
 	if (SteamApps()) {
-		return SteamApps()->BIsAppInstalled(appId);
+		return SteamApps()->BIsSubscribedApp(appId);
 	}
 	return false;
 }
