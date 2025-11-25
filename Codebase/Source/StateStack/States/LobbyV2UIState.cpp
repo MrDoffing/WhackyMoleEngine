@@ -743,97 +743,6 @@ void LobbyV2UIState::updateLobbyPlayers(float dt)
 	}
 }
 
-int LobbyV2UIState::getUnlockProgress_damage(ExplosionToolType type)
-{
-	int progress = 0;
-
-	switch (type)
-	{
-	case ExplosionToolType::Dynamite:
-		progress = 100;
-		break;
-	case ExplosionToolType::RocketLauncher:
-		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_rocket));
-		break;
-	case ExplosionToolType::MagneticBomb:
-		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_magnetic_bomb));
-		break;
-	case ExplosionToolType::DetonableSticky:
-		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_detonable_bomb));
-		break;
-	}
-
-	progress = Clamp<int>(progress, 0, 100);
-
-	return progress;
-}
-
-int LobbyV2UIState::getUnlockProgress_movement(MovementToolType type)
-{
-	int progress = 0;
-
-	switch (type)
-	{
-	case MovementToolType::Grapple:
-		progress = 100;
-		break;
-	case MovementToolType::Jetpack:
-		progress = 0;
-		break;
-	}
-
-	progress = Clamp<int>(progress, 0, 100);
-
-	return progress;
-}
-
-int LobbyV2UIState::getUnlockProgress_melee(MeleeToolType type)
-{
-	int progress = 0;
-
-	switch (type)
-	{
-	case MeleeToolType::Pickaxe:
-		progress = 100;
-		break;
-	case MeleeToolType::Shovel:
-		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_shovel));
-		break;
-	case MeleeToolType::Drill:
-		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_drill));
-		break;
-	}
-
-	progress = Clamp<int>(progress, 0, 100);
-
-	return progress;
-}
-
-int LobbyV2UIState::getUnlockProgress_hats(HatType type)
-{
-	int progress = 0;
-
-	switch (type)
-	{
-	case HatType::MiningHelmet:
-		progress = 100;
-		break;
-	case HatType::TopHat:
-		progress = 0;
-		break;
-	case HatType::PartyHat:
-		progress = 0;
-		break;
-	case HatType::DunceCap:
-		progress = 0;
-		break;
-	}
-
-	progress = Clamp<int>(progress, 0, 100);
-
-	return progress;
-}
-
 void LobbyV2UIState::setActiveSetupTab(SetupTabs tab)
 {
 	if ((size_t)tab < m_setupTabContent.size() && m_setupTabContent[(int)tab] != nullptr) {
@@ -1421,15 +1330,18 @@ void LobbyV2UIState::setVisibleDamageTool(size_t index)
 		m_damageTools_descComponents.icon->load(str2wstr(desc.iconName));
 		m_damageTools_descComponents.unlockDescription->setText(desc.unlockDescription);
 
-		int progress = getUnlockProgress_damage(desc.type);
-		UIPosition progressBar = m_damageTools_descComponents.progressBarFull->getUIPosition();
-		UIPosition newProgress = UIPosition(
-			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
-			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
-			HorAlign::Left, VerAlign::Center
-		);
-		m_damageTools_descComponents.progressBarFill->setUIPosition(newProgress);
-		m_damageTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		if (desc.hasAchievementProgressBar)
+		{
+			int progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(desc.unlockAchievement));
+			UIPosition progressBar = m_damageTools_descComponents.progressBarFull->getUIPosition();
+			UIPosition newProgress = UIPosition(
+				float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+				float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+				HorAlign::Left, VerAlign::Center
+			);
+			m_damageTools_descComponents.progressBarFill->setUIPosition(newProgress);
+			m_damageTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		}
 		m_damageTools_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
 
 		for (size_t i = 0; i < m_damageTools_descComponents.damagePins.size(); i++)
@@ -1459,15 +1371,18 @@ void LobbyV2UIState::setVisibleMovementTool(size_t index)
 		m_movementTools_descComponents.icon->load(str2wstr(desc.iconName));
 		m_movementTools_descComponents.unlockDescription->setText(desc.unlockDescription);
 
-		int progress = getUnlockProgress_movement(desc.type);
-		UIPosition progressBar = m_movementTools_descComponents.progressBarFull->getUIPosition();
-		UIPosition newProgress = UIPosition(
-			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
-			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
-			HorAlign::Left, VerAlign::Center
-		);
-		m_movementTools_descComponents.progressBarFill->setUIPosition(newProgress);
-		m_movementTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		if (desc.hasAchievementProgressBar)
+		{
+			int progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(desc.unlockAchievement));
+			UIPosition progressBar = m_movementTools_descComponents.progressBarFull->getUIPosition();
+			UIPosition newProgress = UIPosition(
+				float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+				float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+				HorAlign::Left, VerAlign::Center
+			);
+			m_movementTools_descComponents.progressBarFill->setUIPosition(newProgress);
+			m_movementTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		}
 		m_movementTools_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
 
 		m_movementTools_descComponents.lockedGroup->setVisibility(desc.isLocked);
@@ -1487,15 +1402,18 @@ void LobbyV2UIState::setVisibleMeleeTool(size_t index)
 		m_meleeTools_descComponents.icon->load(str2wstr(desc.iconName));
 		m_meleeTools_descComponents.unlockDescription->setText(desc.unlockDescription);
 
-		int progress = getUnlockProgress_melee(desc.type);
-		UIPosition progressBar = m_meleeTools_descComponents.progressBarFull->getUIPosition();
-		UIPosition newProgress = UIPosition(
-			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
-			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
-			HorAlign::Left, VerAlign::Center
-		);
-		m_meleeTools_descComponents.progressBarFill->setUIPosition(newProgress);
-		m_meleeTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		if (desc.hasAchievementProgressBar)
+		{
+			int progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(desc.unlockAchievement));
+			UIPosition progressBar = m_meleeTools_descComponents.progressBarFull->getUIPosition();
+			UIPosition newProgress = UIPosition(
+				float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+				float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+				HorAlign::Left, VerAlign::Center
+			);
+			m_meleeTools_descComponents.progressBarFill->setUIPosition(newProgress);
+			m_meleeTools_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		}
 		m_meleeTools_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
 
 		for (size_t i = 0; i < m_meleeTools_descComponents.damagePins.size(); i++)
@@ -1527,15 +1445,18 @@ void LobbyV2UIState::setVisibleHat(size_t index)
 		m_hats_descComponents.icon->load(str2wstr(desc.iconName));
 		m_hats_descComponents.unlockDescription->setText(desc.unlockDescription);
 
-		int progress = getUnlockProgress_hats(desc.type);
-		UIPosition progressBar = m_hats_descComponents.progressBarFull->getUIPosition();
-		UIPosition newProgress = UIPosition(
-			float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
-			float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
-			HorAlign::Left, VerAlign::Center
-		);
-		m_hats_descComponents.progressBarFill->setUIPosition(newProgress);
-		m_hats_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		if (desc.hasAchievementProgressBar)
+		{
+			int progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(desc.unlockAchievement));
+			UIPosition progressBar = m_hats_descComponents.progressBarFull->getUIPosition();
+			UIPosition newProgress = UIPosition(
+				float2(progressBar.getLeftEdge(), progressBar.getCenter().y),
+				float2(Lerp(0.0f, progressBar.getSize().x, (float)progress / 100.f), progressBar.getSize().y),
+				HorAlign::Left, VerAlign::Center
+			);
+			m_hats_descComponents.progressBarFill->setUIPosition(newProgress);
+			m_hats_descComponents.progressText->setText(std::to_wstring(progress) + L"%");
+		}
 		m_hats_descComponents.progressGroup->setVisibility(desc.hasAchievementProgressBar);
 
 		m_hats_descComponents.lockedGroup->setVisibility(desc.isLocked);
