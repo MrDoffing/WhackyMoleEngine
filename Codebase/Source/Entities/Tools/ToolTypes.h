@@ -45,7 +45,7 @@ const std::vector<std::string> hatModelNames = {
 	"Mole_Hat_PartyHat.fbx",
 	"Mole_Hat_DunceCap.fbx",
 	"Mole_Hat_Bowler.fbx",
-	"Mole_Hat_MelonCap.fbx"
+	"Mole_Hat_MelonCap.fbx",
 	"Mole_Hat_CaptainHat.fbx",
 	"Mole_Hat_SylvesterHat.fbx"
 };
