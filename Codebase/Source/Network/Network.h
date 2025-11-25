@@ -12,6 +12,10 @@ enum class GameConnectionType {
 	Host = 2
 };
 
+namespace Apps {
+	static const AppId_t DreadlineNetQuota = 3576880;
+};
+
 class Network {
 private:
 	//Singleton
@@ -102,7 +106,7 @@ public:
 
 	void syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause);
 
-	bool userOwnsApp_DreadlineNetQuota() const;
+	bool userOwnsApp(AppId_t appId) const;
 
 	// -- In-game variables --
 

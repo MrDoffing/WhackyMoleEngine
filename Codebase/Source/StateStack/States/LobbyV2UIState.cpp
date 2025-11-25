@@ -1756,6 +1756,26 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			//desc.isLocked = true;
 			m_hatDescriptions.push_back(desc);
 		}
+		{ // Captain Hat
+			HatDescription desc;
+			desc.type = HatType::CaptainHat;
+			desc.name = Localization::getWString(L"ui.hats.captainhat");
+			desc.iconName = "icon_captainhat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.captainhat");
+			desc.hasAchievementProgressBar = false;
+			desc.unlockApp = Apps::DreadlineNetQuota;
+			m_hatDescriptions.push_back(desc);
+		}
+		{ // Sylvester Hat
+			HatDescription desc;
+			desc.type = HatType::SylvesterHat;
+			desc.name = Localization::getWString(L"ui.hats.sylvesterhat");
+			desc.iconName = "icon_sylvester.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.sylvesterhat");
+			desc.hasAchievementProgressBar = false;
+			desc.unlockApp = Apps::DreadlineNetQuota;
+			m_hatDescriptions.push_back(desc);
+		}
 	}
 
 	m_UIRoot = std::make_shared<UIGroup>();
@@ -3433,6 +3453,19 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::Black);
 					}
 
+					// Remove hats tha the player doesn't own
+					for (int i = 0; i < m_hatDescriptions.size(); i++)
+					{
+						if (m_hatDescriptions[i].unlockApp != 0)
+						{
+							if (!Network::getInstance()->userOwnsApp(m_hatDescriptions[i].unlockApp))
+							{
+								m_hatDescriptions.erase(m_hatDescriptions.begin() + i);
+								i--;
+							}
+						}
+					}
+					
 					std::shared_ptr<ScrollableContentList> hatList = std::make_shared<ScrollableContentList>(UIPosition(hatListRect));
 					contentGroup->addChild(hatList);
 					m_hatList = hatList;

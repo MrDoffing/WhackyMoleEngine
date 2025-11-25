@@ -319,6 +319,7 @@ private:
 		std::wstring unlockDescription;
 		bool hasAchievementProgressBar = false;
 		StatsManager::Achievement unlockAchievement;
+		AppId_t unlockApp = 0;
 		bool isLocked = false;
 	};
 	struct HatDescComponents {
