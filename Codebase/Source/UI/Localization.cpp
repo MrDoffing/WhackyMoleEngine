@@ -155,7 +155,7 @@ std::wstring Localization::getWString(const std::wstring& key) {
         auto transIt = langIt->second.find(keyStr);
         if (transIt != langIt->second.end()) {
             std::wstring rawText = convertToWString(transIt->second);
-            return toSentenceCase(rawText);
+            return rawText;
         }
         else {
             ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
@@ -167,7 +167,7 @@ std::wstring Localization::getWString(const std::wstring& key) {
     else {
         ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
     }
-    return toSentenceCase(key);
+    return key;
 }
 
 std::string Localization::getString(const std::wstring& key) {
@@ -320,38 +320,4 @@ std::wstring Localization::toButtonCase(const std::wstring& text) {
     }
     
     return text;
-}
-
-std::wstring Localization::toSentenceCase(const std::wstring& text) {
-    if (text.empty()) {
-        return text;
-    }
-    
-    std::wstring result = text;
-    
-    // Find the first Unicode letter character and uppercase it
-    for (size_t i = 0; i < result.length(); ++i) {
-        wchar_t c = result[i];
-        
-        // Use Windows API to check if character is a letter (Unicode-aware)
-        if (IsCharAlphaW(c)) {
-            // Convert just this character to uppercase using Windows API
-            wchar_t charBuffer[2] = { c, L'\0' };
-            int length = LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, charBuffer, 1, nullptr, 0);
-            if (length > 0) {
-                std::vector<wchar_t> upperBuffer(length + 1);
-                LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, charBuffer, 1, upperBuffer.data(), length);
-                upperBuffer[length] = L'\0';
-                
-                // Replace with uppercase version if different
-                if (upperBuffer[0] != c) {
-                    result[i] = upperBuffer[0];
-                }
-            }
-            // Found and processed the first letter, stop processing
-            break;
-        }
-    }
-    
-    return result;
 }

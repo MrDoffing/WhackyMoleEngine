@@ -134,15 +134,21 @@
       "toggle": null
     },
     "hats": {
+      "bowler": null,
+      "captainhat": null,
       "descriptions": {
+        "captainhat": null,
         "duncecap": null,
         "mininghelmet": null,
         "partyhat": null,
+        "sylvesterhat": null,
         "tophat": null
       },
       "duncecap": null,
+      "meloncap": null,
       "mininghelmet": null,
       "partyhat": null,
+      "sylvesterhat": null,
       "tophat": null
     },
     "lobby": {
