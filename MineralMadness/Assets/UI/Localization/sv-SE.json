@@ -137,14 +137,16 @@
       "bowler": "Bowlerhatt",
       "captainhat": "Kaptenens hatt",
       "descriptions": {
+        "bowler": "Den här hatten tillverkades ursprungligen 1849 av en William Bowler och tog sig på något sätt in i mullvadskulturen. Den får vilken mullvad som helst att se ut som en stilig dandyballer, och nu kan du också se ut som om du tjänar pengar, bankar mineraler!",
         "captainhat": "Sägs bäras av den lokala luffaren från Gallows Wharf. Upptäcktes nära The Hook and Anchor.",
         "duncecap": "För mullvaden som trodde att magma bara var \"kryddig jord\". Inte den smartaste av hjärnor men säkerligen en av de mest entusiastiska grävare som finns.",
+        "meloncap": "En melonkeps för din melon, din melon. Ett uppfriskande modeuttryck som är moget för komplimanger.",
         "mininghelmet": "Gammal pålitlig, en favorit bland hårt arbetande mullvadar. Denna robusta hatt håller ditt huvud säkert och din väg ljus när du gräver dig djupt in i det okända.",
         "partyhat": "För vissa mullvadar tar festen aldrig slut! Dessa underjordiska partydjur tar med sig firandet vart de än går. Konfetti, skratt och tvivelaktiga danssteg ingår.",
         "sylvesterhat": "Bärs av den berömde fiskaren Toby från Gallows Wharf, som gav sig själv den självutnämnda titeln \"Blub blub blub\".",
         "tophat": "Att gräva i grottor må vara ett hårt och svettigt arbete, men det betyder inte att du inte kan se elegant ut medan du gör det. Den höga hatten är för den sofistikerade mullvaden som njuter av en kopp te mellan tunnelkollapserna."
       },
-      "duncecap": "Dumhetsmössa",
+      "duncecap": "Dumstrut",
       "meloncap": "Melonlock",
       "mininghelmet": "Gruvhjälm",
       "partyhat": "Partyhatt",

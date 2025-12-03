@@ -4,7 +4,7 @@
 // Therefore most libraries will be put here, currently it is sorted in alphabetical order.
 
 // Development mode, if true ImGui, ErrorLogger, TestingState and god mode will be enabled
-#define DEV_MODE true
+//#define DEV_MODE true
 
 // Defines game version of app. 
 // Increment when publishing build to steam.
@@ -13,7 +13,7 @@
 #if DEV_MODE
 	#define GAME_VERSION "Dev"
 #else
-	#define GAME_VERSION "1.0.3"
+	#define GAME_VERSION "1.0.4"
 #endif
 
 // Enable Steam Breakpad crash handler APIs across the project

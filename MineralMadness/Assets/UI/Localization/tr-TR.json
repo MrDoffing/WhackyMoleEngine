@@ -137,8 +137,10 @@
       "bowler": "Melon şapka",
       "captainhat": "Kaptan Şapkası",
       "descriptions": {
+        "bowler": "İlk olarak 1849 yılında William Bowler tarafından üretilen bu şapka, bir şekilde köstebek kültürüne girmiştir. Herhangi bir köstebeği gösterişli bir züppe gibi gösterir ve şimdi siz de para kazanıyor, mineralleri bankalıyormuş gibi görünebilirsiniz!",
         "captainhat": "Gallows Wharf'taki yerel bir serseri tarafından giyildiği söyleniyor. Hook and Anchor'ın yakınında keşfedildi.",
         "duncecap": "Magmanın sadece \"baharatlı toprak\" olduğunu düşünen köstebek için. En parlak zihinlerden değil ama kesinlikle etraftaki en hevesli kazıcılardan biri.",
+        "meloncap": "Kavununuz için bir kavun şapkası, siz kavun. İltifatlar için olgunlaşmış ferahlatıcı bir moda ifadesi.",
         "mininghelmet": "Old Reliable, çalışkan köstebeklerin favorisi. Bu sağlam şapka, bilinmeyenin derinliklerine inerken başınızı güvende ve yolunuzu aydınlık tutar.",
         "partyhat": "Bazı köstebekler için parti hiç bitmez! Bu yeraltı parti hayvanları gittikleri her yere kutlamaları da beraberlerinde götürüyorlar. Konfeti, kahkaha ve şüpheli dans hareketleri dahil.",
         "sylvesterhat": "Kendisine \"Blub blub blub\" unvanını bahşeden ünlü balıkçı Gallows Wharf'lı Toby tarafından giyilmiştir.",

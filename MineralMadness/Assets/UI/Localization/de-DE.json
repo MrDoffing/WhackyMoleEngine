@@ -137,8 +137,10 @@
       "bowler": "Bowler-Hut",
       "captainhat": "Kapitänsmütze",
       "descriptions": {
+        "bowler": "Ursprünglich wurde dieser Hut 1849 von einem gewissen William Bowler hergestellt und hat sich irgendwie seinen Weg in die Maulwurfskultur gebahnt. Er lässt jeden Maulwurf wie einen schneidigen Dandy-Baller aussehen, und jetzt kannst auch du so aussehen, als würdest du Kohle machen, Mineralien bunkern!",
         "captainhat": "Angeblich von dem lokalen Penner von Gallows Wharf getragen. Entdeckt in der Nähe von The Hook and Anchor.",
         "duncecap": "Für den Maulwurf, der dachte, Magma sei nur \"würziger Dreck\". Nicht der hellste Kopf, aber sicherlich einer der enthusiastischsten Schürfer.",
+        "meloncap": "Eine Melonenmütze für deine Melone, du Melone. Ein erfrischendes Modestatement, das reif für Komplimente ist.",
         "mininghelmet": "Old Reliable, ein Favorit unter fleißigen Maulwürfen. Dieser robuste Hut hält deinen Kopf sicher und deinen Weg hell, während du dich tief ins Unbekannte gräbst.",
         "partyhat": "Für manche Maulwürfe hört die Party nie auf! Diese unterirdischen Partytiere nehmen die Feier mit, wohin sie auch gehen. Konfetti, Gelächter und fragwürdige Tanzschritte inklusive.",
         "sylvesterhat": "Getragen von dem berühmten Fischer Toby of Gallows Wharf, der sich selbst den Titel \"Blub blub blub\" gegeben hat.",

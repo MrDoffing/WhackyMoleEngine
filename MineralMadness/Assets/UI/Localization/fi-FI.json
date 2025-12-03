@@ -137,8 +137,10 @@
       "bowler": "Keilahattu",
       "captainhat": "Kapteenin hattu",
       "descriptions": {
+        "bowler": "Alun perin William Bowlerin vuonna 1849 valmistama hattu on jotenkin rullannut tiensä myyrä-kulttuuriin. Se saa minkä tahansa myyrän näyttämään reippaalta, ja nyt sinäkin voit näyttää siltä, että ansaitset rahaa, pankkimineraaleja!",
         "captainhat": "Kuulemma Gallows Wharfin paikallisen pummin käyttämä. Löytyi Hook and Anchor -ravintolan läheltä.",
         "duncecap": "Myyrälle, joka luuli magman olevan vain \"mausteista multaa\". Ei kaikkein älykkäin, mutta varmasti yksi innokkaimmista kaivajista.",
+        "meloncap": "Melonilakki melonillesi, sinä meloni. Virkistävä muoti-ilmoitus, joka on kypsä kohteliaisuuksille.",
         "mininghelmet": "Old Reliable, ahkerien myyrien suosikki. Tämä tukeva hattu pitää pääsi turvassa ja polkusi kirkkaana, kun kaivautuu syvälle tuntemattomaan.",
         "partyhat": "Joillekin myyrille juhlat eivät lopu koskaan! Nämä maanalaiset juhlaeläimet vievät juhlat mukanaan kaikkialle. Mukana konfettia, naurua ja kyseenalaisia tanssiliikkeitä.",
         "sylvesterhat": "Sitä käytti kuuluisa Gallows Wharfin kalastaja Toby, joka antoi itselleen itseoikeutetun tittelin \"Blub blub blub\".",

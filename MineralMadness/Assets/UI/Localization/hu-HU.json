@@ -137,8 +137,10 @@
       "bowler": "Bowler sapka",
       "captainhat": "Kapitányi kalap",
       "descriptions": {
+        "bowler": "Az eredetileg 1849-ben William Bowler által készített kalap valahogyan bekerült a vakondok kultúrájába. Minden vakond úgy néz ki vele, mint egy daliás, dandy bálozó, és most már te is úgy nézhetsz ki, mint aki bankot, banki ásványokat keres!",
         "captainhat": "Állítólag a helyi csöves viseli a Gallows Wharfból. A Hook and Anchor közelében találták.",
         "duncecap": "Annak a vakondnak, aki azt hitte, hogy a magma csak \"fűszeres föld\". Nem a legokosabb elme, de minden bizonnyal az egyik leglelkesebb ásó a környéken.",
+        "meloncap": "Egy dinnye sapka a dinnyédnek, te dinnye. Egy frissítő divatnyilatkozat, amely megérett a bókokra.",
         "mininghelmet": "Old Reliable, a szorgalmas vakondok kedvence. Ez a strapabíró sapka biztonságban tartja a fejed, és fényes az utad, miközben mélyen beásod magad az ismeretlenbe.",
         "partyhat": "Néhány vakond számára a buli sosem ér véget! Ezek a földalatti partiállatok mindenhová magukkal viszik az ünneplést. Konfetti, nevetés és megkérdőjelezhető táncmozdulatok.",
         "sylvesterhat": "A híres halász, Toby of Gallows Wharf viselte, aki a \"Blub blub blub blub\" címet adományozta magának.",

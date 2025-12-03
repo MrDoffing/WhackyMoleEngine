@@ -137,8 +137,10 @@
       "bowler": "Mission cap",
       "captainhat": "Commander's cap",
       "descriptions": {
+        "bowler": "Originally forged in 1849 by one William Bowler, this cap drifted into mole space culture. It transforms any cadet into a sharp-looking officer, and now you too can look like you're running a profitable mining operation!",
         "captainhat": "Reportedly worn by a drifter from Gallows Wharf. Recovered near The Hook and Anchor.",
         "duncecap": "For the cadet who mistook the airlock for a viewport. Still eager, just not quite mission ready.",
+        "meloncap": "A crew cap for your head module, you space cadet. A crisp fashion choice that's ready for positive feedback.",
         "mininghelmet": "A rugged hard hat with a visor that shrugs off debris and lights the darkest shafts.",
         "partyhat": "Sometimes you need streamers in zero G; this cone keeps the celebration spinning.",
         "sylvesterhat": "Worn by the famous angler Toby from Gallows Wharf, who awarded himself the title \"Blub blub blub.\"",
