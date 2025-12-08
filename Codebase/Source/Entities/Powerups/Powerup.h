@@ -38,7 +38,6 @@ private:
 	void setPowerupType(PowerupType type);
 	void setColorByType(PowerupType type);
 
-
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
@@ -115,6 +114,8 @@ private:
 
 	PowerupType m_type = PowerupType::Nuke;
 
+	size_t m_protectedAreaId = 0;
+
 private:
 	void _draw(const float4x4& matrix) override;
 	void _update(float dt) override;  // updates rainbow color
@@ -130,6 +131,8 @@ private:
 
 	void setMeshPowerup(PowerupType type);
 	void setType(PowerupType type);
+
+	void onDestruction() override;
 
 public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;

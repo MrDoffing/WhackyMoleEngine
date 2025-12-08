@@ -93,6 +93,8 @@ void DepositStation::multicast_closeStation()
 	openEvent.stationId = this->getStationId();
 	openEvent.isOpen = m_isOpen;
 	openEvent.dispatch();
+
+	getScene()->m_mc->removeProtectedArea(m_protectedAreaId);
 }
 
 void DepositStation::multicast_onInventoryChange(const int& inventory)
@@ -546,6 +548,8 @@ void DepositStation::multicast_onMoveStation(const float3& position)
 	startActiveAnimation();
 
 	scene.m_mc->damageCylinder(position - float3(0, 0.01f, 0), 1, 1);
+
+	getScene()->m_mc->updateProtectedArea(m_protectedAreaId, position + float3(0, 0.14f, 0.f), 0.5f);
 }
 
 void DepositStation::moveStation()

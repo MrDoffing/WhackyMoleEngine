@@ -802,6 +802,9 @@ int LobbyV2UIState::getUnlockProgress_melee(MeleeToolType type)
 	case MeleeToolType::Drill:
 		progress = int(100.f * Network::getInstance()->getStatsManager().getAchievementProgress(StatsManager::Achievement::unlock_drill));
 		break;
+	case MeleeToolType::Vacuum:
+		progress = 100;
+		break;
 	}
 
 	progress = Clamp<int>(progress, 0, 100);
@@ -1684,6 +1687,17 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.hasAchievementProgressBar = true;
 			desc.unlockAchievement = StatsManager::Achievement::unlock_drill;
 			desc.isLocked = true;
+			m_meleeToolDescriptions.push_back(desc);
+		}
+		{ // Vacuum
+			MeleeToolDescription desc;
+			desc.type = MeleeToolType::Vacuum;
+			desc.name = L"Vacuum"; // TODO Localization
+			desc.iconName = "icon_pickaxe.png";
+			desc.description = L"Suck and spit your way to victory."; // TODO Localization
+			desc.damageStat = 1;
+			desc.speedStat = 4;
+			desc.specialDescription = "";
 			m_meleeToolDescriptions.push_back(desc);
 		}
 	}

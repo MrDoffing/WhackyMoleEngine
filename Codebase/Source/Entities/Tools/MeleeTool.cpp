@@ -16,6 +16,7 @@
 #include "PickaxeTool.h"
 #include "ShovelTool.h"
 #include "DrillTool.h"
+#include "VacuumTool.h"
 
 void MeleeTool::update(float dt)
 {
@@ -524,6 +525,9 @@ std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
 		break;
 	case MeleeToolType::Drill:
 		toolPtr = std::make_unique<DrillTool>();
+		break;
+	case MeleeToolType::Vacuum:
+		toolPtr = std::make_unique<VacuumTool>();
 		break;
 	}
 

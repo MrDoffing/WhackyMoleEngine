@@ -131,6 +131,13 @@ private:
 	void setupVoronoiColoring();
 	void updateVoronoiColoring();
 
+	struct ProtectedArea {
+		float3 worldPos;
+		float worldRadius;
+	};
+	std::map<size_t, ProtectedArea> m_protectedAreas;
+	size_t m_protectedAreaIdGen = 1; // 0 is invalid
+
 private:
 
 	void initDataTexture(int sizeX, int sizeY, int sizeZ);
@@ -248,10 +255,19 @@ public:
 	// Destroy terrain in a sphere
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);
 	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents);
+	void placeSphere(float3 worldPos, float worldRadius, float strength, float smoothingDataRange = 1.f);
+	void damageSphereAtEdge(float3 worldPos, float worldRadius, float strength, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents);
+	void placeSphereAtEdge(float3 worldPos, float worldRadius, float strength, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& createdComponents);
 	void checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents) const;
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
 	void syncSphereDestruction(float3 worldPos, float worldRadius, float smoothingDataRange); // Note: As of now, works for both host and clients
+
+	/* Protected Areas Api */
+	// Updates protection area. Adds protection area if id is zero and writes it with new id.
+	void updateProtectedArea(size_t& protectedAreaId, float3 worldPos, float worldRadius);
+	// remove protection area. Resets id.
+	void removeProtectedArea(size_t& protectedAreaId);
 
 	void addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength = 180);
 
@@ -260,6 +276,7 @@ public:
 	float getTerrainValue(float3 worldPos) const;
 	bool isInGround(float3 worldPos) const;
 	bool isOnEdge(int3 nodeIndex) const;
+	bool isInsideEdge(int3 nodeIndex) const;
 	bool isOnEdge(float3 worldPos) const;
 	// returns average normalized node value in sphere area
 	float getAvgNormTerrainValueInArea(float3 worldPos, float worldRadius);

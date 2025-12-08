@@ -208,6 +208,11 @@ bool CharacterPreviewer::setMeleeTool(MeleeToolType type)
 			m_meleeTool.boneId = 49;
 			m_meleeTool.drawMatrix = float4x4::CreateScale(0.02f) * float4x4::CreateRotationX(-DirectX::XM_PI / 2) * float4x4::CreateTranslation(float3(-0.02f, 0.1f, 0.f));
 		break;
+		case MeleeToolType::Vacuum:
+			toolLoaded = m_meleeTool.mesh.load("sphere.fbx");
+			m_meleeTool.boneId = 49;
+			m_meleeTool.drawMatrix = float4x4::CreateScale(0.03f);
+		break;
 	}
 
 	/*if (toolLoaded)

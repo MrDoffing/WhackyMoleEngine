@@ -484,6 +484,11 @@ void playerScoreBlock::setMeleeTool(MeleeToolType tool)
 		m_meleeIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 		m_meleeIcon->load(L"loadout_Melee_Drill_Small.svg");
 		break;
+	case MeleeToolType::Vacuum:
+		size = float2(getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset, getBlockWidth(scoreCategory::MELEE_TOOL) - m_iconOffset);
+		m_meleeIcon->setUIPosition(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
+		m_meleeIcon->load(L"loadout_Melee_Pickaxe_Small.svg");
+		break;
 	}
 }
 

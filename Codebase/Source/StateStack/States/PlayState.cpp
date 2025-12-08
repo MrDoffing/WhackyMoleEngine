@@ -344,6 +344,9 @@ void PlayState::logMatchInfo(ServerToClient::ScoreboardEntry playerResults)
 		case MeleeToolType::Drill:
 			file << "Melee tool: Drill";
 			break;
+		case MeleeToolType::Vacuum:
+			file << "Melee tool: Vacuum";
+			break;
 		}
 		file << "\n";
 		switch (loadout.m_movementToolType)

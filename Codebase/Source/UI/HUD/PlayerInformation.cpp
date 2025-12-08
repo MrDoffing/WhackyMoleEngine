@@ -145,6 +145,10 @@ void PlayerInformation::setMeleeTool(MeleeToolType tool)
 		m_meleeIcon->load(L"Playerinfo_Drill.svg");
 		m_meleeMiniIcon->load(L"Playerinfo_Drill.svg");
 		break;
+	case MeleeToolType::Vacuum:
+		m_meleeIcon->load(L"Playerinfo_Pickaxe.svg");
+		m_meleeMiniIcon->load(L"Playerinfo_Pickaxe.svg");
+		break;
 	}
 }
 

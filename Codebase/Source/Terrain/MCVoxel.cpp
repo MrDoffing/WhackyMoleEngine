@@ -77,6 +77,25 @@ void MCVoxel::destroy(UINT8 value)
 	}
 }
 
+void MCVoxel::place(UINT8 value, VoxelSubType type)
+{
+	UINT8 addableMass = 255 - getMass();
+	if (addableMass != 0) {
+		UINT8 addedMass = (value <= addableMass ? value : 0); // clamp at zero.
+		setComponent(type, Clamp<UINT8>(getComponent(type) + addedMass, 0u, 255u));
+	}
+}
+
+void MCVoxel::modifyProtection(int protectionModifier)
+{
+	protectionCounter += protectionModifier;
+}
+
+bool MCVoxel::isProtected() const
+{
+	return protectionCounter > 0;
+}
+
 MCVoxel::MCVoxel()
 {
 	// Empty as default

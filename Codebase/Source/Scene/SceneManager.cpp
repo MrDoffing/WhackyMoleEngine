@@ -65,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		}
 		if (io->keyDown(DirectX::Keyboard::M))
 		{
-			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin - float(dt)* 0.1f;
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin - float(dt) * 0.1f;
 		}
 		if (io->keyDown(DirectX::Keyboard::V))
 		{
@@ -166,9 +166,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraSpeedMin : m_cameraSpeedMax);
 
-				camera.move(camera.getRight()* movement.x* camMoveSpeed* float(dt));
-				camera.move(camera.getUp()* movement.y* camMoveSpeed* float(dt));
-				camera.move(camera.getForward()* movement.z* camMoveSpeed* float(dt));
+				camera.move(camera.getRight() * movement.x * camMoveSpeed * float(dt));
+				camera.move(camera.getUp() * movement.y * camMoveSpeed * float(dt));
+				camera.move(camera.getForward() * movement.z * camMoveSpeed * float(dt));
 
 				// Rotation (delta time should not be applied here)
 				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -811,8 +811,13 @@ void SceneManager::onEvent(const Event* e)
 	}
 	else if (Event_TerrainDestruction::getEventID() == id) {
 		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
-		m_scene.m_mc->damageSphere(data->position, data->radius, data->smoothingDataRange);
-		if ((NetShared::TerrainDestructionCause)data->destructionCause == NetShared::TerrainDestructionCause::Pickaxe) {
+		switch ((NetShared::TerrainDestructionCause)data->destructionCause)
+		{
+		case NetShared::TerrainDestructionCause::Explosion: {
+			m_scene.m_mc->damageSphere(data->position, data->radius, data->smoothingDataRange);
+		} break;
+		case NetShared::TerrainDestructionCause::Pickaxe: {
+			m_scene.m_mc->damageSphere(data->position, data->radius, data->smoothingDataRange);
 			// Sound
 			m_sound_terrainPickaxeHit.setPosition(data->position);
 			m_sound_terrainPickaxeHit.play();
@@ -831,6 +836,15 @@ void SceneManager::onEvent(const Event* e)
 				particleSystem->setPosition(data->position);
 				particleSystem->burst();
 			}
+		} break;
+		case NetShared::TerrainDestructionCause::DamageTerrain: {
+			std::array<float, (UINT8)VoxelSubType::LENGTH> terrainComponents = { 0.f };
+			m_scene.m_mc->damageSphereAtEdge(data->position, data->radius, 0.05f, data->smoothingDataRange, terrainComponents);
+		} break;
+		case NetShared::TerrainDestructionCause::PlaceTerrain: {
+			std::array<float, (UINT8)VoxelSubType::LENGTH> terrainComponents = { 0.f };
+			m_scene.m_mc->placeSphereAtEdge(data->position, data->radius, 0.05f, data->smoothingDataRange, terrainComponents);
+		} break;
 		}
 	}
 	else if (MoveDepositStation::getEventID() == id)

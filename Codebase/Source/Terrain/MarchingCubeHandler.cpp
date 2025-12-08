@@ -123,8 +123,8 @@ bool MarchingCubeHandler::queueMarchingCube_pixelIndex(int3 pixelIdx)
 	// add to queue
 	bool addedAnyCubeToQueue = queueMarchingCube(cubeIdx);
 	// check if adjacent
-	bool isAtEdge = (restIdx.x == 0 || restIdx.y == 0 || restIdx.z == 0 || 
-					 restIdx.x == dataStride.x - 1 || restIdx.y == dataStride.y - 1 || restIdx.z == dataStride.z - 1);
+	bool isAtEdge = (restIdx.x == 0 || restIdx.y == 0 || restIdx.z == 0 ||
+		restIdx.x == dataStride.x - 1 || restIdx.y == dataStride.y - 1 || restIdx.z == dataStride.z - 1);
 	if (isAtEdge) {
 		// add adjacent cubes
 		for (int ix = 0; ix < 3; ix++)
@@ -1649,9 +1649,19 @@ void MarchingCubeHandler::forEachVoxelInVolume(float3 worldPos, float worldRadiu
 				if (length < radius)
 				{
 					MCVoxel voxel = getTerrainPixel(ix, iy, iz);
+					const MCVoxel voxelCopy = voxel;
 					func(voxel, length * voxelLength);
 					setTerrainPixel(ix, iy, iz, voxel);
-					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+					bool anyMassDiff = false;
+					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
+					{
+						if (voxel.getComponent((VoxelSubType)i) != voxelCopy.getComponent((VoxelSubType)i)) {
+							anyMassDiff = true;
+							break;
+						}
+					}
+					if (anyMassDiff)
+						queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 				}
 			}
 		}
@@ -1708,9 +1718,11 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					float pixelFade = Clamp<float>(falloff, 0, 1);
 					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
-					pix.destroy(voxelDamage);
-					setTerrainPixel(ix, iy, iz, pix);
-					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+					if (!pix.isProtected()) {
+						pix.destroy(voxelDamage);
+						setTerrainPixel(ix, iy, iz, pix);
+						queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+					}
 				}
 			}
 		}
@@ -1742,17 +1754,15 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					float pixelFade = Clamp<float>(falloff, 0, 1);
 					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
-					MCVoxel pixCopy = pix;
-					pix.destroy(voxelDamage);
-					setTerrainPixel(ix, iy, iz, pix);
-					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+					if (!pix.isProtected()) {
+						MCVoxel pixCopy = pix;
+						pix.destroy(voxelDamage);
+						setTerrainPixel(ix, iy, iz, pix);
+						queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 
-					//for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-					//	if (pixCopy.components[i] > 0 && pix.components[i] == 0)
-					//		destroyedComponents[i]++;
-					//}
-					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+						for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+							destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+						}
 					}
 				}
 			}
@@ -1784,11 +1794,13 @@ void MarchingCubeHandler::checkComponentDestruction(float3 worldPos, float world
 					float pixelFade = Clamp<float>(falloff, 0, 1);
 					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
-					MCVoxel pixCopy = pix;
-					pix.destroy(voxelDamage);
+					if (!pix.isProtected()) {
+						MCVoxel pixCopy = pix;
+						pix.destroy(voxelDamage);
 
-					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+						for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+							destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+						}
 					}
 				}
 			}
@@ -1882,6 +1894,172 @@ void MarchingCubeHandler::syncSphereDestruction(float3 worldPos, float worldRadi
 	msg.send();
 }
 
+void MarchingCubeHandler::updateProtectedArea(size_t& protectedAreaId, float3 worldPos, float worldRadius)
+{
+	if (protectedAreaId != 0) {
+		if (m_protectedAreas.contains(protectedAreaId)) {
+			// remove protection on old data
+			ProtectedArea area = m_protectedAreas[protectedAreaId];
+			forEachVoxelInVolume(area.worldPos, area.worldRadius, [](MCVoxel& voxel, float distFromCenter) {
+				voxel.modifyProtection(-1);
+				});
+		}
+		else {
+			return; // id doesnt exist
+		}
+	}
+	else {
+		// give new id
+		protectedAreaId = m_protectedAreaIdGen;
+		m_protectedAreaIdGen++;
+	}
+	// update area
+	m_protectedAreas[protectedAreaId] = { worldPos, worldRadius };
+	ProtectedArea area = m_protectedAreas[protectedAreaId];
+	forEachVoxelInVolume(area.worldPos, area.worldRadius, [](MCVoxel& voxel, float distFromCenter) {
+		voxel.modifyProtection(1);
+		});
+}
+
+void MarchingCubeHandler::removeProtectedArea(size_t& protectedAreaId)
+{
+	if (m_protectedAreas.contains(protectedAreaId)) {
+		ProtectedArea area = m_protectedAreas[protectedAreaId];
+		forEachVoxelInVolume(area.worldPos, area.worldRadius, [](MCVoxel& voxel, float distFromCenter) {
+			voxel.modifyProtection(-1);
+			});
+		m_protectedAreas.erase(protectedAreaId);
+	}
+	protectedAreaId = 0;
+}
+
+void MarchingCubeHandler::placeSphere(float3 worldPos, float worldRadius, float strength, float smoothingDataRange)
+{
+	Profiler::start("placeSphere");
+	float3 pos = translateWorldToDataSpace(worldPos);
+	const float radius = translateWorldLengthToDataSpace(worldRadius);
+
+	//raise destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float length = (pos - float3((float)ix, (float)iy, (float)iz)).Length();
+				if (length < radius)
+				{
+					float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
+					float pixelFade = Clamp<float>(falloff, 0, 1);
+					UINT8 voxelAdd = UINT8(pixelFade * strength * 255.f);
+					MCVoxel pix = getTerrainPixel(ix, iy, iz);
+					if (!pix.isProtected()) {
+						MCVoxel pixCopy = pix;
+						pix.place(voxelAdd, VoxelSubType::Foam);
+						setTerrainPixel(ix, iy, iz, pix);
+						queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+					}
+				}
+			}
+		}
+	}
+	Profiler::stop();
+
+	// destroy decor
+	eraseDecor_sphere(worldPos, worldRadius);
+	addDiggHole(worldPos, worldRadius);
+}
+
+void MarchingCubeHandler::damageSphereAtEdge(float3 worldPos, float worldRadius, float strength, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents)
+{
+	Profiler::start("damageSphereAtEdge");
+	const float3 pos = translateWorldToDataSpace(worldPos);
+	const float radius = translateWorldLengthToDataSpace(worldRadius);
+
+	//raise destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float3 testAgainst = float3((float)ix, (float)iy, (float)iz);
+				float length = (pos - testAgainst).Length();
+				if (length < radius)
+				{
+					bool validDataNode = isInsideEdge(int3(ix, iy, iz)) || getTerrainPixel(ix, iy, iz).getMass() < m_surfaceValue;
+					if (validDataNode) {
+						float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
+						float pixelFade = Clamp<float>(falloff, 0, 1);
+						UINT8 voxelDamage = UINT8(pixelFade * strength * 255);
+						MCVoxel pix = getTerrainPixel(ix, iy, iz);
+						if (!pix.isProtected()) {
+							MCVoxel pixCopy = pix;
+							pix.destroy(voxelDamage);
+							setTerrainPixel(ix, iy, iz, pix);
+							queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+
+							for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+								destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	Profiler::stop();
+
+	// destroy decor
+	eraseDecor_sphere(worldPos, worldRadius);
+	addDiggHole(worldPos, worldRadius);
+}
+
+void MarchingCubeHandler::placeSphereAtEdge(float3 worldPos, float worldRadius, float strength, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& createdComponents)
+{
+	Profiler::start("placeSphereAtEdge");
+	float3 pos = translateWorldToDataSpace(worldPos);
+	const float radius = translateWorldLengthToDataSpace(worldRadius);
+
+	//raise destruction
+	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
+			{
+				float3 testAgainst = float3((float)ix, (float)iy, (float)iz);
+				float length = (pos - testAgainst).Length();
+				if (length < radius)
+				{
+					bool validDataNode = isOnEdge(int3(ix, iy, iz)) || getTerrainPixel(ix, iy, iz).getMass() > m_surfaceValue;
+					if (validDataNode) {
+						float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
+						float pixelFade = Clamp<float>(falloff, 0, 1);
+						UINT8 voxelAdd = UINT8(pixelFade * strength * 255.f);
+						MCVoxel pix = getTerrainPixel(ix, iy, iz);
+						if (!pix.isProtected()) {
+							MCVoxel pixCopy = pix;
+							pix.place(voxelAdd, VoxelSubType::Foam);
+							setTerrainPixel(ix, iy, iz, pix);
+							queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+
+							for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
+								createdComponents[i] += pix.getComponent((VoxelSubType)i) - pixCopy.getComponent((VoxelSubType)i);
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	Profiler::stop();
+
+	// destroy decor
+	eraseDecor_sphere(worldPos, worldRadius);
+	addDiggHole(worldPos, worldRadius);
+}
+
 void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength)
 {
 	Profiler::start("addFoamPlatform");
@@ -1907,8 +2085,7 @@ void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float h
 				{
 					float falloff = (radius - length * 0.4f) / radius;
 					falloff *= heightFalloffCalc(heightCoeff);
-					MCVoxel v = getTerrainPixel(ix, iy, iz);
-
+					MCVoxel v = getTerrainPixel(ix, iy, iz); // Note: foam platform ignore voxel protection
 					const UINT8 oldValue = v.getComponent(VoxelSubType::Foam);
 					UINT8 newValue = (UINT8)round(min((float)oldValue + (float)strength * falloff, 255.f));
 
@@ -1966,6 +2143,30 @@ bool MarchingCubeHandler::isOnEdge(int3 nodeIndex) const
 					if (adjacentIndex.x < 0 || adjacentIndex.x >= m_sizeX || adjacentIndex.y < 0 || adjacentIndex.y >= m_sizeY || adjacentIndex.z < 0 || adjacentIndex.z >= m_sizeZ)
 						continue; // skip adjacent node, it is outside grid
 					if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() > m_surfaceValue)
+						return true;
+				}
+			}
+		}
+	}
+	return false;
+}
+
+bool MarchingCubeHandler::isInsideEdge(int3 nodeIndex) const
+{
+	if (getTerrainPixel(nodeIndex.x, nodeIndex.y, nodeIndex.z).getMass() >= m_surfaceValue)
+	{
+		for (int ix = -1; ix <= 1; ix++)
+		{
+			for (int iy = -1; iy <= 1; iy++)
+			{
+				for (int iz = -1; iz <= 1; iz++)
+				{
+					if (ix == 0 && iy == 0 && iz == 0)
+						continue; // skip middle node
+					int3 adjacentIndex = nodeIndex + int3(ix, iy, iz);
+					if (adjacentIndex.x < 0 || adjacentIndex.x >= m_sizeX || adjacentIndex.y < 0 || adjacentIndex.y >= m_sizeY || adjacentIndex.z < 0 || adjacentIndex.z >= m_sizeZ)
+						continue; // skip adjacent node, it is outside grid
+					if (getTerrainPixel(adjacentIndex.x, adjacentIndex.y, adjacentIndex.z).getMass() < m_surfaceValue)
 						return true;
 				}
 			}

@@ -34,6 +34,7 @@ Powerup::Powerup() : GameObject(Identifier::GetClassID<Powerup>(), PhysicsType::
 
 Powerup::~Powerup()
 {
+
 }
 
 void Powerup::_update(float dt)
@@ -264,6 +265,8 @@ void PowerupBox::init(const InitParams& params)
 		msg << params;
 		msg.send();
 	}
+
+	getScene()->m_mc->updateProtectedArea(m_protectedAreaId, getPosition() + getForward() * 0.15f, 0.5f);
 }
 
 PowerupBox::PowerupBox() : GameObject(Identifier::GetClassID<PowerupBox>(), PhysicsType::Static)
@@ -353,6 +356,11 @@ void PowerupBox::setType(PowerupType type)
 {
 	m_type = type;
 	setMeshPowerup(type);
+}
+
+void PowerupBox::onDestruction()
+{
+	getScene()->m_mc->removeProtectedArea(m_protectedAreaId);
 }
 
 

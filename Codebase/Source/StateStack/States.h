@@ -10,6 +10,7 @@
 #include "BenchmarkState.h"
 #include "PostMatchScoreState.h"
 #include "EditorState.h"
+#include "ParticleCreationState.h"
 
 // UI States
 #include "RemapUIState.h"

@@ -82,6 +82,8 @@ private:
 	float m_foamUpdateTickrate = 0.25f/4;
 	bool m_foamActive = false;
 
+	size_t m_protectedAreaId = 0;
+
 	void initSpotLights();
 	void updateSpotlights(float dt);
 	void updatePileAnimation(float dt);

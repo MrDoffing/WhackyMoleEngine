@@ -324,6 +324,7 @@ void Mineral::spawnShards(int shardsToSpawn)
 void Mineral::multicast_onDeath()
 {
 	doDeathParticles();
+	getScene()->m_mc->removeProtectedArea(m_protectedAreaId);
 }
 
 void Mineral::multicast_onDamage(const float& damage)
@@ -459,6 +460,8 @@ void Mineral::multicast_init(const InitParams& params)
 	damageMineralModel(params.damage);
 	setHitbox();
 	initLight();
+
+	getScene()->m_mc->updateProtectedArea(m_protectedAreaId, getPosition() + getForward() * 0.1f, 0.4f);
 }
 
 void Mineral::imgui_edit()

@@ -271,6 +271,10 @@ int D3DGame::run()
 						if (ImGui::Button("Testing State")) {
 							m_stateStack.push<TestingState>();
 						}
+						if (ImGui::Button("Particle Creation State")) {
+							Network::getInstance()->getLobbyManager().createLobby_Sandbox();
+							m_stateStack.push<ParticleCreationState>();
+						}
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();

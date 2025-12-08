@@ -49,6 +49,8 @@ private:
 		int colorIdx = -1;
 	} m_editProperties;
 
+	size_t m_protectedAreaId = 0;
+
 private:
 	void fillPipelineInstances();
 	void initConstantBuffer();

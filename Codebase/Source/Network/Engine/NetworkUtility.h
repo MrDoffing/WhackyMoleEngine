@@ -122,7 +122,9 @@ namespace NetShared
 
 	enum class TerrainDestructionCause : UINT8 {
 		Pickaxe,
-		Explosion
+		Explosion,
+		DamageTerrain,
+		PlaceTerrain
 	};
 	struct TerrainDestruction {
 		float3 position;
