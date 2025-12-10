@@ -269,7 +269,7 @@ void LobbyV2UIState::updateReadyButton(float dt)
 	{
 		if (previousCount != lobbyCom.getCountdown())
 		{
-			previousCount = lobbyCom.getCountdown();
+			previousCount = static_cast<int>(lobbyCom.getCountdown());
 			if (lobbyCom.getCountdown() == 0)
 				AudioController::getInstance()->quickPlay("lobby_countdown_start", 0.7f);
 			else
@@ -459,9 +459,9 @@ void LobbyV2UIState::setupLobbyStateUI()
 
 	const float outlineSize = 3.f;
 	const int cellColumnCount = 2;
-	const int cellRowCount = (int)lobbySettings.isTeams() ?
+	const int cellRowCount = static_cast<int>(lobbySettings.isTeams() ?
 		(playerCapacity + teamCapacity) / cellColumnCount :
-		playerCapacity / cellColumnCount;
+		playerCapacity / cellColumnCount);
 	const float2 cellSize(500, 50);
 	const float2 bodySize = cellSize * float2(cellColumnCount, (float)cellRowCount) + float2(outlineSize) * float2(cellColumnCount + 1, (float)cellRowCount + 1);
 	const UIRect bodyRect = D2D1::RectF(-bodySize.x / 2, 0.f, bodySize.x / 2, bodySize.y);
@@ -923,7 +923,7 @@ void LobbyV2UIState::updateSetupTab_damage(float dt)
 		});
 	const size_t damageToolSelected = (iterTool == m_damageToolDescriptions.end() ? 0 : iterTool - m_damageToolDescriptions.begin());
 
-	int currentIndex = m_damageToolVisible;
+	int currentIndex = static_cast<int>(m_damageToolVisible);
 	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
 		if (currentIndex - 1 >= 0) {
 			currentIndex--;
@@ -1010,7 +1010,7 @@ void LobbyV2UIState::updateSetupTab_movement(float dt)
 		});
 	const size_t movementToolSelected = (iterTool == m_movementToolDescriptions.end() ? 0 : iterTool - m_movementToolDescriptions.begin());
 
-	int currentIndex = m_movementToolVisible;
+	int currentIndex = static_cast<int>(m_movementToolVisible);
 	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
 		if (currentIndex - 1 >= 0) {
 			currentIndex--;
@@ -1097,7 +1097,7 @@ void LobbyV2UIState::updateSetupTab_melee(float dt)
 		});
 	const size_t meleeToolSelected = (iterTool == m_meleeToolDescriptions.end() ? 0 : iterTool - m_meleeToolDescriptions.begin());
 
-	int currentIndex = m_meleeToolVisible;
+	int currentIndex = static_cast<int>(m_meleeToolVisible);
 	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
 		if (currentIndex - 1>= 0) {
 			currentIndex--;
@@ -1184,7 +1184,7 @@ void LobbyV2UIState::updateSetupTab_hats(float dt)
 		});
 	const size_t hatSelected = (iterTool == m_hatDescriptions.end() ? 0 : iterTool - m_hatDescriptions.begin());
 
-	int currentIndex = m_hatsVisible;
+	int currentIndex = static_cast<int>(m_hatsVisible);
 	if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
 		if (currentIndex - 1 >= 0) {
 			currentIndex--;
@@ -1716,7 +1716,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 		{
 			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
-			background->setTranslation(float2((screenSize.x * 0.75) - m_playerLoadoutIconSize.x - m_playerLoadoutIconPadding, screenSize.y - m_playerLoadoutIconScreenOffset));
+			background->setTranslation(float2(static_cast<float>(screenSize.x * 0.75 - m_playerLoadoutIconSize.x - m_playerLoadoutIconPadding), screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 			background->setDynamicScaling(true);
@@ -1729,7 +1729,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 		{
 			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
-			background->setTranslation(float2((screenSize.x * 0.75), screenSize.y - m_playerLoadoutIconScreenOffset));
+			background->setTranslation(float2(static_cast<float>(screenSize.x * 0.75), screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 			background->setDynamicScaling(true);
@@ -1742,7 +1742,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 
 		{
 			std::shared_ptr<UIRectangle> background = std::make_shared<UIRectangle>(UIPosition(float2(), size, HorAlign::Center, VerAlign::Bottom));
-			background->setTranslation(float2((screenSize.x * 0.75) + m_playerLoadoutIconSize.x + m_playerLoadoutIconPadding, screenSize.y - m_playerLoadoutIconScreenOffset));
+			background->setTranslation(float2(static_cast<float>(screenSize.x * 0.75 + m_playerLoadoutIconSize.x + m_playerLoadoutIconPadding), screenSize.y - m_playerLoadoutIconScreenOffset));
 			background->setRoundness(10.f);
 			background->setSolidFillColor(UIPalette::V2::VeryDarkPurple);
 			background->setDynamicScaling(true);

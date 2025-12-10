@@ -121,7 +121,7 @@ void FbxLoader::getVertexData(FbxNode* node, Mesh* XMMesh)
 		Mesh::Material currentMaterial;
 		fbxsdk::FbxVector4* positionsVector;
 		fbxsdk::FbxArray<fbxsdk::FbxVector4> normalsVector;
-		fbxsdk::FbxGeometryElementNormal* elementNormal;
+		//fbxsdk::FbxGeometryElementNormal* elementNormal; // Unused - kept for reference
 		fbxsdk::FbxGeometryElementUV* elementUV;
 		fbxsdk::FbxGeometryElementMaterial* elementMaterial;
 		//----------------------------------------------------------------------------------------------------
@@ -219,8 +219,8 @@ void FbxLoader::getVertexData(ufbx_node* node, Mesh* XMMesh)
 		Mesh::Material currentMaterial;
 		//----------------------------------------------------------------------------------------------------
 
-		int nrOfIndices = mesh->num_indices;
-		XMMesh->setMappingSize(mesh->num_vertices);
+		int nrOfIndices = static_cast<int>(mesh->num_indices);
+		XMMesh->setMappingSize(static_cast<int>(mesh->num_vertices));
 
 		//Pick out the data for each vertex and push to mesh
 		XMMesh->getVertexBuffer().reserve(XMMesh->getVertexBuffer().size() + nrOfIndices);
@@ -247,10 +247,10 @@ void FbxLoader::getVertexData(ufbx_node* node, Mesh* XMMesh)
 				currentMaterial.color = getXMFLOAT4(material->fbx.diffuse_color.value_vec4);
 
 				//currentMaterial.specular = DirectX::XMFLOAT4((float)specular[0], (float)specular[1], (float)specular[2], 1.f);
-				currentMaterial.roughness = material->fbx.specular_exponent.value_real; // Don't know if this is what we want but it is the value we used with the old FBX loader
+				currentMaterial.roughness = static_cast<float>(material->fbx.specular_exponent.value_real); // Don't know if this is what we want but it is the value we used with the old FBX loader
 				currentMaterial.metallicness = 0.f;
 				ufbx_vec3 emissionF3 = material->fbx.emission_color.value_vec3;
-				float emissionF = material->fbx.emission_factor.value_real;
+				float emissionF = static_cast<float>(material->fbx.emission_factor.value_real);
 				currentMaterial.emission = DirectX::XMFLOAT4((float)emissionF3.x * emissionF, (float)emissionF3.y * emissionF, (float)emissionF3.z * emissionF, 1.f);
 
 				XMMesh->addVertexMatertial(currentMaterial);
@@ -610,9 +610,9 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 	ufbx_mesh* mesh = node->mesh;
 	if (node->mesh)
 	{
-		model->reserveBoneVertexBuffer(mesh->num_indices);
+		model->reserveBoneVertexBuffer(static_cast<int>(mesh->num_indices));
 		
-		int nrOfDeformers = mesh->all_deformers.count;
+		int nrOfDeformers = static_cast<int>(mesh->all_deformers.count);
 		for (int d = 0; d < nrOfDeformers; d++)
 		{
 			// TODO
@@ -627,7 +627,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				continue;
 
 			//Go through the skin
-			int nrOfClusters = skin->clusters.count;
+			int nrOfClusters = static_cast<int>(skin->clusters.count);
 			for (int c = 0; c < nrOfClusters; c++)
 			{
 				//1 cluster coresponds to one bone. 
@@ -636,7 +636,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				ufbx_node* fbxBone = cluster->bone_node;
 				int boneId = (int)fbxBone->element_id;
 				//------------------------- Extract inversebind matrix ----------------------------------------------------------------------------------------------
-				ufbx_matrix transformMatrix;
+				//ufbx_matrix transformMatrix; // Unused - kept for reference in commented code
 				ufbx_matrix transformLinkMatrixInverted = ufbx_matrix_invert(&cluster->geometry_to_bone);
 				ufbx_matrix globalBindposeInverseMatrix = cluster->geometry_to_bone;
 				//ufbx_matrix globalBindposeInverseMatrix = ufbx_matrix_mul(&node->geometry_to_world, &cluster->geometry_to_world);
@@ -673,7 +673,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 
 					//The controllpoints the cluster/bone affects
 					ufbx_uint32_list vertexIndices = cluster->vertices;
-					int nrOfIndices = cluster->vertices.count;
+					int nrOfIndices = static_cast<int>(cluster->vertices.count);
 					ufbx_real_list weights = cluster->weights;
 
 					//For each bone in the cluster, pick out the weights and the controllPoint/vertexPoints the bone affects. 
@@ -709,7 +709,7 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 				
 				//Go through the keyframes
 				double animationRate = 30.0;
-				int nrOfFrames = animationLength * animationRate;
+				int nrOfFrames = static_cast<int>(animationLength * animationRate);
 				for (int i = 0; i <= nrOfFrames; i++)
 				{
 					// Specific solution to animation glitch. Remove if we fix the model or want to use ufbx for other models as well
@@ -770,10 +770,10 @@ void FbxLoader::getAnimationData(ufbx_node* node, AnimatedModel* model, ufbx_sce
 						}
 					}
 			
-					currentKeyframe.timestamp = (float)time;
+					currentKeyframe.timestamp = static_cast<float>(time);
 					keyframes.push_back(currentKeyframe);
 				}
-				model->addAnimation(keyframes, animationLength, (std::string)animationStackname);
+				model->addAnimation(keyframes, static_cast<float>(animationLength), (std::string)animationStackname);
 			}
 		}
 	}

@@ -559,7 +559,7 @@ void LobbyManager::imGuiProperties()
 	if (ImGui::TreeNode("Friends playing game")) {
 		const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
 		const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
-		for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+		for (int iFriend = 0; iFriend < friendCount; iFriend++)
 		{
 			const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
 			FriendGameInfo_t gameInfo;

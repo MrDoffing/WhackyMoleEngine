@@ -396,7 +396,7 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	EventListener::attach<ForceLeaveScoreboardStateEvent>();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
-	m_scoreboard = std::make_shared<ScoreboardUI>(Network::getInstance()->m_scoreboard.playerEntries.size());
+	m_scoreboard = std::make_shared<ScoreboardUI>(static_cast<int>(Network::getInstance()->m_scoreboard.playerEntries.size()));
 
 
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);

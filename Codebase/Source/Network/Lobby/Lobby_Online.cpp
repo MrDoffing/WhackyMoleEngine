@@ -213,8 +213,8 @@ void Lobby_Online::onOwnerMigration(bool isNewOwner)
 		for (size_t i = 0; i < preTeams.size(); i++)
 		{
 			const SyncTeamsData& data = preTeams[i];
-			m_lobbyBasic.setTeamName(i, data.m_teamName);
-			m_lobbyBasic.setTeamColor(i, data.m_teamColor);
+			m_lobbyBasic.setTeamName(static_cast<int>(i), data.m_teamName);
+			m_lobbyBasic.setTeamColor(static_cast<int>(i), data.m_teamColor);
 		}
 		// Fix members
 		for (const SyncMembersData& data : preMembers)
@@ -350,7 +350,7 @@ void Lobby_Online::handleChatMessage(CSteamID steamIdSender, DataStream& message
 		size_t duration = 0;
 		message >> duration;
 		m_enableTimeLimit = true;
-		m_countdownTimer = duration;
+		m_countdownTimer = static_cast<float>(duration);
 		break;
 	}
 	case Lobby_Online::RequestPlayerColor: {

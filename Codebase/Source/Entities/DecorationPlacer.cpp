@@ -90,7 +90,7 @@ int DecorationPlacer::setModelColorBySimilarity(float3 color) {
 		}
 	}
 
-	return mostSimilarIndex;
+	return static_cast<int>(mostSimilarIndex);
 }
 
 std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(MarchingCubeHandler& mc, int nrOfObjects)

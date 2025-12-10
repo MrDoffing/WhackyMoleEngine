@@ -86,7 +86,7 @@ void LobbyListManager::addQuickmatchSearchFilters(MatchmakingFilterSettings filt
 	{
 		bool bit = filter.m_gamemodeFilter[i];
 		if (!bit) {
-			SteamMatchmaking()->AddRequestLobbyListNumericalFilter("settings.gamemode", i, ELobbyComparison::k_ELobbyComparisonNotEqual); // ignore gamemode
+			SteamMatchmaking()->AddRequestLobbyListNumericalFilter("settings.gamemode", static_cast<int>(i), ELobbyComparison::k_ELobbyComparisonNotEqual); // ignore gamemode
 		}
 	}
 }

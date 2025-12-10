@@ -58,7 +58,7 @@ void TutorialUIState::update(float dt)
 
 	if (m_mineralMadnessLogo->isZoomAnimationFinished()) {
 		if (m_startTimer <= m_zoomDuration + m_textFadeInTime) {
-			m_startText->setOpacity(sqrt((m_startTimer - m_zoomDuration) / m_textFadeInTime));
+			m_startText->setOpacity(sqrtf(static_cast<float>((m_startTimer - m_zoomDuration) / m_textFadeInTime)));
 		}
 		else {
 			if (IO::checkMousePress() != IO::MouseButton(-1) || IO::checkKeyPress() != DirectX::Keyboard::Keys(-1) || GP::getInstance()->checkGamePadPress() != GamePadButton::EMPTY) {

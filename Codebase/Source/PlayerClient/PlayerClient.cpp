@@ -438,7 +438,7 @@ void PlayerClient::handleRegeneration()
 		event.healthPercentage = percentage;
 		event.dispatch();
 
-		m_regenHealthSound.setPitch(percentage * 0.8);
+		m_regenHealthSound.setPitch(percentage * 0.8f);
 		break;
 	}
 	case RegenerateState::End: {

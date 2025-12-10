@@ -172,7 +172,7 @@ void StickyThrower::updateInteraction(float dt)
 			m_state = BombState::Alive;
 
 			DetonableInfoEvent e;
-			e.nrOfDetonablesLeft = m_maxNrOfDynamites - m_activeDynamites.size();
+			e.nrOfDetonablesLeft = static_cast<int>(m_maxNrOfDynamites - m_activeDynamites.size());
 			e.dispatch();
 		}
 

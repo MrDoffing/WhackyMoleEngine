@@ -176,7 +176,7 @@ void Lobby_Group::updateMembers()
 	m_members.clear();
 	// Add members
 	int nrOfMembers = SteamMatchmaking()->GetNumLobbyMembers(m_lobbyId);
-	for (size_t i = 0; i < nrOfMembers; i++)
+	for (int i = 0; i < nrOfMembers; i++)
 	{
 		MemberInfo memberInfo;
 		// fetch steam id

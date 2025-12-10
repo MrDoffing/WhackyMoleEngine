@@ -33,7 +33,7 @@ void DrillRocketThrower::_update(float dt)
 
 			if (m_playerAttached)
 			{
-				player.setPosition(m_drillRocket->getPosition() - m_drillRocket->getForward() * 0.08 );
+				player.setPosition(m_drillRocket->getPosition() - m_drillRocket->getForward() * 0.08f);
 				Quaternion playerRot = player.getRotation();
 
 				m_drillRocket->setRotation(playerRot);

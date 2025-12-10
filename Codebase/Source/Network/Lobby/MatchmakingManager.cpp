@@ -104,7 +104,7 @@ void MatchmakingManager::update(float dt)
 		const bool finishedSearchingForLobbies = !m_lobbyListManager.isSearchingForLobbies();
 		if (finishedSearchingForLobbies) {
 			const LobbyGroupInfo groupInfo = m_lobbyManager->getGroupInfo();
-			const int slotsAvailable = (groupInfo.isInGroup ? groupInfo.members.size() : 1);
+			const int slotsAvailable = static_cast<int>(groupInfo.isInGroup ? groupInfo.members.size() : 1);
 			m_lobbyListManager.addFilter_slotsAvailable(slotsAvailable);
 			const std::vector<LobbyInfo>& lobbies = m_lobbyListManager.getLobbies();
 			if (m_enableDebugging) {

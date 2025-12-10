@@ -37,7 +37,7 @@ bool FriendInfo::loadFriendAvatar(CSteamID steamId, const std::shared_ptr<Image>
 
 	std::vector<uint8> avatarImageRaw;
 	avatarImageRaw.resize(4 * avatarWidth * avatarHeight);
-	if (!SteamUtils()->GetImageRGBA(avatar_id, avatarImageRaw.data(), avatarImageRaw.size()))
+	if (!SteamUtils()->GetImageRGBA(avatar_id, avatarImageRaw.data(), static_cast<int>(avatarImageRaw.size())))
 		return false; // call failed
 
 	if (!avatar->load(avatarImageRaw.data(), avatarWidth, avatarHeight))

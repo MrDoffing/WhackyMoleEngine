@@ -151,12 +151,12 @@ void SoundEntityManager::imgui_soundEntityEditor()
 				if (ImGui::BeginChild(std::to_string(i).c_str(), windowSize, true, ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
 					if (ImGui::IsWindowHovered()) {
 						isAnyHovered = true;
-						hoveringFileIndex = i;
+						hoveringFileIndex = static_cast<int>(i);
 						if (ImGui::IsMouseReleased(ImGuiMouseButton_Left)) {
-							selectedFileIndex = (isSelected ? -1 : i);
+							selectedFileIndex = (isSelected ? -1 : static_cast<int>(i));
 						}
 						if (ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
-							selectedFileIndex = i;
+							selectedFileIndex = static_cast<int>(i);
 							openPopup = true;
 						}
 					}

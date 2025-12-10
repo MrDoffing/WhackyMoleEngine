@@ -92,8 +92,8 @@ Image::Image(UIPosition position, std::wstring imageFile) noexcept
 
 bool Image::load(uint8* rawTextureRGBA, size_t width, size_t height)
 {
-	D2D1_SIZE_U size = D2D1::SizeU((UINT32)width, (UINT32)height);
-	UINT32 pitch = width * 4; // Calculated by: (the image width in pixels × the number of bytes per pixel) + memory padding
+	D2D1_SIZE_U size = D2D1::SizeU(static_cast<UINT32>(width), static_cast<UINT32>(height));
+	UINT32 pitch = static_cast<UINT32>(width * 4); // Calculated by: (the image width in pixels ï¿½ the number of bytes per pixel) + memory padding
 	D2D1_BITMAP_PROPERTIES properties = D2D1::BitmapProperties(D2D1::PixelFormat(DXGI_FORMAT::DXGI_FORMAT_R8G8B8A8_UNORM, D2D1_ALPHA_MODE::D2D1_ALPHA_MODE_IGNORE));
 	HRESULT check = Graphics2D::CreateBitmap(size, rawTextureRGBA, pitch, properties, m_bitmap.ReleaseAndGetAddressOf());
 	if (FAILED(check))

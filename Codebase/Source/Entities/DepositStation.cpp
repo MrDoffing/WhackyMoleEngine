@@ -16,8 +16,8 @@ void DepositStation::initSpotLights()
 	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
 	for (size_t i = 0; i < 2; i++)
 	{
-		float3 pos = float3::Transform(float3(powf(-1, i) * 0.1f, 0.53f, 0.f), getMatrix());
-		float3 dir = float3::TransformNormal(float3(powf(-1, i), 1.f, 0.f), getRotationMatrix());
+		float3 pos = float3::Transform(float3(powf(-1.0f, static_cast<float>(i)) * 0.1f, 0.53f, 0.f), getMatrix());
+		float3 dir = float3::TransformNormal(float3(powf(-1.0f, static_cast<float>(i)), 1.f, 0.f), getRotationMatrix());
 		m_spotLights[i].initSpotLight(pos, dir, animRange[i]);
 	}
 }
@@ -254,10 +254,10 @@ void DepositStation::updatePileAnimation(float dt)
 	float gemsDiff = m_stationInventory - m_depositedAmountTotalAnimated;
 
 	float increaseThisFrame = dt * gemsDiff;
-	float partOfWhole = increaseThisFrame / (float)maxGems;
+	float partOfWhole = increaseThisFrame / static_cast<float>(maxGems);
 	float updateAmount = partOfWhole * totalFrameTime;
 
-	m_pileAnimation.updateSimple((double)updateAmount);
+	m_pileAnimation.updateSimple(updateAmount);
 
 	m_depositedAmountTotalAnimated += increaseThisFrame;
 }

@@ -73,7 +73,7 @@ void MineralMadnessLogo::updateTitleZoomIn(float dt)
 	m_startTimer += dt;
 	if(m_startTimer <= m_zoomDuration)
 	{
-		float scale = sqrt(m_startTimer / m_zoomDuration);
+		float scale = sqrtf(static_cast<float>(m_startTimer / m_zoomDuration));
 		m_fuse->setScale(scale);
 		m_sparkleBomb->setScale(scale);
 		m_sparkleM->setScale(scale);

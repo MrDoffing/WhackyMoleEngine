@@ -98,7 +98,7 @@ float4 calcDisplacement(float3 vertexPos, float3 vertexNorm)
         float power = 0.5;
         if (i == 0)             // excagerate for own player.
             power = 2.f;
-        dist = pow(dist, power); // TBD
+        dist = pow(abs(dist), power); // TBD
         if (dist < displacement.w)
         {
             displacement.xyz = vertexPos.xyz - sphere.xyz;
@@ -127,7 +127,7 @@ void main(
     {
         uint nrLayers = clamp((uint) cb_terrain.maxLayers, 1, MAX_LAYERS);
         // LoD
-        if (nrLayers > 1.f)
+        if (nrLayers > 1u)
         {
             const float distance = input[0].vPos.z;
             nrLayers = round(getNrLayers(distance, nrLayers));
