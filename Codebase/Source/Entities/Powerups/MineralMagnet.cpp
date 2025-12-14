@@ -167,7 +167,7 @@ void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, 
 				playerPos = players[i]->getPlayerObject()->getPosition();
 				if (SphereCylinderIntersection(startPos, endPos, radius, playerPos, 0.5f))
 				{
-					if (players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
+					if (players[i]->isAlive() && players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
 					{
 						players[i]->giveBagScore(-1);
 
