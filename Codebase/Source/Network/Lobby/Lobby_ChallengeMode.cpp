@@ -26,15 +26,10 @@ void Lobby_ChallengeMode::createLobby(const LobbyCreationInfo& lobbyCreationInfo
 	m_lobby.m_lobbySettings = settings;
 
 	// Setup lobby teams
-	m_lobby.setupLobbyTeams();
+	m_lobby.initLobbyTeams();
 
 	// Add local player
-	LobbyPlayerInfo localPlayer = LobbyPlayerInfo(this->getSteamId());
-	localPlayer.m_name = str2wstr(Network::getInstance()->getName());
-	localPlayer.m_isBot = false;
-	localPlayer.m_readyState = false;
-	m_lobby.getTeamForNewPlayer(localPlayer.m_teamIndex, localPlayer.m_playerColor);
-	m_lobby.addPlayer(localPlayer);
+	m_lobby.addMember(this->getSteamId());
 
 	// fill lobby with bots
 	const GameModeInfo gamemodeInfo = GAME_MODE_INFO[(int)lobbyCreationInfo.gamemode];
@@ -77,9 +72,9 @@ void Lobby_ChallengeMode::requestColor(TeamVariables::ColorType color)
 {
 	bool isTeams = m_lobby.m_lobbySettings.isTeams(); // may only request colors if free for all
 	if (!isTeams) {
-		LobbyPlayerInfo* player = m_lobby.getLobbyPlayer(getSteamId());
-		if (player) {
-			m_lobby.giveColorToTeam(player->m_teamIndex, color);
+		LobbyPlayerInfo player;
+		if (m_lobby.getLobbyMember(getSteamId(), player)) {
+			m_lobby.swapColorToTeam(player.m_teamIndex, color);
 		}
 	}
 }
@@ -90,11 +85,7 @@ void Lobby_ChallengeMode::requestReadyState(bool readyState)
 
 void Lobby_ChallengeMode::requestBot()
 {
-	const std::wstring botName = m_lobby.getRandomBotName();
-	int botTeam;
-	TeamVariables::ColorType botColor;
-	if (m_lobby.getTeamForNewPlayer(botTeam, botColor))
-		m_lobby.addBot(botName, botTeam, botColor);
+	m_lobby.addRandomBot();
 }
 
 void Lobby_ChallengeMode::requestSettings(const LobbySettings& settings)
@@ -182,12 +173,12 @@ bool Lobby_ChallengeMode::isInLobby() const
 
 std::vector<LobbyPlayerInfo> Lobby_ChallengeMode::getLobbyPlayers() const
 {
-	return m_lobby.getAllPlayers();
+	return m_lobby.getLobbyPlayers();
 }
 
-LobbyPlayerInfo* Lobby_ChallengeMode::getLobbyPlayer(CSteamID steamId)
+bool Lobby_ChallengeMode::getLobbyPlayer(CSteamID steamId, LobbyPlayerInfo& player) const
 {
-	return m_lobby.getLobbyPlayer(steamId);
+	return m_lobby.getLobbyMember(steamId, player);
 }
 
 std::vector<LobbyTeamInfo> Lobby_ChallengeMode::getLobbyTeams() const

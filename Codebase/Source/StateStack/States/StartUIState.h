@@ -12,14 +12,6 @@
 class StartUI : public UIComponent
 {
 private:
-	LeaderboardHandle m_leaderboardHandle = 0;
-	//Logo
-	std::shared_ptr<SVGLoader> m_mineralMadness;
-	std::shared_ptr<SVGLoader> m_fuse;
-	std::shared_ptr<SVGLoader> m_sparkleBomb;
-	std::shared_ptr<SVGLoader> m_sparkleM;
-	std::shared_ptr<SVGLoader> m_sparkleE;
-
 	float m_titleAnimationTimer = 0;
 	const float m_buttonHeight = 60.0f;
 	const float m_buttonTextPadding = 50.0f;
@@ -115,6 +107,7 @@ public:
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
+	LeaderboardHandle m_leaderboardHandle = 0;
 	std::shared_ptr<MineralMadnessLogo> m_mineralMadnessLogo;
 	std::shared_ptr<WoodenSign> m_woodenSign;
 	std::unique_ptr<StartUI> m_startUI;

@@ -118,7 +118,12 @@ public:
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
 
-	ServerToClient::Scoreboard m_scoreboard; // only used to transfer info from PlayState to PostMatchScoreState
+	struct PostMatchScoreboard {
+		LobbySettings m_settings;
+		std::map<size_t, LobbyTeamInfo> m_teamsInfo; // teamIndex coupled with team info
+		ServerToClient::Scoreboard m_scoreboard;
+	};
+	PostMatchScoreboard m_postMatchScoreboard; // only used to transfer info from PlayState to PostMatchScoreState
 };
 
 template<typename STRUCT>

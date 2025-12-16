@@ -12,12 +12,10 @@ class ChallengeModeUIState : public StateItem, public CommonMenuFoundation
 private:
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Menu
 	std::shared_ptr<UIGroup> m_group;
-
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// UI
 	std::shared_ptr<UIButton> m_startButton;

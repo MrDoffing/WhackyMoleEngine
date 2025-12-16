@@ -382,22 +382,43 @@ void PlayState::onGameCompleted()
 	{
 		pop_one(false);
 		lobbyManager.leaveMatchLobby();
-	}
-	else if (m_isChallengeMode) {
-		push<PostMatchScoreState>();
-		lobbyManager.leaveMatchLobby();
-		{ // Upload score
-			Network::PostMatchScoreboard scoreboard = Network::getInstance()->m_scoreBoard;
-			auto entryIter = std::find_if(scoreboard.entries.begin(), scoreboard.entries.end(), [](const auto& item) { return item.id == Network::getInstance()->getClientId(); });
-			if (entryIter != scoreboard.entries.end()) {
-				const ServerToClient::ScoreBoardEntry entry = *entryIter;
-				Network::getInstance()->getLeaderboardManager().uploadScore("Mineral Collection Time Trial", entry.bankedScore, false);
-			}
-		}
+		Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::completed_tutorial);
+		Network::getInstance()->getStatsManager().uploadStats(); // upload and give player notification
 	}
 	else {
+		if (m_isChallengeMode) {
+			lobbyManager.leaveMatchLobby(); // need to leave lobby, otherwise challenge mode will be reentered.
+			{ // Upload score
+				const ServerToClient::Scoreboard& scoreboard = Network::getInstance()->m_postMatchScoreboard.m_scoreboard;
+				auto entryIter = std::find_if(scoreboard.playerEntries.begin(), scoreboard.playerEntries.end(), [](const auto& item) { return item.id == Network::getInstance()->getClientId(); });
+				if (entryIter != scoreboard.playerEntries.end()) {
+					const ServerToClient::ScoreboardEntry& entry = *entryIter;
+					Network::getInstance()->getLeaderboardManager().uploadScore("Mineral Collection Time Trial", entry.bankedScore, false);
+				}
+			}
+		}
+
 		push<PostMatchScoreState>();
+
+		if (m_isWinner)
+		{
+			m_victorySound.play();
+			m_victorySound.fadeIn(3.0f);
+		}
+		else
+			m_defeatSound.play();
+
+		// handle won/lost match user stats upload
+		if (!Network::getInstance()->m_postMatchScoreboard.m_scoreboard.playerEntries.empty()) {
+			const bool isLocalPlayerWinner = Network::getInstance()->m_postMatchScoreboard.m_scoreboard.playerEntries.front().id == Network::getInstance()->getClientId();
+			if (isLocalPlayerWinner)
+				Network::getInstance()->getStatsManager().userStat_wonMatch();
+			else
+				Network::getInstance()->getStatsManager().userStat_lostMatch();
+		}
 	}
+	// upload all stats collected during match
+	Network::getInstance()->getStatsManager().uploadStats();
 }
 
 void PlayState::refreshLocalizedText()
@@ -956,39 +977,7 @@ void PlayState::update(float dt)
 
 			if (m_postMatchDelayTimer <= 0)
 			{
-				AudioController::getInstance()->flush();
-				if (m_isTutorial)
-				{
-					pop_one(false);
-					lobbyManager.leaveMatchLobby();
-					Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::completed_tutorial);
-					Network::getInstance()->getStatsManager().uploadStats(); // upload and give player notification
-					return;
-				}
-				else {
-					if (m_isWinner)
-					{
-						m_victorySound.play();
-						m_victorySound.fadeIn(3.0f);
-					}
-					else
-						m_defeatSound.play();
-
-					push<PostMatchScoreState>();
-					GameCompletedEvent ev;
-					ev.dispatch();
-
-					// handle won/lost match user stats upload
-					if (!Network::getInstance()->m_scoreboard.playerEntries.empty()) {
-						const bool isLocalPlayerWinner = Network::getInstance()->m_scoreboard.playerEntries.front().id == Network::getInstance()->getClientId();
-						if (isLocalPlayerWinner)
-							Network::getInstance()->getStatsManager().userStat_wonMatch();
-						else
-							Network::getInstance()->getStatsManager().userStat_lostMatch();
-					}
-				}
-				// upload all stats collected during match
-				Network::getInstance()->getStatsManager().uploadStats();
+				onGameCompleted();
 			}
 		}
 	}

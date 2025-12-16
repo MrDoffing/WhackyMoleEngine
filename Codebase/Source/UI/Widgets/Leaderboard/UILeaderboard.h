@@ -36,6 +36,6 @@ public:
 
 	void updateInteraction(float dt);
 
-	UILeaderboard(GridPosition position = GridPosition());
+	UILeaderboard(UIPosition position = UIPosition());
 
 };

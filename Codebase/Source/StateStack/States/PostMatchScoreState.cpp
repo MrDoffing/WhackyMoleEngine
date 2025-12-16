@@ -318,7 +318,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const Server
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 
-	const std::wstring teamName = m_scoreboardData.teamsInfo[teamEntry.teamIndex].m_teamName;
+	const std::wstring teamName = m_scoreboardData.m_teamsInfo.at(teamEntry.teamIndex).m_teamName;
 	const Color teamColor = getTeamColor(teamEntry.teamIndex);
 
 	const std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
@@ -377,7 +377,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const Server
 
 Color PostMatchScoreState::getTeamColor(int teamIndex) const
 {
-	return TeamVariables::getTeamColor(m_scoreboardData.teamsInfo[teamIndex].m_teamColor);
+	return TeamVariables::getTeamColor(m_scoreboardData.m_teamsInfo.at(teamIndex).m_teamColor);
 }
 
 void PostMatchScoreState::onEvent(const Event* e)
@@ -394,7 +394,8 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	EventListener::attach<ForceLeaveScoreboardStateEvent>();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
-	m_scoreboard = std::make_shared<ScoreboardUI>(static_cast<int>(Network::getInstance()->m_scoreboard.playerEntries.size()));
+	m_scoreboardData = Network::getInstance()->m_postMatchScoreboard;
+	m_scoreboard = std::make_shared<ScoreboardUI>(static_cast<int>(m_scoreboardData.m_scoreboard.playerEntries.size()));
 
 
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);
@@ -463,11 +464,10 @@ void PostMatchScoreState::update(float dt)
 	}
 
 	// init scoreboard
-	const auto& scoreboard = Network::getInstance()->m_scoreboard;
-	if (scoreboard.playerEntries.size() > 0 && !m_hasInitScore) {
+	if (m_scoreboardData.m_scoreboard.playerEntries.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(scoreboard, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams());
+		initScoreboard(m_scoreboardData.m_scoreboard, m_scoreboardData.m_settings.isTeams());
 	}
 
 	m_rootScene->update(dt);

@@ -7,7 +7,7 @@ void LeaderboardQuery::OnLeaderboardFindResult(LeaderboardFindResult_t* pCallbac
 	if (pCallback->m_bLeaderboardFound && !bIOFailure) {
 		m_leaderboardHandle = pCallback->m_hSteamLeaderboard;
 		m_leaderboardEntryCount = SteamUserStats()->GetLeaderboardEntryCount(m_leaderboardHandle);
-		LOG_MESSAGE("Found leaderboard with handle: " + std::to_string(m_leaderboardHandle) + " with " + std::to_string(m_leaderboardEntryCount) + " entries.");
+		ErrorLogger::log("Found leaderboard with handle: " + std::to_string(m_leaderboardHandle) + " with " + std::to_string(m_leaderboardEntryCount) + " entries.");
 		// upload score if requested
 		if (m_uploadRequest.has_value()) {
 			uploadScore(m_uploadRequest->score, m_uploadRequest->forceUpdate);
@@ -15,14 +15,14 @@ void LeaderboardQuery::OnLeaderboardFindResult(LeaderboardFindResult_t* pCallbac
 		}
 	}
 	else {
-		LOG_WARNING("Failed finding leaderboard!");
+		ErrorLogger::logWarning("Failed finding leaderboard!");
 	}
 }
 
 void LeaderboardQuery::OnLeaderboardScoresDownloaded(LeaderboardScoresDownloaded_t* pCallback, bool bIOFailure)
 {
 	if (bIOFailure || pCallback->m_hSteamLeaderboardEntries == 0)
-		LOG_WARNING("Failed downloading leaderboard scores!");
+		ErrorLogger::logWarning("Failed downloading leaderboard scores!");
 
 	for (int i = 0; i < pCallback->m_cEntryCount; i++)
 	{
@@ -40,8 +40,8 @@ void LeaderboardQuery::OnLeaderboardScoresDownloaded(LeaderboardScoresDownloaded
 void LeaderboardQuery::OnLeaderboardScoreUploaded(LeaderboardScoreUploaded_t* pCallback, bool bIOFailure)
 {
 	if (bIOFailure || !pCallback->m_bSuccess)
-		LOG_WARNING("Failed uploading leaderboard score!");
-	LOG_MESSAGE("Uploaded score: " + std::to_string(pCallback->m_nScore) + " to leaderboard: " + m_leaderboardName);
+		ErrorLogger::logWarning("Failed uploading leaderboard score!");
+	ErrorLogger::log("Uploaded score: " + std::to_string(pCallback->m_nScore) + " to leaderboard: " + m_leaderboardName);
 }
 
 void LeaderboardQuery::downloadLeaderboardEntries(ELeaderboardDataRequest request, int rangeStart, int rangeEnd)

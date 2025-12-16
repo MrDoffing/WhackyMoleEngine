@@ -30,7 +30,7 @@ public:
 
 	void scaleWidget(float percentage);
 
-	D2D1_RECT_F getRect();
+	UIRect getRect();
 	float2 getPosition();
 	float2 getPosition(HorAlign horAlign, VerAlign verAlign);
 	HorAlign getHorizontalAlignment();

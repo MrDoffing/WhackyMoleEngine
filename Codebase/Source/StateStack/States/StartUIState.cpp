@@ -615,6 +615,7 @@ void StartUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 
+	/* DEBUG */
 	if (ImGui::Begin("Leaderboard Manager")) {
 		LeaderboardManager& leaderboardManager = Network::getInstance()->getLeaderboardManager();
 		if (ImGui::Button("Find Leaderboard"))
@@ -642,10 +643,7 @@ void StartUIState::update(float dt)
 		}
 	}
 	ImGui::End();
-
-	//updates animation and hover
-	updateTitleAnimation(dt);
-	updateMessageboardAnimation(dt);
+	/* ----------- */
 
 	m_mineralMadnessLogo->update(dt);
 	m_woodenSign->update(dt);

@@ -1,9 +1,6 @@
 #pragma once
 #include "pch.h"
 
-// Forward declaration to avoid circular dependencies
-class Localization;
-
 /*
 Makes it easier to change fonts in the whole code if we keep it in one spot.
 For simplicity try using GameUI over Fonts.

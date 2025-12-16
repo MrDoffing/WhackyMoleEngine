@@ -32,10 +32,6 @@ private:
 	bool m_loaded = false;
 	bool m_matchStarted = false;
 
-	// Tutorial stuff
-	bool m_isTutorial = false;
-	std::unique_ptr<Tutorial> m_tutorial;
-
 	//Pause menu
 	StateStack m_pauseStateStack = StateStack("PauseStates");
 	std::shared_ptr<PauseMenu> m_pauseMenu;
@@ -134,7 +130,7 @@ private:
 
 	// Tutorial stuff
 	bool m_isTutorial = false;
-	Tutorial m_tutorial;
+	std::unique_ptr<Tutorial> m_tutorial;
 
 	// Challenge stuff
 	bool m_isChallengeMode = false;

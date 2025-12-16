@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "UIFonts.h"
-#include "../../Localization.h"
+#include "Localization.h"
 
 namespace UIFonts {
 	namespace GameUI {
