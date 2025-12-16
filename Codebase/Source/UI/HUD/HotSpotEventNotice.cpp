@@ -1,7 +1,11 @@
 #include "pch.h"
 #include "HotSpotEventNotice.h"
 
-HotspotEventNotice::HotspotEventNotice(GridPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text)	
+void HotspotEventNotice::refreshUI()
+{
+}
+
+HotspotEventNotice::HotspotEventNotice(UIPosition position, std::shared_ptr<TextFormat> textFormat, std::wstring text)
 {
 	m_text = std::make_shared<Text>(position, textFormat, text);
 	m_visibilityDuration = 3.5f;
@@ -40,6 +44,14 @@ void HotspotEventNotice::update(float dt)
 void HotspotEventNotice::setTimer(float time)
 {
 	m_timer = time;
+}
+
+void HotspotEventNotice::setText(const std::wstring& text)
+{
+	if (m_text)
+	{
+		m_text->setText(text);
+	}
 }
 
 void HotspotEventNotice::onEvent(const Event* e)

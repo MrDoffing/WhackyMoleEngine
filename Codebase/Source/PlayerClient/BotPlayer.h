@@ -17,9 +17,10 @@
 #include "PlayerState.h"
 #include "LobbyManager.h"
 #include "ClientID.h"
+#include "PlayerAnimationStateMachine.h"
 #include "Palette.h"
 
-class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, EventListener
+class BotPlayer : public PlayerObject, public CharacterController, public physx::PxUserControllerHitReport, public physx::PxControllerBehaviorCallback, PlayerStateMachine::AnimationStateMachine, EventListener
 {
 private:
 	enum class BotState {
@@ -43,9 +44,9 @@ private:
 	PlayerState* m_playerState = nullptr;
 
 	DrawableAnimation m_animated_character;
-	bool m_waitForAnimation = false;
-	NetShared::AnimationEvent m_syncAnimation;
-	NetShared::AnimationEvent::AnimationType m_animation = NetShared::AnimationEvent::AnimationType::Idle;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	DrawableMesh m_hat;
 
 	// Bot decision logic parameters
 	bool m_showDebugInfo = false;
@@ -128,7 +129,7 @@ private:
 	float m_digReach = 1.f; // player can reach 0.8. Bot is stupid so need little bit more.
 	const float m_digRadius = 0.4f; // destruction radius when damaging terrain
 
-	const float m_pickaxeDamage = 30.f;
+	float m_pickaxeDamage = 30.f;
 	const float m_pickaxeKnockBackStrength = 2.0f; // Knockback force (multiplied with normalized direction)
 	const float m_attackReach = 0.8f; // player and bot can reach 0.8 units with pickaxe.
 	const float m_bombThrowStrength = 5.f; // amount of velocity applied when thrown.
@@ -197,6 +198,9 @@ private:
 	// Teammate params
 	bool m_isTeammate = false;
 
+	// Tutorial stuff
+	bool m_tutorialBot = false;
+
 	// Sounds
 	SoundEntity m_takeDamageSound;
 	SoundEntity m_hitSound;
@@ -211,6 +215,9 @@ private:
 	// Headlamp
 	const std::string m_headlampLightCookie = "lightCookie.jpg";
 	Spotlight m_headlamp = Spotlight(float3(), 6.f, GamePalette::Headlamp.getRGB(), float3(1.f), DegreeToRadian(30.f), 2);
+
+	// Animation State Machine
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 
 private:
 
@@ -246,8 +253,6 @@ private:
 	bool discardHeldBomb();
 	void digArea(float3 position);
 	void jump();
-	void setAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
-	void forceAnimation(NetShared::AnimationEvent::AnimationType anim, bool looping, float speed = 1.f);
 
 	// Physics
 	void onShapeHit(const physx::PxControllerShapeHit& hit) override;

@@ -1,10 +1,28 @@
 {
+  "language": "Polski",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Wysadź się w powietrze!",
+        "unlock_detonable_bomb": "Zniszcz 75 minerałów za pomocą bomb",
+        "unlock_drill": "Wykop 20 jednostek terenu przy użyciu narzędzi do walki wręcz.",
+        "unlock_jetpack": "Pozostań w powietrzu przez ponad 2 sekundy.",
+        "unlock_magnetic_bomb": "Ukradnij 50 minerałów innym kretom za pomocą ulepszenia magnesu.",
+        "unlock_rocket": "Pokonaj 3 krety z dużej odległości.",
+        "unlock_shovel": "Pokonaj pozostałe 10 kretów."
+      }
+    },
     "bag": "Torba",
     "benchmark": {
       "run_again": "Uruchom ponownie",
       "show_graph": "Pokaż wykres",
       "table_header": "Średnia i 1% najniższych"
+    },
+    "category": {
+      "hats": "Czapki",
+      "melee": "Walka wręcz",
+      "movement": "Ruch",
+      "throwable": "Rzucalny"
     },
     "common": {
       "all": "Wszystkie",
@@ -21,9 +39,12 @@
       "game_mode": "Tryb gry",
       "game_modes": "Tryby gry",
       "high": "Wysoki",
+      "large": "Duży",
       "leave": "Urlop",
       "loading": "Ładowanie...",
+      "locked": "Zablokowany",
       "low": "Niski",
+      "massive": "Masywny",
       "medium": "Średni",
       "minimal": "Minimalny",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "Brak",
       "off": "Wyłączone",
       "ok": "OK",
+      "password": "Hasło",
       "play": "Graj",
       "players": "Gracze",
       "reset": "Resetuj",
       "settings": "Ustawienia",
+      "small": "Mały",
       "status": "Status",
+      "tiny": "Malutki",
       "title": "Tytuł",
+      "too high": "Zbyt wysoka",
+      "unlocked": "Odblokowany",
       "windowed": "Tryb okienkowy",
       "yes": "Tak"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Brak znajomych online",
       "toggle": "Przyjaciele/grupa"
     },
+    "hats": {
+      "bowler": "Melonik",
+      "captainhat": "Czapka kapitańska",
+      "descriptions": {
+        "bowler": "Pierwotnie wykonany w 1849 roku przez niejakiego Williama Bowlera, kapelusz ten w jakiś sposób przedostał się do kultury kretów. Sprawia, że każdy kret wygląda jak elegancki dandys, który zarabia, a teraz i ty możesz wyglądać, jakbyś robił kasę, deponując minerały!",
+        "captainhat": "Podobno noszony przez lokalnego włóczęgę z Gallows Wharf. Odkryty w pobliżu The Hook and Anchor.",
+        "duncecap": "Dla kreta, który myślał, że magma to po prostu \"pikantny brud\". Niezbyt bystry umysł, ale z pewnością jeden z najbardziej entuzjastycznych kopaczy w okolicy.",
+        "meloncap": "Melonowa czapka dla Twojego melona. Odświeżająca moda, która jest gotowa na komplementy.",
+        "mininghelmet": "Old Reliable, ulubieniec ciężko pracujących kretów. Ten wytrzymały kapelusz zapewnia bezpieczeństwo głowy i jasną ścieżkę podczas zagłębiania się w nieznane.",
+        "partyhat": "Dla niektórych kretów impreza nigdy się nie kończy! Te podziemne zwierzęta imprezowe niosą ze sobą święto, gdziekolwiek się udadzą. W zestawie konfetti, śmiech i wątpliwe ruchy taneczne.",
+        "sylvesterhat": "Noszony przez słynnego rybaka Toby'ego z Gallows Wharf, który nadał sobie samozwańczy tytuł \"Blub blub blub\".",
+        "tophat": "Przekopywanie jaskiń może być ciężką, spoconą pracą, ale to nie znaczy, że nie można podczas niej wyglądać z klasą. Nakrycie głowy jest dla wyrafinowanego kreta, który lubi filiżankę herbaty między zawaleniami tuneli."
+      },
+      "duncecap": "Czapeczka głupka",
+      "meloncap": "Czapka z melona",
+      "mininghelmet": "Kask górniczy",
+      "partyhat": "Kapelusz imprezowy",
+      "sylvesterhat": "Czapka Sylvester",
+      "tophat": "Top Hat"
+    },
     "lobby": {
       "add_bot": "Dodaj bota",
+      "cart_respawn_time": "Czas odradzania się stacji depozytowej",
       "column_game_mode": "Tryb gry",
       "column_players": "Gracze",
       "column_status": "Status",
@@ -116,17 +163,29 @@
       "creation_title": "Utwórz lobby",
       "custom": "Niestandardowe",
       "default": "Domyślny",
-      "ffa_8p": "Bezpłatnie dla wszystkich (8 graczy)",
+      "enter_password": "Wprowadź hasło",
+      "ffa_4p": "Każdy na każdego (4 graczy)",
+      "ffa_8p": "Każdy na każdego (8 graczy)",
       "filter_title": "Filtr lobby",
       "full": "Pełny",
+      "game_time": "Czas gry",
+      "hotspots": "Hotspoty",
       "in_match": "W meczu",
       "invite": "Zaproś",
       "join": "Dołącz",
       "kick": "Wyrzuć",
+      "larry_count": "Liczba dżdżownic",
       "list_title": "Lista lobby",
+      "lock_settings": "Zablokuj ustawienia",
+      "map_size": "Rozmiar mapy",
+      "minerals": "Minerały",
       "name_prefix": "Kret",
+      "number_of_carts": "Liczba stacji depozytowych",
       "open": "Otwarte",
       "players": "Gracze",
+      "points_per_cart": "Pojemność na stację",
+      "points_to_win": "Punkty do zdobycia",
+      "powerups": "Wzmocnienia",
       "private": "Prywatny",
       "ready": "Gotowy",
       "search_name": "Szukaj nazwy",
@@ -134,13 +193,16 @@
       "show_open": "Pokaż tylko otwarte",
       "status": "Status",
       "teams_2v2v2v2": "Drużyny (2v2v2v2)",
+      "teams_4v4": "Drużyny (4v4)",
       "unready": "Nie gotowy"
     },
     "main_menu": {
       "contributers": "Kredyty",
+      "more_fun_with_friends": "Więcej zabawy z przyjaciółmi!",
       "multiplayer": "Multiplayer",
       "options": "Opcje",
       "play": "Grać",
+      "press_to_start": "Naciśnij w dowolnym miejscu, aby rozpocząć samouczek",
       "singleplayer": "Singleplayer",
       "title": "Mineralne szaleństwo"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "Gospodarz wyrzucił cię z lobby.",
       "msg_prohibited_group_action": "Wykonałeś zakazaną czynność w grupie.",
       "msg_prohibited_join_request_to_group": "Nie można dołączyć do grupy podczas meczu.",
+      "msg_wrong_password": "Błędne hasło.",
       "title_kicked": "Wyrzucony z lobby",
       "title_prohibited_group_action": "Opuszczanie grupy!",
-      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!"
+      "title_prohibited_join_request_to_group": "Dołączenie nie powiodło się!",
+      "title_wrong_password": "Hasło do lobby"
     },
     "pause": {
       "how_to_play": "Jak grać",
@@ -170,7 +234,7 @@
       },
       "quickplay": {
         "description": "Szybko dołącz do meczu i graj z domyślnymi ustawieniami",
-        "title": "Quickplay"
+        "title": "Szybka gra"
       },
       "sandbox": {
         "description": "Wejdź sam do trybu piaskownicy i eksploruj we własnym tempie.",
@@ -212,8 +276,8 @@
       },
       "searching": "Wyszukiwanie...",
       "stop_searching": "Przestań szukać",
-      "time": "Czas:",
-      "title": "Quickplay"
+      "time": "Czas w kolejce:",
+      "title": "Szybka gra"
     },
     "settings": {
       "audio": "Audio",
@@ -225,11 +289,14 @@
       "display_mode": "Tryb wyświetlania",
       "effects_volume": "Głośność efektów dźwiękowych",
       "fullscreen": "Pełny ekran",
+      "language": "Język",
+      "language_via_steam": "Pozwól Steamowi zdecydować",
       "master_volume": "Głośność główna",
       "moss_quality": "Jakość mchu",
       "mouse_sensitivity": "Wrażliwość myszy",
       "music_volume": "Głośność muzyki",
       "resolution": "Rozdzielczość",
+      "show_fps": "Pokaż FPS",
       "vibration": "Wibracje",
       "video": "Wideo",
       "windowed": "Tryb okienkowy"
@@ -242,11 +309,22 @@
       "how_to_play": "Jak grać",
       "multiplayer_ununavailable": "Tryb wieloosobowy jest niedostępny.",
       "play": "Grać",
+      "play_modes": "Tryby gry",
       "steam_not_connected_title": "Para nie jest podłączona",
       "tutorial_prompt": "Chcesz zagrać w samouczek?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonacja",
+          "detonate_desc": "Detonacja podłożonych ładunków wybuchowych.",
+          "throw": "Rzut",
+          "throw_desc": "Rzuć lepki materiał wybuchowy."
+        },
+        "drill": {
+          "excavate": "Wykop",
+          "excavate_desc": "Szybko przebija się przez teren."
+        },
         "dynamite": {
           "detonate": "Detonacja",
           "detonate_desc": "Detonuje wszystkie rzucone bomby.",
@@ -259,14 +337,33 @@
           "hook": "Lina z hakiem",
           "hook_desc": "Wystrzel linę z hakiem i przyciągnij się do zaczepionego terenu."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Napędza użytkownika w określonym kierunku, umożliwiając tymczasowy lot.",
+          "dash": "Kreska",
+          "dash_desc": "Wykonaj szybki doskok w kierunku ruchu."
+        },
+        "magnetic": {
+          "throw": "Rzut",
+          "throw_desc": "Rzuca bombą magnetyczną, która zadaje obrażenia na danym obszarze, przyciągając do siebie odłamki minerałów."
+        },
         "pickaxe": {
           "swing": "Zamach",
           "swing_desc": "Broń do walki wręcz na krótki dystans.",
           "throw": "Rzut",
           "throw_desc": "Rzucaj kilofem jak bumerangiem, aby trafiać w odległe cele."
+        },
+        "rocket": {
+          "fire": "Ogień",
+          "fire_desc": "Wystrzel rakietę samonaprowadzającą, która eksploduje przy uderzeniu."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Mocne uderzenie w walce wręcz"
         }
       },
       "descriptions": {
+        "detonable": "Idealny dla kreta, który pragnie kontroli i precyzji. Podkładaj ładunki wybuchowe i detonuj je w szybkim tempie za pomocą jednego przycisku!",
         "drill": "Prymitywne narzędzia mają swoje zalety, ale wraz z nadejściem ery przemysłowej — czemu nie użyć wiertarki? Ma świetną moc kopania, ale w pojedynku jest krucha.",
         "dynamite": "Matka wszystkich materiałów wybuchowych! Pierwszy, który uświetnił ręce kretów. Dzięki jego mocy narodził się nowy, wyższy gatunek. Użyj jej, by zdominować każdego, kto stanie ci na drodze.",
         "grapple": "Dla tych, którzy uważają, że ich ramiona są za krótkie. To nie twoja wina, tylko twoich przodków. Ale z tymi nie musi tak być. Chwyć i pociągnij się, gdziekolwiek zapragnie twoje serce. Bądź wolny jak Larry!",
@@ -276,6 +373,7 @@
         "rocket": "Czasami naprawdę potrzebujesz swojej osobistej przestrzeni, ale nadal nie chcesz przegapić interakcji ze swoimi ulubionymi kretami. Odpal te kolorowe przejawy uczuć, a nigdy o tobie nie zapomną.",
         "shovel": "Niektóre krety po prostu uważają, że kilof jest złym narzędziem do pracy, ponieważ najbardziej logicznym narzędziem do kopania jest oczywiście łopata. Świetnie nadaje się również do uderzania kretów w głowę."
       },
+      "detonable": "Wybuchowy",
       "drill": "Wiertarka",
       "dynamite": "Dynamit",
       "grapple": "Hak do chwytania",
@@ -286,6 +384,7 @@
       "shovel": "Łopata",
       "stats": {
         "arc": "Łuk",
+        "controlled": "Kontrolowany",
         "damage": "Uszkodzenie",
         "detonation": "Detonacja",
         "explosive": "Wybuchowy",
@@ -300,8 +399,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Zdeponuj swoje minerały w stacji depozytowej.",
+        "kill_bots": "Wyeliminuj przeciwnika",
         "mine_minerals": "Wydobywaj minerały za pomocą kilofa.",
-        "pick_up_shards": "Podnieś odłamki z rozbitych minerałów.",
+        "pick_up_shards": "Rozbijaj minerały za pomocą bomby, aby tworzyć odłamki. Podnieś odłamki, aby je zebrać.",
         "switch_to_bomb": "Przełącz na bombę:",
         "use_grappling_hook": "Użyj haka:",
         "use_scanner": "Użyj skanera:"
@@ -309,6 +409,7 @@
       "play_tutorial": "Odtwórz samouczek",
       "task": {
         "deposit_minerals": "Złoża minerałów",
+        "kill_bots": "Wyeliminuj przeciwnika",
         "mine_minerals": "Kopalnia minerałów",
         "pick_up_shards": "Podnoszenie odłamków",
         "use_grappling_hook": "Użyj haka do chwytania",

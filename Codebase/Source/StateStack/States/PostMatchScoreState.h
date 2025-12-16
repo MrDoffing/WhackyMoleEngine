@@ -3,8 +3,11 @@
 #include "_UIWidgets.h"
 #include "Network.h"
 #include "ObjectRoot.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 #include "ScoreboardUI.h"
+#include "AnimationObject.h"
+#include "DrawableMesh.h"
 
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation, EventListener
 {
@@ -20,18 +23,10 @@ private:
 		Deaths,
 		LENGTH
 	};
-	struct TeamEntry {
-		int teamIndex = -1;
-		int bankScore = 0;
-		int inventoryScore = 0;
-		int kills = 0;
-		int deaths = 0;
-		std::vector<ServerToClient::ScoreBoardEntry> entries;
-	};
 
 	// Menu Foundation
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Menu
 	std::shared_ptr<UIGroup> m_group;
@@ -43,20 +38,23 @@ private:
 	std::shared_ptr<UIGroup> m_scoreboardPanelContent;
 	bool m_hasInitScore = false;
 
+	std::shared_ptr<AnimationObject> m_character;
+	DrawableMesh m_eye_L;
+	DrawableMesh m_eye_R;
+	DrawableMesh m_hat;
+	DrawableMesh m_pickaxe;
+
 	std::shared_ptr<TextFormat> m_descriptiveTextFormat;
 	std::shared_ptr<TextFormat> m_headerTextFormat;
 
 	float m_cameraAnimTimer = 0.f;
 
 private:
-	void initScoreboard(const Network::PostMatchScoreboard& scoreboard);
+	void initScoreboard(const ServerToClient::Scoreboard& scoreboard, bool teams);
 
 	void setupBackgroundPanel(float2 size);
-	std::shared_ptr<UIGroup> createPlayerEntry(const ServerToClient::ScoreBoardEntry& scoreEntry) const;
-	std::shared_ptr<UIGroup> createTeamHeaderEntry(const TeamEntry& teamEntry) const;
-
-	static int scoreboardEntryCompareFunction(const void* a, const void* b);
-	static int teamEntryCompareFunction(const void* a, const void* b);
+	std::shared_ptr<UIGroup> createPlayerEntry(const ServerToClient::ScoreboardEntry& scoreEntry) const;
+	std::shared_ptr<UIGroup> createTeamHeaderEntry(const ServerToClient::ScoreboardTeamEntry& teamEntry) const;
 
 	Color getTeamColor(int teamIndex) const;
 

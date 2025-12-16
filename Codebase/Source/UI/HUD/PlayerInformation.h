@@ -42,6 +42,9 @@ private:
 	bool m_rightToolVisibility = true;
 	bool m_miniLeftToolVisibility = true;
 
+	//Detonable
+	int m_nrOfDetonablesLeft = 5;
+
 	//Bomb only UI
 	std::shared_ptr<Text> m_bombFuseText;
 	std::shared_ptr<SVGLoader> m_bombExplosion;
@@ -54,11 +57,11 @@ private:
 	const float m_textPadding = 40.0f;
 	const float2 m_bombExplosionSize = float2(103.7f, 138.0f);
 
+	void updateWeaponAbilityKey();
 	void renderGrappleCharges();
 	void onEvent(const Event* e) override;
 
-	void scale() override;
-	void update() override;
+	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
 	PlayerInformation() noexcept;

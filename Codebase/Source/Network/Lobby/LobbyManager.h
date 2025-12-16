@@ -4,6 +4,7 @@
 #include "Lobby_Group.h"
 #include "MatchmakingManager.h"
 #include "I_Matchmaking.h"
+#include "CountDownTimer.h"
 
 enum class LobbyMatchType {
 	None,
@@ -65,6 +66,10 @@ private:
 
 private:
 
+	// Cooldown for sending Steam invites (overlay and direct invites)
+	std::unique_ptr<CooldownTimer> m_inviteCooldown;
+	float m_inviteCooldownDurationSeconds = 3.0f;
+
 	/* I_Matchmaking Interface */
 	void setFilterSettings(const MatchmakingFilterSettings& filter) override;
 	void startMatchmaking() override;
@@ -120,6 +125,9 @@ public:
 	bool isReadyToDisplayLobby() const;
 
 	I_Matchmaking& getMatchmaker() { return *this; }
+
+	// Returns true if an invite can currently be sent (cooldown complete)
+	bool canSendInvite() const;
 
 	LobbyManager();
 	~LobbyManager() = default;

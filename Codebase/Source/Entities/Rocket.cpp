@@ -5,6 +5,9 @@
 #include "GamePadHandler.h"
 #include "Profiler.h"
 #include "DecorationObject.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "Mineral.h"
 
 void Rocket::onInternalMessage(int type, DataStream& message)
 {
@@ -249,6 +252,14 @@ void Rocket::explode()
 				shardPtr->addForce(force);
 			}
 		}
+
+		// log destruction
+		if (getOwner() == Network::getInstance()->getClientId()) {
+			float totalDestruction = 0.f;
+			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
+				totalDestruction += voxelVolume * destruction[(UINT8)i] / 255.f;
+			Network::getInstance()->getStatsManager().userStat_incrementTerrainDestroyedBomb(totalDestruction);
+		}
 	}
 
 	// sync event
@@ -302,7 +313,13 @@ void Rocket::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
-				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL); // kill
+				const float damage = 50.f;
+
+				if (getOwner() == Network::getInstance()->getClientId() && minerals->at(m)->getHealth() - damage <= 0.f) {
+					Network::getInstance()->getStatsManager().userStat_incrementDestroyedMineralsUsingBombs(1);
+				}
+
+				minerals->at(m)->takeDamage(damage, CLIENT_ID_NULL); // kill
 			}
 		}
 		Profiler::stop();
@@ -403,8 +420,8 @@ Rocket::Rocket() : GameObject(Identifier::GetClassID<Rocket>(), PhysicsType::Kin
 
 	m_mesh.load(m_meshName);
 	//m_mesh.setScale(float3(m_rocketRadius, m_rocketRadius, m_rocketLength)); // for cube
-	m_mesh.setScale(0.035f);
-	m_mesh.rotateByAxis(float3::Right, DirectX::XM_PI / 2.f);
+	//m_mesh.setScale(0.035f);
+	m_mesh.rotateByAxis(float3::Right, DirectX::XM_PI);
 
 	m_explosionSound.setSound("rocketExplosion");
 	m_flyingSound.setSound("flyingRocket");

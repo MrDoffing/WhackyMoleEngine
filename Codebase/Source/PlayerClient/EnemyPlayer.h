@@ -13,14 +13,20 @@
 #include "PlayerStateMessages.h"
 #include "SoundEntity.h"
 #include "Toolvisual.h"
+#include "PlayerAnimationStateMachine.h"
 #include "Palette.h"
 
-class EnemyPlayer : public PlayerObject, EventListener
+class EnemyPlayer : public PlayerObject, PlayerStateMachine::AnimationStateMachine, EventListener
 {
 	using ActiveWeaponTool = NetShared::ActiveWeaponTool;
 private:
+	const int m_playerHeadBone = 10; // bone index for head rotation
 	DrawableAnimation m_animated_character;
-	float lastY = 0.f;
+	DrawableMesh m_eyeR;
+	DrawableMesh m_eyeL;
+	//Mole cosmetics - TODO: system to decide which cosmetic to use (hat, backpack, etc)
+	DrawableMesh m_hat;
+
 	ActiveWeaponTool m_activeTool;
 	//DrawableMesh m_mesh_character;
 	float3 m_dir; //Dont think we need this here
@@ -34,10 +40,7 @@ private:
 
 	//Pickaxe m_pickaxe;
 	GrapplingHook m_grapplingHook;
-
-	bool m_digging = false;
-	bool m_grappling = false;
-	GrappleData m_grapplingData;
+	bool m_isGrappling = false;
 
 	// Teammate params
 	bool m_isTeammate; // (Default: false)
@@ -65,6 +68,9 @@ private:
 	SoundEntity m_sound_jetpackThruster;
 	SoundEntity m_sound_jetpackDash;
 
+	// Animation State Machine
+	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
+
 private:
 	void _draw(const float4x4& matrix)override;
 	void _update(float dt) override;
@@ -73,16 +79,12 @@ private:
 	void initMineralBagParticleSystem();
 
 	void setTeammate(bool state);
-	void setDig(bool state);
-	void startGrapple(bool state, float3 pos, float3 dir);
-	void stopGrapple(bool state);
+	void triggerRightArmAnim(PlayerStateMachine::Animation::Enum anim, float speed, RightArmAnimMode mode);
+	void resetRightArmAnim();
+	void startGrappling(float3 pos, float3 dir);
+	void stopGrappling();
 	void lerpToPos(float3 pos);
 	void setTargetRotation(Quaternion rotation);
-	void setAnimation(NetShared::AnimationEvent animation);
-
-	//AnimationMapping 
-	std::map<NetShared::AnimationEvent::AnimationType, int> netAnimEnumToId;
-	void setUpAnimationIds();
 
 	//Power up timers
 	std::bitset<(size_t)PowerupType::LENGTH> m_powerupStates;
@@ -97,7 +99,7 @@ private:
 	void onDeath() override;
 	void onRespawn(float3 position) override;
 	void onRegenerate(bool isStarting) override {}
-	void onKnockback(float3 knockback) override {}
+	void onKnockback(float3 knockback) override;
 
 public:
 	EnemyPlayer(I_Player* playerInterface, std::wstring name, float3 pos, DirectX::SimpleMath::Quaternion rot, float3 dir, float3 color, float health, bool isTeammate);

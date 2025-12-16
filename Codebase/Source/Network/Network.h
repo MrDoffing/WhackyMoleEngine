@@ -4,12 +4,17 @@
 #include "GameServerConnection.h"
 #include "LobbyManager.h"
 #include "LeaderboardManager.h"
+#include "StatsManager.h"
 
 // Note: Online if non-zero.
 enum class GameConnectionType {
 	Offline = 0,
 	Client = 1,
 	Host = 2
+};
+
+namespace Apps {
+	static const AppId_t DreadlineNetQuota = 3576880;
 };
 
 class Network {
@@ -21,6 +26,8 @@ private:
 	~Network();
 
 	LobbyManager m_lobbyManager;
+
+	StatsManager m_statsManager;
 
 	/* Network Connection */
 	std::unique_ptr<GameServer> m_gameServer;
@@ -49,6 +56,7 @@ public:
 
 	LobbyManager& getLobbyManager() { return m_lobbyManager; }
 	LeaderboardManager& getLeaderboardManager() { return m_leaderboardManager; }
+	StatsManager& getStatsManager() { return m_statsManager; }
 
 	ClientID getClientId() const;
 	CSteamID getSteamId() const;
@@ -103,18 +111,14 @@ public:
 
 	void syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause);
 
+	bool userOwnsApp(AppId_t appId) const;
+
 	// -- In-game variables --
 
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
 
-	struct PostMatchScoreboard {
-		LobbySettings settings;
-		std::vector<LobbyTeamInfo> teamsInfo;
-		std::vector<ServerToClient::ScoreBoardEntry> entries;
-	};
-	PostMatchScoreboard m_scoreBoard; // only used to transfer info from PlayState to PostMatchScoreState
-
+	ServerToClient::Scoreboard m_scoreboard; // only used to transfer info from PlayState to PostMatchScoreState
 };
 
 template<typename STRUCT>

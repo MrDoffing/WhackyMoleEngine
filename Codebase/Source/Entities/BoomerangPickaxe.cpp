@@ -5,6 +5,9 @@
 
 #include "DecorationObject.h"
 #include "Worm.h"
+#include "Mineral.h"
+#include "MineralShard.h"
+#include "DepositStation.h"
 
 void BoomerangPickaxe::_draw(const float4x4& matrix)
 {
@@ -284,6 +287,7 @@ void BoomerangPickaxe::init(float3 pos, float3 dir, float3 color, ClientID owner
 BoomerangPickaxe::BoomerangPickaxe() : GameObject(Identifier::GetClassID<BoomerangPickaxe>(), PhysicsType::Dynamic)
 {
 	m_mesh.load("Pickaxe.fbx");
+	m_mesh.setYawPitchRoll(DirectX::XM_PI / 2, -DirectX::XM_PI / 2, 0);
 	m_mesh.setScale(float3::One);
 
 	float3 material(5, 5, 0.7f);
@@ -320,10 +324,6 @@ void BoomerangPickaxe::onCollision(GameObject* object)
 			float3 knockback = Normalize(object->getPosition() - getPosition()) * 2.f;
 			playerInterface->dealDamage(m_damageOnHit, m_clientId, NetShared::DamageType::Pickaxe, knockback);
 
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.weapontype = NetShared::DamageType::Pickaxe;
-			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
 		}

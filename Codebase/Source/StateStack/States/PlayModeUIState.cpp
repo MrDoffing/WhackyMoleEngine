@@ -17,27 +17,30 @@ void PlayModeUIState::updateHover()
 
 PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 {
-	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 60.0f);
-	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 25.0f);
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+
+	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);
+	std::shared_ptr<TextFormat> descriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 25.0f);
 	descriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	descriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.f);
+	std::shared_ptr<TextFormat> smallDescriptiveTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 20.f);
 	smallDescriptiveTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	smallDescriptiveTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
-	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
-	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> buttonTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
+	std::shared_ptr<TextFormat> generalTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	generalTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	generalTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 30.0f);
+	std::shared_ptr<TextFormat> sectionHeaderTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
 	sectionHeaderTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
 	sectionHeaderTextFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 
-	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>();
+	m_groupMatchmakingWidget->setIsRootParent();
 
-	m_backButton = std::make_shared<Button>(GridPosition(GRID_X::X1, GRID_Y::Y1, 150.0f, 50.0f, GRID_POSITION_TYPE::BOTTOM_RIGHT), buttonTextFormat, Localization::getInstance().getWString(L"ui.common.back"), 10.0f);
-	m_title = std::make_shared<Text>(GridPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
+	m_title = std::make_shared<Text>(UIPosition(float2(), float2(1000.0f, 60.f), HorAlign::Center, VerAlign::Bottom), mainTitleTextFormat, Localization::getInstance().getWString(L"ui.play_mode.title"));
 	m_title->setTranslation(screenSize.x / 2, 200);
+	m_title->setDynamicScaling(true);
 	m_title->setIsRootParent();
 
 
@@ -82,9 +85,13 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 		skewOffset += skewOffsets[i] / 2;
 	}
 
-	m_groupMatchmakingWidget = std::make_shared<GroupMatchmakingWidget>(GridPosition());
-	m_groupMatchmakingWidget->setTranslation(screenSize.x - 300.f, screenSize.y - 50.f);
-	m_groupMatchmakingWidget->setIsRootParent();
+	m_group = std::make_shared<UIGroup>();
+	m_group->setDynamicScaling(true);
+	m_group->setIsRootParent();
+	m_group->setTranslation(screenSize / 2);
+	m_group->addChild(m_lobbyListCard);
+	m_group->addChild(m_quickplayCard);
+	m_group->addChild(m_sandboxCard);
 }
 
 void PlayModeUIState::init()
@@ -100,9 +107,13 @@ void PlayModeUIState::update(float dt)
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);
 
-	if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
-		StateItem::push<LobbyV2UIState>();
-	}
+	bool multiplayerCardsLocked = !Network::getInstance()->m_steamConnected;
+	m_lobbyListCard->setLocked(multiplayerCardsLocked);
+	m_quickplayCard->setLocked(multiplayerCardsLocked);
+
+    if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
+        StateItem::push<LobbyV2UIState>();
+    }
 
 	// Handle selection card locking (regarding online play)
 	bool multiplayerCardsLocked = !Network::getInstance()->m_steamConnected;
@@ -110,12 +121,14 @@ void PlayModeUIState::update(float dt)
 	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setLocked(multiplayerCardsLocked);
 
 	// Back button
-	if (Controls::controlDown(Controls::BACK))
-		m_backButton->setGamepadDown(true);
-	if (m_backButton->checkMouseClick() || Controls::controlReleased(Controls::BACK))
+	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
 	{
-		m_backButton->setGamepadDown(false);
 		pop_multi<StartUIState>(false);
+	}
+
+	//Settings button
+	if (m_groupMatchmakingWidget->settingsButtonPressed()) {
+		push<SettingsUIState>();
 	}
 
 	// Handle selection card selection with gamepad
@@ -183,8 +196,6 @@ void PlayModeUIState::drawUI()
 
 	CommonMenuFoundation::drawUI_background();
 	m_title->render();
-	m_backButton->render();
-
 	m_group->render();
 
 	m_groupMatchmakingWidget->render();
@@ -194,9 +205,32 @@ void PlayModeUIState::drawUI()
 	Graphics2D::EndDraw();
 }
 
+void PlayModeUIState::applyLocalizedTexts()
+{
+	if (m_title)
+		m_title->setText(Localization::getInstance().getWString(L"ui.play_mode.title"));
+
+	if (m_lobbyListCard)
+	{
+		m_lobbyListCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"));
+		m_lobbyListCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
+	}
+	if (m_quickplayCard)
+	{
+		m_quickplayCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"));
+		m_quickplayCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
+	}
+	if (m_sandboxCard)
+	{
+		m_sandboxCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"));
+		m_sandboxCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
+	}
+}
+
 void PlayModeUIState::play()
 {
 	IO::get()->setMouseModeAbsolute();
+	applyLocalizedTexts();
 }
 
 void PlayModeUIState::pause()

@@ -175,6 +175,14 @@ void Graphics2D::FillGeometry(ID2D1Geometry* geometry, ID2D1Brush* brush, ID2D1B
 	Graphics::unlockDC();
 }
 
+HRESULT Graphics2D::CreateBitmap(D2D1_SIZE_U size, const void* srcData, UINT32 pitch, const D2D1_BITMAP_PROPERTIES& bitmapProperties, ID2D1Bitmap** bitmap)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->get2DdeviceContext()->CreateBitmap(size, srcData, pitch, bitmapProperties, bitmap);
+	Graphics::unlockDC();
+	return ret;
+}
+
 HRESULT Graphics2D::CreateBitmapFromWicBitmap(IWICBitmapSource* wicBitmapSource, const D2D1_BITMAP_PROPERTIES* bitmapProperties, ID2D1Bitmap** bitmap)
 {
 	Graphics::lockDC();
@@ -246,4 +254,28 @@ void Graphics2D::PopAxisAlignedClip()
 	Graphics::lockDC();
 	Graphics::getInstance()->get2DdeviceContext()->PopAxisAlignedClip();
 	Graphics::unlockDC();
+}
+
+HRESULT Graphics2D::CreateStream(IWICStream** ppIWICStream)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->getWICImagingFactory()->CreateStream(ppIWICStream);
+	Graphics::unlockDC();
+	return ret;
+}
+
+HRESULT Graphics2D::CreateFormatConverter(IWICFormatConverter** ppIFormatConverter)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->getWICImagingFactory()->CreateFormatConverter(ppIFormatConverter);
+	Graphics::unlockDC();
+	return ret;
+}
+
+HRESULT Graphics2D::CreateDecoderFromFilename(LPCWSTR wzFilename, const GUID* pguidVendor, DWORD dwDesiredAccess, WICDecodeOptions metadataOptions, IWICBitmapDecoder** ppIDecoder)
+{
+	Graphics::lockDC();
+	auto ret = Graphics::getInstance()->getWICImagingFactory()->CreateDecoderFromFilename(wzFilename, pguidVendor, dwDesiredAccess, metadataOptions, ppIDecoder);
+	Graphics::unlockDC();
+	return ret;
 }

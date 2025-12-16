@@ -27,7 +27,7 @@ private:
 	int m_value = 0;
 
 private:
-
+	void refreshUI() override;
 
 public:
 
@@ -38,5 +38,5 @@ public:
 	// Returns true if changed value
 	bool updateInteraction(float dt);
 
-	UISlider(GridPosition position = GridPosition());
+	UISlider(UIPosition position = UIPosition());
 };

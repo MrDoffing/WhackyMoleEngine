@@ -46,7 +46,7 @@ namespace xtd	// extended template std library
 		{ vec.push_back(value) };
 		{ std::invoke(proj, elem) == value };
 	})
-		void uniquePushBack(std::vector<T>& vec, const R& value, Projection proj = Projection{})
+	void uniquePushBack(std::vector<T>& vec, const R& value, Projection proj = Projection{})
 	{
 		const bool isUnique = !contains_if(vec, [&proj, &value](const T& elem)
 			{ return std::invoke(proj, elem) == value;	});

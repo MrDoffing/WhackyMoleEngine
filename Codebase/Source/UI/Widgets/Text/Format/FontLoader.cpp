@@ -75,7 +75,7 @@ bool FontLoader::createFontFaces()
 
 	for (size_t i = 0; i < m_numberOfFiles; i++)
 	{
-		check = getInstance()->m_fontSet->GetFontFaceReference(i, &m_fontFaceReference);
+		check = getInstance()->m_fontSet->GetFontFaceReference(static_cast<UINT32>(i), &m_fontFaceReference);
 		if (FAILED(check)) {
 			ErrorLogger::logError("(FontLoader::getFontFace) Failed creating a font face refrence!\n", check);
 		}

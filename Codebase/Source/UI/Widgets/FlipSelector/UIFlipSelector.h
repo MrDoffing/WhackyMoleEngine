@@ -24,11 +24,8 @@ private:
 	const float m_animTimeDuration = 0.5f;
 	float m_animTime = m_animTimeDuration;
 	bool m_animDir = true; // true -> left, false -> right
-
 private:
-
-	void onRectChange(const D2D1_RECT_F& rect) override;
-
+	void refreshUI() override;
 public:
 	void setSelections(const std::vector<std::wstring>& selections);
 
@@ -39,6 +36,6 @@ public:
 	// Returns true if changed selection
 	bool updateInteraction(float dt);
 
-	UIFlipSelector(GridPosition position);
+	UIFlipSelector(UIPosition position);
 };
 

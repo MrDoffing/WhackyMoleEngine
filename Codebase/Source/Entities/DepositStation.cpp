@@ -1,10 +1,14 @@
 #include "pch.h"
+#include "Scene.h"
 #include "DepositStation.h"
+#include "Mineral.h"
+#include "MineralShard.h"
 #include "Events.h"
 #include "Graphics.h"
 #include "Controls.h"
-#include "Scene.h"
 #include "MeshRepository.h"
+#include "PlayerState.h"
+#include "Network.h"
 
 
 void DepositStation::initSpotLights()
@@ -12,8 +16,8 @@ void DepositStation::initSpotLights()
 	float2 animRange[2] = { float2(0.1f, 1.f), float2(-1.f, -0.1f) };
 	for (size_t i = 0; i < 2; i++)
 	{
-		float3 pos = float3::Transform(float3(powf(-1, i) * 0.1f, 0.53f, 0.f), getMatrix());
-		float3 dir = float3::TransformNormal(float3(powf(-1, i), 1.f, 0.f), getRotationMatrix());
+		float3 pos = float3::Transform(float3(powf(-1.0f, static_cast<float>(i)) * 0.1f, 0.53f, 0.f), getMatrix());
+		float3 dir = float3::TransformNormal(float3(powf(-1.0f, static_cast<float>(i)), 1.f, 0.f), getRotationMatrix());
 		m_spotLights[i].initSpotLight(pos, dir, animRange[i]);
 	}
 }
@@ -34,7 +38,7 @@ void DepositStation::updateSpotlights(float dt)
 			m_spotLights[i].setState(DepositStationSpotlight::SpotlightState::Depositing);
 		}
 	}
-	else if (getNrOfPlayersInStationRange() > 1)
+	else if (isContestedByOpponents())
 	{
 		for (int i = 0; i < 2; i++)
 		{
@@ -119,20 +123,80 @@ void DepositStation::owner_depositScore(const int& score, const ClientID& deposi
 	}
 }
 
+bool DepositStation::isPositionEligibleForDeposit(const float3& position) const
+{
+	return position.y + m_depositVerticalTolerance >= getPosition().y;
+}
+
+bool DepositStation::isPlayerWithinDepositVolume(const PlayerState& player) const
+{
+	if (!player.isInitialized() || !player.isAlive())
+		return false;
+
+	PlayerObject* playerObject = player.getPlayerObject();
+	if (playerObject == nullptr)
+		return false;
+
+	const float3 playerPosition = playerObject->getPosition();
+	if (!isPositionEligibleForDeposit(playerPosition))
+		return false;
+
+	float dist = DirectX::SimpleMath::Vector3::Distance(playerPosition, getPosition());
+	return dist < m_stationRadius;
+}
+
 int DepositStation::getNrOfPlayersInStationRange()
 {
 	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
 	int playersInRange = 0;
-	for (auto player : players)
+	for (const auto& player : players)
 	{
-		if (player->isInitialized()) {
-			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius && player->isAlive()) {
-				playersInRange++;
-			}
+		if (player && isPlayerWithinDepositVolume(*player))
+		{
+			playersInRange++;
 		}
 	}
 	return playersInRange;
+}
+
+bool DepositStation::isContestedByOpponents() const
+{
+	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+	std::vector<int> teamsInRange;
+	teamsInRange.reserve(players.size());
+	for (const auto& player : players)
+	{
+		if (player && isPlayerWithinDepositVolume(*player))
+		{
+			teamsInRange.push_back(player->getData().teamIndex);
+		}
+	}
+
+	if (teamsInRange.size() <= 1)
+		return false;
+
+	const auto& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
+	if (!lobbySettings.isTeams())
+		return true;
+
+	bool primaryTeamSet = false;
+	int primaryTeam = -1;
+	for (int teamIndex : teamsInRange)
+	{
+		if (!primaryTeamSet)
+		{
+			if (teamIndex < 0)
+				return true;
+			primaryTeam = teamIndex;
+			primaryTeamSet = true;
+		}
+		else if (teamIndex < 0 || teamIndex != primaryTeam)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 bool DepositStation::isPlayerDepositing()
@@ -141,13 +205,11 @@ bool DepositStation::isPlayerDepositing()
 
 	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
 	std::vector<std::shared_ptr<PlayerState>> playersInRange;
-	for (auto player : players)
+	for (const auto& player : players)
 	{
-		if (player->isInitialized()) {
-			float dist = DirectX::SimpleMath::Vector3::Distance(player->getPlayerObject()->getPosition(), this->getPosition());
-			if (dist < m_stationRadius&& player->isAlive()) {
-				playersInRange.push_back(player);
-			}
+		if (player && isPlayerWithinDepositVolume(*player))
+		{
+			playersInRange.push_back(player);
 		}
 	}
 
@@ -188,15 +250,14 @@ void DepositStation::updatePileAnimation(float dt)
 	int maxGems = m_stationCapacity;
 
 	float totalFrameTime = m_pileAnimation.getCurrentAnimationLastFrameTime();
-	float currentFrameTime = m_pileAnimation.getFrameTime();
 
 	float gemsDiff = m_stationInventory - m_depositedAmountTotalAnimated;
 
 	float increaseThisFrame = dt * gemsDiff;
-	float partOfWhole = increaseThisFrame / (float)maxGems;
+	float partOfWhole = increaseThisFrame / static_cast<float>(maxGems);
 	float updateAmount = partOfWhole * totalFrameTime;
 
-	m_pileAnimation.updateSimple((double)updateAmount);
+	m_pileAnimation.updateSimple(updateAmount);
 
 	m_depositedAmountTotalAnimated += increaseThisFrame;
 }
@@ -384,7 +445,7 @@ void DepositStation::dropMineralShards()
 	std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
 	float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
 	shardPtr->init(particleMeshName, color);
-	shardPtr->setClaimableDelay(0.4);
+	shardPtr->setClaimableDelay(0.4f);
 	float3 force = float3(RandomFloat(-1, 1), RandomFloat(0.5f, 2), RandomFloat(-1, 1));
 	force.Normalize();
 	force *= 2.f;
@@ -442,6 +503,7 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_depositCloseSound.setSound("depositClose");
 
 	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
+	m_inactiveDuration = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().cartRespawnTime;
 
 	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Tutorial;
 }
@@ -590,13 +652,15 @@ void DepositStation::_update(float dt)
 	// Once game object has been improved with physics then we will update here to make sure that the deposit stations have gravity!
 
 	// Calculate distance from player to deposit
-	float depositDistance = DirectX::SimpleMath::Vector3::Distance(SceneItem::getScene()->getPlayer().getPosition(), this->getPosition());
+	float3 playerPosition = SceneItem::getScene()->getPlayer().getPosition();
+	float depositDistance = DirectX::SimpleMath::Vector3::Distance(playerPosition, this->getPosition());
+	bool playerWithinHeight = isPositionEligibleForDeposit(playerPosition);
 	int mineralsInventory = SceneItem::getScene()->getPlayer().getBagScore();
 
 	// Check how many players is within range
-	int playersInRange = this->getNrOfPlayersInStationRange();
-	
-	if (m_isOpen && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
+	bool contested = isContestedByOpponents();
+
+	if (m_isOpen && playerWithinHeight && depositDistance <= m_stationRadius && SceneItem::getScene()->getPlayer().isAlive())
 	{
 		// If player is within range send out UI event
 		if (!m_withinDistance)
@@ -606,7 +670,7 @@ void DepositStation::_update(float dt)
 		}
 
 		// Check if station is contested and updated UI
-		if (playersInRange > 1)
+		if (contested)
 		{
 			if (!m_contested)
 			{

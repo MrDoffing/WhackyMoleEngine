@@ -75,7 +75,7 @@ v2p main(VertexInput ip, materialColor ipMat, PerInstance instanceData)
     
     float4 objPos = float4(0, 0, 0, 1);
     objPos = mul(objPos, instanceData.worldMatrix); // world space
-    output.objPos = objPos;
+    output.objPos = objPos.xyz;
     
     float3 toPoint = output.wPos - cb_camProps.position.xyz;
     toPoint = normalize(toPoint);

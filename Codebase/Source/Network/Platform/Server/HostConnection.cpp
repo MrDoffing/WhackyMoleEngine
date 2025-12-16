@@ -10,7 +10,7 @@ std::mutex HostConnection::m_receiveMtx;
 void HostConnection::_send(const DataStream& packet, bool reliable)
 {
 	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
-		LOG_ERROR("Tried sending empty packet!");
+		ErrorLogger::logError("Tried sending empty packet!");
 		return;
 	}
 	m_sendMtx.lock();

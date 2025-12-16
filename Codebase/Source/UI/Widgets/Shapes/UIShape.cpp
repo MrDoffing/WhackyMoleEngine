@@ -19,6 +19,10 @@ void UIShape::draw(const D2D1::Matrix3x2F& transform)
 	}
 }
 
+void UIShape::refreshUI()
+{
+}
+
 bool UIShape::checkMouseIntersection()
 {
 	if (!isVisible())

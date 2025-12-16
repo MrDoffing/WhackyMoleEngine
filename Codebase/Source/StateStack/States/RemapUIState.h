@@ -2,6 +2,7 @@
 #include "StateItem.h"
 #include "_UIWidgets.h"
 #include "Controls.h"
+#include "GroupMatchmakingWidget.h"
 #include "CommonMenuFoundation.h"
 
 class ControlEntry : public UIComponent
@@ -14,7 +15,7 @@ private:
 	std::shared_ptr<keyIcon> m_buttonIcon;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	ControlEntry(float2 pos, GridPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
+	ControlEntry(float2 pos, UIPosition position, Controls::ControlFunction function, ConsoleType type) noexcept;
 	virtual ~ControlEntry() = default;
 	bool newKeyBind(float dt);
 	Controls::ControlFunction getFunction();
@@ -31,8 +32,8 @@ private:
 	std::shared_ptr<Text> m_keyboardTitle;
 	std::shared_ptr<Text> m_mouseTitle;
 	std::shared_ptr<Text> m_xboxTitle;
-	std::shared_ptr<Text> m_playstationTitle;
-	std::shared_ptr<Text> m_switchTitle;
+	//std::shared_ptr<Text> m_playstationTitle;
+	//std::shared_ptr<Text> m_switchTitle;
 	std::shared_ptr<Text> m_inputPrompt;
 
 	std::vector<std::shared_ptr<Text>> m_functions;
@@ -41,10 +42,10 @@ private:
 	std::vector<std::shared_ptr<ControlEntry>> m_keyboardButtons;
 	std::vector<std::shared_ptr<ControlEntry>> m_mouseButtons;
 	std::vector<std::shared_ptr<ControlEntry>> m_xboxButtons;
-	std::vector<std::shared_ptr<ControlEntry>> m_playstationButtons;
-	std::vector<std::shared_ptr<ControlEntry>> m_switchButtons;
+	//std::vector<std::shared_ptr<ControlEntry>> m_playstationButtons;
+	//std::vector<std::shared_ptr<ControlEntry>> m_switchButtons;
 
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 	std::shared_ptr<Button> m_resetButton;
 
 	//std::vector<ControlEntry> m_remapButtons;

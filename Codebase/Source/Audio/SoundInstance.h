@@ -67,7 +67,7 @@ public:
 	~SoundInstance();
 	void release();
 
-	void update(float dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume);
+	void update(float dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume, int instanceCount = 1);
 	bool removeSound() const;
 	bool printImGuiText(DebugPrintData& imGuiDebugData, bool deleted);
 
@@ -82,6 +82,7 @@ public:
 	void setLooping(bool looping);
 	bool isLooping() const;
 	bool isPlaying() const;
+	bool isActive() const;  // Returns true if playing or about to start playing
 	bool isRelative() const;
 	void setGainRange(float minGain, float maxGain);
 	float getMinGain() const;

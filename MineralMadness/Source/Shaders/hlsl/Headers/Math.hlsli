@@ -65,7 +65,8 @@ float dither(int2 screenPosition, float alpha)
     );
 
     // Modulate the position to fit the Bayer matrix
-    int2 modPos = screenPosition % 4;
+    // Convert to uint2 first to avoid slow integer modulus (negatives wrap correctly)
+    uint2 modPos = (uint2)screenPosition % 4;
 
     // Get the dither threshold from the Bayer matrix
     float ditherThreshold = bayerMatrix[modPos.y][modPos.x];
@@ -236,18 +237,21 @@ float3 HSVtoRGB(float3 hsv)
     float q = v * (1.0 - f * s);
     float t = v * (1.0 - (1.0 - f) * s);
 
+    float3 result;
     if (i == 0)
-        return float3(v, t, p);
-    if (i == 1)
-        return float3(q, v, p);
-    if (i == 2)
-        return float3(p, v, t);
-    if (i == 3)
-        return float3(p, q, v);
-    if (i == 4)
-        return float3(t, p, v);
+        result = float3(v, t, p);
+    else if (i == 1)
+        result = float3(q, v, p);
+    else if (i == 2)
+        result = float3(p, v, t);
+    else if (i == 3)
+        result = float3(p, q, v);
+    else if (i == 4)
+        result = float3(t, p, v);
+    else // i == 5 (hue in range 300-360 degrees)
+        result = float3(v, p, q);
     
-    return float3(v, p, q);
+    return result;
 }
 float3 ComplementaryColor(float3 color, float angle = 0.08)
 {
@@ -404,8 +408,8 @@ float3 voronoiNoise(float3 value)
 
     //first pass to find the closest cell
     float minDistToCell = 10;
-    float3 toClosestCell;
-    float3 closestCell;
+    float3 toClosestCell = float3(0, 0, 0);
+    float3 closestCell = float3(0, 0, 0);
     [unroll]
     for (int x1 = -1; x1 <= 1; x1++)
     {
@@ -525,7 +529,7 @@ float3 BlendModeLinearBurn(float3 base, float3 blend)
     );
 }
 
-//elects the base or blend color—whichever is lighter—as the result color.
+//elects the base or blend colorï¿½whichever is lighterï¿½as the result color.
 float3 BlendModeLighten(float3 base, float3 blend)
 {
     return max(base, blend);
@@ -540,12 +544,14 @@ float3 BlendModeScreen(float3 base, float3 blend)
 //brightens the base color to reflect the blend color by decreasing contrast between the two.
 float BlendModeColorDodge(float base, float blend)
 {
+    float result = 0.0;
     if (base <= 0.0)
-        return 0.0;
-    if (blend >= 1.0)
-        return 1.0;
+        result = 0.0;
+    else if (blend >= 1.0)
+        result = 1.0;
     else
-        return min(1.0, base / (1.0 - blend));
+        result = min(1.0, base / (1.0 - blend));
+    return result;
 }
 
 float3 BlendModeColorDodge(float3 base, float3 blend)

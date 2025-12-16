@@ -1,0 +1,421 @@
+{
+  "language": null,
+  "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": null,
+        "unlock_detonable_bomb": null,
+        "unlock_drill": null,
+        "unlock_jetpack": null,
+        "unlock_magnetic_bomb": null,
+        "unlock_rocket": null,
+        "unlock_shovel": null
+      }
+    },
+    "bag": null,
+    "benchmark": {
+      "run_again": null,
+      "show_graph": null,
+      "table_header": null
+    },
+    "category": {
+      "hats": null,
+      "melee": null,
+      "movement": null,
+      "throwable": null
+    },
+    "common": {
+      "all": null,
+      "back": null,
+      "cancel": null,
+      "confirm": null,
+      "continue": null,
+      "deposit": null,
+      "description": null,
+      "disabled": null,
+      "enabled": null,
+      "exit": null,
+      "exit_prompt": null,
+      "game_mode": null,
+      "game_modes": null,
+      "high": null,
+      "large": null,
+      "leave": null,
+      "loading": null,
+      "locked": null,
+      "low": null,
+      "massive": null,
+      "medium": null,
+      "minimal": null,
+      "minimum": null,
+      "name": null,
+      "next": null,
+      "no": null,
+      "none": null,
+      "off": null,
+      "ok": null,
+      "password": null,
+      "play": null,
+      "players": null,
+      "reset": null,
+      "settings": null,
+      "small": null,
+      "status": null,
+      "tiny": null,
+      "title": null,
+      "too high": null,
+      "unlocked": null,
+      "windowed": null,
+      "yes": null
+    },
+    "controls": {
+      "actions": null,
+      "controls": null,
+      "deposit_station": null,
+      "how_to_play": null,
+      "instructions": null,
+      "keyboard": null,
+      "mineral_hotspot": null,
+      "nintendo_controller": null,
+      "playstation_controller": null,
+      "scanner_icons": null,
+      "xbox_controller": null
+    },
+    "credits": {
+      "audio": null,
+      "developers": null,
+      "marketing": null,
+      "music": null,
+      "special_thanks": null,
+      "title": null
+    },
+    "game": {
+      "bank": null,
+      "collect_minerals_to_deposit": null,
+      "defeat": null,
+      "depositing": null,
+      "disconnected_message": null,
+      "disconnected_title": null,
+      "drill_rocket_launcher_picked_up": null,
+      "hotspot_spawned": null,
+      "inventory": null,
+      "loading": null,
+      "mineral_magnet_picked_up": null,
+      "minerals": null,
+      "nuclear_bomb_picked_up": null,
+      "protocol": null,
+      "respawning_in": null,
+      "station_contested": null,
+      "tips": {
+        "deposit_stations": null,
+        "global_warming": null,
+        "moles_competitive": null,
+        "moles_digging": null,
+        "moles_insectivores": null,
+        "moles_miners": null,
+        "moles_mystery": null,
+        "moles_pets": null,
+        "moles_stress": null,
+        "moles_underground": null,
+        "power_ups": null
+      },
+      "victory": null,
+      "waiting_for_players": null,
+      "you_are_dead": null
+    },
+    "group": {
+      "create_group": null,
+      "group": null,
+      "idle": null,
+      "in_match_lobby": null,
+      "leave": null,
+      "matchmaking": null,
+      "no_friends_online": null,
+      "toggle": null
+    },
+    "hats": {
+      "bowler": null,
+      "captainhat": null,
+      "descriptions": {
+        "bowler": null,
+        "captainhat": null,
+        "duncecap": null,
+        "meloncap": null,
+        "mininghelmet": null,
+        "partyhat": null,
+        "sylvesterhat": null,
+        "tophat": null
+      },
+      "duncecap": null,
+      "meloncap": null,
+      "mininghelmet": null,
+      "partyhat": null,
+      "sylvesterhat": null,
+      "tophat": null
+    },
+    "lobby": {
+      "add_bot": null,
+      "cart_respawn_time": null,
+      "column_game_mode": null,
+      "column_players": null,
+      "column_status": null,
+      "create": null,
+      "creation_title": null,
+      "custom": null,
+      "default": null,
+      "enter_password": null,
+      "ffa_4p": null,
+      "ffa_8p": null,
+      "filter_title": null,
+      "full": null,
+      "game_time": null,
+      "hotspots": null,
+      "in_match": null,
+      "invite": null,
+      "join": null,
+      "kick": null,
+      "larry_count": null,
+      "list_title": null,
+      "lock_settings": null,
+      "map_size": null,
+      "minerals": null,
+      "name_prefix": null,
+      "number_of_carts": null,
+      "open": null,
+      "players": null,
+      "points_per_cart": null,
+      "points_to_win": null,
+      "powerups": null,
+      "private": null,
+      "ready": null,
+      "search_name": null,
+      "show_custom": null,
+      "show_open": null,
+      "status": null,
+      "teams_2v2v2v2": null,
+      "teams_4v4": null,
+      "unready": null
+    },
+    "main_menu": {
+      "contributers": null,
+      "more_fun_with_friends": null,
+      "multiplayer": null,
+      "options": null,
+      "play": null,
+      "press_to_start": null,
+      "singleplayer": null,
+      "title": null
+    },
+    "matchmaking": {
+      "connectingtolobby": null,
+      "estimatedwaittime": null,
+      "searchingforlobbies": null,
+      "startingmatch": null,
+      "waitingforplayers": null
+    },
+    "notifications": {
+      "msg_kicked": null,
+      "msg_prohibited_group_action": null,
+      "msg_prohibited_join_request_to_group": null,
+      "msg_wrong_password": null,
+      "title_kicked": null,
+      "title_prohibited_group_action": null,
+      "title_prohibited_join_request_to_group": null,
+      "title_wrong_password": null
+    },
+    "pause": {
+      "how_to_play": null,
+      "leave": null
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": null,
+        "title": null
+      },
+      "quickplay": {
+        "description": null,
+        "title": null
+      },
+      "sandbox": {
+        "description": null,
+        "title": null
+      },
+      "title": null
+    },
+    "position": null,
+    "post_match": {
+      "scoreboard": {
+        "defeats": null,
+        "eliminations": null,
+        "inventory": null,
+        "score": null
+      },
+      "title": null
+    },
+    "quickplay": {
+      "auto_requeue": null,
+      "expected_time": null,
+      "find_match": null,
+      "game_modes": {
+        "armageddon": {
+          "description": null,
+          "title": null
+        },
+        "brawl": {
+          "description": null,
+          "title": null
+        },
+        "mayhem": {
+          "description": null,
+          "title": null
+        },
+        "war": {
+          "description": null,
+          "title": null
+        }
+      },
+      "searching": null,
+      "stop_searching": null,
+      "time": null,
+      "title": null
+    },
+    "settings": {
+      "audio": null,
+      "benchmark": null,
+      "borderless_fullscreen": null,
+      "controller_sensitivity": null,
+      "controls": null,
+      "customize_controls": null,
+      "display_mode": null,
+      "effects_volume": null,
+      "fullscreen": null,
+      "language": null,
+      "language_via_steam": null,
+      "master_volume": null,
+      "moss_quality": null,
+      "mouse_sensitivity": null,
+      "music_volume": null,
+      "resolution": null,
+      "show_fps": null,
+      "vibration": null,
+      "video": null,
+      "windowed": null
+    },
+    "start": {
+      "connection_lost": null,
+      "connection_lost_title": null,
+      "error": null,
+      "feedback_prompt": null,
+      "how_to_play": null,
+      "multiplayer_ununavailable": null,
+      "play": null,
+      "play_modes": null,
+      "steam_not_connected_title": null,
+      "tutorial_prompt": null
+    },
+    "tools": {
+      "controls": {
+        "detonable": {
+          "detonate": null,
+          "detonate_desc": null,
+          "throw": null,
+          "throw_desc": null
+        },
+        "drill": {
+          "excavate": null,
+          "excavate_desc": null
+        },
+        "dynamite": {
+          "detonate": null,
+          "detonate_desc": null,
+          "throw": null,
+          "throw_desc": null
+        },
+        "grapple": {
+          "dash": null,
+          "dash_desc": null,
+          "hook": null,
+          "hook_desc": null
+        },
+        "jetpack": {
+          "boost": null,
+          "boost_desc": null,
+          "dash": null,
+          "dash_desc": null
+        },
+        "magnetic": {
+          "throw": null,
+          "throw_desc": null
+        },
+        "pickaxe": {
+          "swing": null,
+          "swing_desc": null,
+          "throw": null,
+          "throw_desc": null
+        },
+        "rocket": {
+          "fire": null,
+          "fire_desc": null
+        },
+        "shovel": {
+          "dig": null,
+          "dig_desc": null
+        }
+      },
+      "descriptions": {
+        "detonable": null,
+        "drill": null,
+        "dynamite": null,
+        "grapple": null,
+        "jetpack": null,
+        "magnetic": null,
+        "pickaxe": null,
+        "rocket": null,
+        "shovel": null
+      },
+      "detonable": null,
+      "drill": null,
+      "dynamite": null,
+      "grapple": null,
+      "jetpack": null,
+      "magnetic": null,
+      "pickaxe": null,
+      "rocket": null,
+      "shovel": null,
+      "stats": {
+        "arc": null,
+        "controlled": null,
+        "damage": null,
+        "detonation": null,
+        "explosive": null,
+        "homing": null,
+        "impact": null,
+        "magnetic": null,
+        "movement": null,
+        "timer": null,
+        "type": null
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": null,
+        "kill_bots": null,
+        "mine_minerals": null,
+        "pick_up_shards": null,
+        "switch_to_bomb": null,
+        "use_grappling_hook": null,
+        "use_scanner": null
+      },
+      "play_tutorial": null,
+      "task": {
+        "deposit_minerals": null,
+        "kill_bots": null,
+        "mine_minerals": null,
+        "pick_up_shards": null,
+        "use_grappling_hook": null,
+        "use_scanner": null
+      },
+      "title": null
+    }
+  }
+}

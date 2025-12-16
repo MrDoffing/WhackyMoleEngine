@@ -8,14 +8,30 @@
 const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObjectNames[3] =
 {
 	{	// FLOOR
-		{"mush_0_0.fbx","mush_0_1.fbx","mush_0_2.fbx"},
-		{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
+		{"Mushroom_type0_0.fbx", "Mushroom_type0_1.fbx", "Mushroom_type0_2.fbx", "Mushroom_type0_3.fbx", "Mushroom_type0_4.fbx"},	//Purple
+		{"Mushroom_type1_0.fbx", "Mushroom_type1_1.fbx", "Mushroom_type1_2.fbx", "Mushroom_type1_3.fbx", "Mushroom_type1_4.fbx"},	//Pink
+		{"Mushroom_type2_0.fbx", "Mushroom_type2_1.fbx", "Mushroom_type2_2.fbx", "Mushroom_type2_3.fbx", "Mushroom_type2_4.fbx"},	//Red
+		{"Mushroom_type3_0.fbx", "Mushroom_type3_1.fbx", "Mushroom_type3_2.fbx", "Mushroom_type3_3.fbx", "Mushroom_type3_4.fbx"},	//Orange
+		{"Mushroom_type4_0.fbx", "Mushroom_type4_1.fbx", "Mushroom_type4_2.fbx", "Mushroom_type4_3.fbx", "Mushroom_type4_4.fbx"},	//Yellow
+		{"Mushroom_type5_0.fbx", "Mushroom_type5_1.fbx", "Mushroom_type5_2.fbx", "Mushroom_type5_3.fbx", "Mushroom_type5_4.fbx"},	//Green
+		{"Mushroom_type6_0.fbx", "Mushroom_type6_1.fbx", "Mushroom_type6_2.fbx", "Mushroom_type6_3.fbx", "Mushroom_type6_4.fbx"},	//Cyan
+		{"Mushroom_type7_0.fbx", "Mushroom_type7_1.fbx", "Mushroom_type7_2.fbx", "Mushroom_type7_3.fbx", "Mushroom_type7_4.fbx"},	//Blue
+		//{"mush_0_0.fbx","mush_0_1.fbx","mush_0_2.fbx"},
+		//{"mush_1_0.fbx","mush_1_1.fbx","mush_1_2.fbx"},
 		//{"mossyRock_0.fbx","mossyRock_1.fbx","mossyRock_2.fbx","mossyRock_3.fbx","mossyRock_4.fbx",},
 		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
 	},
 	{	// WALL
 		//{"root_0.fbx","root_1.fbx","root_2.fbx","root_3.fbx",}, 
-		{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
+		//{"wallMush_0_0.fbx","wallMush_0_1.fbx",},
+		{"Mushroom_Wall_type0_0.fbx","Mushroom_Wall_type0_1.fbx",}, //Purple
+		{"Mushroom_Wall_type1_0.fbx","Mushroom_Wall_type1_1.fbx",},	//Pink
+		{"Mushroom_Wall_type2_0.fbx","Mushroom_Wall_type2_1.fbx",},	//Red
+		{"Mushroom_Wall_type3_0.fbx","Mushroom_Wall_type3_1.fbx",},	//Orange
+		{"Mushroom_Wall_type4_0.fbx","Mushroom_Wall_type4_1.fbx",},	//Yellow
+		{"Mushroom_Wall_type5_0.fbx","Mushroom_Wall_type5_1.fbx",},	//Green
+		{"Mushroom_Wall_type6_0.fbx","Mushroom_Wall_type6_1.fbx"},	//Cyan
+		{"Mushroom_Wall_type7_0.fbx","Mushroom_Wall_type7_1.fbx"},	//Blue
 	},
 	{	// CEILING
 		//{"stalagtite_0.fbx","stalagtite_1.fbx","stalagtite_2.fbx",},
@@ -26,17 +42,56 @@ const std::vector<std::vector<std::string>> DecorationPlacer::s_decorationObject
 	}
 };
 const std::vector<std::string> DecorationPlacer::s_decorationObjectSoundEntities[3] = {
-	{
+	{	//FLOOR
 		"destroyShroom", // mush_0
 		"destroyShroom", // mush_1
+		"destroyShroom", // mush_2
+		"destroyShroom", // mush_3
+		"destroyShroom", // mush_4
+		"destroyShroom", // mush_5
+		"destroyShroom", // mush_6
+		"destroyShroom", // mush_7
 	},
-	{
-		"destroyShroom" // wallMush_0
+	{	//WALL
+		"destroyShroom",	// wallMush_0
+		"destroyShroom",	// wallMush_1
+		"destroyShroom",	// wallMush_2
+		"destroyShroom",	// wallMush_3
+		"destroyShroom",	// wallMush_4
+		"destroyShroom",	// wallMush_5
+		"destroyShroom",	// wallMush_6
+		"destroyShroom"		// wallMush_7
 	},
-	{
+	{	//CEILING
 		"destroyPlant" // hangplant
 	}
 };
+
+int DecorationPlacer::setModelColorBySimilarity(float3 color) {
+	float hue = rgb2hsv(color).x;
+
+	auto mostSimilar = [hue](float3 colorFromArray)
+		{
+			float hueFromArray = rgb2hsv(colorFromArray).x;
+			return min(360.0f - abs(hue - hueFromArray), abs(hue - hueFromArray));
+		};
+
+	float mostSimilarValue = 99;
+	float mostSimilarIndex = 99;
+	int size = (int)DecorationObject::s_decorationColors.size();
+	for (int i = 0; i < DecorationObject::s_decorationColors.size(); i += 1)
+	{
+		float hueFromArray = rgb2hsv(DecorationObject::s_decorationColors.at(i)).x;
+		float similarity = abs(hue - hueFromArray);
+		if (similarity < mostSimilarValue)
+		{
+			mostSimilarValue = similarity;
+			mostSimilarIndex = (float)i;
+		}
+	}
+
+	return static_cast<int>(mostSimilarIndex);
+}
 
 std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(MarchingCubeHandler& mc, int nrOfObjects)
 {
@@ -54,7 +109,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 	int clusterSize = 0;
 	int clusterType = 0;
 	int modelIndexInCluster = 0;
-	int category = 0;
+	PlaceCategory category = PlaceCategory::FLOOR;
 	int structureSize = (int)structurePoints.size();
 	int random = rand();
 
@@ -78,7 +133,6 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 		for (int i = 0; i < clusterSize; ++i)
 		{
 			// raycast to surface
-
 			float3 rayDir = clusterDir + RandomFloat3(-1.f, 1.f);
 			if (rayDir.LengthSquared() < 0.001f)	// ensure it's not somehow zero 
 				rayDir = float3::Down;
@@ -95,22 +149,35 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 				decorationParams.transform.rescale(RandomFloat(0.8f, 2.0f));
 
 				float dot = float3::Up.Dot(intersectNormal);
-				if (dot > dotGreaterIsFloor)	// floor
-				{
+				if (dot > dotGreaterIsFloor) {
 					category = FLOOR;
+					decorationParams.transform.rescale(RandomFloat(1.4f, 2.0f));
 				}
-				else if (dot < dotLessIsCeil)	// ceiling
-				{
+				else if (dot < dotLessIsCeil) {
 					category = CEILING;
-
+					decorationParams.transform.rescale(RandomFloat(0.8f, 1.5f));
 				}
-				else							// wall
-				{
+				else {
 					category = WALL;
-
+					decorationParams.transform.rescale(RandomFloat(0.8f, 1.2f));
 				}
-				clusterType = clusterTypeSeed % s_decorationObjectNames[category].size();
-				modelIndexInCluster = random % s_decorationObjectNames[category][clusterType].size();
+
+				//Set model based on color of the terrain
+				float3 rgbColor = mc.sampleTerrainColor(decorationParams.transform.getPosition());
+				rgbColor.x = Clamp<float>(rgbColor.x, 0, 1);
+				rgbColor.y = Clamp<float>(rgbColor.y, 0, 1);
+				rgbColor.z = Clamp<float>(rgbColor.z, 0, 1);
+				float3 hsvColor = rgb2hsv(rgbColor);
+				float3 modelColor = hsv2rgb(float3(hsvColor.x, 0.9f, hsvColor.z));
+
+				//We need an exception for Ceiling as it only has one model atm
+				if (category == CEILING) {
+					clusterType = clusterTypeSeed % s_decorationObjectNames[category].size();
+				}
+				else {
+					clusterType = setModelColorBySimilarity(modelColor);
+				}
+				modelIndexInCluster = (random * random) % s_decorationObjectNames[category][clusterType].size();
 				std::string modelName = s_decorationObjectNames[category][clusterType][modelIndexInCluster];
 				std::string soundEntityName = s_decorationObjectSoundEntities[category][clusterType];
 
@@ -120,7 +187,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 
 				/* ugly temp hard coding incoming */
 				// wall shrooms
-				if (modelName.find("wallMush") != std::string::npos)
+				if (modelName.find("Mushroom_Wall") != std::string::npos)
 				{
 					// goal: turn forward to up without shifting top.
 
@@ -155,7 +222,7 @@ std::vector<DecorationObject::InitParams> DecorationPlacer::placeDecorObjects(Ma
 		}
 	}
 	if (failedAttempts >= maxAttempts) {
-		LOG_WARNING("Failed placing all decorative objects!")
+		ErrorLogger::logWarning("Failed placing all decorative objects!");
 	}
 	return decorationsParams;
 }

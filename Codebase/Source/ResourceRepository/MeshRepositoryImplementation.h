@@ -13,6 +13,7 @@ class MeshRepositoryImplementation : public ResourceRepository
 private:
 	std::shared_ptr<std::thread> m_preloadThread = nullptr;
 	bool m_runPreloadThread = true;
+	std::vector<std::string> m_meshList;
 
 	void meshPreloader();
 

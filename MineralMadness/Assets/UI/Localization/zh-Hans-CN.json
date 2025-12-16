@@ -1,10 +1,28 @@
 {
+  "language": "简体中文",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "把自己炸飞",
+        "unlock_detonable_bomb": "使用炸弹摧毁 75 块矿石",
+        "unlock_drill": "使用近战工具挖掘 20 个单位的地形。",
+        "unlock_jetpack": "在空中停留 2 秒钟以上。",
+        "unlock_magnetic_bomb": "使用磁铁功能从其他鼹鼠那里偷 50 块矿石",
+        "unlock_rocket": "远距离击败 3 只鼹鼠。",
+        "unlock_shovel": "打败其他 10 个鼹鼠。"
+      }
+    },
     "bag": "袋子",
     "benchmark": {
       "run_again": "再次运行",
       "show_graph": "显示图表",
       "table_header": "平均值与底部 1%"
+    },
+    "category": {
+      "hats": "帽子",
+      "melee": "近战",
+      "movement": "运动",
+      "throwable": "可抛"
     },
     "common": {
       "all": "全部",
@@ -21,9 +39,12 @@
       "game_mode": "游戏模式",
       "game_modes": "游戏模式",
       "high": "高",
+      "large": "大型",
       "leave": "离开",
       "loading": "正在加载...",
+      "locked": "锁定",
       "low": "低",
+      "massive": "大规模",
       "medium": "中",
       "minimal": "最低限度",
       "minimum": "最低",
@@ -33,12 +54,17 @@
       "none": "无",
       "off": "关闭",
       "ok": "确定",
+      "password": "密码",
       "play": "开始",
       "players": "玩家",
       "reset": "重置",
       "settings": "设置",
+      "small": "小型",
       "status": "状态",
+      "tiny": "微小",
       "title": "标题",
+      "too high": "太高",
+      "unlocked": "已解锁",
       "windowed": "窗口模式",
       "yes": "是"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "没有在线好友",
       "toggle": "朋友/团体"
     },
+    "hats": {
+      "bowler": "圆顶礼帽",
+      "captainhat": "船长帽",
+      "descriptions": {
+        "bowler": "这顶帽子最初是由威廉-鲍勒（William Bowler）于 1849 年制作的，后来不知怎么就融入了鼹鼠文化。它让任何鼹鼠看起来都像个潇洒的花花公子，现在你也可以看起来像个银行家、矿产银行家了！",
+        "captainhat": "据说是来自 Gallows Wharf 的当地流浪汉佩戴的。在钩锚（The Hook and Anchor）附近发现。",
+        "duncecap": "对于认为岩浆只是 \"辣土 \"的鼹鼠来说。他不是最聪明的人，但肯定是周围最热心的挖掘者之一。",
+        "meloncap": "瓜帽为你的瓜，你的瓜。让人耳目一新的时尚宣言，让人赞不绝口。",
+        "mininghelmet": "老式可靠，勤劳的鼹鼠们的最爱。这顶坚固的帽子可以保护你的头部安全，让你在深入未知领域时保持光明。",
+        "partyhat": "对于一些鼹鼠来说，派对从不间断！这些地下派对动物无论走到哪里，都会把庆祝活动带到哪里。包括彩纸、笑声和可疑的舞蹈动作。",
+        "sylvesterhat": "由 Gallows Wharf 的著名渔夫 Toby 佩戴，他自封为 \"Blub blub blub\"。",
+        "tophat": "在洞穴中挖掘可能是一项艰苦而又汗流浃背的工作，但这并不意味着你在工作时不能显得优雅。高礼帽是为那些在隧道塌方间隙喜欢喝茶的老练鼹鼠准备的。"
+      },
+      "duncecap": "傻瓜帽",
+      "meloncap": "瓜帽",
+      "mininghelmet": "采矿头盔",
+      "partyhat": "派对帽",
+      "sylvesterhat": "西尔维斯特帽子",
+      "tophat": "礼帽"
+    },
     "lobby": {
       "add_bot": "添加机器人",
+      "cart_respawn_time": "存储空间重生时间",
       "column_game_mode": "游戏模式",
       "column_players": "玩家",
       "column_status": "状态",
@@ -116,17 +163,29 @@
       "creation_title": "创建房间",
       "custom": "定制",
       "default": "默认",
-      "ffa_8p": "大乱斗（8 人）",
+      "enter_password": "输入密码",
+      "ffa_4p": "人人混战（4 人）",
+      "ffa_8p": "人人混战（8 人）",
       "filter_title": "大厅过滤器",
       "full": "已满",
+      "game_time": "游戏时间",
+      "hotspots": "热点",
       "in_match": "正在对局",
       "invite": "邀请",
       "join": "加入",
       "kick": "踢出",
+      "larry_count": "蚯蚓数量",
       "list_title": "房间列表",
+      "lock_settings": "锁定设置",
+      "map_size": "地图尺寸",
+      "minerals": "矿物",
       "name_prefix": "鼹鼠",
+      "number_of_carts": "存储站数量",
       "open": "开放",
       "players": "玩家",
+      "points_per_cart": "每站容量",
+      "points_to_win": "积分制胜",
+      "powerups": "电源",
       "private": "私密",
       "ready": "准备就绪",
       "search_name": "按名称搜索",
@@ -134,13 +193,16 @@
       "show_open": "仅看开放",
       "status": "状态",
       "teams_2v2v2v2": "团队（2v2v2v2）",
+      "teams_4v4": "团队（4V4）",
       "unready": "未准备"
     },
     "main_menu": {
       "contributers": "致谢",
+      "more_fun_with_friends": "和朋友一起更开心",
       "multiplayer": "多人游戏",
       "options": "选项",
       "play": "开始",
+      "press_to_start": "按任意位置开始教程",
       "singleplayer": "单人游戏",
       "title": "疯狂矿物"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "主人把你赶出了大厅。",
       "msg_prohibited_group_action": "你在群体中做了一个禁止的动作。",
       "msg_prohibited_join_request_to_group": "匹配时无法加入组。",
+      "msg_wrong_password": "密码错误。",
       "title_kicked": "被踢出大厅",
       "title_prohibited_group_action": "离团！",
-      "title_prohibited_join_request_to_group": "加入请求失败！"
+      "title_prohibited_join_request_to_group": "加入请求失败！",
+      "title_wrong_password": "大厅密码"
     },
     "pause": {
       "how_to_play": "如何玩",
@@ -170,7 +234,7 @@
       },
       "quickplay": {
         "description": "快速加入比赛并使用默认比赛设置进行比赛",
-        "title": "快速播放"
+        "title": "快速对战"
       },
       "sandbox": {
         "description": "独自进入沙盒模式，按自己的节奏进行探索",
@@ -212,8 +276,8 @@
       },
       "searching": "搜索...",
       "stop_searching": "停止搜索",
-      "time": "时间：",
-      "title": "快速游玩"
+      "time": "排队时间：",
+      "title": "快速对战"
     },
     "settings": {
       "audio": "音频",
@@ -225,11 +289,14 @@
       "display_mode": "显示模式",
       "effects_volume": "音效音量",
       "fullscreen": "全屏",
+      "language": "语言",
+      "language_via_steam": "让 Steam 决定",
       "master_volume": "主音量",
       "moss_quality": "苔藓质量",
       "mouse_sensitivity": "鼠标灵敏度",
       "music_volume": "音乐音量",
       "resolution": "分辨率",
+      "show_fps": "显示 FPS",
       "vibration": "振动",
       "video": "视频",
       "windowed": "窗口模式"
@@ -242,11 +309,22 @@
       "how_to_play": "如何玩",
       "multiplayer_ununavailable": "多人游戏不可用。",
       "play": "播放",
+      "play_modes": "播放模式",
       "steam_not_connected_title": "蒸汽未连接",
       "tutorial_prompt": "您想玩教程吗？"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "引爆",
+          "detonate_desc": "引爆埋设的炸药。",
+          "throw": "投掷",
+          "throw_desc": "扔粘性炸药。"
+        },
+        "drill": {
+          "excavate": "挖掘",
+          "excavate_desc": "快速钻过地形"
+        },
         "dynamite": {
           "detonate": "引爆",
           "detonate_desc": "引爆所有投掷的炸弹。",
@@ -259,14 +337,33 @@
           "hook": "抓钩",
           "hook_desc": "发射抓钩，将你拉向挂住的地形。"
         },
+        "jetpack": {
+          "boost": "提升",
+          "boost_desc": "将用户推向指定方向，实现临时飞行。",
+          "dash": "短跑",
+          "dash_desc": "向你的移动方向快速冲刺。"
+        },
+        "magnetic": {
+          "throw": "投掷",
+          "throw_desc": "投掷磁性炸弹，在一定区域内造成伤害，并将矿物碎片吸向炸弹。"
+        },
         "pickaxe": {
           "swing": "挥击",
           "swing_desc": "近距离的近战武器。",
           "throw": "投掷",
           "throw_desc": "将镐像回旋镖一样扔出去，击中远处的目标。"
+        },
+        "rocket": {
+          "fire": "开火",
+          "fire_desc": "发射一枚在撞击时爆炸的自导焰火火箭。"
+        },
+        "shovel": {
+          "dig": "挖掘",
+          "dig_desc": "重击近战挥杆"
         }
       },
       "descriptions": {
+        "detonable": "非常适合渴望控制和精确的鼹鼠。只需点击一下按钮，就能埋设炸药并迅速引爆！",
         "drill": "原始工具有它的好处，但当工业时代到来时。为什么不用钻头呢？它具有超强的挖掘能力，但在决斗中却显得微不足道。",
         "dynamite": "炸药之母鼹鼠手中的第一颗炸弹凭借它的威力，一个新的高级物种诞生了用它来统治任何阻碍你的人。",
         "grapple": "对于那些认为自己胳膊太短的人来说。这不是你的错，是你祖先的错。但有了这些，就不必这样了。抓住并拉动自己，随心所欲。像拉里一样自由！",
@@ -276,6 +373,7 @@
         "rocket": "在某些场合，你确实需要个人空间，但你仍然不想错过与你最喜欢的鼹鼠互动。发射这些色彩斑斓的示爱弹吧，它们将永远不会忘记你。",
         "shovel": "有些鼹鼠认为镐是错误的工具，因为挖掘时最合理的工具当然是铲子。这也是敲打鼹鼠头部的好帮手。"
       },
+      "detonable": "可引爆",
       "drill": "钻孔",
       "dynamite": "炸药",
       "grapple": "抓钩",
@@ -286,6 +384,7 @@
       "shovel": "铲子",
       "stats": {
         "arc": "弧形",
+        "controlled": "受控",
         "damage": "损坏",
         "detonation": "引爆",
         "explosive": "爆炸性",
@@ -300,8 +399,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "将您的矿石存入存款站。",
+        "kill_bots": "消灭对手",
         "mine_minerals": "使用镐开采矿物。",
-        "pick_up_shards": "从破碎的矿物中拾取碎片。",
+        "pick_up_shards": "用炸弹爆破矿物，产生碎片。捡起碎片，收集它们。",
         "switch_to_bomb": "切换到炸弹：",
         "use_grappling_hook": "使用抓钩",
         "use_scanner": "使用扫描仪"
@@ -309,6 +409,7 @@
       "play_tutorial": "播放教程",
       "task": {
         "deposit_minerals": "矿床矿物",
+        "kill_bots": "消灭对手",
         "mine_minerals": "开采矿物",
         "pick_up_shards": "拾取碎片",
         "use_grappling_hook": "使用抓钩",

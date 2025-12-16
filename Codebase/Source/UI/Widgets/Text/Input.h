@@ -55,9 +55,8 @@ private:
 	void resetCadetTimer();
 	void turnOffMessageRender();
 	void drawCaret();
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
-	void update() override;
+	void refreshUI() override;
 
 	void updateInputFeedback(bool remove);
 	void updateCaretPosition();
@@ -65,7 +64,7 @@ private:
 	void processMouseInput();
 	void processInput();
 public:
-	Input(GridPosition position = GridPosition(), std::wstring label = L"input", float textScale = 1.0f) noexcept;
+	Input(UIPosition position = UIPosition(), std::wstring label = L"input", float textScale = 1.0f) noexcept;
 	virtual ~Input() = default;
 
 	void setWarning(std::wstring warning);

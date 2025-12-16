@@ -1,0 +1,421 @@
+{
+  "language": "Flight Control",
+  "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Trigger your own self-destruct!",
+        "unlock_detonable_bomb": "Vaporize 75 mineral units with remote charges.",
+        "unlock_drill": "Excavate 20 segments of terrain using close-quarters tools.",
+        "unlock_jetpack": "Maintain sustained thrust for more than two seconds.",
+        "unlock_magnetic_bomb": "Reel in 50 minerals from rival crews with the magnet module.",
+        "unlock_rocket": "Eliminate three rival moles from extended range.",
+        "unlock_shovel": "Decommission ten rival moles."
+      }
+    },
+    "bag": "Cargo pouch",
+    "benchmark": {
+      "run_again": "Re-run diagnostics",
+      "show_graph": "Display telemetry graph",
+      "table_header": "Average 1% low"
+    },
+    "category": {
+      "hats": "Helmet bay",
+      "melee": "Close-quarters gear",
+      "movement": "Mobility rigs",
+      "throwable": "Deployables"
+    },
+    "common": {
+      "all": "All systems",
+      "back": "Step back",
+      "cancel": "Abort",
+      "confirm": "Confirm",
+      "continue": "Proceed",
+      "deposit": "Stow",
+      "description": "Briefing",
+      "disabled": "Offline",
+      "enabled": "Online",
+      "exit": "Eject",
+      "exit_prompt": "Mission Control asks: leave this staging area?",
+      "game_mode": "Mission profile",
+      "game_modes": "Mission profiles",
+      "high": "High",
+      "large": "Large",
+      "leave": "Undock",
+      "loading": "Pressurizing...",
+      "locked": "Locked",
+      "low": "Low",
+      "massive": "Massive",
+      "medium": "Medium",
+      "minimal": "Minimal",
+      "minimum": "Minimum",
+      "name": "Call sign",
+      "next": "Next",
+      "no": "Negative",
+      "none": "None",
+      "off": "Off",
+      "ok": "Copy",
+      "password": "Access code",
+      "play": "Launch",
+      "players": "Crew",
+      "reset": "Reset",
+      "settings": "Configuration",
+      "small": "Small",
+      "status": "Status",
+      "tiny": "Micro",
+      "title": "Title",
+      "too high": "Too extreme",
+      "unlocked": "Unlocked",
+      "windowed": "Viewport",
+      "yes": "Affirmative"
+    },
+    "controls": {
+      "actions": "Mission actions",
+      "controls": "Control layout",
+      "deposit_station": "Stowage station",
+      "how_to_play": "Mission briefing",
+      "instructions": "Deploy your pickaxe and payload charges to fracture rock and collect raw minerals.\\n\\nYour contractor has outfitted you with a tethered grappling hook and a terrain scanner to keep EVA movement efficient.\\n\\nSecure your haul inside the cargo carts scattered across the sector. Rival moles have short arms and cannot pull the stash free.\\n\\nIf you meet another mole, deliver a controlled explosion to knock their cargo loose. In close quarters, the pickaxe still gets the job done.\\n\\nWatch for power-ups; they drift around the arena and provide mission-boosting modules.\\n\\nFirst mole to store the required minerals, or the one holding the most when the clock hits zero, logs the win with Mission Control!",
+      "keyboard": "Command board",
+      "mineral_hotspot": "Resource anomaly",
+      "nintendo_controller": "Nintendo flight stick",
+      "playstation_controller": "PlayStation flight stick",
+      "scanner_icons": "Scanner legends",
+      "xbox_controller": "Xbox flight stick"
+    },
+    "credits": {
+      "audio": "Audio crew",
+      "developers": "Engineering team",
+      "marketing": "Outreach crew",
+      "music": "Score team",
+      "special_thanks": "Support crew",
+      "title": "Mission credits"
+    },
+    "game": {
+      "bank": "Orbital vault",
+      "collect_minerals_to_deposit": "Collect minerals to stow.",
+      "defeat": "Mission scrubbed",
+      "depositing": "Stowing...",
+      "disconnected_message": "Telemetry lost; you have been removed from the mission.",
+      "disconnected_title": "Signal lost",
+      "drill_rocket_launcher_picked_up": "Rocket drill secured!",
+      "hotspot_spawned": "Resource anomaly detected!",
+      "inventory": "Cargo manifest",
+      "loading": "Pressurizing...",
+      "mineral_magnet_picked_up": "Mineral magnet online!",
+      "minerals": "Minerals",
+      "nuclear_bomb_picked_up": "Quantum charge acquired!",
+      "protocol": "Protocol",
+      "respawning_in": "Recompiling in:",
+      "station_contested": "Stowage station contested!",
+      "tips": {
+        "deposit_stations": "Stowage stations keep every mineral sample a mole collects safe from prying paws.",
+        "global_warming": "Volatile deposits may erupt, sending dense clouds of minerals across the area.",
+        "moles_competitive": "Moles are fiercely competitive; sharing is rarely part of their flight plan.",
+        "moles_digging": "A determined mole can tunnel 18 feet in an hour with minimal fuel expenditure.",
+        "moles_insectivores": "Moles consume worms and grubs equal to 70-100% of their mass every day.",
+        "moles_miners": "Hand a mole a grappling hook and explosives and you get a top-tier asteroid miner.",
+        "moles_mystery": "Their obsession with minerals still puzzles scientists in every space agency.",
+        "moles_pets": "They may look adorable, but moles carry too much thrust to make reliable pets.",
+        "moles_stress": "Short mining intervals keep stress levels within the recommended tolerance window.",
+        "moles_underground": "Deep below, moles run on the effort and tears of rival crews.",
+        "power_ups": "Power-ups hide in geodes, waiting to upgrade your mission loadout."
+      },
+      "victory": "Mission accomplished",
+      "waiting_for_players": "Awaiting crew...",
+      "you_are_dead": "Suit integrity lost."
+    },
+    "group": {
+      "create_group": "Form a crew",
+      "group": "Crew",
+      "idle": "Holding for crew leader",
+      "in_match_lobby": "Inside staging area",
+      "leave": "Exit crew",
+      "matchmaking": "Searching for a mission...",
+      "no_friends_online": "No crew on comms",
+      "toggle": "Friends/Crew"
+    },
+    "hats": {
+      "bowler": "Mission cap",
+      "captainhat": "Commander's cap",
+      "descriptions": {
+        "bowler": "Originally forged in 1849 by one William Bowler, this cap drifted into mole space culture. It transforms any cadet into a sharp-looking officer, and now you too can look like you're running a profitable mining operation!",
+        "captainhat": "Reportedly worn by a drifter from Gallows Wharf. Recovered near The Hook and Anchor.",
+        "duncecap": "For the cadet who mistook the airlock for a viewport. Still eager, just not quite mission ready.",
+        "meloncap": "A crew cap for your head module, you space cadet. A crisp fashion choice that's ready for positive feedback.",
+        "mininghelmet": "A rugged hard hat with a visor that shrugs off debris and lights the darkest shafts.",
+        "partyhat": "Sometimes you need streamers in zero G; this cone keeps the celebration spinning.",
+        "sylvesterhat": "Worn by the famous angler Toby from Gallows Wharf, who awarded himself the title \"Blub blub blub.\"",
+        "tophat": "A classic topper for the officer who enjoys tea service between asteroid belt shifts."
+      },
+      "duncecap": "Training cone",
+      "meloncap": "Crew cap",
+      "mininghelmet": "Utility helmet",
+      "partyhat": "Orbit party hat",
+      "sylvesterhat": "Sylvester's cap",
+      "tophat": "Command topper"
+    },
+    "lobby": {
+      "add_bot": "Add drone",
+      "cart_respawn_time": "Cart respawn cycle",
+      "column_game_mode": "Mission profile",
+      "column_players": "Crew",
+      "column_status": "Status",
+      "create": "Assemble",
+      "creation_title": "Assemble staging area",
+      "custom": "Custom",
+      "default": "Default",
+      "enter_password": "Enter access code",
+      "ffa_4p": "Free float (4 crew)",
+      "ffa_8p": "Free float (8 crew)",
+      "filter_title": "Staging area filter",
+      "full": "At capacity",
+      "game_time": "Mission duration",
+      "hotspots": "Anomalies",
+      "in_match": "In mission",
+      "invite": "Invite",
+      "join": "Join",
+      "kick": "Remove",
+      "larry_count": "Larry count",
+      "list_title": "Staging area list",
+      "lock_settings": "Lock config",
+      "map_size": "Zone size",
+      "minerals": "Minerals",
+      "name_prefix": "Mole",
+      "number_of_carts": "Number of carts",
+      "open": "Open",
+      "players": "Crew",
+      "points_per_cart": "Cart capacity",
+      "points_to_win": "Minerals to win",
+      "powerups": "Power-ups",
+      "private": "Private",
+      "ready": "Ready",
+      "search_name": "Search name",
+      "show_custom": "Show custom",
+      "show_open": "Show open",
+      "status": "Status",
+      "teams_2v2v2v2": "Squads (2v2v2v2)",
+      "teams_4v4": "Squads (4v4)",
+      "unready": "Standby"
+    },
+    "main_menu": {
+      "contributers": "Credits",
+      "more_fun_with_friends": "Better with a full crew!",
+      "multiplayer": "Crewed mission",
+      "options": "Configuration",
+      "play": "Launch",
+      "press_to_start": "Press anywhere to begin training",
+      "singleplayer": "Solo sortie",
+      "title": "Mineral Madness"
+    },
+    "matchmaking": {
+      "connectingtolobby": "Linking to staging area...",
+      "estimatedwaittime": "Estimated wait",
+      "searchingforlobbies": "Scanning for staging areas",
+      "startingmatch": "Igniting boosters...",
+      "waitingforplayers": "Awaiting crew..."
+    },
+    "notifications": {
+      "msg_kicked": "The host removed you from the staging area.",
+      "msg_prohibited_group_action": "That action is locked while you are in a crew.",
+      "msg_prohibited_join_request_to_group": "You cannot join a crew during an active mission.",
+      "msg_wrong_password": "Incorrect access code.",
+      "title_kicked": "Removed from staging area",
+      "title_prohibited_group_action": "Crew action denied",
+      "title_prohibited_join_request_to_group": "Join request declined",
+      "title_wrong_password": "Code mismatch"
+    },
+    "pause": {
+      "how_to_play": "Mission briefing",
+      "leave": "Abort mission"
+    },
+    "play_mode": {
+      "lobby_list": {
+        "description": "Join or assemble missions with custom parameters and experiment freely.",
+        "title": "Staging area list"
+      },
+      "quickplay": {
+        "description": "Jump into a mission quickly with default parameters.",
+        "title": "Quick launch"
+      },
+      "sandbox": {
+        "description": "Fly solo in sandbox mode and explore at your own pace.",
+        "title": "Sandbox mode"
+      },
+      "title": "Mission profiles"
+    },
+    "position": "Position",
+    "post_match": {
+      "scoreboard": {
+        "defeats": "Losses",
+        "eliminations": "Eliminations",
+        "inventory": "Cargo manifest",
+        "score": "Score"
+      },
+      "title": "Mission summary"
+    },
+    "quickplay": {
+      "auto_requeue": "Auto requeue",
+      "expected_time": "Estimated wait:",
+      "find_match": "Find mission",
+      "game_modes": {
+        "armageddon": {
+          "description": "Squads (4v4)",
+          "title": "Armageddon"
+        },
+        "brawl": {
+          "description": "Free float (4 crew)",
+          "title": "Brawl"
+        },
+        "mayhem": {
+          "description": "Free float (8 crew)",
+          "title": "Mayhem"
+        },
+        "war": {
+          "description": "Squads (2v2v2v2)",
+          "title": "Total war"
+        }
+      },
+      "searching": "Scanning...",
+      "stop_searching": "Hold scan",
+      "time": "Time in queue:",
+      "title": "Quick launch"
+    },
+    "settings": {
+      "audio": "Audio",
+      "benchmark": "Benchmark",
+      "borderless_fullscreen": "Borderless viewport",
+      "controller_sensitivity": "Controller sensitivity",
+      "controls": "Control layout",
+      "customize_controls": "Customize bindings",
+      "display_mode": "Display mode",
+      "effects_volume": "Effects volume",
+      "fullscreen": "Full viewport",
+      "language": "Language",
+      "language_via_steam": "Let Steam decide",
+      "master_volume": "Master volume",
+      "moss_quality": "Moss quality",
+      "mouse_sensitivity": "Mouse sensitivity",
+      "music_volume": "Music volume",
+      "resolution": "Resolution",
+      "show_fps": "Display frame telemetry",
+      "vibration": "Vibration",
+      "video": "Video",
+      "windowed": "Viewport"
+    },
+    "start": {
+      "connection_lost": "Signal lost",
+      "connection_lost_title": "Unable to reach Steam",
+      "error": "System fault",
+      "feedback_prompt": "Would you like to send Mission Control feedback?",
+      "how_to_play": "Mission briefing",
+      "multiplayer_ununavailable": "Crewed missions are offline.",
+      "play": "Launch",
+      "play_modes": "Mission profiles",
+      "steam_not_connected_title": "Steam offline",
+      "tutorial_prompt": "Would you like to run the training simulation?"
+    },
+    "tools": {
+      "controls": {
+        "detonable": {
+          "detonate": "Trigger",
+          "detonate_desc": "Detonate the planted charges.",
+          "throw": "Deploy",
+          "throw_desc": "Throw the adhesive charge before remotely triggering it."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Chews through terrain at high RPM."
+        },
+        "dynamite": {
+          "detonate": "Detonate",
+          "detonate_desc": "Ignites every stick you have deployed.",
+          "throw": "Throw",
+          "throw_desc": "Throw a timed explosive that pops after a brief delay."
+        },
+        "grapple": {
+          "dash": "Burst thrust",
+          "dash_desc": "Burst forward along your current vector.",
+          "hook": "Grapple",
+          "hook_desc": "Fire a tether toward terrain and pull yourself in."
+        },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Deliver thrust along a chosen heading for short flight.",
+          "dash": "Quick thrust",
+          "dash_desc": "Snap forward with a short boost."
+        },
+        "magnetic": {
+          "throw": "Deploy",
+          "throw_desc": "Deploy a magnetic charge that draws shards while damaging foes."
+        },
+        "pickaxe": {
+          "swing": "Swing",
+          "swing_desc": "A reliable short-range strike.",
+          "throw": "Throw",
+          "throw_desc": "Throw the pickaxe like a boomerang to tag distant targets."
+        },
+        "rocket": {
+          "fire": "Fire",
+          "fire_desc": "Launch a homing rocket that detonates on impact."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Deliver a heavy shovel strike."
+        }
+      },
+      "descriptions": {
+        "detonable": "Perfect for controlled demolition. Plant the charge, step back, press the remote.",
+        "drill": "A powered drill rips through rock faster than claws, but it is fragile in a brawl.",
+        "dynamite": "Classic boom sticks. Light, toss, and watch the rock field rearrange itself.",
+        "grapple": "Your answer to low gravity. Hook onto terrain and slingshot wherever you need.",
+        "jetpack": "Strap on thrust nozzles and turn any drop into a controlled flight path.",
+        "magnetic": "Throw a magnetic core to pull shards inward while rattling anyone nearby.",
+        "pickaxe": "Every mole cadet trains with a pickaxe before qualifying for deep space duty.",
+        "rocket": "When you need distance, send a glittering rocket their way.",
+        "shovel": "Some moles swear the shovel offers better leverage in low gravity environments."
+      },
+      "detonable": "Remote charges",
+      "drill": "Power drill",
+      "dynamite": "Dynamite",
+      "grapple": "Grapple hook",
+      "jetpack": "Jetpack",
+      "magnetic": "Magnetic core",
+      "pickaxe": "Pickaxe",
+      "rocket": "Rocket",
+      "shovel": "Shovel",
+      "stats": {
+        "arc": "Arc",
+        "controlled": "Controlled",
+        "damage": "Damage",
+        "detonation": "Detonation",
+        "explosive": "Explosive",
+        "homing": "Homing",
+        "impact": "Impact",
+        "magnetic": "Magnetic",
+        "movement": "Mobility",
+        "timer": "Timer",
+        "type": "Type"
+      }
+    },
+    "tutorial": {
+      "objective": {
+        "deposit_minerals": "Stow your minerals inside the station.",
+        "kill_bots": "Eliminate an opponent.",
+        "mine_minerals": "Mine minerals with your pickaxe.",
+        "pick_up_shards": "Blast minerals into shards and collect them.",
+        "switch_to_bomb": "Switch to bomb with:",
+        "use_grappling_hook": "Use your grappling hook:",
+        "use_scanner": "Use your scanner:"
+      },
+      "play_tutorial": "Run the training sim",
+      "task": {
+        "deposit_minerals": "Stow minerals",
+        "kill_bots": "Eliminate opponent",
+        "mine_minerals": "Mine minerals",
+        "pick_up_shards": "Collect shards",
+        "use_grappling_hook": "Use grappling hook",
+        "use_scanner": "Use scanner"
+      },
+      "title": "Training checklist:"
+    }
+  }
+}

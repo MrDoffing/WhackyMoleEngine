@@ -36,7 +36,7 @@ public:
 	bool isLobbyOwner() const override;
 	bool isInLobby() const override;
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override;
-	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override;
+	bool getLobbyPlayer(CSteamID steamId, LobbyPlayerInfo& player) const override;
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override;
 
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override;

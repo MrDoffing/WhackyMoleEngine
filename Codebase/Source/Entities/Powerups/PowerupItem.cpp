@@ -4,7 +4,7 @@
 
 
 
-PowerupItem::PowerupItem(PowerupType type) : GameObject(Identifier::GetClassID<PowerupItem>(), PhysicsType::None)
+PowerupItem::PowerupItem(PowerupType type)
 {
 	m_type = type;
 	m_sound_powerupActivate.setSound("powerupActivate");
@@ -15,11 +15,6 @@ PowerupItem::~PowerupItem()
 }
 
 
-
-DirectX::BoundingBox PowerupItem::getLocalBoundingBox() const
-{
-	return DirectX::BoundingBox();
-}
 
 void PowerupItem::activate()
 {
@@ -38,6 +33,10 @@ void PowerupItem::stop()
 	m_finished = true;
 }
 
+void PowerupItem::onRemove()
+{
+}
+
 
 
 bool PowerupItem::isFinished() const
@@ -50,14 +49,9 @@ bool PowerupItem::isActivated() const
 	return m_activated;
 }
 
-bool PowerupItem::isBlockingRightTool() const
+bool PowerupItem::isBlockingTools() const
 {
-	return m_blockRightTool;
-}
-
-bool PowerupItem::isBlockingLeftTool() const
-{
-	return m_blockLeftTool;
+	return m_blockTools;
 }
 
 bool PowerupItem::isBlockingMovement() const

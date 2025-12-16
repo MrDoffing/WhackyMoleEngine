@@ -47,6 +47,7 @@ InstanceID DynamiteThrower::createDynamite()
 	heldDynamitePtr->setPosition(dynamitePos);
 	heldDynamitePtr->setHeld(true);
 	heldDynamitePtr->setColor(getScene()->getPlayer().getPlayerState()->getData().teamColor);
+	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Reload, 2.f, RightArmAnimMode::Single);
 
 	m_heldIgnited = false;
 
@@ -60,7 +61,7 @@ void DynamiteThrower::updateHeldDynamite(std::shared_ptr<GameObject>& heldDynami
 
 
 	float3 toolOffset{};
-	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(32);
+	float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(49);
 	float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
 
 	float3 scale, position;
@@ -103,7 +104,7 @@ void DynamiteThrower::throwDynamite(std::shared_ptr<GameObject>& heldDynamite)
 	// clear held dynamite
 	m_heldDynamiteInstanceID = INSTANCE_ID_NULL;
 
-	getScene()->getPlayer().triggerDigAnim(NetShared::AnimationEvent::AnimationType::Dig, 2.f, RightArmAnimMode::Single);
+	getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Throwing, 2.f, RightArmAnimMode::Single);
 
 }
 
@@ -114,8 +115,9 @@ void DynamiteThrower::igniteDynamite(std::shared_ptr<GameObject>& heldDynamite)
 
 	Dynamite* heldDynamitePtr = static_cast<Dynamite*>(heldDynamite.get());
 	heldDynamitePtr->ignite(m_fuseTime);
-
 	m_heldIgnited = true;
+	//getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::Bomb_Holding, 1.f, RightArmAnimMode::Looping);
+
 
 	BombFuseAndExplosionEvent event;
 	event.detonationCountDown = m_fuseTime;
@@ -220,7 +222,7 @@ DynamiteThrower::DynamiteThrower()
 	event.toolType = SupplyLoadoutQuickViewEvent::ExplosiveTool;
 	event.toolName = Localization::getWString(L"ui.tools.dynamite");
 	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo {
-		L"dynamite.svg",
+		L"bomb.svg",
 			Localization::getWString(L"ui.tools.controls.dynamite.throw"),
 			(int)Controls::ControlFunction::PRIMARY,
 			Localization::getWString(L"ui.tools.controls.dynamite.throw_desc")

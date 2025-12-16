@@ -13,6 +13,8 @@
 #include "DecorationObject.h"
 #include "ExtendedSTL.h"
 #include "MagneticField.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void MagneticBomb::setHeld(bool held)
 {
@@ -420,6 +422,11 @@ void MagneticBomb::applyTickDamage()
 		{
 			if (inRange(sharedMineral->getPosition()))
 			{
+
+				if (getOwner() == Network::getInstance()->getClientId() && sharedMineral->getHealth() - getTickDamage() <= 0.f) {
+					Network::getInstance()->getStatsManager().userStat_incrementDestroyedMineralsUsingBombs(1);
+				}
+
 				sharedMineral->takeDamage(getTickDamage(), CLIENT_ID_NULL);
 			}
 		}

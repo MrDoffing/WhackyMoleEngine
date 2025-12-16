@@ -5,6 +5,7 @@
 #include "Controls.h"
 #include "Events.h"
 #include "Settings.h"
+#include "isteamapps.h"
 
 Network Network::m_this;
 
@@ -32,7 +33,7 @@ std::string Network::getName() const
 void Network::networkInitiate()
 {
 	if (m_lobbyManager.getType() == LobbyMatchType::None) {
-		LOG_WARNING("Tried to initiate server with invalid lobby type!");
+		ErrorLogger::logWarning("Tried to initiate server with invalid lobby type!");
 		return;
 	}
 
@@ -100,6 +101,14 @@ void Network::syncTerrainDestruction(float3 position, float radius, float smooth
 	sendMessageToServer(message);
 }
 
+bool Network::userOwnsApp(AppId_t appId) const
+{
+	if (SteamApps()) {
+		return SteamApps()->BIsSubscribedApp(appId);
+	}
+	return false;
+}
+
 std::queue<DataStream>* Network::getObjectMessageQueue(NetworkID networkID, NetworkObjectAllocation::Enum allocationType)
 {
 	if (m_serverConnection)
@@ -159,7 +168,7 @@ void Network::sendMessageToClients(DataStream& packet, bool reliable)
 		m_gameServer->broadcast(packet, reliable);
 	}
 	else if (m_serverConnection) {
-		LOG_MESSAGE("Client tried sending host message!");
+		ErrorLogger::log("Client tried sending host message!");
 	}
 }
 
@@ -181,7 +190,7 @@ ClientID Network::getClientId() const
 	else if (m_serverConnection)
 		return m_serverConnection->getConnection().getClientId();
 	else {
-		LOG_ERROR("Network in online mode but no connection to a server. Returning null ClientId!");
+		ErrorLogger::logError("Network in online mode but no connection to a server. Returning null ClientId!");
 		return CLIENT_ID_NULL;
 	}
 }
@@ -190,7 +199,7 @@ CSteamID Network::getSteamId() const
 {
 	if (SteamUser())
 		return SteamUser()->GetSteamID();
-	else 
+	else
 		return k_steamIDNil;
 }
 
@@ -223,6 +232,8 @@ void Network::freeNetworkId(NetworkID networkId)
 void Network::update(float dt)
 {
 	m_lobbyManager.update(dt);
+
+	m_statsManager.update(dt);
 
 	if (m_gameServer)
 		m_gameServer->update(dt);

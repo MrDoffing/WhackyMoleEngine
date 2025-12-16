@@ -13,7 +13,6 @@ struct MeleeToolSettings
 
 	float damage = 30.f; // damage per hit
 	float hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
-	float speed = 1.f; // animation speed
 	float digRadius = 0.4f; // terrain destruction radius
 	float knockbackStrength = 2.f; // player knockback strength
 };

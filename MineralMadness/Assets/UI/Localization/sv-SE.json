@@ -1,10 +1,28 @@
 {
+  "language": "Svenska",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Spräng dig själv i luften!",
+        "unlock_detonable_bomb": "Förstör 75 mineraler med hjälp av bomber",
+        "unlock_drill": "Gräva 20 enheter terräng med hjälp av närstridsverktyg.",
+        "unlock_jetpack": "Håll dig i luften i mer än 2 sekunder.",
+        "unlock_magnetic_bomb": "Stjäl 50 mineraler från andra mullvadar med hjälp av magnet-powerupen",
+        "unlock_rocket": "Besegra 3 mullvadar från långt håll.",
+        "unlock_shovel": "Besegra de övriga 10 mullvadarna."
+      }
+    },
     "bag": "Väska",
     "benchmark": {
       "run_again": "Kör igen",
       "show_graph": "Visa graf",
       "table_header": "Genomsnitt 1% låg"
+    },
+    "category": {
+      "hats": "Hattar",
+      "melee": "Närstrid",
+      "movement": "Rörelse",
+      "throwable": "Kastbar"
     },
     "common": {
       "all": "Alla",
@@ -21,9 +39,12 @@
       "game_mode": "Spelläge",
       "game_modes": "Spellägen",
       "high": "Hög",
+      "large": "Stor",
       "leave": "Lämna",
       "loading": "Laddar ...",
+      "locked": "Låst",
       "low": "Låg",
+      "massive": "Massiv",
       "medium": "Mellan",
       "minimal": "Minimal",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "Ingen",
       "off": "Av",
       "ok": "OK",
+      "password": "Lösenord",
       "play": "Spela",
       "players": "Spelare",
       "reset": "Återställ",
       "settings": "Inställningar",
+      "small": "Liten",
       "status": "Status",
+      "tiny": "Pytteliten",
       "title": "Titel",
+      "too high": "För hög",
+      "unlocked": "Upplåst",
       "windowed": "Fönsterläge",
       "yes": "Ja"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Inga vänner online",
       "toggle": "Vänner/Grupp"
     },
+    "hats": {
+      "bowler": "Bowlerhatt",
+      "captainhat": "Kaptenens hatt",
+      "descriptions": {
+        "bowler": "Den här hatten tillverkades ursprungligen 1849 av en William Bowler och tog sig på något sätt in i mullvadskulturen. Den får vilken mullvad som helst att se ut som en stilig dandyballer, och nu kan du också se ut som om du tjänar pengar, bankar mineraler!",
+        "captainhat": "Sägs bäras av den lokala luffaren från Gallows Wharf. Upptäcktes nära The Hook and Anchor.",
+        "duncecap": "För mullvaden som trodde att magma bara var \"kryddig jord\". Inte den smartaste av hjärnor men säkerligen en av de mest entusiastiska grävare som finns.",
+        "meloncap": "En melonkeps för din melon, din melon. Ett uppfriskande modeuttryck som är moget för komplimanger.",
+        "mininghelmet": "Gammal pålitlig, en favorit bland hårt arbetande mullvadar. Denna robusta hatt håller ditt huvud säkert och din väg ljus när du gräver dig djupt in i det okända.",
+        "partyhat": "För vissa mullvadar tar festen aldrig slut! Dessa underjordiska partydjur tar med sig firandet vart de än går. Konfetti, skratt och tvivelaktiga danssteg ingår.",
+        "sylvesterhat": "Bärs av den berömde fiskaren Toby från Gallows Wharf, som gav sig själv den självutnämnda titeln \"Blub blub blub\".",
+        "tophat": "Att gräva i grottor må vara ett hårt och svettigt arbete, men det betyder inte att du inte kan se elegant ut medan du gör det. Den höga hatten är för den sofistikerade mullvaden som njuter av en kopp te mellan tunnelkollapserna."
+      },
+      "duncecap": "Dumstrut",
+      "meloncap": "Melonlock",
+      "mininghelmet": "Gruvhjälm",
+      "partyhat": "Partyhatt",
+      "sylvesterhat": "Sylvester hatt",
+      "tophat": "Hög hatt"
+    },
     "lobby": {
       "add_bot": "Lägg till bot",
+      "cart_respawn_time": "Insättningsstationens respawn-tid",
       "column_game_mode": "Spelläge",
       "column_players": "Spelare",
       "column_status": "Status",
@@ -116,17 +163,29 @@
       "creation_title": "Skapa lobby",
       "custom": "Anpassad",
       "default": "Standard",
+      "enter_password": "Ange lösenord",
+      "ffa_4p": "Alla mot alla (4 spelare)",
       "ffa_8p": "Alla mot alla (8 spelare)",
       "filter_title": "Lobbyfilter",
       "full": "Full",
+      "game_time": "Speltid",
+      "hotspots": "Hotspots",
       "in_match": "I matchen",
       "invite": "Inbjudan",
       "join": "Gå med",
       "kick": "Sparka",
+      "larry_count": "Larver (antal)",
       "list_title": "Lobbylista",
+      "lock_settings": "Lås inställningar",
+      "map_size": "Kartstorlek",
+      "minerals": "Mineraler",
       "name_prefix": "Mullvad",
+      "number_of_carts": "Antal insättningsstationer",
       "open": "Öppen",
       "players": "Spelare",
+      "points_per_cart": "Depositstation Mineral Capacity",
+      "points_to_win": "Poäng för att vinna",
+      "powerups": "Powerups",
       "private": "Privat",
       "ready": "Redo",
       "search_name": "Sök namn",
@@ -134,13 +193,16 @@
       "show_open": "Visa endast öppna",
       "status": "Status",
       "teams_2v2v2v2": "Lag (2v2v2v2)",
+      "teams_4v4": "Lag (4v4)",
       "unready": "Inte redo"
     },
     "main_menu": {
       "contributers": "Medverkande",
+      "more_fun_with_friends": "Roligare med vänner!",
       "multiplayer": "Flera spelare",
       "options": "Inställningar",
       "play": "Spela",
+      "press_to_start": "Tryck var som helst för att starta genomgången",
       "singleplayer": "En spelare",
       "title": "Mineral Madness"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "Värden har sparkat ut dig från lobbyn.",
       "msg_prohibited_group_action": "Du gjorde en förbjuden handling när du var i en grupp.",
       "msg_prohibited_join_request_to_group": "Det går inte att gå med i en grupp när du är i match.",
+      "msg_wrong_password": "Fel lösenord.",
       "title_kicked": "Utsparkad från lobbyn",
       "title_prohibited_group_action": "Lämnar gruppen!",
-      "title_prohibited_join_request_to_group": "Join Request misslyckades!"
+      "title_prohibited_join_request_to_group": "Join Request misslyckades!",
+      "title_wrong_password": "Lobby Lösenord"
     },
     "pause": {
       "how_to_play": "Hur man spelar",
@@ -212,7 +276,7 @@
       },
       "searching": "Söker ...",
       "stop_searching": "Sluta söka",
-      "time": "Tid:",
+      "time": "Tid i kö:",
       "title": "Snabbspel"
     },
     "settings": {
@@ -225,11 +289,14 @@
       "display_mode": "Fönsterläge",
       "effects_volume": "Effektvolym",
       "fullscreen": "Fullskärm",
+      "language": "Språk",
+      "language_via_steam": "Låt Steam bestämma",
       "master_volume": "Huvudvolym",
       "moss_quality": "Mossans kvalitet",
       "mouse_sensitivity": "Muskänslighet",
       "music_volume": "Musikvolym",
       "resolution": "Skärmupplösning",
+      "show_fps": "Visa FPS",
       "vibration": "Vibrationer",
       "video": "Video",
       "windowed": "Fönsterläge"
@@ -242,11 +309,22 @@
       "how_to_play": "Hur man spelar",
       "multiplayer_ununavailable": "Multiplayer är inte tillgängligt.",
       "play": "Spela",
+      "play_modes": "Spellägen",
       "steam_not_connected_title": "Ånga inte ansluten",
       "tutorial_prompt": "Skulle du vilja spela tutorialen?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonera",
+          "detonate_desc": "Detonera utplacerade sprängämnen.",
+          "throw": "Kasta",
+          "throw_desc": "Kasta det klibbiga sprängämnet."
+        },
+        "drill": {
+          "excavate": "Gräva",
+          "excavate_desc": "Gräver sig snabbt fram i terrängen."
+        },
         "dynamite": {
           "detonate": "Detonera",
           "detonate_desc": "Detonerar alla bomber som kastas.",
@@ -259,14 +337,33 @@
           "hook": "Änterhake",
           "hook_desc": "Skjuter ut änterhaken och drar till ansluten terräng."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Driva användaren i en given riktning så att denne kan flyga tillfälligt.",
+          "dash": "Dash",
+          "dash_desc": "Gör en snabb rusning i din rörelseriktning."
+        },
+        "magnetic": {
+          "throw": "Kasta",
+          "throw_desc": "Kastar en magnetisk bomb som skadar ett område och drar till sig mineralskärvor."
+        },
         "pickaxe": {
           "swing": "Svinga",
           "swing_desc": "Närstridsvapen på nära håll.",
           "throw": "Kasta",
           "throw_desc": "Kasta hackan som en bumerang för att träffa avlägsna mål."
+        },
+        "rocket": {
+          "fire": "Skjut iväg",
+          "fire_desc": "Avfyra en målsökande fyrverkeriraket som exploderar vid nedslaget."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Tungt slående närstridssving"
         }
       },
       "descriptions": {
+        "detonable": "Perfekt för mullvaden som vill ha kontroll och precision. Placera ut sprängämnen och detonera dem i snabb följd med ett klick på en knapp!",
         "drill": "Primitiva verktyg har sina fördelar, men när den industriella tidsåldern kom till sin rätt. Varför inte använda en borr? Den kommer med överlägsen grävkraft men är obetydlig i en duell.",
         "dynamite": "Alla sprängämnens moder! Den allra första att pryda en mullvads hand. Med dess kraft föddes en ny överlägsen art. Använd den för att dominera alla som står i din väg.",
         "grapple": "För dem som tycker att deras armar är för korta. Det är inte ditt fel, det är dina förfäders. Men med dessa behöver det inte vara så. Ta tag och dra dig dit ditt hjärta önskar. Var fri som en Larry!",
@@ -276,6 +373,7 @@
         "rocket": "Vid vissa tillfällen behöver du verkligen ditt personliga utrymme, men du vill ändå inte missa att interagera med dina favoritmullvadar. Avfyra dessa färgglada kärleksförklaringar och de kommer aldrig att glömma dig.",
         "shovel": "Vissa mullvadar tycker helt enkelt att hackan är fel verktyg för jobbet eftersom det mest logiska verktyget att använda när man gräver naturligtvis är en spade. Perfekt för att slå mullvadar i huvudet med också."
       },
+      "detonable": "Sprängbar",
       "drill": "Borr",
       "dynamite": "Dynamit",
       "grapple": "Änterhake",
@@ -286,6 +384,7 @@
       "shovel": "Spade",
       "stats": {
         "arc": "Båge",
+        "controlled": "Kontrollerad",
         "damage": "Skada",
         "detonation": "Detonation",
         "explosive": "Explosiv",
@@ -300,8 +399,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Sätt in dina mineraler i insättningsstationen.",
+        "kill_bots": "Eliminera en motståndare",
         "mine_minerals": "Bryt mineraler med hjälp av hackan.",
-        "pick_up_shards": "Plocka upp skärvor från krossade mineraler.",
+        "pick_up_shards": "Spräng mineraler med din bomb för att skapa skärvor. Plocka upp skärvorna för att samla in dem.",
         "switch_to_bomb": "Växla till bomb med:",
         "use_grappling_hook": "Använd din änterhake:",
         "use_scanner": "Använd din scanner:"
@@ -309,6 +409,7 @@
       "play_tutorial": "Spela tutorialen",
       "task": {
         "deposit_minerals": "Sätt in mineraler",
+        "kill_bots": "Eliminera motståndare",
         "mine_minerals": "Bryt mineraler",
         "pick_up_shards": "Plocka upp skärvor",
         "use_grappling_hook": "Använd änterhake",

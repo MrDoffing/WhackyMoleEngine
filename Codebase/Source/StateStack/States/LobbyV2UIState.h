@@ -8,6 +8,9 @@
 #include "ShapeLib_Mineral.h"
 #include "ConfirmationPopup.h"
 #include "GroupMatchmakingWidget.h"
+#include "DrawableMesh.h"
+#include "CharacterPreviewer.h"
+#include "SoundEntity.h"
 
 class PlayerUI : public UIComponent {
 public:
@@ -35,8 +38,8 @@ public:
 	};
 	void setState(PlayerUI::State state);
 	void setColor(ShapeLib::Mineral::ColorType colorType);
-	void setHost(bool isHost);
-	PlayerUI(GridPosition position = GridPosition());
+	void setHostIcon(bool isHost);
+	PlayerUI(UIPosition position = UIPosition());
 };
 
 class LobbyStateUI : public UIComponent
@@ -45,20 +48,16 @@ private:
 	std::shared_ptr<UIGroup> m_group;
 	std::shared_ptr<Text> m_titleTextUI;
 	std::wstring m_title;
-
-	void onRectChange(const D2D1_RECT_F& rect) override;
 public:
 	void setTitle(std::wstring text);
-
-	LobbyStateUI(GridPosition position = GridPosition());
+	void refreshUI() override;
+	LobbyStateUI(UIPosition position = UIPosition());
 };
 
 class LobbyV2UIState : public StateItem, public CommonMenuFoundation
 {
 private:
-
-	std::shared_ptr<Button> m_settingsButton;
-	std::shared_ptr<Button> m_backButton;
+	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	Resource<Texture> m_backgroundTexture;
 
@@ -69,8 +68,13 @@ private:
 	std::shared_ptr<UIButton> m_UIReadyButton;
 	std::shared_ptr<SVGLoader> m_UIReadyButtonSymbol;
 	std::shared_ptr<Text> m_UIReadyTextCountdown;
-	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
-	float m_readyButtonOscillationTime = 0.0f;
+
+	bool m_isLocalPlayerReady = false;
+	const float m_readyButtonInteractionDelay = 1.5f;
+	float m_readyButtonInteractionTimer = m_readyButtonInteractionDelay;
+	float m_readyButtonAnimationTimer = 0.0f;
+	float m_readyButtonAnimationSpeed = 2.0f;
+	float m_readyButtonClickAnimationSpeed = 2.0f;
 	void updateReadyButton(float dt);
 
 	struct ColorPickerShard {
@@ -88,30 +92,43 @@ private:
 	std::vector<ColorPickerShard> m_colorPickerShards;
 	std::shared_ptr<UIEllipse> m_colorPickerBoundingArea;
 	Sound m_colorSelectSound;
+	const float m_colorInteractionDelay = 1.5f;
+	float m_colorInteractionTimer = m_colorInteractionDelay;
 	float m_colorPickerAnim = 0.f;
 	const float m_colorPickerAnimMax = 0.4f;
 	int m_colorPicker_selected = 0;
 	void updateColorPicker(float dt);
 
-	ObjectRoot m_sceneRoot;
-	bool m_setupCharacter = false;
-	float m_camOrbit = 0;
-	bool m_camOrbitEnabled = false;
-	std::shared_ptr<UIEllipse> m_camOrbitHitbox;
+	const float2 m_playerLoadoutIconSize = float2(100.f, 100.f);
+	const float m_playerLoadoutIconPadding = 30.0f;
+	const float m_playerLoadoutIconScreenOffset = 80.0f;
+	const float m_playerLoadoutIconInternalPadding = 10.0f;
+	std::shared_ptr<Image> m_playerLoadoutDamageIcon;
+	std::shared_ptr<Image> m_playerLoadoutMovementIcon;
+	std::shared_ptr<Image> m_playerLoadoutMeleeIcon;
+	CharacterPreviewer m_characterPreview;
 	void updateCharacterOverview(float dt);
 
 	std::array<std::shared_ptr<PlayerUI>, MAX_PLAYERS_LOBBY> m_playerUIs;
 	std::shared_ptr<LobbyStateUI> m_lobbyStateUI;
 	std::shared_ptr<UIGroup> m_lobbyStateContentGroup;
 	std::shared_ptr<UIButton> m_lobbyState_inviteButton;
+	std::vector<LobbyTeamInfo> m_previousTeamsInfo;
 	void setupLobbyStateUI();
+	void updateLobbyStateUI();
 	void updateLobbyPlayers(float dt);
+
+	int getUnlockProgress_damage(ExplosionToolType type);
+	int getUnlockProgress_movement(MovementToolType type);
+	int getUnlockProgress_melee(MeleeToolType type);
+	int getUnlockProgress_hats(HatType type);
 
 	enum class SetupTabs {
 		Settings,
 		Damage,
 		Movement,
 		Melee,
+		Hats,
 		LENGTH
 	};
 	SetupTabs m_activeSetupTab = SetupTabs::Damage;
@@ -123,6 +140,7 @@ private:
 	void updateSetupTab_damage(float dt);
 	void updateSetupTab_movement(float dt);
 	void updateSetupTab_melee(float dt);
+	void updateSetupTab_hats(float dt);
 
 	// Settings tab
 	LobbySettings m_lobbySettings_local;
@@ -169,12 +187,14 @@ private:
 		std::shared_ptr<UISlider> pointToWin;
 		std::shared_ptr<UISlider> numberOfCarts;
 		std::shared_ptr<UISlider> pointsPerCart;
+		std::shared_ptr<UISlider> cartRespawnTime;
 		std::shared_ptr<UISlider> larryCount;
 		std::shared_ptr<UIFlipSelector> minerals;
 		std::shared_ptr<UIFlipSelector> mapSize;
 		std::shared_ptr<UIFlipSelector> hotspots;
 		std::shared_ptr<UIFlipSelector> powerups;
 		std::shared_ptr<UIButton> resetButton;
+		std::shared_ptr<Text> lockSettingsLabel;
 	} m_settingsTab;
 	void setLocalSettings(const LobbySettings& lobbySettings);
 
@@ -185,6 +205,7 @@ private:
 		std::shared_ptr<Image> icon;
 		std::shared_ptr<SVGLoader> lockIcon;
 		std::shared_ptr<UIRectangle> greyout;
+		std::shared_ptr<SVGLoader> controlerSelectIcon;
 	};
 	// Damage tool components
 	struct DamageToolDescription {
@@ -196,11 +217,21 @@ private:
 		std::wstring statType;
 		std::wstring statMovement;
 		std::wstring statDetonation;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
 		bool isLocked = false;
 	};
 	struct DamageToolDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
 		std::shared_ptr<Text> title;
 		std::shared_ptr<Image> icon;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
 		std::shared_ptr<Text> description;
 		std::array<std::shared_ptr<UIShape>, 5> damagePins;
 		std::shared_ptr<Text> statType;
@@ -220,12 +251,22 @@ private:
 		std::wstring name;
 		std::string iconName;
 		std::wstring description;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
 		bool isLocked = false;
 	};
 	struct MovementToolDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
 		std::shared_ptr<Text> title;
 		std::shared_ptr<Image> icon;
 		std::shared_ptr<Text> description;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
 	};
 	std::shared_ptr<ScrollableContentList> m_movementToolList;
 	std::vector<MovementToolDescription> m_movementToolDescriptions;
@@ -243,14 +284,24 @@ private:
 		int damageStat = 0; // out of 5
 		int speedStat = 0; // out of 5
 		std::string specialDescription;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
 		bool isLocked = false;
 	};
 	struct MeleeToolDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
 		std::shared_ptr<Text> title;
 		std::shared_ptr<Image> icon;
 		std::shared_ptr<Text> description;
 		std::array<std::shared_ptr<UIShape>, 5> damagePins;
 		std::array<std::shared_ptr<UIShape>, 5> speedPins;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
 	};
 	std::shared_ptr<ScrollableContentList> m_meleeToolList;
 	std::vector<MeleeToolDescription> m_meleeToolDescriptions;
@@ -258,6 +309,39 @@ private:
 	MeleeToolDescComponents m_meleeTools_descComponents;
 	size_t m_meleeToolVisible = -1;
 	void setVisibleMeleeTool(size_t index);
+
+	// Hat components
+	struct HatDescription {
+		HatType type = HatType::MiningHelmet;
+		std::wstring name;
+		std::string iconName;
+		std::wstring description;
+		std::wstring unlockDescription;
+		bool hasAchievementProgressBar = false;
+		StatsManager::Achievement unlockAchievement;
+		AppId_t unlockApp = 0;
+		bool isLocked = false;
+	};
+	struct HatDescComponents {
+		std::shared_ptr<UIGroup> lockedGroup;
+		std::shared_ptr<UIGroup> unlockedGroup;
+		std::shared_ptr<Text> title;
+		std::shared_ptr<Image> icon;
+		std::shared_ptr<Text> description;
+		std::shared_ptr<UIGroup> progressGroup;
+		std::shared_ptr<UIRectangle> progressBarFill;
+		std::shared_ptr<UIRectangle> progressBarFull;
+		std::shared_ptr<Text> progressText;
+		std::shared_ptr<Text> unlockDescription;
+	};
+	std::shared_ptr<ScrollableContentList> m_hatList;
+	std::vector<HatDescription> m_hatDescriptions;
+	std::vector<ToolListComponents> m_hat_listComponents;
+	HatDescComponents m_hats_descComponents;
+	size_t m_hatsVisible = -1;
+	void setVisibleHat(size_t index);
+
+	SoundEntity m_toolSelectSound;
 
 	// Controller button references
 	std::shared_ptr<UIButton> m_lbButtonReference;
@@ -283,5 +367,8 @@ public:
 	void play() override;
 	void pause() override;
 	void restart() override;
+
+private:
+	void applyLocalizedTexts();
 };
 

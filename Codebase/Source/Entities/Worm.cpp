@@ -1,5 +1,7 @@
 #include "pch.h"
+#include "Scene.h"
 #include "Worm.h"
+#include "Mineral.h"
 #include "Graphics.h"
 #include "IOHandler.h"
 #include "Profiler.h"
@@ -172,7 +174,7 @@ void Worm::onAttack(ClientID clientID, float damage)
 	{
 		float3 knockback = getScene()->getPlayer().getPosition() - m_armaturePoints[0].getPosition();
 		knockback.Normalize();
-		getScene()->getPlayer().dealDamage(damage, clientID, NetShared::DamageType::Bug, knockback * m_knockbackStrength);
+		getScene()->getPlayer().dealDamage(damage, CLIENT_ID_NULL, NetShared::DamageType::Bug, knockback * m_knockbackStrength);
 	}
 
 	if (isHost())
@@ -723,6 +725,17 @@ void Worm::onExternalMessage(int type, NetworkID networkId_sender, DataStream& m
 DirectX::BoundingBox Worm::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
+}
+
+bool Worm::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal) const
+{
+	if (m_playDeathAnimation)
+		return false;
+
+	bool hit = false;
+	for (size_t i = 0; i < m_wormPieceCount; i++)
+		hit |= m_wormPieces[i]->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal);
+	return hit;
 }
 
 void Worm::_update(float dt)

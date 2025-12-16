@@ -1,10 +1,28 @@
 {
+  "language": "Bahasa Indonesia",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Ledakkan dirimu!",
+        "unlock_detonable_bomb": "Hancurkan 75 mineral menggunakan bom",
+        "unlock_drill": "Gali 20 unit medan menggunakan alat jarak dekat.",
+        "unlock_jetpack": "Tetap mengudara selama lebih dari 2 detik.",
+        "unlock_magnetic_bomb": "Mencuri 50 mineral dari tahi lalat lain menggunakan powerup magnet",
+        "unlock_rocket": "Kalahkan 3 mol dari jarak jauh.",
+        "unlock_shovel": "Kalahkan 10 mol lainnya."
+      }
+    },
     "bag": "Tas",
     "benchmark": {
       "run_again": "Jalankan lagi",
       "show_graph": "Tampilkan grafik",
       "table_header": "Rata-rata dan 1% terendah"
+    },
+    "category": {
+      "hats": "Topi",
+      "melee": "Huru-hara",
+      "movement": "Gerakan",
+      "throwable": "Throwable"
     },
     "common": {
       "all": "Semua",
@@ -21,9 +39,12 @@
       "game_mode": "Mode permainan",
       "game_modes": "Mode permainan",
       "high": "Tinggi",
+      "large": "Besar",
       "leave": "Pergi.",
       "loading": "Memuat...",
+      "locked": "Terkunci",
       "low": "Rendah",
+      "massive": "Masif",
       "medium": "Sedang",
       "minimal": "Minimal",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "Tidak ada",
       "off": "Mati",
       "ok": "OK",
+      "password": "Kata sandi",
       "play": "Main",
       "players": "Pemain",
       "reset": "Setel ulang",
       "settings": "Pengaturan",
+      "small": "Kecil",
       "status": "Status",
+      "tiny": "Sangat kecil",
       "title": "Judul",
+      "too high": "Terlalu tinggi",
+      "unlocked": "Tidak terkunci",
       "windowed": "Mode jendela",
       "yes": "Ya"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Tidak Ada Teman Online",
       "toggle": "Teman/Kelompok"
     },
+    "hats": {
+      "bowler": "Topi bowler",
+      "captainhat": "Topi Kapten",
+      "descriptions": {
+        "bowler": "Awalnya dibuat pada tahun 1849 oleh William Bowler, topi ini entah bagaimana masuk ke dalam budaya mol. Topi ini membuat mol terlihat seperti pesolek yang sukses, dan sekarang Anda juga bisa terlihat seperti sedang menghasilkan uang, menyimpan mineral!",
+        "captainhat": "Konon dipakai oleh gelandangan setempat dari Gallows Wharf. Ditemukan di dekat The Hook and Anchor.",
+        "duncecap": "Untuk si tahi lalat yang mengira bahwa magma hanyalah \"kotoran pedas\". Bukan orang yang paling cerdas, tetapi tentu saja salah satu penggali yang paling antusias.",
+        "meloncap": "Topi melon untuk melon Anda, Anda melon. Sebuah pernyataan mode yang menyegarkan dan siap untuk dipuji.",
+        "mininghelmet": "Old Reliable, favorit di antara para pekerja keras. Topi yang kokoh ini menjaga kepala Anda tetap aman dan jalan Anda tetap terang saat Anda menggali jauh ke dalam yang tidak diketahui.",
+        "partyhat": "Bagi beberapa tahi lalat, pesta tidak pernah berhenti! Hewan-hewan pesta bawah tanah ini membawa perayaan ke mana pun mereka pergi. Termasuk di dalamnya confetti, tawa, dan gerakan tarian yang meragukan.",
+        "sylvesterhat": "Dikenakan oleh nelayan terkenal Toby dari Gallows Wharf, yang menganugerahkan gelar \"Blub blub blub\" pada dirinya sendiri.",
+        "tophat": "Menggali gua mungkin merupakan pekerjaan yang berat dan menguras keringat, namun bukan berarti Anda tidak bisa tampil berkelas saat melakukannya. Topi ini cocok untuk si tukang gali yang menikmati secangkir teh di sela-sela runtuhnya terowongan."
+      },
+      "duncecap": "Topi Bodoh",
+      "meloncap": "Topi melon",
+      "mininghelmet": "Helm Penambangan",
+      "partyhat": "Topi Pesta",
+      "sylvesterhat": "Topi Sylvester",
+      "tophat": "Topi Atas"
+    },
     "lobby": {
       "add_bot": "Tambahkan bot",
+      "cart_respawn_time": "Waktu respawn stasiun penyimpanan",
       "column_game_mode": "Mode permainan",
       "column_players": "Pemain",
       "column_status": "Status",
@@ -116,17 +163,29 @@
       "creation_title": "Buat lobi",
       "custom": "Kustom",
       "default": "Default",
-      "ffa_8p": "Gratis untuk semua (8 pemain)",
+      "enter_password": "Masukkan Kata Sandi",
+      "ffa_4p": "Free-for-all (4 pemain)",
+      "ffa_8p": "Free-for-all (8 pemain)",
       "filter_title": "Filter lobi",
       "full": "Penuh",
+      "game_time": "Waktu permainan",
+      "hotspots": "Titik panas",
       "in_match": "Dalam pertandingan",
       "invite": "Undang",
       "join": "Gabung",
       "kick": "Keluarkan",
+      "larry_count": "Jumlah cacing",
       "list_title": "Daftar lobi",
+      "lock_settings": "Kunci pengaturan",
+      "map_size": "Ukuran Peta",
+      "minerals": "Mineral",
       "name_prefix": "Tahi Lalat",
+      "number_of_carts": "Jumlah Stasiun Penyimpanan",
       "open": "Terbuka",
       "players": "Pemain",
+      "points_per_cart": "Kapasitas per stasiun",
+      "points_to_win": "Poin Untuk Menang",
+      "powerups": "Powerups",
       "private": "Pribadi",
       "ready": "Siap",
       "search_name": "Cari nama",
@@ -134,13 +193,16 @@
       "show_open": "Hanya tampilkan yang terbuka",
       "status": "Status",
       "teams_2v2v2v2": "Tim (2v2v2v2)",
+      "teams_4v4": "Tim (4v4)",
       "unready": "Belum siap"
     },
     "main_menu": {
       "contributers": "Kredit",
+      "more_fun_with_friends": "Lebih menyenangkan bersama teman-teman!",
       "multiplayer": "Multipemain",
       "options": "Opsi",
       "play": "Main",
+      "press_to_start": "Tekan di mana saja untuk memulai tutorial",
       "singleplayer": "Pemain tunggal",
       "title": "Kegilaan Mineral"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "Tuan rumah telah mengusir Anda dari lobi.",
       "msg_prohibited_group_action": "Anda melakukan tindakan terlarang saat berada di dalam grup.",
       "msg_prohibited_join_request_to_group": "Tidak dapat bergabung dengan grup ketika dalam pertandingan.",
+      "msg_wrong_password": "Kata sandi salah.",
       "title_kicked": "Ditendang dari lobi",
       "title_prohibited_group_action": "Meninggalkan Grup!",
-      "title_prohibited_join_request_to_group": "Permintaan Bergabung Gagal!"
+      "title_prohibited_join_request_to_group": "Permintaan Bergabung Gagal!",
+      "title_wrong_password": "Kata Sandi Lobi"
     },
     "pause": {
       "how_to_play": "Cara bermain",
@@ -212,8 +276,8 @@
       },
       "searching": "Mencari...",
       "stop_searching": "Berhenti mencari",
-      "time": "Waktu:",
-      "title": "Main cepat"
+      "time": "Waktu dalam antrian:",
+      "title": "Pertandingan cepat"
     },
     "settings": {
       "audio": "Audio",
@@ -225,11 +289,14 @@
       "display_mode": "Mode tampilan",
       "effects_volume": "Volume efek",
       "fullscreen": "Layar penuh",
+      "language": "Bahasa",
+      "language_via_steam": "Biarkan Steam yang menentukan",
       "master_volume": "Volume master",
       "moss_quality": "Kualitas lumut",
       "mouse_sensitivity": "Sensitivitas mouse",
       "music_volume": "Volume musik",
       "resolution": "Resolusi",
+      "show_fps": "Tampilkan FPS",
       "vibration": "Getaran",
       "video": "Video",
       "windowed": "Berjendela"
@@ -242,11 +309,22 @@
       "how_to_play": "Cara bermain",
       "multiplayer_ununavailable": "Multiplayer tidak tersedia.",
       "play": "Main",
+      "play_modes": "Mode putar",
       "steam_not_connected_title": "Uap tidak terhubung",
       "tutorial_prompt": "Apakah Anda ingin memainkan tutorialnya?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Meledakkan",
+          "detonate_desc": "Meledakkan bahan peledak yang ditanam.",
+          "throw": "Lempar",
+          "throw_desc": "Lemparkan bahan peledak yang lengket."
+        },
+        "drill": {
+          "excavate": "Menggali",
+          "excavate_desc": "Dengan cepat menggali medan."
+        },
         "dynamite": {
           "detonate": "Detonasi",
           "detonate_desc": "Meledakkan bom apa pun yang dilemparkan.",
@@ -259,14 +337,33 @@
           "hook": "Kait",
           "hook_desc": "Luncurkan kait dan tarik diri Anda ke permukaan yang terkait."
         },
+        "jetpack": {
+          "boost": "Meningkatkan",
+          "boost_desc": "Mendorong pengguna ke arah tertentu yang memungkinkan penerbangan sementara.",
+          "dash": "Dash",
+          "dash_desc": "Lakukan lari cepat ke arah gerakan Anda."
+        },
+        "magnetic": {
+          "throw": "Lempar",
+          "throw_desc": "Melempar bom magnet yang memberikan kerusakan di suatu area, menarik pecahan mineral ke arahnya."
+        },
         "pickaxe": {
           "swing": "Tebas",
           "swing_desc": "Senjata melee jarak dekat.",
           "throw": "Lempar",
           "throw_desc": "Lemparkan beliung seperti bumerang untuk mengenai target yang jauh."
+        },
+        "rocket": {
+          "fire": "Tembak!",
+          "fire_desc": "Menembakkan roket kembang api pelacak yang meledak saat terjadi benturan."
+        },
+        "shovel": {
+          "dig": "Menggali",
+          "dig_desc": "Ayunan jarak dekat yang menghantam keras"
         }
       },
       "descriptions": {
+        "detonable": "Sempurna untuk para mol yang menginginkan kontrol dan presisi. Tanam bahan peledak dan ledakkan dengan cepat dengan sekali klik tombol!",
         "drill": "Alat-alat primitif memiliki kelebihannya, tetapi ketika era industri tiba, mengapa tidak memakai bor? Daya galinya unggul, meski lemah dalam duel.",
         "dynamite": "Induk dari semua bahan peledak! Yang pertama menghiasi tangan tahi lalat. Dengan kekuatannya, lahirlah spesies baru yang lebih unggul. Gunakan untuk mendominasi siapa pun yang menghalangi jalanmu.",
         "grapple": "Untuk mereka yang merasa lengannya terlalu pendek. Bukan salahmu, itu warisan nenek moyang. Namun dengan ini, tidak harus begitu. Raih dan tarik dirimu ke mana pun yang kau mau. Bebaslah seperti Larry!",
@@ -276,6 +373,7 @@
         "rocket": "Kadang kamu butuh ruang pribadi, tapi tetap ingin berinteraksi dengan sesama tahi lalat favorit. Tembakkan kembang api penuh warna ini dan mereka tak akan melupakanmu.",
         "shovel": "Sebagian tahi lalat menganggap beliung bukan alat yang tepat, karena untuk menggali tentu yang paling logis adalah sekop. Juga ampuh untuk mengetuk kepala tahi lalat."
       },
+      "detonable": "Dapat diledakkan",
       "drill": "Bor",
       "dynamite": "Dinamit",
       "grapple": "Pengait",
@@ -286,6 +384,7 @@
       "shovel": "Sekop",
       "stats": {
         "arc": "Busur",
+        "controlled": "Terkendali",
         "damage": "Kerusakan",
         "detonation": "Detonasi",
         "explosive": "Peledak",
@@ -300,8 +399,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Simpan mineral Anda di stasiun penyimpanan.",
+        "kill_bots": "Menghilangkan lawan",
         "mine_minerals": "Tambang mineral dengan beliung.",
-        "pick_up_shards": "Ambil pecahan dari mineral yang hancur.",
+        "pick_up_shards": "Ledakkan mineral dengan bom Anda untuk membuat pecahan. Ambil pecahan-pecahan itu untuk mengumpulkannya.",
         "switch_to_bomb": "Beralih ke bom dengan:",
         "use_grappling_hook": "Gunakan pengait:",
         "use_scanner": "Gunakan pemindai:"
@@ -309,6 +409,7 @@
       "play_tutorial": "Mainkan tutorial",
       "task": {
         "deposit_minerals": "Setor mineral",
+        "kill_bots": "Hilangkan lawan",
         "mine_minerals": "Tambang mineral",
         "pick_up_shards": "Ambil pecahan",
         "use_grappling_hook": "Gunakan pengait",

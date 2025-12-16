@@ -1,10 +1,28 @@
 {
+  "language": "Magyar",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Robbantsd fel magad!",
+        "unlock_detonable_bomb": "Pusztíts el 75 ásványt bombákkal",
+        "unlock_drill": "Áss 20 egységnyi terepet közelharci eszközökkel.",
+        "unlock_jetpack": "Maradj a levegőben több mint 2 másodpercig.",
+        "unlock_magnetic_bomb": "Lopj el 50 ásványt más vakondoktól a mágnes powerup segítségével.",
+        "unlock_rocket": "Győzz le 3 vakondot távolról.",
+        "unlock_shovel": "Győzd le a többi 10 vakondot."
+      }
+    },
     "bag": "Táska",
     "benchmark": {
       "run_again": "Újra futtatás",
       "show_graph": "Grafikon megjelenítése",
       "table_header": "Átlag és 1% legkisebb"
+    },
+    "category": {
+      "hats": "Kalapok",
+      "melee": "Melee",
+      "movement": "Mozgás",
+      "throwable": "Throwable"
     },
     "common": {
       "all": "Minden",
@@ -21,9 +39,12 @@
       "game_mode": "Játékmód",
       "game_modes": "Játékmódok",
       "high": "Magas",
+      "large": "Nagy",
       "leave": "Hagyja el a  címet.",
       "loading": "Betöltés...",
+      "locked": "Zárva",
       "low": "Alacsony",
+      "massive": "Masszív",
       "medium": "Közepes",
       "minimal": "Minimális",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "Nincs",
       "off": "Ki",
       "ok": "OK",
+      "password": "Jelszó",
       "play": "Játszás",
       "players": "Játékosok",
       "reset": "Visszaállítás",
       "settings": "Beállítások",
+      "small": "Kis",
       "status": "Állapot",
+      "tiny": "Parányi",
       "title": "Cím",
+      "too high": "Túl magas",
+      "unlocked": "Feloldott",
       "windowed": "Ablakos mód",
       "yes": "Igen"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Nincsenek online barátok",
       "toggle": "Barátok/csoport"
     },
+    "hats": {
+      "bowler": "Bowler sapka",
+      "captainhat": "Kapitányi kalap",
+      "descriptions": {
+        "bowler": "Az eredetileg 1849-ben William Bowler által készített kalap valahogyan bekerült a vakondok kultúrájába. Minden vakond úgy néz ki vele, mint egy daliás, dandy bálozó, és most már te is úgy nézhetsz ki, mint aki bankot, banki ásványokat keres!",
+        "captainhat": "Állítólag a helyi csöves viseli a Gallows Wharfból. A Hook and Anchor közelében találták.",
+        "duncecap": "Annak a vakondnak, aki azt hitte, hogy a magma csak \"fűszeres föld\". Nem a legokosabb elme, de minden bizonnyal az egyik leglelkesebb ásó a környéken.",
+        "meloncap": "Egy dinnye sapka a dinnyédnek, te dinnye. Egy frissítő divatnyilatkozat, amely megérett a bókokra.",
+        "mininghelmet": "Old Reliable, a szorgalmas vakondok kedvence. Ez a strapabíró sapka biztonságban tartja a fejed, és fényes az utad, miközben mélyen beásod magad az ismeretlenbe.",
+        "partyhat": "Néhány vakond számára a buli sosem ér véget! Ezek a földalatti partiállatok mindenhová magukkal viszik az ünneplést. Konfetti, nevetés és megkérdőjelezhető táncmozdulatok.",
+        "sylvesterhat": "A híres halász, Toby of Gallows Wharf viselte, aki a \"Blub blub blub blub\" címet adományozta magának.",
+        "tophat": "A barlangokban való ásás kemény, izzasztó munka lehet, de ez nem jelenti azt, hogy nem nézhetsz ki elegánsan, miközben csinálod. A cilinder a kifinomult vakondnak való, aki az alagútbeomlások között szívesen iszik egy csésze teát."
+      },
+      "duncecap": "Bolond Sapka",
+      "meloncap": "Dinnye sapka",
+      "mininghelmet": "Bányász sisak",
+      "partyhat": "Party kalap",
+      "sylvesterhat": "Sylvester kalap",
+      "tophat": "Top Hat"
+    },
     "lobby": {
       "add_bot": "Robot hozzáadása",
+      "cart_respawn_time": "Letétállomás respawn ideje",
       "column_game_mode": "Játékmód",
       "column_players": "Játékosok",
       "column_status": "Állapot",
@@ -116,17 +163,29 @@
       "creation_title": "Lobby létrehozása",
       "custom": "Egyéni",
       "default": "Alapértelmezett",
+      "enter_password": "Jelszó megadása",
+      "ffa_4p": "Mindenki mindenki ellen (4 játékos)",
       "ffa_8p": "Mindenki mindenki ellen (8 játékos)",
       "filter_title": "Lobby szűrő",
       "full": "Tele",
+      "game_time": "Játékidő",
+      "hotspots": "Hotspotok",
       "in_match": "Mérkőzésben",
       "invite": "Meghívás",
       "join": "Csatlakozás",
       "kick": "Kirúgás",
+      "larry_count": "Larry-k száma",
       "list_title": "Lobby lista",
+      "lock_settings": "Zárold a beállításokat",
+      "map_size": "Térkép mérete",
+      "minerals": "Ásványok",
       "name_prefix": "Vakond",
+      "number_of_carts": "Betétállomások száma",
       "open": "Nyitott",
       "players": "Játékosok",
+      "points_per_cart": "Állomásonkénti kapacitás",
+      "points_to_win": "Pontok a győzelemhez",
+      "powerups": "Powerups",
       "private": "Privát",
       "ready": "Kész",
       "search_name": "Név keresése",
@@ -134,13 +193,16 @@
       "show_open": "Csak a nyitottak mutatása",
       "status": "Állapot",
       "teams_2v2v2v2": "Csapatok (2v2v2v2)",
+      "teams_4v4": "Csapatok (4v4)",
       "unready": "Nem kész"
     },
     "main_menu": {
       "contributers": "Készítők",
+      "more_fun_with_friends": "Még több szórakozás a barátokkal!",
       "multiplayer": "Többjátékos",
       "options": "Opciók",
       "play": "Játszás",
+      "press_to_start": "Nyomja meg bárhol a bemutató indításához",
       "singleplayer": "Egyjátékos",
       "title": "Ásványi őrület"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "A házigazda kirúgta önt az előcsarnokból.",
       "msg_prohibited_group_action": "Tiltott cselekedetet hajtottál végre, amikor egy csoportban voltál.",
       "msg_prohibited_join_request_to_group": "Nem lehet csatlakozni egy csoporthoz, amikor a mérkőzésen van.",
+      "msg_wrong_password": "Rossz jelszó.",
       "title_kicked": "Kirúgták az előcsarnokból",
       "title_prohibited_group_action": "Elhagyjuk a csoportot!",
-      "title_prohibited_join_request_to_group": "Csatlakozási kérelem sikertelen!"
+      "title_prohibited_join_request_to_group": "Csatlakozási kérelem sikertelen!",
+      "title_wrong_password": "Lobby jelszó"
     },
     "pause": {
       "how_to_play": "Hogyan kell játszani",
@@ -170,7 +234,7 @@
       },
       "quickplay": {
         "description": "Gyorsan csatlakozz egy mérkőzéshez, és játssz az alapértelmezett beállításokkal.",
-        "title": "Gyors játék"
+        "title": "Gyorsjáték"
       },
       "sandbox": {
         "description": "Lépj be egyedül a sandbox módba, és fedezd fel a saját tempódban.",
@@ -212,8 +276,8 @@
       },
       "searching": "Keresés...",
       "stop_searching": "Keresés leállítása",
-      "time": "Idő:",
-      "title": "Gyors játék"
+      "time": "Idő a sorban:",
+      "title": "Gyorsjáték"
     },
     "settings": {
       "audio": "Hang",
@@ -225,11 +289,14 @@
       "display_mode": "Megjelenítési mód",
       "effects_volume": "Hanghatások hangereje",
       "fullscreen": "Teljes képernyő",
+      "language": "Nyelv",
+      "language_via_steam": "Hadd döntsön a Steam",
       "master_volume": "Fő hangerő",
       "moss_quality": "Moha minősége",
       "mouse_sensitivity": "Egér érzékenység",
       "music_volume": "Zene hangereje",
       "resolution": "Felbontás",
+      "show_fps": "FPS megjelenítése",
       "vibration": "Rezgés",
       "video": "Videó",
       "windowed": "Ablakos mód"
@@ -242,11 +309,22 @@
       "how_to_play": "Hogyan kell játszani",
       "multiplayer_ununavailable": "A többjátékos mód nem érhető el.",
       "play": "Játszás",
+      "play_modes": "Játszási módok",
       "steam_not_connected_title": "Gőz nincs csatlakoztatva",
-      "tutorial_prompt": "Szeretnéd lejátszani az oktatóanyagot?"
+      "tutorial_prompt": "Szeretnéd lejátszani a tutorialt?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonálni",
+          "detonate_desc": "Elhelyezett robbanóanyagok felrobbantása.",
+          "throw": "Dobás",
+          "throw_desc": "Dobd el a ragacsos robbanóanyagot."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Gyorsan átfúrja magát a terepen."
+        },
         "dynamite": {
           "detonate": "Robbants",
           "detonate_desc": "Felrobbantja az eldobott bombákat.",
@@ -259,14 +337,33 @@
           "hook": "Csáklya",
           "hook_desc": "Kilövi a csáklyát, és a rögzített ponthoz húz."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "A felhasználót adott irányba hajtja, lehetővé téve az ideiglenes repülést.",
+          "dash": "Dash",
+          "dash_desc": "Végezz egy gyors rohanást a mozgásod irányába."
+        },
+        "magnetic": {
+          "throw": "Dobás",
+          "throw_desc": "Mágneses bombát dob, amely sebzést okoz egy területen, és ásványi szilánkokat húz maga felé."
+        },
         "pickaxe": {
           "swing": "Csapás",
           "swing_desc": "Rövid hatótávú közelharci fegyver.",
           "throw": "Dobás",
           "throw_desc": "Dobd a csákányt, mint egy bumerángot, hogy eltaláld a távoli célpontokat."
+        },
+        "rocket": {
+          "fire": "Tüzeljen!",
+          "fire_desc": "Lőj ki egy célba lövő tűzijáték rakétát, amely becsapódáskor felrobban."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Nehéz közelharci lendítés"
         }
       },
       "descriptions": {
+        "detonable": "Tökéletes a vakondok számára, aki kontrollra és precizitásra vágyik. Helyezz el robbanóanyagokat, és robbantsd fel őket gyors egymásutánban egy gombnyomással!",
         "drill": "A primitív eszközöknek megvannak az előnyei, de az ipari kor eljöttével – miért ne használnánk fúrót? Kiváló ásóerővel rendelkezik, de párbajban gyenge.",
         "dynamite": "A robbanóanyagok anyja! Az első, amely a vakond kezét díszítette. Hatalmával egy új, felsőbbrendű faj született. Használd, hogy uralj mindenkit, aki az utadba áll.",
         "grapple": "Azoknak, akik szerint túl rövid a karjuk. Nem a te hibád, az őseidé. De ezzel már nem kell így lennie. Kapaszkodj és húzd magad oda, ahová a szíved kívánja. Légy szabad, mint Larry!",
@@ -276,6 +373,7 @@
         "rocket": "Van, amikor tényleg kell egy kis személyes tér, de nem akarsz kimaradni a kedvenc vakondjaiddal való mókából. Lődd ki ezeket a színes rakétákat, és nem felejtenek el.",
         "shovel": "Egyes vakondok szerint a csákány nem a megfelelő eszköz, hiszen ásáshoz a leglogikusabb az ásó. A vakondok fejbe koccanásához is kiváló."
       },
+      "detonable": "Detonálható",
       "drill": "Fúró",
       "dynamite": "Dinamit",
       "grapple": "Csáklya",
@@ -286,6 +384,7 @@
       "shovel": "Lapát",
       "stats": {
         "arc": "Ív",
+        "controlled": "Ellenőrzött",
         "damage": "Sebzés",
         "detonation": "Detonáció",
         "explosive": "Robbanó",
@@ -300,21 +399,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Helyezd el az ásványokat a lerakóállomáson.",
+        "kill_bots": "Egy ellenfél kiiktatása",
         "mine_minerals": "Ásványok bányászása csákány segítségével.",
-        "pick_up_shards": "Vedd fel a széttört ásványok szilánkjait.",
+        "pick_up_shards": "Robbantsd szét az ásványokat a bombáddal, hogy szilánkokat hozz létre. Vedd fel a szilánkokat, hogy összegyűjtsd őket.",
         "switch_to_bomb": "Válts bombára:",
         "use_grappling_hook": "Használd a csáklyát:",
         "use_scanner": "Használd a szkennert:"
       },
-      "play_tutorial": "Oktatóanyag lejátszása",
+      "play_tutorial": "Tutorial lejátszása",
       "task": {
         "deposit_minerals": "Ásványok lerakása",
+        "kill_bots": "Ellenfél kiiktatása",
         "mine_minerals": "Ásványok bányászata",
         "pick_up_shards": "Vedd fel a szilánkokat",
         "use_grappling_hook": "Csáklya használata",
         "use_scanner": "Szkenner használata"
       },
-      "title": "Oktatóanyag:"
+      "title": "Tutorial:"
     }
   }
 }

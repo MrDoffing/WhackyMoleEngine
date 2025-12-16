@@ -10,6 +10,7 @@
 #include "GroupMatchmakingWidget.h"
 
 class LobbyListItem;
+class PasswordWindowPopup;
 class PlayerGroupWidget;
 
 class LobbyListUIState : public StateItem, public CommonMenuFoundation
@@ -21,12 +22,18 @@ private:
 
 	// Drawables
 	std::shared_ptr<Text> m_title;
-	std::shared_ptr<Button> m_backButton;
 
 	LobbyListManager m_lobbyListManager;
 	const float m_lobbyListAutoRefreshTime = 2; // time between refreshes
 	float m_lobbyListAutoRefreshTimer = 0;
 	bool m_lobbyListRefreshed = false;
+
+	bool m_passwordWindowPopup_querying = false; // is waiting for popup answer
+	CLobbyID m_passwordWindowPopup_queriedLobby;
+	std::string m_passwordWindowPopup_expectedPassword;
+	std::shared_ptr<UIGroup> m_passwordWindowPopup_group;
+	std::shared_ptr<PasswordWindowPopup> m_passwordWindowPopup;
+	void requestPasswordQuery(CLobbyID lobbyId, const std::string& expectedPassword);
 
 	std::vector<std::shared_ptr<LobbyListItem>> m_lobbyListItems;
 
@@ -42,6 +49,7 @@ private:
 	LobbyCreationInfo m_lobbyCreationInfo;
 	std::shared_ptr<WindowPanel> m_lobbyCreationSection;
 	std::shared_ptr<Input> m_lobbyCreation_name;
+	std::shared_ptr<Input> m_lobbyCreation_password;
 	std::shared_ptr<Checkbox> m_lobbyCreation_visibility;
 	std::shared_ptr<Checkbox> m_lobbyCreation_lockedSettings;
 	const std::wstring GAMEMODE_TYPE_STRING[(uint8_t)GameModeType::LENGTH] = {
@@ -73,8 +81,7 @@ private:
 	std::shared_ptr<Input> m_lobbyFilter_nameSearch;
 	std::shared_ptr<Checkbox> m_lobbyFilter_showOpen;
 	std::shared_ptr<DropDownSelection> m_lobbyFilter_gamemodes;
-	
-	//std::shared_ptr<PlayerGroupWidget> m_groupManager;
+
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
 	// Returns true if main string contains sub string.

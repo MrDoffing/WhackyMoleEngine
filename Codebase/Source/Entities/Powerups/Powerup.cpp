@@ -5,7 +5,11 @@
 #include "MineralPlacer.h" // for the colors
 #include "GameplayEvents.h"
 
-const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { "powerup_infGrapple.fbx", "powerup_scanEnemy.fbx", "powerup_quickpick.fbx" };
+const std::vector<std::string> Powerup::m_meshFrameNamesPowerup = { 
+	"Nuke.fbx", 
+	"drillRocket.fbx", 
+	"Magnet.fbx" 
+};
 
 void Powerup::_draw(const float4x4& matrix)
 {
@@ -34,7 +38,7 @@ Powerup::~Powerup()
 
 void Powerup::_update(float dt)
 {
-	m_mesh.rotateByAxis(float3(0, 1, 0), dt);
+	updateAnimation(dt);
 
 	Scene* scene = getScene();
 	float distanceToPlayer = (scene->getPlayer().getPosition() - getPosition()).Length();
@@ -82,15 +86,50 @@ void Powerup::onInternalMessage(int type, DataStream& message)
 	}
 }
 
+void Powerup::updateAnimation(float dt)
+{
+	const float rotationSpeed = 1.0f;
+	const float hoverSpeed = 1.0f;
+	const float maxOffset = 0.05f;
+
+	static float currentSin = 0.0f;
+	currentSin += dt * hoverSpeed;
+	float3 hoverOffset = float3(0.f, sinf(currentSin), 0.f) * maxOffset;
+
+	m_mesh.rotateByAxis(float3(0, 1, 0), dt * rotationSpeed);
+	m_mesh.setPosition(hoverOffset);
+}
+
 DirectX::BoundingBox Powerup::getLocalBoundingBox() const
 {
 	return DirectX::BoundingBox();
 }
 
+void Powerup::setMesh(PowerupType type)
+{
+	switch (type)
+	{
+	case Nuke:
+		m_mesh.load(Powerup::m_meshFrameNamesPowerup[type]);
+		m_mesh.setScale(float3(0.1f) * 1.5f);
+		break;
+	case Drill:
+		m_mesh.load(Powerup::m_meshFrameNamesPowerup[type]);
+		m_mesh.setScale(float3(0.35f) * 1.5f);
+		m_mesh.setRotation(ToQuaternion(0.0f, -DirectX::XM_PI / 4.0f, 0.0f));
+		break;
+	case Magnet:
+		m_mesh.load(Powerup::m_meshFrameNamesPowerup[type]);
+		m_mesh.setScale(float3(0.2f) * 1.5f);
+		m_mesh.setRotation(ToQuaternion(DirectX::XM_PI / 4.0f, 0.0f, DirectX::XM_PI / 2.0f));
+		break;
+	}
+}
+
 void Powerup::setPowerupType(PowerupType type)
 {
 	m_powerupType = type;
-	m_mesh.load(m_meshFrameNamesPowerup[m_powerupType]);
+	setMesh(type);
 	setColorByType(type);
 }
 
@@ -197,6 +236,25 @@ void PowerupBox::shake()
 	m_shakeFade = m_shakeDuration * 0.9f;
 }
 
+void PowerupBox::setMeshPowerup(PowerupType type)
+{
+	switch (type)
+	{
+	case Nuke:
+		m_meshPowerup.load(Powerup::m_meshFrameNamesPowerup[type]);
+		m_meshPowerup.setScale(float3(0.1f));
+		break;
+	case Drill:
+		m_meshPowerup.load(Powerup::m_meshFrameNamesPowerup[type]);
+		m_meshPowerup.setScale(float3(0.35f));
+		break;
+	case Magnet:
+		m_meshPowerup.load(Powerup::m_meshFrameNamesPowerup[type]);
+		m_meshPowerup.setScale(float3(0.2f));
+		break;
+	}
+}
+
 void PowerupBox::init(const InitParams& params)
 {
 	setType(params.type);
@@ -294,7 +352,7 @@ PowerupType PowerupBox::getPowerupType()
 void PowerupBox::setType(PowerupType type)
 {
 	m_type = type;
-	m_meshPowerup.load(Powerup::m_meshFrameNamesPowerup[type]);
+	setMeshPowerup(type);
 }
 
 

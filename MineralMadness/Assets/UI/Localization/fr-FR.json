@@ -1,10 +1,28 @@
 {
+  "language": "Français",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Faites-vous exploser !",
+        "unlock_detonable_bomb": "Détruire 75 minéraux à l'aide de bombes",
+        "unlock_drill": "Creuser 20 unités de terrain à l'aide d'outils de mêlée.",
+        "unlock_jetpack": "Rester en l'air pendant plus de 2 secondes.",
+        "unlock_magnetic_bomb": "Volez 50 minéraux aux autres taupes à l'aide de l'aimant.",
+        "unlock_rocket": "Vaincre 3 taupes à distance.",
+        "unlock_shovel": "Vaincre les 10 autres taupes."
+      }
+    },
     "bag": "Sac",
     "benchmark": {
       "run_again": "Relancer",
       "show_graph": "Afficher le graphique",
       "table_header": "Moyenne et 1 % bas"
+    },
+    "category": {
+      "hats": "Chapeaux",
+      "melee": "Mêlée",
+      "movement": "Mouvement",
+      "throwable": "Jetable"
     },
     "common": {
       "all": "Tous",
@@ -21,9 +39,12 @@
       "game_mode": "Mode de jeu",
       "game_modes": "Modes de jeu",
       "high": "Haut",
+      "large": "Grandes dimensions",
       "leave": "Laisser",
       "loading": "Chargement...",
+      "locked": "Verrouillé",
       "low": "Faible",
+      "massive": "Massive",
       "medium": "Moyen",
       "minimal": "Minime",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "Aucun",
       "off": "Désactivé",
       "ok": "OK",
+      "password": "Mot de passe",
       "play": "Jouer",
       "players": "Joueurs",
       "reset": "Réinitialiser",
       "settings": "Paramètres",
+      "small": "Petit",
       "status": "Statut",
+      "tiny": "Minuscule",
       "title": "Titre",
+      "too high": "Trop élevé",
+      "unlocked": "Débloqué",
       "windowed": "Mode fenêtré",
       "yes": "Oui"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Pas d'amis en ligne",
       "toggle": "Amis/Groupe"
     },
+    "hats": {
+      "bowler": "Chapeau melon",
+      "captainhat": "Chapeau de capitaine",
+      "descriptions": {
+        "bowler": "Fabriqué à l'origine en 1849 par William Bowler, ce chapeau s'est retrouvé d'une manière ou d'une autre dans la culture des taupes. Il donne à n'importe quelle taupe l'allure d'un dandy élégant qui réussit, et maintenant vous pouvez vous aussi avoir l'air de faire du blé, de stocker des minéraux !",
+        "captainhat": "Porté, dit-on, par le clochard local de Gallows Wharf. Découvert près du Hook and Anchor.",
+        "duncecap": "Pour la taupe qui pensait que le magma n'était que de la \"terre épicée\". Ce n'est pas l'esprit le plus brillant, mais c'est certainement l'un des creuseurs les plus enthousiastes du coin.",
+        "meloncap": "Un chapeau melon pour votre melon, vous melon. Une déclaration de mode rafraîchissante qui ne demande qu'à être complimentée.",
+        "mininghelmet": "La vieille fiabilité, un favori parmi les taupes qui travaillent dur. Ce chapeau robuste garde votre tête en sécurité et votre chemin éclairé lorsque vous vous enfoncez dans l'inconnu.",
+        "partyhat": "Pour certaines taupes, la fête ne s'arrête jamais ! Ces animaux fêtards souterrains emportent la fête avec eux où qu'ils aillent. Confettis, rires et mouvements de danse douteux inclus.",
+        "sylvesterhat": "Porté par le célèbre pêcheur Toby de Gallows Wharf, qui s'est attribué le titre autoproclamé de \"Blub blub blub\".",
+        "tophat": "Creuser dans les cavernes est peut-être un travail difficile, qui fait transpirer, mais cela ne veut pas dire qu'on ne peut pas avoir l'air classe en le faisant. Le chapeau haut de forme est destiné à la taupe sophistiquée qui apprécie une tasse de thé entre deux effondrements de tunnel."
+      },
+      "duncecap": "Bonnet d'âne",
+      "meloncap": "Capuchon de melon",
+      "mininghelmet": "Casque minier",
+      "partyhat": "Chapeau de fête",
+      "sylvesterhat": "Chapeau Sylvester",
+      "tophat": "Chapeau haut de forme"
+    },
     "lobby": {
       "add_bot": "Ajouter un bot",
+      "cart_respawn_time": "Temps de réapparition du poste de dépôt",
       "column_game_mode": "Mode de jeu",
       "column_players": "Joueurs",
       "column_status": "Statut",
@@ -116,17 +163,29 @@
       "creation_title": "Créer un lobby",
       "custom": "Personnalisé",
       "default": "Défaut",
-      "ffa_8p": "Gratuit pour tous (8 joueurs)",
+      "enter_password": "Saisir le mot de passe",
+      "ffa_4p": "Chacun pour soi (4 joueurs)",
+      "ffa_8p": "Chacun pour soi (8 joueurs)",
       "filter_title": "Filtre de lobby",
       "full": "Complet",
+      "game_time": "L'heure du match",
+      "hotspots": "Points chauds",
       "in_match": "En match",
       "invite": "Inviter",
       "join": "Rejoindre",
       "kick": "Expulser",
+      "larry_count": "Nombre de vers",
       "list_title": "Liste des lobbies",
+      "lock_settings": "Verrouiller les paramètres",
+      "map_size": "Taille de la carte",
+      "minerals": "Minéraux",
       "name_prefix": "Taupe",
+      "number_of_carts": "Nombre de stations de dépôt",
       "open": "Ouvert",
       "players": "Joueurs",
+      "points_per_cart": "Capacité par station",
+      "points_to_win": "Points pour gagner",
+      "powerups": "Les bonus",
       "private": "Privé",
       "ready": "Prêt",
       "search_name": "Rechercher un nom",
@@ -134,13 +193,16 @@
       "show_open": "Afficher uniquement les ouverts",
       "status": "Statut",
       "teams_2v2v2v2": "Équipes (2v2v2v2)",
+      "teams_4v4": "Équipes (4v4)",
       "unready": "Pas prêt"
     },
     "main_menu": {
       "contributers": "Crédits",
+      "more_fun_with_friends": "Plus de plaisir avec les amis !",
       "multiplayer": "Multijoueur",
       "options": "Options",
       "play": "Jouer",
+      "press_to_start": "Appuyez n'importe où pour démarrer le tutoriel",
       "singleplayer": "Solo",
       "title": "La folie des minéraux"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "L'hôte vous a expulsé du hall d'entrée.",
       "msg_prohibited_group_action": "Vous avez fait une action interdite en groupe.",
       "msg_prohibited_join_request_to_group": "Impossible de rejoindre un groupe lors d'un match.",
+      "msg_wrong_password": "Mauvais mot de passe.",
       "title_kicked": "Expulsé du hall d'entrée",
       "title_prohibited_group_action": "Quitter le groupe !",
-      "title_prohibited_join_request_to_group": "Échec de la demande d'adhésion !"
+      "title_prohibited_join_request_to_group": "Échec de la demande d'adhésion !",
+      "title_wrong_password": "Mot de passe du hall d'entrée"
     },
     "pause": {
       "how_to_play": "Comment jouer",
@@ -212,7 +276,7 @@
       },
       "searching": "Recherche...",
       "stop_searching": "Arrêter la recherche",
-      "time": "Temps :",
+      "time": "Temps d'attente :",
       "title": "Jeu rapide"
     },
     "settings": {
@@ -225,11 +289,14 @@
       "display_mode": "Mode d'affichage",
       "effects_volume": "Volume des effets sonores",
       "fullscreen": "Plein écran",
+      "language": "Langue",
+      "language_via_steam": "Laisser Steam décider",
       "master_volume": "Volume principal",
       "moss_quality": "Qualité de la mousse",
       "mouse_sensitivity": "Sensibilité de la souris",
       "music_volume": "Volume de la musique",
       "resolution": "Résolution",
+      "show_fps": "Afficher le FPS",
       "vibration": "Vibrations",
       "video": "Vidéo",
       "windowed": "Fenêtré"
@@ -242,11 +309,22 @@
       "how_to_play": "Comment jouer",
       "multiplayer_ununavailable": "Le mode multijoueur n'est pas disponible.",
       "play": "Jouer",
+      "play_modes": "Modes de jeu",
       "steam_not_connected_title": "La vapeur n'est pas connectée",
-      "tutorial_prompt": "Voulez-vous jouer au didacticiel ?"
+      "tutorial_prompt": "Voulez-vous jouer au tutorial ?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Détoner",
+          "detonate_desc": "Déclencher les explosifs posés.",
+          "throw": "Lancer",
+          "throw_desc": "Lancez l'explosif collant."
+        },
+        "drill": {
+          "excavate": "Excavation",
+          "excavate_desc": "S'enfonce rapidement dans le sol."
+        },
         "dynamite": {
           "detonate": "Détoner",
           "detonate_desc": "Déclenche toutes les bombes lancées.",
@@ -259,14 +337,33 @@
           "hook": "Grappin",
           "hook_desc": "Lance le grappin et te tire vers le terrain accroché."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propulse l'utilisateur dans une direction donnée, ce qui lui permet de voler temporairement.",
+          "dash": "Tiret",
+          "dash_desc": "Effectuez une course rapide dans la direction de votre mouvement."
+        },
+        "magnetic": {
+          "throw": "Lancer",
+          "throw_desc": "Lance une bombe magnétique qui inflige des dégâts dans une zone et attire les éclats de minéraux vers elle."
+        },
         "pickaxe": {
           "swing": "Coup",
           "swing_desc": "Arme de mêlée à courte portée.",
           "throw": "Lancer",
           "throw_desc": "Lancez la pioche comme un boomerang pour atteindre des cibles éloignées."
+        },
+        "rocket": {
+          "fire": "Feu à volonté",
+          "fire_desc": "Tirez une fusée à tête chercheuse qui explose à l'impact."
+        },
+        "shovel": {
+          "dig": "Creuser",
+          "dig_desc": "Coup de mêlée puissant"
         }
       },
       "descriptions": {
+        "detonable": "Parfait pour la taupe qui souhaite contrôler et préciser son action. Plantez des explosifs et faites-les exploser en succession rapide en cliquant sur un bouton !",
         "drill": "Les outils primitifs ont leurs avantages, mais avec l'ère industrielle, pourquoi ne pas utiliser une perceuse ? Elle offre une puissance de creusage supérieure, mais reste fragile en duel.",
         "dynamite": "La mère de tous les explosifs ! Le premier à être utilisé par les taupes. Avec son pouvoir, une nouvelle espèce supérieure est née. Utilisez-le pour dominer tous ceux qui se trouvent sur votre chemin.",
         "grapple": "Pour ceux qui pensent que leurs bras sont trop courts. Ce n'est pas votre faute, ce sont vos ancêtres. Mais avec ceci, il n'y a pas de raison que ce soit ainsi. Saisissez et tirez où vous voulez. Soyez libre comme un Larry !",
@@ -276,6 +373,7 @@
         "rocket": "Parfois, tu as besoin d'espace, sans rater une occasion d'interagir avec tes taupes préférées. Tire ces fusées colorées et on ne t'oubliera pas.",
         "shovel": "Certaines taupes pensent simplement que la pioche n'est pas l'outil adéquat, car l'outil le plus logique à utiliser pour creuser est bien sûr la pelle. Cet outil est également idéal pour frapper les taupes à la tête."
       },
+      "detonable": "Détonable",
       "drill": "Perceuse",
       "dynamite": "Dynamite",
       "grapple": "Grappin",
@@ -286,6 +384,7 @@
       "shovel": "Pelle",
       "stats": {
         "arc": "Arc",
+        "controlled": "Contrôlé",
         "damage": "Dégâts",
         "detonation": "Détonation",
         "explosive": "Explosif",
@@ -300,21 +399,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Déposez vos minéraux dans la station de dépôt.",
+        "kill_bots": "Éliminer un adversaire",
         "mine_minerals": "Extraire des minerais à l'aide de la pioche.",
-        "pick_up_shards": "Ramasser les éclats des minéraux brisés.",
+        "pick_up_shards": "Faites exploser des minéraux avec votre bombe pour créer des éclats. Ramassez les éclats pour les collecter.",
         "switch_to_bomb": "Passer à la bombe avec :",
         "use_grappling_hook": "Utilisez votre grappin :",
         "use_scanner": "Utilisez votre scanner :"
       },
-      "play_tutorial": "Jouer le didacticiel",
+      "play_tutorial": "Jouer le tutorial",
       "task": {
         "deposit_minerals": "Déposer les minéraux",
+        "kill_bots": "Éliminer l'adversaire",
         "mine_minerals": "Extraire des minéraux",
         "pick_up_shards": "Ramasser les éclats",
         "use_grappling_hook": "Utiliser le grappin",
         "use_scanner": "Utiliser le scanner"
       },
-      "title": "Didacticiel :"
+      "title": "Tutorial :"
     }
   }
 }

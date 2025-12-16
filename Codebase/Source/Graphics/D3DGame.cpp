@@ -145,6 +145,8 @@ bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight
 		ErrorLogger::logError(e.what());
 	}
 
+	Network::getInstance()->getStatsManager().requestCurrentStats(); // request steam user stats
+
 	return true;
 }
 
@@ -174,6 +176,7 @@ int D3DGame::run()
 	bool showAudioSystem = false;
 	bool showSoundEntityEditor = false;
 	bool showGroupManager = false;
+	bool showUserStatsManager = false;
 
 	while (msg.message != WM_QUIT)
 	{
@@ -189,7 +192,7 @@ int D3DGame::run()
 			Profiler::start("Game Loop");
 			Profiler::getInstance()->benchmarkStartTimeStamp("Game Loop");
 			m_timer.update();
-			float dt = m_timer.getDt();
+			float dt = (float)m_timer.getDt();
 
 			//Steam API Callbacks
 			SteamAPI_RunCallbacks();
@@ -257,6 +260,17 @@ int D3DGame::run()
 						ImGui::Checkbox("Audio System", &showAudioSystem);
 						ImGui::Checkbox("Sound Entity Editor", &showSoundEntityEditor);
 						ImGui::Checkbox("Group Manager", &showGroupManager);
+						ImGui::Checkbox("User Stats Manager", &showUserStatsManager);
+						ImGui::EndMenu();
+					}
+					if (ImGui::BeginMenu("Open State"))
+					{
+						if (ImGui::Button("Editor State")) {
+							m_stateStack.push<EditorState>();
+						}
+						if (ImGui::Button("Testing State")) {
+							m_stateStack.push<TestingState>();
+						}
 						ImGui::EndMenu();
 					}
 					ImGui::EndMainMenuBar();
@@ -351,6 +365,13 @@ int D3DGame::run()
 				{
 					Network::getInstance()->getLobbyManager().imGuiProperties();
 					m_notificationHandler.imGuiWindow();
+				}
+				ImGui::End();
+			}
+			if (showUserStatsManager) {
+				if (ImGui::Begin("User Stats Manager", &showUserStatsManager, ImGuiWindowFlags_AlwaysAutoResize))
+				{
+					Network::getInstance()->getStatsManager().imguiProperties();
 				}
 				ImGui::End();
 			}

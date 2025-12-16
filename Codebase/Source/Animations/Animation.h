@@ -3,7 +3,7 @@
 struct Keyframe
 {
 	float timestamp = 0;
-	float4x4 transforms[42]; //Hardcoded, need to fix 
+	float4x4 transforms[200]; //Hardcoded, need to fix 
 };
 
 class Animation
@@ -41,7 +41,7 @@ public:
 
 	Keyframe& getKeyframe(int index);
 	const Keyframe* getKeyframe(float time);
-	bool getInterpolatedKeyframe(float time, Keyframe& keyframe);
+	bool getInterpolatedKeyframe(float time, Keyframe& keyframe, int nrOfBones);
 	int getKeyframeIndex(float time);
 
 };

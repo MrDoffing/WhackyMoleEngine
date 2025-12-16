@@ -30,10 +30,9 @@ private:
 	void setDestructionSoundName(std::string name);
 
 	void onInternalMessage(int type, DataStream& message) override;
-
 public:
 	virtual DirectX::BoundingBox getLocalBoundingBox() const override;
-
+	const static std::vector<float3> s_decorationColors;
 	std::string getModelName() const;
 	bool raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal);
 	void takeDamage(bool byBomb, bool networkDamage = false);

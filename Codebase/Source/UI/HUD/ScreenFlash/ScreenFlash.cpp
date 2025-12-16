@@ -2,12 +2,7 @@
 #include "_UIWidgets.h"
 #include "ScreenFlash.h"
 
-void ScreenFlash::scale()
-{
-	// This widget should not be scaled
-}
-
-void ScreenFlash::update()
+void ScreenFlash::refreshUI()
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
@@ -69,7 +64,7 @@ ScreenFlash::ScreenFlash(FlashType type) noexcept
 	float2 size = screenSize * 1.0f;
 	m_type = type;
 
-	m_screen = std::make_shared<UIRectangle>(GridPosition(pos, size, HorAlign::Center, VerAlign::Center));
+	m_screen = std::make_shared<UIRectangle>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center));
 	if (m_type == ScreenFlash::Hurt) {
 		m_screen->getFillBrush().createRadialGradient(
 			pos,
@@ -155,6 +150,6 @@ void ScreenFlash::updateFlashAnimation(float dt)
 
 
 	if (isVisible()) {
-		update();
+		refreshUI();
 	}
 }

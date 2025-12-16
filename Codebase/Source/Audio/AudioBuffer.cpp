@@ -33,7 +33,7 @@ AudioBuffer::AudioBuffer(WavData& data, const std::string& soundName)
 
 	ALenum format = getAlFormat(m_data.channels);
 	alCall(alGenBuffers, 1, &m_buffer);
-	alCall(alBufferData, m_buffer, format, m_data.pcmData.data(), m_data.pcmData.size() * 2 /*two bytes per sample*/, m_data.sampleRate);
+	alCall(alBufferData, m_buffer, format, m_data.pcmData.data(), static_cast<ALsizei>(m_data.pcmData.size() * 2) /*two bytes per sample*/, m_data.sampleRate);
 }
 
 AudioBuffer::~AudioBuffer()

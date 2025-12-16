@@ -171,6 +171,7 @@ private: // --- PRIVATE VARIABLES ---
 	Microsoft::WRL::ComPtr<ID2D1DeviceContext6> m_2DdeviceContext;
 	Microsoft::WRL::ComPtr<IDXGISurface> m_2Dsurface;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap1> m_2Dbitmap;
+	Microsoft::WRL::ComPtr<IWICImagingFactory> m_WICImagingFactory;
 
 	// DirectWrite Resources
 	Microsoft::WRL::ComPtr<IDWriteFactory5> m_WriteFactory;
@@ -198,8 +199,8 @@ private: // --- PRIVATE VARIABLES ---
 
 	// Glow Resources
 	struct GlowSettings {
-		int size = 15;
-		float gaussianDeviation = 0.05f;
+		int size = 3;
+		float gaussianDeviation = 0.28f;
 		float2 padding;
 	};
 	ConstantBuffer<GlowSettings> m_cbuffer_glowIntensity;
@@ -240,7 +241,7 @@ private: // --- PRIVATE VARIABLES ---
 	int m_activeCamera = 0;
 
 	// Settings
-	bool m_vsync = false;
+	bool m_vsync = true;
 	DeferredResource m_renderingOverview = (DeferredResource)-1;
 
 	// ImGui
@@ -267,6 +268,7 @@ private:
 	HRESULT createDirect3DContext(HWND wndHandle);
 	HRESULT createDirect2DContext();
 	HRESULT createDirectWriteContext();
+	HRESULT createIWICImagingFactory();
 	HRESULT createBackBuffer(IDXGISwapChain1* swapChain);
 	void createDepthBuffer(IDXGISwapChain1* swapChain);
 	void createDeferredViews(IDXGISwapChain1* swapChain);
@@ -386,6 +388,7 @@ public: // --- PUBLIC FUNCTIONS ---
 	static ID2D1DeviceContext6* get2DdeviceContext();
 	static IDWriteFactory5* getDirectWriteFactory();
 	static ID2D1Factory* get2Dfactory();
+	static IWICImagingFactory* getWICImagingFactory();
 	static bool IsImGuiInitilized();
 
 	/*

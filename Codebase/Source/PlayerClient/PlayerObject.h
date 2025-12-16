@@ -28,6 +28,7 @@ public:
 	virtual void onDeath() override {};
 	virtual void onRespawn(float3 position) override {};
 	virtual void onRegenerate(bool isStarting) override {};
+	virtual void onKnockback(float3 knockback) override {};
 	virtual void onPlayerStateMessage(PlayerStateMessage messageType, DataStream& message) {};
 	/* -------------------------*/
 

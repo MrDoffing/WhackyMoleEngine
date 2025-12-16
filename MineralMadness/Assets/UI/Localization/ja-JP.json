@@ -1,10 +1,28 @@
 {
+  "language": "日本語",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "自爆しろ！",
+        "unlock_detonable_bomb": "爆弾を使って75の鉱物を破壊する",
+        "unlock_drill": "近接武器を使って地形を20ユニット掘る。",
+        "unlock_jetpack": "2秒以上滞空する。",
+        "unlock_magnetic_bomb": "磁石のパワーアップを使って、他のモグラからミネラルを50個盗む。",
+        "unlock_rocket": "遠距離からモグラを3匹倒す。",
+        "unlock_shovel": "他の10人のモグラを倒す。"
+      }
+    },
     "bag": "バッグ",
     "benchmark": {
       "run_again": "再実行",
       "show_graph": "グラフ表示",
       "table_header": "平均と1%低位"
+    },
+    "category": {
+      "hats": "帽子",
+      "melee": "乱戦",
+      "movement": "ムーブメント",
+      "throwable": "スロー可能"
     },
     "common": {
       "all": "すべて",
@@ -21,9 +39,12 @@
       "game_mode": "ゲームモード",
       "game_modes": "ゲームモード",
       "high": "高",
+      "large": "大型",
       "leave": "終了",
       "loading": "読み込み中...",
+      "locked": "ロック",
       "low": "低",
+      "massive": "マッシブ",
       "medium": "中",
       "minimal": "最小限",
       "minimum": "最低限",
@@ -33,12 +54,17 @@
       "none": "なし",
       "off": "オフ",
       "ok": "OK",
+      "password": "パスワード",
       "play": "プレイ",
       "players": "プレイヤー",
       "reset": "リセット",
       "settings": "設定",
+      "small": "小さい",
       "status": "ステータス",
+      "tiny": "とても小さい",
       "title": "タイトル",
+      "too high": "高すぎる",
+      "unlocked": "ロック解除",
       "windowed": "ウィンドウモード",
       "yes": "はい"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "オンライン友達なし",
       "toggle": "友人/グループ"
     },
+    "hats": {
+      "bowler": "ボーラーハット",
+      "captainhat": "キャプテン・ハット",
+      "descriptions": {
+        "bowler": "1849年、ウィリアム・ボウラーによって作られたこの帽子は、いつの間にかモグラ文化に浸透した。どんなモグラでも、颯爽としたダンディで成功しているように見え、今ではあなたもお金を稼いで、鉱物を貯蔵しているように見える！",
+        "captainhat": "ギャローズ・ワーフの地元の浮浪者が着用していたと言われる。フック・アンド・アンカー近くで発見。",
+        "duncecap": "マグマをただの「辛い土」だと思っていたモグラのために。頭脳明晰とは言えないが、最も熱心な発掘者の一人であることは間違いない。",
+        "meloncap": "メロンのためのメロンキャップ。爽やかなファッションステートメント。",
+        "mininghelmet": "オールド・リライアブルは、働き者のモグラたちのお気に入り。この頑丈な帽子は、未知の世界に深く潜り込んでいくあなたの頭を安全に守り、道を明るく照らします。",
+        "partyhat": "一部のモグラにとって、パーティーは決して終わらない！この地下のパーティ動物たちは、どこへ行くにもお祝いを携えていく。紙吹雪、笑い、怪しいダンスも含まれます。",
+        "sylvesterhat": "ギャローズ・ワーフの有名な漁師トビーが着ていたもので、自称 \"Blub blub blub\"。",
+        "tophat": "洞窟を掘り進むのは汗だくの重労働かもしれないが、だからといって上品に見えないわけにはいかない。このトップハットは、トンネル崩落の合間に紅茶を楽しむ洗練されたモグラのためのものだ。"
+      },
+      "duncecap": "ばか帽",
+      "meloncap": "メロンキャップ",
+      "mininghelmet": "鉱山用ヘルメット",
+      "partyhat": "パーティーハット",
+      "sylvesterhat": "シルベスターハット",
+      "tophat": "トップハット"
+    },
     "lobby": {
       "add_bot": "ボットを追加",
+      "cart_respawn_time": "デポジットのリスポーン時間",
       "column_game_mode": "ゲームモード",
       "column_players": "プレイヤー",
       "column_status": "ステータス",
@@ -116,17 +163,29 @@
       "creation_title": "ロビーを作成",
       "custom": "カスタム",
       "default": "デフォルト",
-      "ffa_8p": "フリーフォーオール（8人）",
+      "enter_password": "パスワード入力",
+      "ffa_4p": "FFA（4人）",
+      "ffa_8p": "FFA（8人）",
       "filter_title": "ロビーフィルター",
       "full": "満員",
+      "game_time": "試合時間",
+      "hotspots": "ホットスポット",
       "in_match": "試合中",
       "invite": "招待",
       "join": "参加",
       "kick": "キック",
+      "larry_count": "ミミズ数",
       "list_title": "ロビーリスト",
+      "lock_settings": "設定をロックする",
+      "map_size": "地図サイズ",
+      "minerals": "鉱物",
       "name_prefix": "モグラ",
+      "number_of_carts": "預金ステーション数",
       "open": "公開",
       "players": "プレイヤー",
+      "points_per_cart": "ステーションごとの容量",
+      "points_to_win": "勝利へのポイント",
+      "powerups": "パワーアップ",
       "private": "プライベート",
       "ready": "準備完了",
       "search_name": "名前で検索",
@@ -134,13 +193,16 @@
       "show_open": "空きのみ表示",
       "status": "ステータス",
       "teams_2v2v2v2": "チーム (2v2v2v2)",
+      "teams_4v4": "チーム（4対4）",
       "unready": "未準備"
     },
     "main_menu": {
       "contributers": "クレジット",
+      "more_fun_with_friends": "友人たちとの楽しみが増えた！",
       "multiplayer": "マルチプレイ",
       "options": "オプション",
       "play": "プレー",
+      "press_to_start": "どこかを押してチュートリアルを始める",
       "singleplayer": "シングルプレイ",
       "title": "鉱物の狂気"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "ホストはあなたをロビーから追い出した。",
       "msg_prohibited_group_action": "集団の中で禁じられた行為をした。",
       "msg_prohibited_join_request_to_group": "試合中にグループに参加できない。",
+      "msg_wrong_password": "パスワードが違います。",
       "title_kicked": "ロビーから追い出される",
       "title_prohibited_group_action": "退団！",
-      "title_prohibited_join_request_to_group": "参加リクエストに失敗しました！"
+      "title_prohibited_join_request_to_group": "参加リクエストに失敗しました！",
+      "title_wrong_password": "ロビーパスワード"
     },
     "pause": {
       "how_to_play": "遊び方",
@@ -170,7 +234,7 @@
       },
       "quickplay": {
         "description": "素早く試合に参加し、デフォルトの試合設定でプレーする",
-        "title": "クイックプレー"
+        "title": "クイックプレイ"
       },
       "sandbox": {
         "description": "サンドボックス・モードに一人で入り、自分のペースで探検する。",
@@ -212,8 +276,8 @@
       },
       "searching": "検索中...",
       "stop_searching": "検索を停止する",
-      "time": "時間：",
-      "title": "クイックプレー"
+      "time": "待ち時間：",
+      "title": "クイックプレイ"
     },
     "settings": {
       "audio": "オーディオ",
@@ -225,11 +289,14 @@
       "display_mode": "表示モード",
       "effects_volume": "効果音",
       "fullscreen": "フルスクリーン",
+      "language": "言語",
+      "language_via_steam": "Steamに任せる",
       "master_volume": "マスターボリューム",
       "moss_quality": "コケの質",
       "mouse_sensitivity": "マウス感度",
       "music_volume": "音楽の音量",
       "resolution": "画面解像度",
+      "show_fps": "FPSを表示",
       "vibration": "振動",
       "video": "ビデオ",
       "windowed": "ウィンドウモード"
@@ -242,11 +309,22 @@
       "how_to_play": "遊び方",
       "multiplayer_ununavailable": "マルチプレイはできません。",
       "play": "プレイ",
+      "play_modes": "プレイモード",
       "steam_not_connected_title": "スチームが接続されていない",
       "tutorial_prompt": "チュートリアルをプレイしますか？"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "爆発させる",
+          "detonate_desc": "仕掛けられた爆薬を爆発させる。",
+          "throw": "投げる",
+          "throw_desc": "粘着性の爆発物を投げる。"
+        },
+        "drill": {
+          "excavate": "掘削",
+          "excavate_desc": "地形に素早く潜り込む。"
+        },
         "dynamite": {
           "detonate": "起爆",
           "detonate_desc": "投げられた爆弾を爆発させる。",
@@ -259,14 +337,33 @@
           "hook": "グラップリングフック",
           "hook_desc": "グラップルアームを取り出し、付属の地形に引き寄せる。"
         },
+        "jetpack": {
+          "boost": "ブースト",
+          "boost_desc": "ユーザーを所定の方向に推進させ、一時的な飛行を可能にする。",
+          "dash": "ダッシュ",
+          "dash_desc": "進行方向に素早くダッシュする。"
+        },
+        "magnetic": {
+          "throw": "投げる",
+          "throw_desc": "磁気を帯びた爆弾を投げ、鉱物の破片を引き寄せながら範囲内にダメージを与える。"
+        },
         "pickaxe": {
           "swing": "スイング",
           "swing_desc": "近距離用の近接武器。",
           "throw": "投げる",
           "throw_desc": "ツルハシをブーメランのように投げて遠くの目標に当てる。"
+        },
+        "rocket": {
+          "fire": "撃ちまくる",
+          "fire_desc": "衝撃で爆発する打ち上げ花火ロケットを発射する。"
+        },
+        "shovel": {
+          "dig": "ディグ",
+          "dig_desc": "強打の近接スイング"
         }
       },
       "descriptions": {
+        "detonable": "コントロールと正確さを求めるモグラに最適。ボタンをクリックするだけで、爆発物を設置し、素早く爆発させることができます！",
         "drill": "原始的な道具には利点がある。なぜドリルを使わないのか？ドリルには優れた掘削力があるが、決闘の場では微々たるものだ。",
         "dynamite": "すべての爆発物の母！モグラの手に初めてもたらされた。その力により、新たな優れた種が誕生した。邪魔者を支配するために使用する。",
         "grapple": "腕が短いと思っている人へ。それはあなたのせいではなく、あなたの先祖のせいです。でも、これを使えばそんなことはない。思いのままに自分を掴み、引っ張る。ラリーのように自由に！",
@@ -276,6 +373,7 @@
         "rocket": "プライベートな空間が必要なときもあるけれど、大好きなモグラたちとの交流は逃したくない。色とりどりの愛情表現を放てば、モグラたちはあなたのことを決して忘れることはないだろう。",
         "shovel": "モグラの中には、ツルハシは間違った道具だと思っているものもいる。モグラの頭を叩くのにも最適だ。"
       },
+      "detonable": "起爆可能",
       "drill": "ドリル",
       "dynamite": "ダイナマイト",
       "grapple": "グラップリングフック",
@@ -286,6 +384,7 @@
       "shovel": "ショベル",
       "stats": {
         "arc": "アーク",
+        "controlled": "コントロール",
         "damage": "ダメージ",
         "detonation": "爆発",
         "explosive": "爆発的",
@@ -300,8 +399,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "ミネラルをデポジット・ステーションに預ける。",
+        "kill_bots": "対戦相手を排除する",
         "mine_minerals": "ツルハシを使って鉱物を採掘する。",
-        "pick_up_shards": "粉々になった鉱物の破片を拾う。",
+        "pick_up_shards": "爆弾で鉱物を爆破して破片を作る。破片を拾って集めよう。",
         "switch_to_bomb": "で爆弾に切り替える：",
         "use_grappling_hook": "グラップリングフックを使う：",
         "use_scanner": "スキャナーを使う："
@@ -309,6 +409,7 @@
       "play_tutorial": "チュートリアルを再生する",
       "task": {
         "deposit_minerals": "鉱床鉱物",
+        "kill_bots": "対戦相手を排除",
         "mine_minerals": "鉱物の採掘",
         "pick_up_shards": "破片を拾う",
         "use_grappling_hook": "グラップリングフックを使う",

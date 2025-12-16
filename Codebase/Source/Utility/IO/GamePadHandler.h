@@ -78,6 +78,9 @@ public:
 	// Returns right stick analog Y value between -1.0f and 1.0f
 	float rightStickY();
 
+	bool leftStickInUse();
+	bool rightStickInUse();
+
 	void setVibrationIntensity(float value);
 	float getVibrationIntensity();
 

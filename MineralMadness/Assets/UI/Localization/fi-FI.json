@@ -1,10 +1,28 @@
 {
+  "language": "Suomi",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Räjäytä itsesi!",
+        "unlock_detonable_bomb": "Tuhoa 75 mineraalia pommeilla",
+        "unlock_drill": "Kaiva 20 maastoyksikköä lähitaisteluvälineillä.",
+        "unlock_jetpack": "Pysy ilmassa yli 2 sekuntia.",
+        "unlock_magnetic_bomb": "Varasta 50 mineraalia muilta myyreiltä käyttämällä magneettivoimaa.",
+        "unlock_rocket": "Tappaa 3 myyriä kaukaa.",
+        "unlock_shovel": "Tappakaa muut 10 myyrää."
+      }
+    },
     "bag": "Laukku",
     "benchmark": {
       "run_again": "Suorita uudelleen",
       "show_graph": "Näytä kuvaaja",
       "table_header": "Keskiarvo ja 1 % alhaisin"
+    },
+    "category": {
+      "hats": "Hatut",
+      "melee": "Melee",
+      "movement": "Liike",
+      "throwable": "Throwable"
     },
     "common": {
       "all": "Kaikki",
@@ -21,9 +39,12 @@
       "game_mode": "Pelitila",
       "game_modes": "Pelitilat",
       "high": "Korkea",
+      "large": "Suuri",
       "leave": "Jätä",
       "loading": "Ladataan...",
+      "locked": "Lukittu",
       "low": "Matala",
+      "massive": "Massiivinen",
       "medium": "Normaali",
       "minimal": "Minimaalinen",
       "minimum": "Vähintään",
@@ -33,12 +54,17 @@
       "none": "Ei mitään",
       "off": "Pois",
       "ok": "OK",
+      "password": "Salasana",
       "play": "Pelaa",
       "players": "Pelaajat",
       "reset": "Nollaa",
       "settings": "Asetukset",
+      "small": "Pieni",
       "status": "Tila",
+      "tiny": "Pikkuruinen",
       "title": "Otsikko",
+      "too high": "Liian korkea",
+      "unlocked": "Lukitsemattomat",
       "windowed": "Ikkunatila",
       "yes": "Kyllä"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Ei ystäviä verkossa",
       "toggle": "Ystävät/ryhmä"
     },
+    "hats": {
+      "bowler": "Keilahattu",
+      "captainhat": "Kapteenin hattu",
+      "descriptions": {
+        "bowler": "Alun perin William Bowlerin vuonna 1849 valmistama hattu on jotenkin rullannut tiensä myyrä-kulttuuriin. Se saa minkä tahansa myyrän näyttämään reippaalta, ja nyt sinäkin voit näyttää siltä, että ansaitset rahaa, pankkimineraaleja!",
+        "captainhat": "Kuulemma Gallows Wharfin paikallisen pummin käyttämä. Löytyi Hook and Anchor -ravintolan läheltä.",
+        "duncecap": "Myyrälle, joka luuli magman olevan vain \"mausteista multaa\". Ei kaikkein älykkäin, mutta varmasti yksi innokkaimmista kaivajista.",
+        "meloncap": "Melonilakki melonillesi, sinä meloni. Virkistävä muoti-ilmoitus, joka on kypsä kohteliaisuuksille.",
+        "mininghelmet": "Old Reliable, ahkerien myyrien suosikki. Tämä tukeva hattu pitää pääsi turvassa ja polkusi kirkkaana, kun kaivautuu syvälle tuntemattomaan.",
+        "partyhat": "Joillekin myyrille juhlat eivät lopu koskaan! Nämä maanalaiset juhlaeläimet vievät juhlat mukanaan kaikkialle. Mukana konfettia, naurua ja kyseenalaisia tanssiliikkeitä.",
+        "sylvesterhat": "Sitä käytti kuuluisa Gallows Wharfin kalastaja Toby, joka antoi itselleen itseoikeutetun tittelin \"Blub blub blub\".",
+        "tophat": "Luolissa kaivaminen voi olla kovaa ja hikistä työtä, mutta se ei tarkoita, ettetkö voisi näyttää tyylikkäältä sitä tehdessäsi. Silinterihattu on hienostuneelle myyrälle, joka nauttii kupin teetä tunnelin romahdusten välillä."
+      },
+      "duncecap": "Typeryyslakki",
+      "meloncap": "Melonin korkki",
+      "mininghelmet": "Kaivos kypärä",
+      "partyhat": "Juhlahattu",
+      "sylvesterhat": "Sylvester hattu",
+      "tophat": "Lippalakki"
+    },
     "lobby": {
       "add_bot": "Lisää robotti",
+      "cart_respawn_time": "Talletusaseman respawn-aika",
       "column_game_mode": "Pelitila",
       "column_players": "Pelaajat",
       "column_status": "Tila",
@@ -116,17 +163,29 @@
       "creation_title": "Luo lobby",
       "custom": "Mukautettu",
       "default": "Oletusarvo",
-      "ffa_8p": "Ilmainen kaikille (8 pelaajaa)",
+      "enter_password": "Anna salasana",
+      "ffa_4p": "Jokainen kaikkia vastaan (4 pelaajaa)",
+      "ffa_8p": "Jokainen kaikkia vastaan (8 pelaajaa)",
       "filter_title": "Lobbyn suodatin",
       "full": "Täysi",
+      "game_time": "Peliaika",
+      "hotspots": "Hotspotit",
       "in_match": "Ottelussa",
       "invite": "Kutsu",
       "join": "Liity",
       "kick": "Potkaise",
+      "larry_count": "Larry-määrä",
       "list_title": "Lobbyluettelo",
+      "lock_settings": "Lukitse asetukset",
+      "map_size": "Kartan koko",
+      "minerals": "Mineraalit",
       "name_prefix": "Myyrä",
+      "number_of_carts": "Talletusasemien lukumäärä",
       "open": "Avoin",
       "players": "Pelaajat",
+      "points_per_cart": "Aseman kapasiteetti",
+      "points_to_win": "Pisteitä voittoon",
+      "powerups": "Powerups",
       "private": "Yksityinen",
       "ready": "Valmis",
       "search_name": "Etsi nimi",
@@ -134,13 +193,16 @@
       "show_open": "Näytä vain avoimet",
       "status": "Tila",
       "teams_2v2v2v2": "Joukkueet (2v2v2v2)",
+      "teams_4v4": "Joukkueet (4v4)",
       "unready": "Ei valmis"
     },
     "main_menu": {
       "contributers": "Lopputekstit",
+      "more_fun_with_friends": "Enemmän hauskaa ystävien kanssa!",
       "multiplayer": "Moninpeli",
       "options": "Asetukset",
       "play": "Pelaa",
+      "press_to_start": "Aloita tutorial painamalla missä tahansa",
       "singleplayer": "Yksinpeli",
       "title": "Mineraalihulluus"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "Isäntä on potkaissut sinut ulos aulasta.",
       "msg_prohibited_group_action": "Teit kielletyn teon ryhmässä.",
       "msg_prohibited_join_request_to_group": "Ryhmään ei voi liittyä, kun ottelu on käynnissä.",
+      "msg_wrong_password": "Väärä salasana.",
       "title_kicked": "Potkittiin ulos aulasta",
       "title_prohibited_group_action": "Lähtevä ryhmä!",
-      "title_prohibited_join_request_to_group": "Liittymispyyntö epäonnistui!"
+      "title_prohibited_join_request_to_group": "Liittymispyyntö epäonnistui!",
+      "title_wrong_password": "Aulan salasana"
     },
     "pause": {
       "how_to_play": "Kuinka pelata",
@@ -212,7 +276,7 @@
       },
       "searching": "Etsitään...",
       "stop_searching": "Lopeta etsiminen",
-      "time": "Aika:",
+      "time": "Aika jonossa:",
       "title": "Pikapeli"
     },
     "settings": {
@@ -225,11 +289,14 @@
       "display_mode": "Näyttötila",
       "effects_volume": "Ääniefektien voimakkuus",
       "fullscreen": "Koko näyttö",
+      "language": "Kieli",
+      "language_via_steam": "Anna Steamin päättää",
       "master_volume": "Päävoimakkuus",
       "moss_quality": "Sammaleen laatu",
       "mouse_sensitivity": "Hiiren herkkyys",
       "music_volume": "Musiikin äänenvoimakkuus",
       "resolution": "Resoluutio",
+      "show_fps": "Näytä FPS",
       "vibration": "Tärinä",
       "video": "Video",
       "windowed": "Ikkunatila"
@@ -242,11 +309,22 @@
       "how_to_play": "Kuinka pelata",
       "multiplayer_ununavailable": "Moninpeli ei ole käytettävissä.",
       "play": "Pelaa",
+      "play_modes": "Toistotilat",
       "steam_not_connected_title": "Höyryä ei ole kytketty",
-      "tutorial_prompt": "Haluaisitko pelata opetusohjelmaa?"
+      "tutorial_prompt": "Haluaisitko pelata tutorialia?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonoi",
+          "detonate_desc": "Räjäyttää sijoitetut räjähteet.",
+          "throw": "Heitto",
+          "throw_desc": "Heitä tahmea räjähde."
+        },
+        "drill": {
+          "excavate": "Kaiva",
+          "excavate_desc": "Kaivautuu nopeasti maaston läpi."
+        },
         "dynamite": {
           "detonate": "Räjäytä",
           "detonate_desc": "Räjäyttää kaikki heitetyt pommit.",
@@ -259,14 +337,33 @@
           "hook": "Tarttumiskoukku",
           "hook_desc": "Laukaisee tarttumakoukun ja vetää sinut kiinnittyneeseen maastoon."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Kuljettaa käyttäjää tiettyyn suuntaan, mikä mahdollistaa tilapäisen lennon.",
+          "dash": "Dash",
+          "dash_desc": "Suorita nopea syöksy liikkumissuuntaasi."
+        },
+        "magnetic": {
+          "throw": "Heitto",
+          "throw_desc": "Heittää magneettisen pommin, joka aiheuttaa vahinkoa alueella ja vetää mineraalisirpaleita puoleensa."
+        },
         "pickaxe": {
           "swing": "Lyönti",
           "swing_desc": "Lähitaisteluase.",
           "throw": "Heitä",
           "throw_desc": "Heitä hakkua kuin bumerangia osuaksesi kaukaisiin kohteisiin."
+        },
+        "rocket": {
+          "fire": "Tulta!",
+          "fire_desc": "Laukaise tähtäävä ilotulitusraketti, joka räjähtää törmäyksessä."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Raskas lähitaisteluisku"
         }
       },
       "descriptions": {
+        "detonable": "Täydellinen myyrä, joka haluaa kontrollia ja tarkkuutta. Aseta räjähteitä ja räjäytä ne nopeasti peräkkäin napin painalluksella!",
         "drill": "Alkeellisilla työkaluilla on etunsa, mutta teollisen aikakauden myötä – miksi et käyttäisi poraa? Se tarjoaa ylivoimaista kaivuvoimaa, mutta on heikko kaksintaistelussa.",
         "dynamite": "Kaikkien räjähteiden äiti! Ensimmäinen, joka on ollut myyrän kädessä. Sen voimalla syntyi uusi ylivoimainen laji. Käytä sitä hallitsemaan kaikkia tielläsi olevia.",
         "grapple": "Niille, joiden mielestä heidän kätensä ovat liian lyhyet. Se ei ole teidän vikanne, vaan esi-isienne. Mutta näiden kanssa sen ei tarvitse olla näin. Tartu ja vedä itsesi minne sydämesi haluaa. Ole vapaa kuin Larry!",
@@ -276,6 +373,7 @@
         "rocket": "Joskus tarvitset omaa tilaa, mutta et halua jäädä paitsi suosikkimyyriesi seurasta. Ammu nämä värikkäät raketit, eikä sinua unohdeta.",
         "shovel": "Jotkut myyrät ovat yksinkertaisesti sitä mieltä, että piikki on väärä työkalu työhön, sillä loogisin työkalu kaivamiseen on tietysti lapio. Se sopii myös loistavasti myyrän lyömiseen päähän."
       },
+      "detonable": "Räjähtävä",
       "drill": "Pora",
       "dynamite": "Dynamiitti",
       "grapple": "Tarttumiskoukku",
@@ -286,6 +384,7 @@
       "shovel": "Lapio",
       "stats": {
         "arc": "Kaari",
+        "controlled": "Valvottu",
         "damage": "Vaurio",
         "detonation": "Räjähdys",
         "explosive": "Räjähdysaltis",
@@ -300,21 +399,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Talleta mineraalit talletusasemalle.",
+        "kill_bots": "Eliminoi vastustaja",
         "mine_minerals": "Louhi mineraaleja piikillä.",
-        "pick_up_shards": "Poimi sirpaleita hajonneista mineraaleista.",
+        "pick_up_shards": "Räjäytä mineraaleja pommillasi luodaksesi sirpaleita. Poimi sirpaleet kerätäksesi niitä.",
         "switch_to_bomb": "Vaihda pommiin:",
         "use_grappling_hook": "Käytä tarttumakoukkua:",
         "use_scanner": "Käytä skanneria:"
       },
-      "play_tutorial": "Toista opetusohjelma",
+      "play_tutorial": "Toista tutorial",
       "task": {
         "deposit_minerals": "Talleta mineraalit",
+        "kill_bots": "Eliminoi vastustaja",
         "mine_minerals": "Louhi mineraaleja",
         "pick_up_shards": "Poimi sirpaleet",
         "use_grappling_hook": "Käytä tarttumakoukkua",
         "use_scanner": "Käytä skanneria"
       },
-      "title": "Opetusohjelma:"
+      "title": "Tutorial:"
     }
   }
 }

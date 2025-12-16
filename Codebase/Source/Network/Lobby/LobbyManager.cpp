@@ -18,6 +18,13 @@ I_LobbyMatch& LobbyManager::getActive() const
 	return *m_lobbyTypes[(int)m_type];
 }
 
+bool LobbyManager::canSendInvite() const
+{
+	if (!m_inviteCooldown)
+		return true;
+	return m_inviteCooldown->isFull();
+}
+
 void LobbyManager::OnGameLobbyJoinRequest(GameLobbyJoinRequested_t* pCallback) {
 	if (SteamMatchmaking()->RequestLobbyData(pCallback->m_steamIDLobby)) // Request lobby data to determine lobby type
 		m_lobbyJoinRequestId = pCallback->m_steamIDLobby; // Store the lobby ID for later use
@@ -41,7 +48,7 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 			LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
 			if ((int)lobbyType == -1)
 			{
-				LOG_WARNING("Received OnLobbyEnter with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
+				ErrorLogger::logWarning("Received OnLobbyEnter with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
 			}
 			else {
 				switch (lobbyType)
@@ -66,7 +73,7 @@ void LobbyManager::OnLobbyEnter(LobbyEnter_t* pCallback)
 		}
 	} break;
 	default:
-		LOG_WARNING("Failed entering lobby: " + std::to_string(pCallback->m_ulSteamIDLobby) + " with response: " + std::to_string(pCallback->m_EChatRoomEnterResponse));
+		ErrorLogger::logWarning("Failed entering lobby: " + std::to_string(pCallback->m_ulSteamIDLobby) + " with response: " + std::to_string(pCallback->m_EChatRoomEnterResponse));
 		this->leaveMatchLobby(); // Leave lobby if we cannot enter it
 		break;
 	}
@@ -82,7 +89,7 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 		LobbyType lobbyType = (LobbyType)lobbyDataDictionary.getValueFromKey_asInt("lobbyType", -1);
 		if ((int)lobbyType == -1)
 		{
-			LOG_WARNING("Received GameLobbyJoinRequest with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
+			ErrorLogger::logWarning("Received GameLobbyJoinRequest with invalid lobby type. LobbyId: " + std::to_string(lobbyId.ConvertToUint64()));
 			return;
 		}
 
@@ -98,7 +105,7 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 				m_lobbyGroup->joinLobby(lobbyId);
 			}
 			else {
-				LOG_WARNING("Not allowed to change lobby when in match. Ignoring lobby join request!");
+				ErrorLogger::logWarning("Not allowed to change lobby when in match. Ignoring lobby join request!");
 				NotificationEvent ev;
 				ev.type = NotificationEvent::Info;
 				ev.title = Localization::getWString(L"ui.notifications.title_prohibited_join_request_to_group");
@@ -128,63 +135,63 @@ void LobbyManager::OnLobbyDataUpdate(LobbyDataUpdate_t* pCallback)
 void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 {
 	CSteamID steamId(pCallback->m_ulSteamID);
-	LOG_MESSAGE("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID) + " (" + SteamFriends()->GetFriendPersonaName(steamId) + ")");
+	ErrorLogger::log("Persona state update received. SteamID: " + std::to_string(pCallback->m_ulSteamID) + " (" + SteamFriends()->GetFriendPersonaName(steamId) + ")");
 	int flags = pCallback->m_nChangeFlags;
 	EPersonaChange flagBit = EPersonaChange::k_EPersonaChangeName;
 	if (flags & flagBit) {
 		flags -= flagBit;
 		const std::string personaName = SteamFriends()->GetFriendPersonaName(steamId);
-		LOG_MESSAGE(" - ChangeName: Received Persona Name (" + personaName + ") for steamId: " + std::to_string(steamId.ConvertToUint64()));
+		ErrorLogger::log(" - ChangeName: Received Persona Name (" + personaName + ") for steamId: " + std::to_string(steamId.ConvertToUint64()));
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeStatus;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - ChangeStatus");
+		ErrorLogger::log(" - ChangeStatus");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeComeOnline;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - ComeOnline");
+		ErrorLogger::log(" - ComeOnline");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeGoneOffline;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - GoneOffline");
+		ErrorLogger::log(" - GoneOffline");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeGamePlayed;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - GamePlayed");
+		ErrorLogger::log(" - GamePlayed");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeGameServer;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - GameServer");
+		ErrorLogger::log(" - GameServer");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeAvatar;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - Avatar");
+		ErrorLogger::log(" - Avatar");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeJoinedSource;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - JoinedSource");
+		ErrorLogger::log(" - JoinedSource");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeLeftSource;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - LeftSource");
+		ErrorLogger::log(" - LeftSource");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeRelationshipChanged;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - RelationshipChanged");
+		ErrorLogger::log(" - RelationshipChanged");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeNameFirstSet;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - FirstSet");
+		ErrorLogger::log(" - FirstSet");
 	}
 	//if (flags & EPersonaChange::k_EPersonaChangeFacebookInfo) { // not available
 
@@ -192,20 +199,20 @@ void LobbyManager::OnPersonaStateChange(PersonaStateChange_t* pCallback)
 	flagBit = EPersonaChange::k_EPersonaChangeNickname;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - Nickname");
+		ErrorLogger::log(" - Nickname");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeSteamLevel;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - SteamLevel");
+		ErrorLogger::log(" - SteamLevel");
 	}
 	flagBit = EPersonaChange::k_EPersonaChangeRichPresence;
 	if (flags & flagBit) {
 		flags -= flagBit;
-		LOG_MESSAGE(" - RichPresence");
+		ErrorLogger::log(" - RichPresence");
 	}
 	if (flags) {
-		LOG_MESSAGE("Unhandled persona change flags: " + std::to_string(flags));
+		ErrorLogger::log("Unhandled persona change flags: " + std::to_string(flags));
 	}
 	// Forward message to steam lobbies
 	if (m_lobbyOnline)
@@ -245,7 +252,7 @@ void LobbyManager::handleNonGroupHostExecutiveCall()
 	// Handle group member integrity
 	if (m_lobbyGroup->isInLobby() && !m_lobbyGroup->isLobbyOwner()) {
 		// Not allowed as non-host member to make matchmaking calls.
-		LOG_MESSAGE("Non-host member made executive call. Leaving group!");
+		ErrorLogger::log("Non-host member made executive call. Leaving group!");
 
 		NotificationEvent ev;
 		ev.type = NotificationEvent::Info;
@@ -262,7 +269,7 @@ void LobbyManager::handleProhibitedGroupExecutiveCall()
 	// Handle group member integrity
 	if (m_lobbyGroup->isInLobby()) {
 		// Not allowed as non-host member to make matchmaking calls.
-		LOG_MESSAGE("Member made prohibited call. Leaving group!");
+		ErrorLogger::log("Member made prohibited call. Leaving group!");
 
 		NotificationEvent ev;
 		ev.type = NotificationEvent::Info;
@@ -355,16 +362,26 @@ void LobbyManager::inviteToMatchLobby()
 {
 	const bool validLobby = getActive().isInLobby() && getActive().getLobbyId().IsLobby() && getActive().getLobbyId().IsValid();
 	if (SteamFriends() && validLobby)
-		SteamFriends()->ActivateGameOverlayInviteDialog(getActive().getLobbyId());
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamFriends()->ActivateGameOverlayInviteDialog(getActive().getLobbyId());
+		}
+	}
 }
 
 void LobbyManager::inviteToMatchLobby(CSteamID steamIdInvitee)
 {
 	const bool validLobby = getActive().isInLobby() && getActive().getLobbyId().IsLobby() && getActive().getLobbyId().IsValid();
 	if (SteamMatchmaking() && validLobby)
-		SteamMatchmaking()->InviteUserToLobby(getActive().getLobbyId(), steamIdInvitee);
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamMatchmaking()->InviteUserToLobby(getActive().getLobbyId(), steamIdInvitee);
+		}
+	}
 	else
-		LOG_WARNING("Cannot invite friend to match lobby, not in a match lobby.");
+		ErrorLogger::logWarning("Cannot invite friend to match lobby, not in a match lobby.");
 }
 
 void LobbyManager::createGroupLobby()
@@ -382,15 +399,25 @@ void LobbyManager::leaveGroupLobby()
 void LobbyManager::inviteToGroupLobby()
 {
 	if (SteamFriends() && m_lobbyGroup->isInLobby())
-		SteamFriends()->ActivateGameOverlayInviteDialog(m_lobbyGroup->getLobbyId());
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamFriends()->ActivateGameOverlayInviteDialog(m_lobbyGroup->getLobbyId());
+		}
+	}
 }
 
 void LobbyManager::inviteToGroupLobby(CSteamID steamIdInvitee)
 {
 	if (SteamMatchmaking() && m_lobbyGroup->isInLobby())
-		SteamMatchmaking()->InviteUserToLobby(m_lobbyGroup->getLobbyId(), steamIdInvitee);
+	{
+		if (!m_inviteCooldown || m_inviteCooldown->tryConsume())
+		{
+			SteamMatchmaking()->InviteUserToLobby(m_lobbyGroup->getLobbyId(), steamIdInvitee);
+		}
+	}
 	else
-		LOG_WARNING("Cannot invite friend to group lobby, not in a group lobby.");
+		ErrorLogger::logWarning("Cannot invite friend to group lobby, not in a group lobby.");
 }
 
 LobbyGroupInfo LobbyManager::getGroupInfo() const
@@ -435,6 +462,8 @@ void LobbyManager::createLobby_ChallengeMode()
 void LobbyManager::update(float dt)
 {
 	getActive().update(dt);
+	if (m_inviteCooldown)
+		m_inviteCooldown->update();
 	if (getActive().getStatus() == LobbyStatus::Broken)
 		this->leaveMatchLobby(); // Note: Will also leave group lobby if in one.
 
@@ -494,7 +523,7 @@ void LobbyManager::update(float dt)
 				}
 				if (followGroupHost) {
 					// connect to owner
-					LOG_MESSAGE("Following group host. Joining group host's match lobby: " + std::to_string(matchLobbyId.ConvertToUint64()));
+					ErrorLogger::log("Following group host. Joining group host's match lobby: " + std::to_string(matchLobbyId.ConvertToUint64()));
 					const bool ignoreGroupLogic = true;
 					this->joinMatchLobby(matchLobbyId, ignoreGroupLogic);
 					// Note: in case player is idling in PostMatchScoreState, we will leave the scoreboard state and enter the match lobby.
@@ -505,7 +534,7 @@ void LobbyManager::update(float dt)
 			else {
 				// Member is not expected to be in lobby, so leave the lobby if in one.
 				if (getActive().isInLobby()) {
-					LOG_MESSAGE("Following group host. Leaving match lobby.");
+					ErrorLogger::log("Following group host. Leaving match lobby.");
 					const bool ignoreGroupLogic = true;
 					this->leaveMatchLobby(ignoreGroupLogic);
 				}
@@ -525,12 +554,30 @@ void LobbyManager::imGuiProperties()
 	if (ImGui::Button("Invite to group")) {
 		inviteToGroupLobby();
 	}
-	m_lobbyGroup->imgui_properties();
+	if (ImGui::TreeNode("Lobby Group")) {
+		m_lobbyGroup->imgui_properties();
+		ImGui::TreePop();
+	}
+	if (ImGui::TreeNode("Lobby Match")) {
+		I_LobbyMatchCom& lobbyCom = getLobby();
+		ImGui::Text("Name: %s", lobbyCom.getLobbyName().c_str());
+		ImGui::Text("State: %s", LobbyStateAsString(lobbyCom.getLobbyState()).c_str());
+		if (ImGui::TreeNode("Members")) {
+			const std::vector<LobbyPlayerInfo>& players = lobbyCom.getLobbyPlayers();
+			for (const auto& player : players)
+			{
+				const bool isOwner = (player.m_steamId == lobbyCom.getLobbyOwner());
+				ImGui::Text("%s %s", player.m_name.c_str(), isOwner ? "(owner)" : "");
+			}
+			ImGui::TreePop();
+		}
+		ImGui::TreePop();
+	}
 	// Handle friend invites
 	if (ImGui::TreeNode("Friends playing game")) {
 		const EFriendFlags friendFlags = EFriendFlags::k_EFriendFlagImmediate;
 		const int friendCount = SteamFriends()->GetFriendCount(friendFlags);
-		for (size_t iFriend = 0; iFriend < friendCount; iFriend++)
+		for (int iFriend = 0; iFriend < friendCount; iFriend++)
 		{
 			const CSteamID steamIdForFriend = SteamFriends()->GetFriendByIndex(iFriend, friendFlags);
 			FriendGameInfo_t gameInfo;
@@ -554,6 +601,9 @@ bool LobbyManager::isReadyToDisplayLobby() const
 	}
 	else if (m_lobbyGroup->isInLobby()) {
 		return this->isConnectedToMatchLobby() && m_lobbyGroup->getGroupState() == GroupState::InMatchLobby;
+	}
+	else if (m_type == LobbyMatchType::Tutorial) {
+		return false; // skip lobby for tutorial
 	}
 	else {
 		return this->isConnectedToMatchLobby();
@@ -616,4 +666,5 @@ LobbyManager::LobbyManager() : m_matchmakingManager(this)
 		}
 	}
 	m_lobbyGroup = std::make_unique<Lobby_Group>();
+	m_inviteCooldown = std::make_unique<CooldownTimer>(m_inviteCooldownDurationSeconds);
 }

@@ -17,7 +17,7 @@ std::vector<std::string> AudioDeviceManager::ParseDeviceList(const ALCchar* devi
 
 	while (currentChar && *currentChar != '\0' && nextChar && *nextChar != '\0') {
 		availableDevices.push_back(currentChar);
-		lenght = strlen(currentChar);
+		lenght = static_cast<int>(strlen(currentChar));
 		currentChar += (lenght + 1);
 		nextChar += (lenght + 2);
 	}

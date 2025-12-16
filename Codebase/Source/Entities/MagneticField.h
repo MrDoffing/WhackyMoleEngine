@@ -11,6 +11,7 @@ private:
 		float4x4 worldMatrix;
 		float4x4 invTraWorldMatrix;
 		float3 color;
+		float padding;
 	};
 	VertexBuffer<InstanceBuffer> m_vbuffer_instancing;
 	std::shared_ptr<PipelineInstancingInstance> m_pipeInstance_instancing = std::make_shared<PipelineInstancingInstance>(PipelineStateIdentifier::State_MagneticField);

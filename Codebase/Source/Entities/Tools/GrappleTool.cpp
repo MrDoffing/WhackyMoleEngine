@@ -37,7 +37,7 @@ void GrappleTool::_update(float dt)
 	}
 
 	DrawableAnimation& anim = getScene()->getPlayer().getAnimatedCharacter();
-	float4x4 boneMatrix = anim.getBoneMatrix(8) * m_grapple.getMatrix().Invert();
+	float4x4 boneMatrix = anim.getBoneMatrix(74) * m_grapple.getMatrix().Invert();
 	//float4x4 toolMatrix = float4x4::CreateRotationX(DirectX::XM_PI / 2) * boneMatrix;
 	float4x4 toolMatrix = boneMatrix;
 
@@ -72,9 +72,9 @@ void GrappleTool::updateInteraction(float dt)
 	{
 		m_grapple.activate();
 		/* OLD CODE TO HANDLE PLAYER ANIMATION */
-		//if (m_pickaxeTimer > 0.1 && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Grapple && m_currentAnimation != NetShared::AnimationEvent::AnimationType::Dig)
+		//if (m_pickaxeTimer > 0.1 && m_currentAnimation != PlayerStateMachine::Animation::Grapple && m_currentAnimation != PlayerStateMachine::Animation::Dig)
 		//{
-		//	changeAnimation(NetShared::AnimationEvent::AnimationType::Grapple, 1.0f);
+		//	changeAnimation(PlayerStateMachine::Animation::Grapple, 1.0f);
 		//}
 	}
 }
@@ -101,7 +101,7 @@ GrappleTool::GrappleTool(CharacterController& controller, PlayerState& playerSta
 		L"grapple.svg",
 			Localization::getWString(L"ui.tools.controls.grapple.hook"),
 			(int)Controls::ControlFunction::MOVEMENT,
-			Localization::getWString(L"ui.tools.controls.grapple.dash_desc")
+			Localization::getWString(L"ui.tools.controls.grapple.hook_desc")
 	});
 	event.dispatch();
 }

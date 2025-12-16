@@ -1,10 +1,28 @@
 {
+  "language": "Español (México)",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "¡Vuélate por los aires!",
+        "unlock_detonable_bomb": "Destruye 75 minerales con bombas",
+        "unlock_drill": "Excava 20 unidades de terreno usando herramientas cuerpo a cuerpo.",
+        "unlock_jetpack": "Permanece en el aire más de 2 segundos.",
+        "unlock_magnetic_bomb": "Roba 50 minerales a otros topos con el potenciador imán",
+        "unlock_rocket": "Derrota a 3 topos desde larga distancia.",
+        "unlock_shovel": "Derrota a otros 10 topos."
+      }
+    },
     "bag": "Bolsa",
     "benchmark": {
       "run_again": "Ejecutar de nuevo",
       "show_graph": "Mostrar gráfico",
       "table_header": "Promedio y 1% bajo"
+    },
+    "category": {
+      "hats": "Sombreros",
+      "melee": "Melee",
+      "movement": "Movimiento",
+      "throwable": "Throwable"
     },
     "common": {
       "all": "Todos",
@@ -21,9 +39,12 @@
       "game_mode": "Modo de juego",
       "game_modes": "Modos de juego",
       "high": "Alto",
+      "large": "Grande",
       "leave": "Deja",
       "loading": "Cargando...",
+      "locked": "Bloqueado",
       "low": "Bajo",
+      "massive": "Massive",
       "medium": "Medio",
       "minimal": "Mínimo",
       "minimum": "Mínimo",
@@ -33,12 +54,17 @@
       "none": "Ninguno",
       "off": "Desactivado",
       "ok": "OK",
+      "password": "Contraseña",
       "play": "Jugar",
       "players": "Jugadores",
       "reset": "Restablecer",
       "settings": "Ajustes",
+      "small": "Pequeño",
       "status": "Estado",
+      "tiny": "Diminuto",
       "title": "Título",
+      "too high": "Demasiado alto",
+      "unlocked": "Desbloqueado",
       "windowed": "Modo ventana",
       "yes": "Sí"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Sin amigos en línea",
       "toggle": "Amigos/Grupo"
     },
+    "hats": {
+      "bowler": "Bombín",
+      "captainhat": "Sombrero de capitán",
+      "descriptions": {
+        "bowler": "Fabricado originalmente en 1849 por un tal William Bowler, este sombrero ha llegado de alguna manera a la cultura de los topos. Hace que cualquier topo parezca un dandi elegante, ¡y ahora tú también puedes parecer que ganas dinero, haciendo banca con minerales!",
+        "captainhat": "Se dice que lo llevaba el vagabundo local de Gallows Wharf. Descubierto cerca de The Hook and Anchor.",
+        "duncecap": "Para el topo que pensaba que el magma era sólo \"tierra picante\". No es la mente más brillante, pero sin duda es uno de los excavadores más entusiastas.",
+        "meloncap": "Una gorra de melón para tu melón, tú melón. Una refrescante declaración de moda que está madura para los cumplidos.",
+        "mininghelmet": "Old Reliable, un favorito entre los topos trabajadores. Este robusto sombrero mantiene tu cabeza a salvo y tu camino iluminado mientras te adentras en lo desconocido.",
+        "partyhat": "Para algunos topos, ¡la fiesta nunca termina! Estos fiesteros subterráneos llevan la fiesta con ellos allá donde van. Confeti, risas y movimientos de baile cuestionables incluidos.",
+        "sylvesterhat": "Lo llevaba el famoso pescador Toby de Gallows Wharf, que se autoproclamó \"Blub blub blub\".",
+        "tophat": "Puede que excavar en cuevas sea un trabajo duro y sudoroso, pero eso no significa que no puedas ir elegante mientras lo haces. El sombrero de copa es para el topo sofisticado que disfruta con una taza de té entre túnel y túnel."
+      },
+      "duncecap": "Gorro de burro",
+      "meloncap": "Tapa de melón",
+      "mininghelmet": "Casco minero",
+      "partyhat": "Sombrero de fiesta",
+      "sylvesterhat": "Gorro Silvestre",
+      "tophat": "Sombrero de copa"
+    },
     "lobby": {
       "add_bot": "Añadir bot",
+      "cart_respawn_time": "Tiempo de reaparición del depósito",
       "column_game_mode": "Modo de juego",
       "column_players": "Jugadores",
       "column_status": "Estado",
@@ -116,17 +163,29 @@
       "creation_title": "Crear lobby",
       "custom": "Personalizado",
       "default": "Por defecto",
-      "ffa_8p": "Gratis para todos (8 jugadores)",
+      "enter_password": "Introducir contraseña",
+      "ffa_4p": "Todos contra todos (4 jugadores)",
+      "ffa_8p": "Todos contra todos (8 jugadores)",
       "filter_title": "Filtro de lobby",
       "full": "Completo",
+      "game_time": "Hora del partido",
+      "hotspots": "Puntos de acceso",
       "in_match": "En partida",
       "invite": "Invitar",
       "join": "Unirse",
       "kick": "Expulsar",
+      "larry_count": "Cantidad de gusanos",
       "list_title": "Lista de lobbies",
+      "lock_settings": "Bloquear configuración",
+      "map_size": "Tamaño del mapa",
+      "minerals": "Minerales",
       "name_prefix": "Topo",
+      "number_of_carts": "Número de estaciones de depósito",
       "open": "Abierto",
       "players": "Jugadores",
+      "points_per_cart": "Capacidad mineral de depósito",
+      "points_to_win": "Puntos para ganar",
+      "powerups": "Potenciadores",
       "private": "Privado",
       "ready": "Listo",
       "search_name": "Buscar nombre",
@@ -134,13 +193,16 @@
       "show_open": "Mostrar solo abiertos",
       "status": "Estado",
       "teams_2v2v2v2": "Equipos (2v2v2v2)",
+      "teams_4v4": "Equipos (4v4)",
       "unready": "No listo"
     },
     "main_menu": {
       "contributers": "Créditos",
+      "more_fun_with_friends": "Más diversión con los amigos",
       "multiplayer": "Multijugador",
       "options": "Opciones",
       "play": "Jugar",
+      "press_to_start": "Pulse en cualquier lugar para iniciar el tutorial",
       "singleplayer": "Un jugador",
       "title": "Locura por los minerales"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "El anfitrión te ha echado del vestíbulo.",
       "msg_prohibited_group_action": "Has realizado una acción prohibida estando en grupo.",
       "msg_prohibited_join_request_to_group": "No se puede entrar en un grupo estando en partido.",
+      "msg_wrong_password": "Contraseña incorrecta.",
       "title_kicked": "Expulsado del vestíbulo",
       "title_prohibited_group_action": "¡Dejando el Grupo!",
-      "title_prohibited_join_request_to_group": "Solicitud de registro fallida."
+      "title_prohibited_join_request_to_group": "Solicitud de registro fallida.",
+      "title_wrong_password": "Contraseña del vestíbulo"
     },
     "pause": {
       "how_to_play": "Cómo jugar",
@@ -170,7 +234,7 @@
       },
       "quickplay": {
         "description": "Únete a un partido rápidamente y juega con los ajustes predeterminados del partido",
-        "title": "Quickplay"
+        "title": "Partida rápida"
       },
       "sandbox": {
         "description": "Entra solo en el modo sandbox y explora a tu ritmo",
@@ -212,8 +276,8 @@
       },
       "searching": "Buscando...",
       "stop_searching": "Detener búsqueda",
-      "time": "Hora:",
-      "title": "Juego rápido"
+      "time": "Tiempo en cola:",
+      "title": "Partida rápida"
     },
     "settings": {
       "audio": "Audio",
@@ -225,11 +289,14 @@
       "display_mode": "Modo de visualización",
       "effects_volume": "Volumen de efectos de sonido",
       "fullscreen": "Pantalla completa",
+      "language": "Idioma",
+      "language_via_steam": "Deja que Steam decida",
       "master_volume": "Volumen principal",
       "moss_quality": "Calidad del musgo",
       "mouse_sensitivity": "Sensibilidad del ratón",
       "music_volume": "Volumen de la música",
       "resolution": "Resolución",
+      "show_fps": "Mostrar FPS",
       "vibration": "Vibración",
       "video": "Vídeo",
       "windowed": "Ventana"
@@ -242,11 +309,22 @@
       "how_to_play": "Cómo jugar",
       "multiplayer_ununavailable": "El modo multijugador no está disponible.",
       "play": "Jugar",
+      "play_modes": "Modos de juego",
       "steam_not_connected_title": "Vapor no conectado",
       "tutorial_prompt": "¿Quieres jugar al tutorial?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonar",
+          "detonate_desc": "Detonar explosivos colocados.",
+          "throw": "Lanzar",
+          "throw_desc": "Lanza el explosivo pegajoso."
+        },
+        "drill": {
+          "excavate": "Excavar",
+          "excavate_desc": "Se adentra rápidamente en el terreno."
+        },
         "dynamite": {
           "detonate": "Detonar",
           "detonate_desc": "Detona las bombas lanzadas.",
@@ -259,14 +337,33 @@
           "hook": "Garfio",
           "hook_desc": "Lanza el garfio y te jala hacia el terreno enganchado."
         },
+        "jetpack": {
+          "boost": "Aumentar",
+          "boost_desc": "Propulsa al usuario en una dirección determinada permitiéndole volar temporalmente.",
+          "dash": "Dash",
+          "dash_desc": "Realiza una carrera rápida en la dirección de tu movimiento."
+        },
+        "magnetic": {
+          "throw": "Lanzar",
+          "throw_desc": "Lanza una bomba magnética que inflige daño en una zona, atrayendo fragmentos de mineral hacia ella."
+        },
         "pickaxe": {
           "swing": "Golpe",
           "swing_desc": "Arma de melee de corto alcance.",
           "throw": "Lanzar",
           "throw_desc": "Lanza el pico como un bumerán para alcanzar objetivos lejanos."
+        },
+        "rocket": {
+          "fire": "Dispara",
+          "fire_desc": "Dispara un cohete teledirigido que explota al impactar."
+        },
+        "shovel": {
+          "dig": "Cavar",
+          "dig_desc": "Golpe fuerte cuerpo a cuerpo"
         }
       },
       "descriptions": {
+        "detonable": "Perfecto para el topo que desea control y precisión. Coloca explosivos y detónalos en rápida sucesión con solo pulsar un botón.",
         "drill": "Las herramientas primitivas tienen sus ventajas, pero con la llegada de la era industrial, ¿por qué no usar un taladro? Ofrece una potencia de excavación superior, pero es endeble en un duelo.",
         "dynamite": "¡La madre de todos los explosivos! El primero en adornar la mano de un topo. Con su poder, ha nacido una nueva especie superior. Úsala para dominar a cualquiera que se interponga en tu camino.",
         "grapple": "Para quienes piensan que sus brazos son demasiado cortos. No es culpa tuya, es de tus antepasados. Pero con esto no tiene por qué ser así. Agárrate y lánzate donde te lleve el corazón. ¡Sé libre como Larry!",
@@ -276,6 +373,7 @@
         "rocket": "A veces necesitas tu espacio personal, pero no quieres perderte la interacción con tus lunares favoritos. Dispara estas coloridas muestras de afecto y nunca se olvidarán de ti.",
         "shovel": "Algunos topos simplemente piensan que el pico no es la herramienta adecuada para el trabajo, ya que la herramienta más lógica para cavar es, por supuesto, una pala. También es ideal para golpear a los topos en la cabeza."
       },
+      "detonable": "Detonable",
       "drill": "Taladro",
       "dynamite": "Dinamita",
       "grapple": "Gancho de agarre",
@@ -286,6 +384,7 @@
       "shovel": "Pala",
       "stats": {
         "arc": "Arco",
+        "controlled": "Controlado",
         "damage": "Daño",
         "detonation": "Detonación",
         "explosive": "Explosivo",
@@ -300,8 +399,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Deposita tus minerales en la estación de depósito.",
+        "kill_bots": "Eliminar a un adversario",
         "mine_minerals": "Extrae minerales con el pico.",
-        "pick_up_shards": "Recoge fragmentos de minerales rotos.",
+        "pick_up_shards": "Explota minerales con tu bomba para crear fragmentos. Recoge los fragmentos para coleccionarlos.",
         "switch_to_bomb": "Cambia a bomba con:",
         "use_grappling_hook": "Usa tu gancho de agarre:",
         "use_scanner": "Usa tu escáner:"
@@ -309,6 +409,7 @@
       "play_tutorial": "Reproducir el tutorial",
       "task": {
         "deposit_minerals": "Depositar minerales",
+        "kill_bots": "Eliminar al adversario",
         "mine_minerals": "Extraer minerales",
         "pick_up_shards": "Recoger fragmentos",
         "use_grappling_hook": "Usar gancho de agarre",

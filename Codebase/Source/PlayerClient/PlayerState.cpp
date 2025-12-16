@@ -2,6 +2,10 @@
 #include "PlayerState.h"
 #include "Network.h"
 #include "Scene.h"
+#include "EnemyPlayer.h"
+#include "BotPlayer.h"
+#include "MineralDrop.h"
+#include "UIEvents.h"
 
 DirectX::BoundingBox PlayerState::getLocalBoundingBox() const
 {
@@ -109,6 +113,25 @@ void PlayerState::onInternalMessage(int type, DataStream& message)
 		message >> isStarting;
 		onRegenerate(isStarting);
 		break;
+	case PlayerStateMessage::OnKnockback: {
+		float3 knockback;
+		message >> knockback;
+		onKnockback(knockback);
+		break;
+	}
+	case PlayerStateMessage::RenderHitmarker:
+	{
+		ClientID attackerId;
+		int32_t weaponType;
+		message >> attackerId >> weaponType;
+		if (Network::getInstance()->getClientId() == attackerId)
+		{
+			RenderHitMarkerEvent hitmarkerEvent;
+			hitmarkerEvent.weapontype = static_cast<NetShared::DamageType>(weaponType);
+			hitmarkerEvent.dispatch();
+		}
+		break;
+	}
 	case PlayerStateMessage::AddKillfeed:
 	{
 		ClientID victim;
@@ -162,7 +185,7 @@ bool PlayerState::assertHost() const
 {
 	bool isHost = NetworkObjectIdentifier::isHost();
 	if (!isHost) {
-		LOG_MESSAGE("Called host function when not host!");
+		ErrorLogger::log("Called host function when not host!");
 	}
 	return !isHost;
 }
@@ -254,6 +277,11 @@ PlayerObject* PlayerState::getPlayerObject() const
 	return m_playerObject;
 }
 
+const PlayerData& PlayerState::getPlayerData() const
+{
+	return m_data;
+}
+
 ClientID PlayerState::getClientId() const
 {
 	return m_data.clientId;
@@ -278,6 +306,9 @@ void PlayerState::giveBagScore(int score)
 {
 	if (NetworkObjectIdentifier::isHost()) {
 		setBag(m_data.scoreBag + score);
+
+		if (getClientId() == Network::getInstance()->getClientId())
+			Network::getInstance()->getStatsManager().userStat_incrementMineralsCollected(score);
 	}
 	else {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_GiveBagScore, NetworkMessageDestination::Host);
@@ -298,6 +329,9 @@ void PlayerState::giveBankScore(int score)
 		// transfer score
 		setBag(m_data.scoreBag - actualScore);
 		setBank(m_data.scoreBank + actualScore);
+
+		if (getClientId() == Network::getInstance()->getClientId())
+			Network::getInstance()->getStatsManager().userStat_incrementMineralsDeposited(score);
 	}
 	else {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_GiveBankScore, NetworkMessageDestination::Host);
@@ -315,6 +349,9 @@ void PlayerState::earnKill()
 {
 	if (NetworkObjectIdentifier::isHost()) {
 		setKills(m_data.nrOfkills + 1);
+
+		if (getClientId() == Network::getInstance()->getClientId())
+			Network::getInstance()->getStatsManager().userStat_incrementKills(1);
 	}
 	else {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::Request_EarnKill, NetworkMessageDestination::Host);
@@ -337,10 +374,39 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 	event.dispatch();
 
 	if (NetworkObjectIdentifier::isHost()) {
+		const bool validDamageAgainstOpponent = damage > 0.0f && sourceID != CLIENT_ID_NULL && sourceID != getClientId();
+		const bool isTeamsMode = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams();
+		if (validDamageAgainstOpponent && isTeamsMode) {
+			const std::vector<std::shared_ptr<PlayerState>>& playerStates = *getScene()->getGameObjects<PlayerState>();
+			auto sourceStateIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const std::shared_ptr<PlayerState>& state) {
+				return state->getClientId() == sourceID;
+				});
+			if (sourceStateIter != playerStates.end()) {
+				const int sourceTeam = (*sourceStateIter)->getData().teamIndex;
+				const int targetTeam = m_data.teamIndex;
+				if (sourceTeam >= 0 && targetTeam >= 0 && sourceTeam == targetTeam)
+					return;
+			}
+		}
+
 		float newHealth = Clamp<float>(m_data.health - damage, 0, m_data.maxHealth);
 		setHealth(newHealth);
 		resetRegen();
 		onKnockback(knockback);
+
+		if (validDamageAgainstOpponent)
+		{
+			if (sourceID == Network::getInstance()->getClientId())
+			{
+				RenderHitMarkerEvent hitmarkerEvent;
+				hitmarkerEvent.weapontype = damageType;
+				hitmarkerEvent.dispatch();
+			}
+
+			ObjectMessage hitmarkerMessage = createInternalMessage((int)PlayerStateMessage::RenderHitmarker, NetworkMessageDestination::Clients);
+			hitmarkerMessage << sourceID << static_cast<int>(damageType);
+			hitmarkerMessage.send();
+		}
 
 
 		if (!isAlive()) {
@@ -351,12 +417,28 @@ void PlayerState::dealDamage(float damage, ClientID sourceID, NetShared::DamageT
 				auto stateIter = std::find_if(playerStates.begin(), playerStates.end(), [=](const std::shared_ptr<PlayerState>& state) { return state->getClientId() == sourceID; });
 				if (stateIter != playerStates.end()) {
 					(*stateIter)->earnKill();
+
+					{ // check long range kill
+						const float longRangeThreshold = 5.f;
+						const float validLongRangeKill = float3::Distance(getPlayerObject()->getPosition(), (*stateIter)->getPlayerObject()->getPosition()) >= longRangeThreshold;
+						if (validLongRangeKill)
+							(*stateIter)->earnLongRangeKill();
+					}
 				}
 			}
 
 			ObjectMessage killfeedMessage = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::AddKillfeed, NetworkMessageDestination::All);
 			killfeedMessage << m_data.clientId << sourceID << damageType;
 			killfeedMessage.send();
+
+			{ // check suicide
+				const bool localPlayer = (getClientId() == Network::getInstance()->getClientId());
+				const bool isSuicide = (sourceID == getClientId());
+				if (localPlayer && isSuicide) {
+					Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::suicide);
+					Network::getInstance()->getStatsManager().uploadStats(); // trigger achievement
+				}
+			}
 		}
 	}
 	else
@@ -377,9 +459,34 @@ void PlayerState::syncDepositEffect(bool enabled, float3 target)
 	msg.send();
 }
 
-const ServerToClient::ScoreBoardEntry PlayerState::getScoreBoardEntry() const
+void PlayerState::syncGrappleStart(float3 pos, float3 dir)
 {
-	ServerToClient::ScoreBoardEntry entry;
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::StartGrappling, NetworkMessageDestination::Clients);
+	msg << pos << dir;
+	msg.send();
+}
+
+void PlayerState::syncGrappleStop()
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::StopGrappling, NetworkMessageDestination::Clients);
+	msg.send();
+}
+
+void PlayerState::owner_earnLongRangeKill()
+{
+	if (getClientId() == Network::getInstance()->getClientId())
+		Network::getInstance()->getStatsManager().userStat_incrementLongRangeKills(1);
+}
+
+const ServerToClient::ScoreboardEntry PlayerState::getScoreboardEntry() const
+{
+	ServerToClient::ScoreboardEntry entry;
 	entry.id = m_data.clientId;
 	entry.playerName = m_data.name;
 	entry.inventoryScore = m_data.scoreBag;
@@ -412,17 +519,81 @@ bool PlayerState::isInitialized() const
 	return m_isInitialized;
 }
 
+float3 calcSuitableSpawnPoint(Scene* scene)
+{
+	std::vector<float3> enemyPositions;
+	enemyPositions.reserve(7);
+	for (const auto& enemy : *scene->getGameObjects<EnemyPlayer>())
+	{
+		// todo: filter teammates? How to get data?
+		if (enemy->isAlive())
+			enemyPositions.push_back(enemy->getPosition());
+	}
+	for (const auto& enemy : *scene->getGameObjects<BotPlayer>())
+	{
+		if (enemy->isAlive())
+			enemyPositions.push_back(enemy->getPosition());
+	}
+
+	auto getStructurePoint = [&structurePoints = scene->m_mc->getStructurePoints(), size = scene->m_mc->getStructurePoints().size()]
+		{
+			return structurePoints.at(rand() % size).pos;
+		};
+	auto calcSuitability = [&enemyPositions](const float3& pos)
+		{
+			constexpr float c_minDistance = 3.f;  // minimum distance from enemies
+			constexpr float c_maxDistance = 12.f; // we also don't want to spawn too far away
+			constexpr float c_goodDistance = 8.f; // ballpart 
+
+			float suitability = 0.f;
+			for (const auto& enemyPos : enemyPositions)
+			{
+				float dist = (pos - enemyPos).Length();
+				if (dist < c_minDistance)
+					return 0.f; // too close to enemy, discard point
+				else if (dist < c_maxDistance)
+					suitability += 1 - std::abs(c_goodDistance - dist) / (c_maxDistance - c_minDistance);
+			}
+			return suitability;
+		};
+
+	float3 mostSuitablePos = getStructurePoint();
+	float bestSuitability = calcSuitability(mostSuitablePos);
+
+	constexpr int c_maxAttempts = 100;		// don't take too long
+	constexpr int c_minGoodAttempts = 10;   // but also don't take first best. 
+	int suitableCount = 0;
+	for (int i = 0; i < c_maxAttempts; ++i)
+	{
+		auto pos = getStructurePoint();
+		float points = calcSuitability(pos);
+		if (points > 0.f)
+		{
+			if (points > bestSuitability)
+			{
+				mostSuitablePos = pos;
+				bestSuitability = points;
+			}
+
+			if (++suitableCount >= c_minGoodAttempts)
+				break; // found enough suitable points, stop searching
+		}
+	}
+
+	return mostSuitablePos;
+}
+
 void PlayerState::handleRespawning(float dt)
 {
 	bool isDead = !isAlive();
 	if (isDead) {
-		m_respawnTimer = Clamp<float>(m_respawnTimer + dt, 0.f, m_respawnTime);
+		m_respawnTimer = m_respawnTimer + dt;
 		if (m_respawnTimer >= m_respawnTime) {
 			m_respawnTimer = 0.f;
 
 			setHealth(getMaxHealth());
 
-			float3 respawnPoint = getScene()->m_mc->getStructurePoints().at(rand() % getScene()->m_mc->getStructurePoints().size()).pos;
+			float3 respawnPoint = calcSuitableSpawnPoint(getScene());
 			onRespawn(respawnPoint);
 		}
 	}
@@ -438,6 +609,26 @@ void PlayerState::updateEnemy(const UpdateEnemyData& data)
 
 	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateEnemy, NetworkMessageDestination::Clients, false);
 	msg << data;
+	msg.send();
+}
+
+void PlayerState::syncAnimation(UINT64 animationEventId)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::UpdateAnimation, NetworkMessageDestination::Clients, false);
+	msg << animationEventId;
+	msg.send();
+}
+
+void PlayerState::syncRightArmAnim(int anim, float speed, int mode)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::RightArmAnimation, NetworkMessageDestination::Clients, false);
+	msg << anim << speed << mode;
 	msg.send();
 }
 
@@ -485,7 +676,11 @@ void PlayerState::onDeath()
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnDeath, NetworkMessageDestination::Clients);
 		msg.send();
+
 	}
+
+	if (getClientId() == Network::getInstance()->getClientId())
+		Network::getInstance()->getStatsManager().userStat_incrementDeaths(1);
 
 	// Increment death count (Note: incrementation of kill count is done in dealDamage func)
 	m_data.nrOfDeaths++;
@@ -533,6 +728,21 @@ void PlayerState::onKnockback(float3 knockback)
 {
 	if (m_playerObject)
 		m_playerObject->onKnockback(knockback);
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::OnKnockback, NetworkMessageDestination::Clients);
+		msg << knockback;
+		msg.send();
+	}
+}
+
+void PlayerState::syncRightArmReset()
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::RightArmReset, NetworkMessageDestination::Clients, false);
+	msg.send();
 }
 
 void PlayerState::syncJetpackThruster(bool active)

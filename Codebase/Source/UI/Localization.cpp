@@ -11,59 +11,103 @@
 #include <chrono>
 #include <iomanip>
 #include <filesystem>
+#include "Settings.h"
+#include "UIEvents.h"
 
 std::unordered_map<std::string, std::unordered_map<std::string, std::string>> Localization::m_translations;
 std::string Localization::m_currentLanguage = "en";
 
 void Localization::initialize() {
     m_languageFilePath = "Assets/UI/Localization/en.json";
-    
+
+#ifdef DEV_MODE
     // Clear the lost keys file at startup
     std::ofstream clearFile("lost_keys.txt", std::ios::trunc);
     if (clearFile.is_open()) {
         clearFile.close();
     }
-    
-    // Try to get language from Steam if available
-    if (SteamAPI_Init() && SteamApps()) {       
-        const char* steamLanguage = SteamApps()->GetCurrentGameLanguage(); //While this should be used, it is not working todo: fix this
+#endif
+
+    auto mapSteamLanguage = [](const std::string& steamCode) -> std::string {
+        if (steamCode == "arabic") return "ar";
+        if (steamCode == "bulgarian") return "bg-BG";
+        if (steamCode == "czech") return "cs-CZ";
+        if (steamCode == "danish") return "da-DK";
+        if (steamCode == "german") return "de-DE";
+        if (steamCode == "greek") return "el-GR";
+        if (steamCode == "english") return "en";
+        if (steamCode == "spanish") return "es-ES";
+        if (steamCode == "latam") return "es-MX";
+        if (steamCode == "finnish") return "fi-FI";
+        if (steamCode == "french") return "fr-FR";
+        if (steamCode == "hungarian") return "hu-HU";
+        if (steamCode == "indonesian") return "id-ID";
+        if (steamCode == "italian") return "it-IT";
+        if (steamCode == "japanese") return "ja-JP";
+        if (steamCode == "koreana") return "ko-KR";
+        if (steamCode == "norwegian") return "nb-NO";
+        if (steamCode == "dutch") return "nl-NL";
+        if (steamCode == "polish") return "pl-PL";
+        if (steamCode == "brazilian") return "pt-BR";
+        if (steamCode == "portuguese") return "pt-PT";
+        if (steamCode == "romanian") return "ro-RO";
+        if (steamCode == "russian") return "ru-RU";
+        if (steamCode == "swedish") return "sv-SE";
+        if (steamCode == "turkish") return "tr-TR";
+        if (steamCode == "schinese") return "zh-Hans-CN";
+        if (steamCode == "ukrainian") return "uk-UA";
+        if (steamCode == "tchinese") return "zh-Hant-TW";
+        return "en";
+    };
+
+    std::string steamLanguageCode = "en";
+    if (SteamAPI_Init() && SteamApps()) {
+        const char* steamLanguage = SteamApps()->GetCurrentGameLanguage();
         if (steamLanguage) {
-            // Map Steam language codes to our language codes
-            std::string langCode = steamLanguage;
-            if (langCode == "arabic") langCode = "ar";
-            else if (langCode == "bulgarian") langCode = "bg-BG";
-            else if (langCode == "czech") langCode = "cs-CZ";
-            else if (langCode == "danish") langCode = "da-DK";
-            else if (langCode == "german") langCode = "de-DE";
-            else if (langCode == "greek") langCode = "el-GR";
-            else if (langCode == "english") langCode = "en";
-            else if (langCode == "spanish") langCode = "es-ES";
-            else if (langCode == "latam") langCode = "es-MX";
-            else if (langCode == "finnish") langCode = "fi-FI";
-            else if (langCode == "french") langCode = "fr-FR";
-            else if (langCode == "hungarian") langCode = "hu-HU";
-            else if (langCode == "indonesian") langCode = "id-ID";
-            else if (langCode == "italian") langCode = "it-IT";
-            else if (langCode == "japanese") langCode = "ja-JP";
-            else if (langCode == "koreana") langCode = "ko-KR";
-            else if (langCode == "norwegian") langCode = "nb-NO";
-            else if (langCode == "dutch") langCode = "nl-NL";
-            else if (langCode == "polish") langCode = "pl-PL";
-            else if (langCode == "brazilian") langCode = "pt-BR";
-            else if (langCode == "portuguese") langCode = "pt-PT";
-            else if (langCode == "romanian") langCode = "ro-RO";
-            else if (langCode == "russian") langCode = "ru-RU";
-            else if (langCode == "swedish") langCode = "sv-SE";
-            else if (langCode == "turkish") langCode = "tr-TR";
-            else if (langCode == "schinese") langCode = "zh-Hans-CN";
-            else if (langCode == "tchinese") langCode = "zh-Hant-TW";
-            else langCode = "en"; // Default to English if language not supported
-            
-            m_currentLanguage = langCode;
+            steamLanguageCode = mapSteamLanguage(steamLanguage);
         }
     }
-    
-    std::filesystem::path langPath = "Assets/UI/Localization/" + m_currentLanguage + ".json";
+
+    const std::string storedPreference = Settings::getPreferredLanguageCode();
+    const bool prefersSteam = storedPreference.empty() || storedPreference == "STEAM";
+    std::string desiredLanguage = prefersSteam ? steamLanguageCode : storedPreference;
+
+    // Build the map from human-readable language name (from JSON) to file path
+    buildLanguageNameMap();
+
+    const std::filesystem::path languagesDirectory = m_languageFilePath.empty()
+        ? std::filesystem::path("Assets/UI/Localization")
+        : m_languageFilePath.parent_path();
+
+    auto languageExists = [&](const std::string& code) -> bool {
+        if (code.empty()) {
+            return false;
+        }
+        return std::filesystem::exists(languagesDirectory / (code + ".json"));
+    };
+
+    if (!languageExists(desiredLanguage)) {
+        if (!prefersSteam) {
+            ErrorLogger::logWarning("Preferred language '" + storedPreference + "' missing. Falling back to Steam language.");
+            Settings::setPreferredLanguageCode("STEAM");
+        }
+        desiredLanguage = steamLanguageCode;
+    }
+
+    if (!languageExists(desiredLanguage)) {
+        if (desiredLanguage != "en") {
+            ErrorLogger::logWarning("Steam language '" + steamLanguageCode + "' missing. Falling back to English.");
+        }
+        desiredLanguage = "en";
+        if (!languageExists(desiredLanguage)) {
+            ErrorLogger::logError("English localization file is missing. Localization cannot proceed.");
+            return;
+        }
+    }
+
+    m_currentLanguage = desiredLanguage;
+    std::filesystem::path langPath = languagesDirectory / (m_currentLanguage + ".json");
+    m_languageFilePath = langPath;
     loadLanguageFile(langPath);
 }
 
@@ -73,9 +117,14 @@ void Localization::loadLanguageFile(const std::filesystem::path& filePath) {
         return;
     }
 
+    // Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+    std::locale oldLocale = std::locale::global(std::locale("C"));
     Json::Value root;
     Json::Reader reader;
-    if (!reader.parse(file, root)) {
+    bool parseSuccess = reader.parse(file, root);
+    std::locale::global(oldLocale); // Restore previous locale
+    
+    if (!parseSuccess) {
         return;
     }
 
@@ -105,17 +154,18 @@ std::wstring Localization::getWString(const std::wstring& key) {
     if (langIt != m_translations.end()) {
         auto transIt = langIt->second.find(keyStr);
         if (transIt != langIt->second.end()) {
-            return convertToWString(transIt->second);
+            std::wstring rawText = convertToWString(transIt->second);
+            return rawText;
         }
         else {
-            LOG_WARNING("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
-#ifdef _DEBUG
+            ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+#ifdef DEV_MODE
             logMissingKey(keyStr, m_currentLanguage);
 #endif
         }
     }
     else {
-        LOG_WARNING("Language not found: " + m_currentLanguage);
+        ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
     }
     return key;
 }
@@ -124,12 +174,93 @@ std::string Localization::getString(const std::wstring& key) {
     return convertToString(getWString(key));
 }
 
+std::wstring Localization::getWStringForButton(const std::wstring& key) {
+    std::string keyStr = convertToString(key);
+    auto langIt = m_translations.find(m_currentLanguage);
+    if (langIt != m_translations.end()) {
+        auto transIt = langIt->second.find(keyStr);
+        if (transIt != langIt->second.end()) {
+            std::wstring rawText = convertToWString(transIt->second);
+            return toButtonCase(rawText);
+        }
+        else {
+            ErrorLogger::logWarning("Translation not found for key: " + keyStr + " in language: " + m_currentLanguage);
+#ifdef DEV_MODE
+            logMissingKey(keyStr, m_currentLanguage);
+#endif
+        }
+    }
+    else {
+        ErrorLogger::logWarning("Language not found: " + m_currentLanguage);
+    }
+    // If translation not found, return key as-is (don't transform localization keys)
+    return key;
+}
+
+std::string Localization::getStringForButton(const std::wstring& key) {
+    return convertToString(getWStringForButton(key));
+}
+
 void Localization::setLanguage(const std::string& languageCode) {
     m_currentLanguage = languageCode;
     
     // Construct the path to the language file
     std::filesystem::path langPath = m_languageFilePath.parent_path() / (languageCode + ".json");
+    m_languageFilePath = langPath;
     loadLanguageFile(langPath);
+
+    LocalizationChangedEvent evt;
+    evt.languageCode = languageCode;
+    evt.dispatch();
+}
+
+void Localization::buildLanguageNameMap()
+{
+    m_languageNameToPath.clear();
+
+    std::filesystem::path directoryPath = m_languageFilePath.empty() ? std::filesystem::path("Assets/UI/Localization") : m_languageFilePath.parent_path();
+    if (!std::filesystem::exists(directoryPath))
+    {
+        return;
+    }
+
+    for (const auto& entry : std::filesystem::directory_iterator(directoryPath))
+    {
+        if (!entry.is_regular_file())
+        {
+            continue;
+        }
+
+        const std::filesystem::path& path = entry.path();
+        if (path.extension() != ".json")
+        {
+            continue;
+        }
+
+        std::ifstream file(path);
+        if (!file.is_open())
+        {
+            continue;
+        }
+
+        // Set locale to C to ensure locale-independent number parsing (avoids comma decimal separator issues)
+        std::locale oldLocale = std::locale::global(std::locale("C"));
+        Json::Value root;
+        Json::Reader reader;
+        bool parseSuccess = reader.parse(file, root);
+        std::locale::global(oldLocale); // Restore previous locale
+        
+        if (!parseSuccess)
+        {
+            continue;
+        }
+
+        const Json::Value& languageName = root["language"];
+        if (languageName.isString())
+        {
+            m_languageNameToPath[languageName.asString()] = path;
+        }
+    }
 }
 
 std::wstring Localization::convertToWString(const std::string& str) {
@@ -170,4 +301,23 @@ void Localization::logMissingKey(const std::string& key, const std::string& lang
         file << key << std::endl;
         file.close();
     }
+}
+
+std::wstring Localization::toButtonCase(const std::wstring& text) {
+    if (text.empty()) {
+        return text;
+    }
+    
+    // Use Windows API for proper Unicode uppercase conversion
+    // Only characters that have an uppercase equivalent are converted
+    // Characters without uppercase equivalents (punctuation, numbers, Chinese, Japanese, Arabic, etc.) remain unchanged
+    int length = LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, text.c_str(), (int)text.length(), nullptr, 0);
+    if (length > 0) {
+        std::wstring result;
+        result.resize(length);
+        LCMapStringW(LOCALE_USER_DEFAULT, LCMAP_UPPERCASE, text.c_str(), (int)text.length(), &result[0], length);
+        return result;
+    }
+    
+    return text;
 }

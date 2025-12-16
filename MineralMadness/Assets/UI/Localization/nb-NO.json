@@ -1,10 +1,28 @@
 {
+  "language": "Norsk Bokmål",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Spreng deg selv i luften!",
+        "unlock_detonable_bomb": "Ødelegg 75 mineraler ved hjelp av bomber",
+        "unlock_drill": "Grav 20 enheter terreng ved hjelp av nærkampverktøy.",
+        "unlock_jetpack": "Hold deg i luften i mer enn 2 sekunder.",
+        "unlock_magnetic_bomb": "Stjel 50 mineraler fra andre muldvarper ved hjelp av magneten",
+        "unlock_rocket": "Slå tre muldvarper på lang avstand.",
+        "unlock_shovel": "Bekjemp de ti andre muldvarpene."
+      }
+    },
     "bag": "Veske",
     "benchmark": {
       "run_again": "Kjør igjen",
       "show_graph": "Vis graf",
       "table_header": "Gjennomsnitt og 1 % laveste"
+    },
+    "category": {
+      "hats": "Hatter",
+      "melee": "Melee",
+      "movement": "Bevegelse",
+      "throwable": "Kastbar"
     },
     "common": {
       "all": "Alle",
@@ -21,9 +39,12 @@
       "game_mode": "Spillmodus",
       "game_modes": "Spillmoduser",
       "high": "Høy",
+      "large": "Stor",
       "leave": "Gå",
       "loading": "Laster...",
+      "locked": "Låst",
       "low": "Lav",
+      "massive": "Massiv",
       "medium": "Medium",
       "minimal": "Minimal",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "Ingen",
       "off": "Av",
       "ok": "OK",
+      "password": "Passord",
       "play": "Spill",
       "players": "Spillere",
       "reset": "Tilbakestill",
       "settings": "Innstillinger",
+      "small": "Liten",
       "status": "Status",
+      "tiny": "Pitteliten",
       "title": "Tittel",
+      "too high": "For høy",
+      "unlocked": "Ulåst",
       "windowed": "Vindusmodus",
       "yes": "Ja"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Ingen venner på nettet",
       "toggle": "Venner/Gruppe"
     },
+    "hats": {
+      "bowler": "Bowlerhatt",
+      "captainhat": "Kapteinens hatt",
+      "descriptions": {
+        "bowler": "Denne hatten ble opprinnelig laget i 1849 av William Bowler, og på en eller annen måte fant den veien inn i muldvarpkulturen. Den får enhver muldvarp til å se ut som en stilig dandyballer, og nå kan du også se ut som om du tjener penger, bankmineraler!",
+        "captainhat": "Sies å være båret av den lokale bumsen fra Gallows Wharf. Funnet nær The Hook and Anchor.",
+        "duncecap": "For muldvarpen som trodde at magma bare var \"krydret jord\". Ikke den smarteste av dem alle, men en av de mest entusiastiske graverne som finnes.",
+        "meloncap": "En melonlue til melonen din, din melon. Et forfriskende motestatement som er modent for komplimenter.",
+        "mininghelmet": "Old Reliable, en favoritt blant hardtarbeidende muldvarper. Denne robuste hatten holder hodet ditt trygt og veien lys når du graver deg dypt inn i det ukjente.",
+        "partyhat": "For noen muldvarper tar festen aldri slutt! Disse underjordiske festdyrene tar med seg feiringen hvor enn de går. Konfetti, latter og tvilsomme dansetrinn inkludert.",
+        "sylvesterhat": "Båret av den berømte fiskeren Toby fra Gallows Wharf, som ga seg selv den selverklærte tittelen \"Blub blub blub\".",
+        "tophat": "Det kan være hardt og svett arbeid å grave seg gjennom huler, men det betyr ikke at du ikke kan se stilig ut mens du gjør det. Flosshatten er for den sofistikerte muldvarpen som nyter en kopp te mellom tunnelkollapsene."
+      },
+      "duncecap": "Toskhette",
+      "meloncap": "Melonhette",
+      "mininghelmet": "Gruvehjelm",
+      "partyhat": "Partyhatt",
+      "sylvesterhat": "Sylvester Hat",
+      "tophat": "Flosshatt"
+    },
     "lobby": {
       "add_bot": "Legg til bot",
+      "cart_respawn_time": "Innskuddsstasjonens respawn-tid",
       "column_game_mode": "Spillmodus",
       "column_players": "Spillere",
       "column_status": "Status",
@@ -116,17 +163,29 @@
       "creation_title": "Opprett lobby",
       "custom": "Tilpasset",
       "default": "Standard",
+      "enter_password": "Skriv inn passord",
+      "ffa_4p": "Alle mot alle (4 spillere)",
       "ffa_8p": "Alle mot alle (8 spillere)",
       "filter_title": "Lobbyfilter",
       "full": "Full",
+      "game_time": "Spilletid",
+      "hotspots": "Hotspots",
       "in_match": "I kamp",
       "invite": "Inviter",
       "join": "Bli med",
       "kick": "Kast ut",
+      "larry_count": "Antall mark",
       "list_title": "Lobbyliste",
+      "lock_settings": "Lås innstillinger",
+      "map_size": "Kartstørrelse",
+      "minerals": "Mineraler",
       "name_prefix": "Muldvarp",
+      "number_of_carts": "Antall innskuddsstasjoner",
       "open": "Åpen",
       "players": "Spillere",
+      "points_per_cart": "Kapasitet per stasjon",
+      "points_to_win": "Poeng for å vinne",
+      "powerups": "Powerups",
       "private": "Privat",
       "ready": "Klar",
       "search_name": "Søk etter navn",
@@ -134,13 +193,16 @@
       "show_open": "Vis kun åpne",
       "status": "Status",
       "teams_2v2v2v2": "Lag (2v2v2v2)",
+      "teams_4v4": "Lag (4v4)",
       "unready": "Ikke klar"
     },
     "main_menu": {
       "contributers": "Medvirkende",
+      "more_fun_with_friends": "Mer moro med venner!",
       "multiplayer": "Flerspiller",
       "options": "Alternativer",
       "play": "Spill",
+      "press_to_start": "Trykk hvor som helst for å starte tutorial",
       "singleplayer": "Enspiller",
       "title": "Mineralsk galskap"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "Verten har sparket deg ut av lobbyen.",
       "msg_prohibited_group_action": "Du gjorde en forbudt handling i en gruppe.",
       "msg_prohibited_join_request_to_group": "Kan ikke bli med i en gruppe når du er i kamp.",
+      "msg_wrong_password": "Feil passord.",
       "title_kicked": "Sparket ut av lobbyen",
       "title_prohibited_group_action": "Forlater gruppen!",
-      "title_prohibited_join_request_to_group": "Forespørsel om å bli med mislyktes!"
+      "title_prohibited_join_request_to_group": "Forespørsel om å bli med mislyktes!",
+      "title_wrong_password": "Lobby Passord"
     },
     "pause": {
       "how_to_play": "Hvordan spille",
@@ -212,7 +276,7 @@
       },
       "searching": "Søker...",
       "stop_searching": "Stopp søkingen",
-      "time": "Tid:",
+      "time": "Tid i kø:",
       "title": "Hurtigspill"
     },
     "settings": {
@@ -225,11 +289,14 @@
       "display_mode": "Visningsmodus",
       "effects_volume": "Lydeffekter",
       "fullscreen": "Fullskjerm",
+      "language": "Språk",
+      "language_via_steam": "La Steam bestemme",
       "master_volume": "Hovedvolum",
       "moss_quality": "Mossekvalitet",
       "mouse_sensitivity": "Musesensitivitet",
       "music_volume": "Musikkvolum",
       "resolution": "Oppløsning",
+      "show_fps": "Vis FPS",
       "vibration": "Vibrasjon",
       "video": "Video",
       "windowed": "Vindu"
@@ -242,11 +309,22 @@
       "how_to_play": "Hvordan spille",
       "multiplayer_ununavailable": "Flerspiller er ikke tilgjengelig.",
       "play": "Spill",
+      "play_modes": "Spillemodus",
       "steam_not_connected_title": "Damp ikke tilkoblet",
-      "tutorial_prompt": "Har du lyst til å spille veiledningen?"
+      "tutorial_prompt": "Har du lyst til å spille tutorialen?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonere",
+          "detonate_desc": "Detonere utplasserte eksplosiver.",
+          "throw": "Kast",
+          "throw_desc": "Kast det klissete sprengstoffet."
+        },
+        "drill": {
+          "excavate": "Grave ut",
+          "excavate_desc": "Graver seg raskt gjennom terrenget."
+        },
         "dynamite": {
           "detonate": "Detonere",
           "detonate_desc": "Detonerer alle bomber som kastes.",
@@ -259,14 +337,33 @@
           "hook": "Gripekrok",
           "hook_desc": "Skyt ut gripekroken og trekk deg mot festet terreng."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Driver brukeren i en gitt retning, noe som gjør det mulig å fly midlertidig.",
+          "dash": "Dash",
+          "dash_desc": "Utfør en rask sprint i din bevegelsesretning."
+        },
+        "magnetic": {
+          "throw": "Kast",
+          "throw_desc": "Kaster en magnetisk bombe som gjør skade i et område og trekker mineralskår mot den."
+        },
         "pickaxe": {
           "swing": "Sving",
           "swing_desc": "Nærkampvåpen på kort hold.",
           "throw": "Kast",
           "throw_desc": "Kast hakken som en bumerang for å treffe mål langt unna."
+        },
+        "rocket": {
+          "fire": "Fyr løs",
+          "fire_desc": "Avfyr en målsøkende rakett som eksploderer ved nedslag."
+        },
+        "shovel": {
+          "dig": "Grave",
+          "dig_desc": "Kraftig slagkraft i nærkamp"
         }
       },
       "descriptions": {
+        "detonable": "Perfekt for muldvarpen som ønsker kontroll og presisjon. Plasser eksplosiver og detoner dem i rask rekkefølge med et klikk på en knapp!",
         "drill": "Primitive verktøy har sine fordeler, men med den industrielle tidsalderen – hvorfor ikke bruke en drill? Den har overlegen gravekraft, men er sårbar i en duell.",
         "dynamite": "Alle sprengstoffers mor! Den aller første som prydet en muldvarps hånd. Med dens kraft ble en ny, overlegen art født. Bruk den til å dominere alle som står i veien for deg.",
         "grapple": "For de som synes armene deres er for korte. Det er ikke din feil, det er dine forfedre. Men med disse trenger det ikke å være slik. Ta tak og dra deg dit hjertet ditt ønsker. Vær fri som en Larry!",
@@ -276,6 +373,7 @@
         "rocket": "Noen ganger trenger du litt armslag, men vil fortsatt ikke gå glipp av å samhandle med favorittmuldvarpene dine. Fyr av disse fargerike kjærlighetserklæringene, så glemmer de deg aldri.",
         "shovel": "Noen muldvarper synes rett og slett at hakken er feil verktøy for jobben, siden det mest logiske verktøyet å bruke når man graver er en spade. Den er også perfekt til å slå muldvarper i hodet med."
       },
+      "detonable": "Detonerbar",
       "drill": "Drill",
       "dynamite": "Dynamitt",
       "grapple": "Gripekrok",
@@ -286,6 +384,7 @@
       "shovel": "Spade",
       "stats": {
         "arc": "Bue",
+        "controlled": "Kontrollert",
         "damage": "Skade",
         "detonation": "Detonasjon",
         "explosive": "Eksplosiv",
@@ -300,21 +399,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Sett inn mineralene på innskuddsstasjonen.",
+        "kill_bots": "Eliminere en motstander",
         "mine_minerals": "Utvinn mineraler med hakken.",
-        "pick_up_shards": "Plukk opp skår fra knuste mineraler.",
+        "pick_up_shards": "Spreng mineraler med bomben din for å lage skjær. Plukk opp skjærene for å samle dem.",
         "switch_to_bomb": "Bytt til bombe med:",
         "use_grappling_hook": "Bruk gripekroken din:",
         "use_scanner": "Bruk skanneren din:"
       },
-      "play_tutorial": "Spill veiledning",
+      "play_tutorial": "Spill tutorial",
       "task": {
         "deposit_minerals": "Sett inn mineraler",
+        "kill_bots": "Eliminere motstanderen",
         "mine_minerals": "Gruvedrift av mineraler",
         "pick_up_shards": "Plukk opp skår",
         "use_grappling_hook": "Bruk gripekrok",
         "use_scanner": "Bruk skanner"
       },
-      "title": "Veiledning:"
+      "title": "Tutorial:"
     }
   }
 }

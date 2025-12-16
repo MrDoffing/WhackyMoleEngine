@@ -10,6 +10,8 @@
 #include "Powerup.h"
 #include "Worm.h"
 #include "DecorationObject.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void Dynamite::setHeld(bool held)
 {
@@ -194,6 +196,14 @@ void Dynamite::explode()
 				shardPtr->addForce(force);
 			}
 		}
+
+		// log destruction
+		if (getOwner() == Network::getInstance()->getClientId()) {
+			float totalDestruction = 0.f;
+			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
+				totalDestruction += voxelVolume * destruction[(UINT8)i] / 255.f;
+			Network::getInstance()->getStatsManager().userStat_incrementTerrainDestroyedBomb(totalDestruction);
+		}
 	}
 
 	//Scene::ExplodingLight expLight;
@@ -254,7 +264,13 @@ void Dynamite::explode()
 			if (bombDistanceToMineral <= m_blastRadius - mineralExplosionErrorPadding)
 			{
 				//giveMineralToPlayer(3);
-				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL); 
+				const float damage = 50.f;
+
+				if (getOwner() == Network::getInstance()->getClientId() && minerals->at(m)->getHealth() - damage < 0.f) {
+					Network::getInstance()->getStatsManager().userStat_incrementDestroyedMineralsUsingBombs(1);
+				}
+
+				minerals->at(m)->takeDamage(damage, CLIENT_ID_NULL);
 			}
 		}
 		Profiler::stop();

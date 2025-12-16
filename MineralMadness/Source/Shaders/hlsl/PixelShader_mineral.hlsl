@@ -231,7 +231,7 @@ float4 MineralTest(v2p ip)
 
 DeferredViews main(v2p ip)
 {
-    DeferredViews output;
+    DeferredViews output = (DeferredViews)0;
         
     //output.finalColor = colorNew(ip);
     //output.finalColor = colorOld(ip); 

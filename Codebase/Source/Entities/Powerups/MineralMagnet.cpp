@@ -4,6 +4,7 @@
 #include "Scene.h"
 #include "Graphics.h"
 #include "IOHandler.h"
+#include "Mineral.h"
 #include "MineralShard.h"
 #include "Powerup.h"
 #include "Worm.h"
@@ -34,11 +35,10 @@ void MineralMagnet::onInternalMessage(int type, DataStream& message)
 		stop();
 		break;
 	}
-	case InternalMessage::Damage: {
-		float3 starPos, endPos;
-		float charge;
-		message >> starPos >> endPos >> charge;
-		damageMinerals(starPos, endPos, charge * m_damageRadius);
+	case InternalMessage::PlayStealSound: {
+		ClientID clientID;
+		message >> clientID;
+		playStealSound(clientID);
 		break;
 	}
 	case InternalMessage::Transform: {
@@ -62,21 +62,19 @@ void MineralMagnet::_draw(const float4x4& matrix)
 
 
 
-int MineralMagnet::getEffectIndex(const std::shared_ptr<PlayerState>& player)
+void MineralMagnet::playStealSound(ClientID clientID)
 {
-	int index = -1;
+	if (Network::getInstance()->getClientId() == clientID)
+	{
+		AudioController::getInstance()->quickPlay("mineral_steal");
+	}
 
-	//for (int i = 0; i < m_stealEffects.size(); i++)
-	//{
-	//	//ErrorLogger::logWarning(std::to_string(m_stealEffects[i].player->getClientId()) + " | " + std::to_string(player->getClientId()));
-	//	if (m_stealEffects[i].player->getClientId() == player->getClientId())
-	//	{
-	//		index = i;
-	//		break;
-	//	}
-	//}
-
-	return index;
+	if (isHost())
+	{
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::PlayStealSound, NetworkMessageDestination::Clients);
+		msg << clientID;
+		msg.send();
+	}
 }
 
 float3 MineralMagnet::getPullDir(const float3& startPos, const float3& endPos, float radius, const float3& shardPos)
@@ -103,17 +101,20 @@ float3 MineralMagnet::getPullDir(const float3& startPos, const float3& endPos, f
 
 void MineralMagnet::damageMinerals(const float3& startPos, const float3& endPos, float radius)
 {
-	Scene* scene = getScene();
-
 	if (isHost())
 	{
-		// Check minerals
-		const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
-		for (int i = 0; i < minerals.size(); i++)
+		if (m_fireTimer.update())
 		{
-			if (SphereCylinderIntersection(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
+			Scene* scene = getScene();
+
+			// Check minerals
+			const std::vector<std::shared_ptr<Mineral>>& minerals = *scene->getGameObjects<Mineral>();
+			for (int i = 0; i < minerals.size(); i++)
 			{
-				minerals[i]->takeDamage(m_mineraldDamage, CLIENT_ID_NULL);
+				if (SphereCylinderIntersection(startPos, endPos, radius, minerals[i]->getPosition(), 0.2f))
+				{
+					minerals[i]->takeDamage(m_mineraldDamage, CLIENT_ID_NULL);
+				}
 			}
 		}
 	}
@@ -132,9 +133,8 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 		{
 			shardPos = shards[i]->getPosition();
 
-			if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) {
-				shards[i]->wakeUp();
-
+			if (SphereCylinderIntersection(startPos, endPos, radius, shardPos, 0.0f)) 
+			{
 				desiredVelocity = getPullDir(startPos, endPos, radius, shardPos) * m_desiredMineralSpeed;
 				shardVelocity = shards[i]->getVelocity();
 				force = (desiredVelocity - shardVelocity);
@@ -151,87 +151,45 @@ void MineralMagnet::pullInShards(const float3& startPos, const float3& endPos, f
 	}
 }
 
-void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, float radius, float dt)
+void MineralMagnet::stealMinerals(const float3& startPos, const float3& endPos, float radius)
 {
-	const float3 effectPosOffset = float3(0, 0.5f, -0.25f);
-	const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
-	PlayerClient& player = getScene()->getPlayer();
-	MineralStealEffect stealEffect;
-	float3 playerPos;
-	int effectIndex = -1;
-	bool stealMineral = m_stealMineralTimer.update();
-
-	for (int i = 0; i < players.size(); i++)
+	if (isHost())
 	{
-		playerPos = players[i]->getPlayerObject()->getPosition();
-		
-		//std::string playerPosStr = "(" + std::to_string(playerPos.x) + ", " + std::to_string(playerPos.y) + ", " + std::to_string(playerPos.z) + ")";
-		//ErrorLogger::logWarning(playerPosStr);
-
-		if (SphereCylinderIntersection(startPos, endPos, radius, playerPos, 0.5f))
+		if (m_stealMineralTimer.update())
 		{
-			if (stealMineral)
+			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+			PlayerClient& player = getScene()->getPlayer();
+			float3 playerPos;
+			float3 shardPos;
+
+			for (int i = 0; i < players.size(); i++)
 			{
-
-				if (players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
+				playerPos = players[i]->getPlayerObject()->getPosition();
+				if (SphereCylinderIntersection(startPos, endPos, radius, playerPos, 0.5f))
 				{
-
-					//effectIndex = getEffectIndex(players[i]);
-					//if (effectIndex < 0)
-					//{
-					//	//ErrorLogger::logWarning("!!!!! Create steal effect for player " + std::to_string(m_owner) + " !!!!!");
-
-					//	stealEffect.player = players[i];
-					//	stealEffect.effect = std::make_shared<MineralDepositEffect>();
-					//	stealEffect.effect->link(getScene());
-					//	stealEffect.effect->init();
-					//	stealEffect.effect->setArcHeight(0.0f);
-					//	stealEffect.effect->setPosition(playerPos + effectPosOffset);
-					//	stealEffect.effect->setTarget(getPosition() + m_magnet.getPosition());
-					//	stealEffect.effect->setIfDepositing(true);
-
-					//	m_stealEffects.push_back(stealEffect);
-					//}
-					/*else if (effectIndex >= 0)
+					if (players[i]->isAlive() && players[i]->getBagScore() > 0 && players[i]->getClientId() != m_owner)
 					{
-						m_stealEffects[effectIndex].effect->setIfDepositing(true);
-					}*/
+						players[i]->giveBagScore(-1);
 
-					players[i]->giveBagScore(-1);
-					player.giveBagScore(1);
-					m_mineralStolen.play();
-				}
-				else
-				{
-					/*effectIndex = getEffectIndex(players[i]);
-					if (effectIndex >= 0)
-					{
-						m_stealEffects[effectIndex].effect->setIfDepositing(false);
-					}*/
+						if (!players[i]->hasTag(Tag::Tag_IsBot))
+							playStealSound(players[i]->getClientId());
+
+						// Create mineral shard
+						shardPos = playerPos - m_forwardDir * 0.5f + players[i]->getUp() * 0.5f;
+						std::shared_ptr<MineralShard> shard = std::static_pointer_cast<MineralShard>(getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardPos));
+						float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+						std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+						shard->init(particleMeshName, color);
+						shard->setClaimableDelay(0.5f);
+
+						if (getOwner() == Network::getInstance()->getClientId()) {
+							Network::getInstance()->getStatsManager().userStat_incrementStolenMineralsUsingMagnet(1);
+						}
+					}
 				}
 			}
 		}
-		else
-		{
-			/*effectIndex = getEffectIndex(players[i]);
-			if (effectIndex >= 0)
-			{
-				m_stealEffects[effectIndex].effect->setIfDepositing(false);
-			}*/
-		}
 	}
-
-	/*for (unsigned int i = 0; i < m_stealEffects.size(); i++)
-	{
-		if (m_stealEffects[i].effect->isDepositing())
-		{
-			playerPos = m_stealEffects[i].player->getPlayerObject()->getPosition();
-			m_stealEffects[i].effect->setPosition(playerPos + effectPosOffset);
-			m_stealEffects[i].effect->setTarget(getPosition() + m_magnet.getPosition());
-			m_stealEffects[i].effect->update(dt);
-		}
-	}*/
-
 }
 
 float3 MineralMagnet::shoot(float dt)
@@ -240,29 +198,14 @@ float3 MineralMagnet::shoot(float dt)
 	float3 endPos;
 	float3 intersectionNormal;
 	float distance = m_range;
-
 	bool laserHit = getScene()->m_mc->raycast_worldSpace(startPos, m_forwardDir, distance, endPos, intersectionNormal);
 	if (!laserHit)
 	{
 		endPos = startPos + m_forwardDir * distance;
 	}
 
-	if (isHost())
-	{
-		if (m_fireTimer.update())
-		{
-			damageMinerals(startPos, endPos, m_currentCharge * m_damageRadius);
-
-			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Damage, NetworkMessageDestination::Clients);
-			msg << startPos;
-			msg << endPos;
-			msg << m_currentCharge;
-			msg.send();
-		}
-
-		stealMinerals(startPos, endPos, m_currentCharge * m_damageRadius, dt);
-	}
-
+	damageMinerals(startPos, endPos, m_currentCharge * m_damageRadius);
+	stealMinerals(startPos, endPos, m_currentCharge * m_damageRadius);
 	pullInShards(startPos, endPos, m_currentCharge * m_pullRadius, dt);
 
 	return endPos;
@@ -275,9 +218,16 @@ void MineralMagnet::init(ClientID clientIdOwner)
 	m_owner = clientIdOwner;
 }
 
+DirectX::BoundingBox MineralMagnet::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
 
 
-MineralMagnet::MineralMagnet() : PowerupItem(PowerupType::Magnet)
+
+MineralMagnet::MineralMagnet() : 
+	PowerupItem(PowerupType::Magnet),
+	GameObject(Identifier::GetClassID<MineralMagnet>(), PhysicsType::None)
 {
 	m_magnet.load("Magnet.fbx");
 	m_magnet.setScale(0.2f);
@@ -288,16 +238,10 @@ MineralMagnet::MineralMagnet() : PowerupItem(PowerupType::Magnet)
 	m_magnetSound.setSound("magnetic_field_loop");
 	m_magnetSound.setEffects(true);
 	m_magnetSound.setVolume(2.0f);
-
-	m_mineralStolen.setSound("mineralPickup1");
 }
 
 MineralMagnet::~MineralMagnet()
 {
-	/*for (unsigned int i = 0; i < m_stealEffects.size(); i++)
-	{
-		m_stealEffects[i].effect->setIfDepositing(false);
-	}*/
 }
 
 
@@ -312,8 +256,6 @@ void MineralMagnet::_update(float dt)
 	{
 		setPosition(player.getPosition());
 		setOrientation(player.getForward(), player.getRight());
-		//setRotation(player.getRotation());
-		//setScale(player.getScale());
 	}
 
 	if (isHost())
@@ -329,13 +271,17 @@ void MineralMagnet::_update(float dt)
 	}
 
 	float3 scale;
-	float3 downDir = m_rightDir.Cross(m_forwardDir);
-	downDir.Normalize();
-	float3 dir = downDir * 0.15f + m_forwardDir * 0.3f;
+	float3 upDir = m_forwardDir.Cross(m_rightDir);
+	upDir.Normalize();
+	float3 dir = upDir * 0.15f + m_forwardDir * 0.3f;
 	float3 endPos;
 	float coneRadius = 0.0f;
 
 	m_magnetSound.setPosition(getPosition() + dir);
+	m_magnetField.setPosition(dir);
+	m_magnetField.lookTo(m_forwardDir);
+	m_magnet.setPosition(dir);
+	m_magnet.lookTo(m_forwardDir);
 
 	switch (m_currentState)
 	{
@@ -343,12 +289,7 @@ void MineralMagnet::_update(float dt)
 		//ErrorLogger::logWarning("Current State: Activating");
 
 		m_currentCharge = Clamp<float>(m_currentCharge + m_chargeSpeed * dt, 0.0f, 1.0f);
-
 		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
-		m_magnetField.setPosition(dir);
-		m_magnetField.lookTo(m_forwardDir);
-		m_magnet.setPosition(dir);
-		m_magnet.lookTo(m_forwardDir);
 
 		endPos = shoot(dt);
 		endPos -= getPosition() + dir;
@@ -358,9 +299,7 @@ void MineralMagnet::_update(float dt)
 		m_magnetField.setScale(scale);
 
 		if (m_currentCharge >= 1.0f)
-		{
 			m_currentState = MineralMagnet::Firing;
-		}
 
 		break;
 
@@ -368,10 +307,6 @@ void MineralMagnet::_update(float dt)
 		//ErrorLogger::log("Current State: Fiering");
 
 		m_currentCharge = 1.0f;
-		m_magnetField.setPosition(dir);
-		m_magnetField.lookTo(m_forwardDir);
-		m_magnet.setPosition(dir);
-		m_magnet.lookTo(m_forwardDir);
 
 		endPos = shoot(dt);
 		endPos -= getPosition() + dir;
@@ -381,9 +316,7 @@ void MineralMagnet::_update(float dt)
 		m_magnetField.setScale(scale);
 
 		if (m_powerEffectTimer.update())
-		{
 			deactivate();
-		}
 
 		break;
 
@@ -393,10 +326,6 @@ void MineralMagnet::_update(float dt)
 		m_currentCharge = Clamp<float>(m_currentCharge - m_chargeSpeed * dt, 0.0f, 1.0f);
 
 		m_magnetSound.setPitch(Lerp<float>(0.4f, 1.0f, m_currentCharge));
-		m_magnetField.setPosition(dir);
-		m_magnetField.lookTo(m_forwardDir);
-		m_magnet.setPosition(dir);
-		m_magnet.lookTo(m_forwardDir);
 
 		endPos = shoot(dt);
 		endPos -= getPosition() + dir;
@@ -406,24 +335,15 @@ void MineralMagnet::_update(float dt)
 		m_magnetField.setScale(scale);
 
 		if (m_currentCharge <= 0.0f)
-		{
 			stop();
-		}
+
 		break;
 
 	case MineralMagnet::Inactive:
 
 		if (m_magnetSound.isPlaying())
-		{
 			m_magnetSound.stop();
-		}
 
-		/*for (unsigned int i = 0; i < m_stealEffects.size(); i++)
-		{
-			m_stealEffects[i].effect->setIfDepositing(false);
-		}*/
-
-		//ErrorLogger::log("Current State: Inactive");
 		break;
 	}
 }
@@ -474,6 +394,11 @@ void MineralMagnet::stop()
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Stop, NetworkMessageDestination::Clients);
 		msg.send();
 	}
+}
+
+void MineralMagnet::onRemove()
+{
+	markForDeletion();
 }
 
 void MineralMagnet::setOrientation(const float3& forwardDir, const float3& rightDir)

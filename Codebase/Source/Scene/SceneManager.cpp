@@ -12,6 +12,11 @@
 #include "Powerup.h"
 #include "ClusterBomb.h"
 #include "Worm.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "DepositStation.h"
+#include "MineralShard.h"
+#include "MineralDrop.h"
 #include "MatchState.h"
 #include "PowerupDebugger.h"
 
@@ -363,6 +368,11 @@ void SceneManager::callSrand()
 {
 	uint32_t seed = getSeed() + m_srandTimesCalled++;
 	srand(seed);
+	// "warm up" the rand a bit so that the first calls are not always the same
+	for (int i = 0; i < 10000; i++)
+	{
+		rand();
+	}
 }
 
 void SceneManager::createWorms(size_t wormCount)
@@ -702,7 +712,7 @@ void SceneManager::createCave()
 
 	// Get spawn index
 	auto playerIter = std::ranges::find(players, Network::getInstance()->getSteamId(), &LobbyPlayerInfo::m_steamId);
-	int spawnIndex = std::distance(players.begin(), playerIter);
+	int spawnIndex = (int)std::distance(players.begin(), playerIter);
 	// Setup cave
 	generateCave(caveScale, (int)nrOfPlayers, lobbySettings.seed, spawnIndex);
 
@@ -742,7 +752,7 @@ void SceneManager::createCave()
 					}
 					else {
 						// should not occur
-						LOG_ERROR("Failed creating bot for match!");
+						ErrorLogger::logError("Failed creating bot for match!");
 					}
 				}
 			}
@@ -763,9 +773,9 @@ SceneManager::SceneManager()
 
 	m_sound_terrainPickaxeHit.setSound("hitRock");
 
-	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
+	std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 50.0f);
 	titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-	m_UI_hoveringPlayerName = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
+	m_UI_hoveringPlayerName = std::make_shared<Text>(UIPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 	attach<PlayerDeadEvent>();
 	attach<PlayerDisconnectedEvent>();
 	attach<Event_ClaimedPowerupShard>();
@@ -773,6 +783,7 @@ SceneManager::SceneManager()
 	attach<MoveDepositStation>();
 	attach<HotspotSpawnedEvent>();
 	attach<Event_PickedUpPowerup>();
+	attach<TutorialBotEvent>();
 
 	MeshRepository::waitForPreload();
 	AnimationRepository::waitForPreload();
@@ -833,6 +844,10 @@ void SceneManager::onEvent(const Event* e)
 		const HotspotSpawnedEvent* data = static_cast<const HotspotSpawnedEvent*>(e);
 
 		m_stationLocaliser.showHotspots();
+	}
+	else if (TutorialBotEvent::getEventID() == id)
+	{
+		createBots(1);
 	}
 
 }
@@ -908,6 +923,7 @@ void SceneManager::startBenchmark()
 void SceneManager::createBots(size_t count)
 {
 	const std::vector<LobbyTeamInfo> lobbyTeamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
+	LobbyBasic tempLobby;
 	/*
 	* Note: This function is only used in offline mode.
 	*/
@@ -915,7 +931,7 @@ void SceneManager::createBots(size_t count)
 	for (size_t i = 0; i < count; i++)
 	{
 		ClientID clientId = clientIdCounter++;
-		std::wstring name = L"Bot " + std::to_wstring(i);
+		std::wstring name = tempLobby.getRandomBotName();
 		int teamIndex = 1 + ((int)i % ((int)lobbyTeamInfo.size() - 1));
 
 		LobbyPlayerInfo botInfo;

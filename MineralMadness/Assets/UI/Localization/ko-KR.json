@@ -1,10 +1,28 @@
 {
+  "language": "한국어",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "자신을 날려버리세요!",
+        "unlock_detonable_bomb": "폭탄을 사용하여 75개의 광물 파괴하기",
+        "unlock_drill": "근접 도구를 사용하여 20 유닛의 지형을 파십시오.",
+        "unlock_jetpack": "2초 이상 공중에 떠 있는 상태를 유지합니다.",
+        "unlock_magnetic_bomb": "자석 파워업으로 다른 두더지에게서 광물 50개 훔치기",
+        "unlock_rocket": "원거리에서 두더지 3마리를 처치하세요.",
+        "unlock_shovel": "다른 두더지 10마리를 처치하세요."
+      }
+    },
     "bag": "가방",
     "benchmark": {
       "run_again": "다시 실행",
       "show_graph": "그래프 표시",
       "table_header": "평균 및 하위 1%"
+    },
+    "category": {
+      "hats": "모자",
+      "melee": "근접",
+      "movement": "이동",
+      "throwable": "던지기 가능"
     },
     "common": {
       "all": "모두",
@@ -21,9 +39,12 @@
       "game_mode": "게임 모드",
       "game_modes": "게임 모드",
       "high": "높음",
+      "large": "대형",
       "leave": "Leave",
       "loading": "로드 중...",
+      "locked": "잠김",
       "low": "낮음",
+      "massive": "Massive",
       "medium": "중간",
       "minimal": "최소",
       "minimum": "최소",
@@ -33,12 +54,17 @@
       "none": "없음",
       "off": "꺼짐",
       "ok": "확인",
+      "password": "비밀번호",
       "play": "플레이",
       "players": "플레이어",
       "reset": "초기화",
       "settings": "설정",
+      "small": "작음",
       "status": "상태",
+      "tiny": "아주 작음",
       "title": "제목",
+      "too high": "너무 높음",
+      "unlocked": "잠금 해제",
       "windowed": "창 모드",
       "yes": "예"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "온라인 친구 없음",
       "toggle": "친구/그룹"
     },
+    "hats": {
+      "bowler": "중절모",
+      "captainhat": "캡틴 모자",
+      "descriptions": {
+        "bowler": "1849년 윌리엄 보울러가 처음 만든 이 모자는 어떻게든 두더지 문화 속으로 들어왔어요. 어떤 두더지라도 늠름한 댄디 볼러처럼 보이게 해주는 이 모자로 이제 여러분도 돈을 벌고, 광물을 쌓아두는 사람처럼 보일 수 있습니다!",
+        "captainhat": "갤로우즈 부두의 부랑자가 착용했다고 합니다. 후크 앤 앵커 근처에서 발견되었습니다.",
+        "duncecap": "마그마가 그저 \"매운 흙\"이라고 생각했던 두더지에게. 가장 똑똑한 두더지는 아니지만 가장 열정적으로 땅을 파는 두더지 중 한 명입니다.",
+        "meloncap": "당신의 멜론을 위한 멜론 캡, 멜론입니다. 칭찬을 받을 만한 상큼한 패션 아이템입니다.",
+        "mininghelmet": "근면한 두더지들이 가장 좋아하는 올드 릴라이어블. 이 튼튼한 모자는 미지의 땅을 파고 들어갈 때 머리를 안전하게 보호하고 길을 밝게 밝혀줍니다.",
+        "partyhat": "어떤 두더지에게는 파티가 멈추지 않아요! 이 지하 파티 동물들은 어디를 가든 축하 파티를 열어요. 색종이 조각, 웃음소리, 의문의 춤 동작까지.",
+        "sylvesterhat": "\"블럽 블럽 블럽\"이라는 자칭 타이틀을 스스로 부여한 갤로우즈 워프의 유명한 어부 토비가 착용했습니다.",
+        "tophat": "동굴을 파는 일은 땀을 뻘뻘 흘리며 힘들지만, 그렇다고 해서 품위 있게 보일 수 없다는 뜻은 아닙니다. 이 모자는 터널이 무너지는 틈틈이 차 한 잔을 즐기는 세련된 두더지를 위한 것입니다."
+      },
+      "duncecap": "바보 모자",
+      "meloncap": "멜론 캡",
+      "mininghelmet": "채광 헬멧",
+      "partyhat": "파티 모자",
+      "sylvesterhat": "실베스터 모자",
+      "tophat": "탑햇"
+    },
     "lobby": {
       "add_bot": "봇 추가",
+      "cart_respawn_time": "예금소 부활 시간",
       "column_game_mode": "게임 모드",
       "column_players": "플레이어",
       "column_status": "상태",
@@ -116,17 +163,29 @@
       "creation_title": "로비 만들기",
       "custom": "사용자 지정",
       "default": "기본값",
-      "ffa_8p": "자유 난투(8인)",
+      "enter_password": "비밀번호 입력",
+      "ffa_4p": "자유 난투 (4인)",
+      "ffa_8p": "자유 난투 (8인)",
       "filter_title": "로비 필터",
       "full": "가득 참",
+      "game_time": "게임 시간",
+      "hotspots": "핫스팟",
       "in_match": "경기 중",
       "invite": "초대",
       "join": "참가",
       "kick": "추방",
+      "larry_count": "지렁이 수",
       "list_title": "로비 목록",
+      "lock_settings": "설정을 잠그세요",
+      "map_size": "지도 크기",
+      "minerals": "미네랄",
       "name_prefix": "두더지",
+      "number_of_carts": "납품소 개수",
       "open": "열림",
       "players": "플레이어",
+      "points_per_cart": "소별 용량",
+      "points_to_win": "획득 포인트",
+      "powerups": "파워업",
       "private": "비공개",
       "ready": "준비",
       "search_name": "이름 검색",
@@ -134,13 +193,16 @@
       "show_open": "열린 방만 표시",
       "status": "상태",
       "teams_2v2v2v2": "팀(2v2v2v2)",
+      "teams_4v4": "팀(4대4)",
       "unready": "준비되지 않음"
     },
     "main_menu": {
       "contributers": "제작진",
+      "more_fun_with_friends": "친구들과 함께 더 즐거운 시간을 보내세요!",
       "multiplayer": "멀티플레이어",
       "options": "옵션",
       "play": "플레이",
+      "press_to_start": "튜토리얼을 시작하려면 아무 곳이나 누르세요.",
       "singleplayer": "싱글플레이어",
       "title": "미네랄 광기"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "호스트가 로비에서 여러분을 쫓아냈습니다.",
       "msg_prohibited_group_action": "그룹에 있을 때 금지된 행동을 했습니다.",
       "msg_prohibited_join_request_to_group": "매치 중일 때는 그룹에 참여할 수 없습니다.",
+      "msg_wrong_password": "비밀번호가 잘못되었습니다.",
       "title_kicked": "로비에서 쫓겨남",
       "title_prohibited_group_action": "그룹을 떠납니다!",
-      "title_prohibited_join_request_to_group": "가입 요청이 실패했습니다!"
+      "title_prohibited_join_request_to_group": "가입 요청이 실패했습니다!",
+      "title_wrong_password": "로비 비밀번호"
     },
     "pause": {
       "how_to_play": "플레이 방법",
@@ -170,7 +234,7 @@
       },
       "quickplay": {
         "description": "빠르게 경기에 참가하고 기본 경기 설정으로 플레이하세요.",
-        "title": "퀵플레이"
+        "title": "빠른 경기"
       },
       "sandbox": {
         "description": "혼자서 샌드박스 모드로 들어가서 원하는 속도로 탐색하세요.",
@@ -212,8 +276,8 @@
       },
       "searching": "검색 중...",
       "stop_searching": "검색 중지하기",
-      "time": "시간:",
-      "title": "퀵플레이"
+      "time": "대기열에 있는 시간:",
+      "title": "빠른 경기"
     },
     "settings": {
       "audio": "오디오",
@@ -225,11 +289,14 @@
       "display_mode": "디스플레이 모드",
       "effects_volume": "효과음 볼륨",
       "fullscreen": "전체 화면",
+      "language": "언어",
+      "language_via_steam": "Steam에 맡기기",
       "master_volume": "마스터 볼륨",
       "moss_quality": "이끼 품질",
       "mouse_sensitivity": "마우스 감도",
       "music_volume": "음악 볼륨",
       "resolution": "해상도",
+      "show_fps": "FPS 표시",
       "vibration": "진동",
       "video": "비디오",
       "windowed": "창 모드"
@@ -242,11 +309,22 @@
       "how_to_play": "플레이 방법",
       "multiplayer_ununavailable": "멀티플레이어를 사용할 수 없습니다.",
       "play": "플레이",
+      "play_modes": "플레이 모드",
       "steam_not_connected_title": "스팀이 연결되지 않음",
       "tutorial_prompt": "튜토리얼을 플레이해 보시겠어요?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "폭발",
+          "detonate_desc": "설치한 폭발물을 폭발시키세요.",
+          "throw": "던지기",
+          "throw_desc": "끈적끈적한 폭발물을 던지세요."
+        },
+        "drill": {
+          "excavate": "발굴",
+          "excavate_desc": "지형을 빠르게 파고들 수 있습니다."
+        },
         "dynamite": {
           "detonate": "폭발",
           "detonate_desc": "던진 폭탄을 폭발시킵니다.",
@@ -259,14 +337,33 @@
           "hook": "그래플링 훅",
           "hook_desc": "훅을 발사해 걸린 지형으로 몸을 끌어당깁니다."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "주어진 방향으로 사용자를 추진하여 일시적으로 비행할 수 있습니다.",
+          "dash": "Dash",
+          "dash_desc": "이동 방향으로 빠른 대시를 수행합니다."
+        },
+        "magnetic": {
+          "throw": "던지기",
+          "throw_desc": "자기 폭탄을 던져 일정 지역에 피해를 입히고 광물 파편을 끌어당깁니다."
+        },
         "pickaxe": {
           "swing": "베기",
           "swing_desc": "근접 무기입니다.",
           "throw": "던지기",
           "throw_desc": "곡괭이를 부메랑처럼 던져 멀리 있는 목표물을 타격하세요."
+        },
+        "rocket": {
+          "fire": "발사",
+          "fire_desc": "충돌 시 폭발하는 귀환 불꽃 로켓을 발사하세요."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "강력한 타격의 근접 스윙"
         }
       },
       "descriptions": {
+        "detonable": "통제력과 정확성을 원하는 두더지에게 딱 맞습니다. 버튼 클릭 한 번으로 폭발물을 심고 빠르게 연속으로 폭발시키세요!",
         "drill": "원시 도구에는 장점이 있지만 산업 시대가 도래하면서 그 장점이 사라졌습니다. 드릴을 사용하지 않으시겠습니까? 굴착력은 뛰어나지만 결투에서는 어설프기만 합니다.",
         "dynamite": "모든 폭발물의 어머니! 두더지의 손에 최초로 은혜를 베풀었습니다. 그 힘으로 새로운 우월한 종족이 탄생했습니다. 이를 사용하여 방해하는 모든 사람을 제압하세요.",
         "grapple": "팔이 너무 짧다고 생각하는 분들을 위해. 여러분의 잘못이 아니라 조상 탓입니다. 하지만 이것만 있으면 꼭 이렇게 될 필요는 없습니다. 마음 가는 곳이면 어디든 잡고 당겨보세요. 래리처럼 자유로워지세요!",
@@ -276,6 +373,7 @@
         "rocket": "개인 공간이 꼭 필요한 경우도 있지만, 좋아하는 두더지와의 상호작용을 놓치고 싶지 않을 때가 있습니다. 이 다채로운 애정 표현을 발사하면 두더지는 당신을 절대 잊지 않을 것입니다.",
         "shovel": "땅을 파는 데 가장 합리적인 도구는 당연히 삽이기 때문에 곡괭이는 작업에 부적합한 도구라고 생각하는 두더지들도 있습니다. 두더지의 머리를 때리는 데도 좋습니다."
       },
+      "detonable": "폭발성",
       "drill": "드릴",
       "dynamite": "다이너마이트",
       "grapple": "그래플링 후크",
@@ -286,6 +384,7 @@
       "shovel": "삽",
       "stats": {
         "arc": "Arc",
+        "controlled": "제어",
         "damage": "대미지",
         "detonation": "폭발",
         "explosive": "폭발성",
@@ -300,8 +399,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "입금 스테이션에 광물을 입금합니다.",
+        "kill_bots": "상대 제거",
         "mine_minerals": "곡괭이를 사용하여 광물을 채굴하세요.",
-        "pick_up_shards": "부서진 광물에서 파편을 수집합니다.",
+        "pick_up_shards": "폭탄으로 광물을 폭발시켜 파편을 만드세요. 파편을 주워 수집하세요.",
         "switch_to_bomb": "폭탄으로 전환합니다:",
         "use_grappling_hook": "그래플링 훅을 사용합니다:",
         "use_scanner": "스캐너를 사용합니다:"
@@ -309,6 +409,7 @@
       "play_tutorial": "튜토리얼 재생하기",
       "task": {
         "deposit_minerals": "광물 입금",
+        "kill_bots": "상대 제거",
         "mine_minerals": "광물 채굴",
         "pick_up_shards": "파편 픽업",
         "use_grappling_hook": "그래플링 후크 사용",

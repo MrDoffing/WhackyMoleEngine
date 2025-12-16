@@ -5,7 +5,6 @@
 #include "ToolTypes.h"
 #include "steamnetworkingtypes.h"
 #include "ClientID.h"
-#include "NetworkIdSystemDefines.h"
 
 //Albin - 79.138.39.73 or 192.168.0.196
 //Filip - 192.168.0.14 or 188.148.27.120
@@ -27,7 +26,26 @@ struct PlayerLoadoutInfo {
 	MeleeToolType m_meleeToolType;
 	MovementToolType m_movementToolType;
 	ScannerToolType m_scannerToolType;
+	HatType m_hatType;
 };
+inline DataStream& operator << (DataStream& packet, const PlayerLoadoutInfo& data)
+{
+	packet.append(data.m_explosionToolType);
+	packet.append(data.m_meleeToolType);
+	packet.append(data.m_movementToolType);
+	packet.append(data.m_scannerToolType);
+	packet.append(data.m_hatType);
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, PlayerLoadoutInfo& data)
+{
+	packet.extract(data.m_explosionToolType);
+	packet.extract(data.m_meleeToolType);
+	packet.extract(data.m_movementToolType);
+	packet.extract(data.m_scannerToolType);
+	packet.extract(data.m_hatType);
+	return packet;
+}
 
 enum PowerupType : UINT32
 {
@@ -72,6 +90,33 @@ const std::array<const GameModeInfo, (uint8_t)GameModeType::LENGTH> GAME_MODE_IN
 	},
 };
 
+struct PlayerData {
+	ClientID clientId = CLIENT_ID_NULL;
+	CSteamID steamId = k_steamIDNil;
+	std::wstring name;
+	int teamIndex = -1;
+	float3 teamColor;
+	float maxHealth = 0;
+	float health = 0;
+	int scoreBag = 0;
+	int scoreBank = 0;
+	int nrOfkills = 0;
+	int nrOfDeaths = 0;
+	PlayerLoadoutInfo loadoutInfo{};
+};
+inline DataStream& operator>>(DataStream& packet, PlayerData& data)
+{
+	uint64 steamId;
+	packet >> data.clientId >> steamId >> data.name >> data.teamIndex >> data.teamColor >> data.maxHealth >> data.health >> data.scoreBag >> data.scoreBank >> data.loadoutInfo;
+	data.steamId = CSteamID(steamId);
+	return packet;
+}
+inline DataStream& operator<<(DataStream& packet, const PlayerData& data)
+{
+	packet << data.clientId << data.steamId.ConvertToUint64() << data.name << data.teamIndex << data.teamColor << data.maxHealth << data.health << data.scoreBag << data.scoreBank << data.loadoutInfo;
+	return packet;
+}
+
 namespace NetShared
 {
 
@@ -94,34 +139,6 @@ namespace NetShared
 		Max
 	};
 
-	struct AnimationEvent
-	{
-		ClientID playerId = CLIENT_ID_NULL;
-		float animationSpeed = 0;
-		enum AnimationType
-		{
-			OTPose,			// 0
-			Die,			// 1
-			Falling,		// 2
-			Grapple,		// 3
-			Idle,			// 4
-			IdleNoseScratch,// 5
-			Jump,			// 6
-			Landing,		// 7
-			JumpStart,		// 8
-			Dig,			// 9
-			No,				// 10
-			Yes,			// 11
-			Pose,			// 12
-			Sprint,			// 13
-			TakeDamage,		// 14
-			Wave,			// 15
-			Dance,			// 16
-			Throw,			// 17
-			Deposit			// 18
-
-		} type = OTPose;
-	};
 	enum class ActiveWeaponTool {
 		MeleeTool,
 		ExplosiveTool,
@@ -158,24 +175,36 @@ struct ServerToClient
 	struct ScoreBoardData
 	{
 		ClientID id = CLIENT_ID_NULL;
-		std::wstring name;
 		int teamIndex = -1;
-
-		float ping = 0.f;
-		int inventory = 0;
-		int bank = 0;
+		std::wstring name = L"";
+		int bank = -1;
+		int inventory = -1;
+		float ping = -1.0f;
 	};
 
-	struct ScoreBoardEntry
+	struct ScoreboardEntry
 	{
-		std::wstring playerName = L"";
-		int bankedScore = -1;
-		int inventoryScore = -1; //Tie breaker
 		ClientID id = CLIENT_ID_NULL;
 		int teamIndex = -1;
+		std::wstring playerName = L"";
+		int bankedScore = -1;
+		int inventoryScore = -1;
 		int kills = -1;
 		int deaths = -1;
+		float ping = -1;
 		PlayerLoadoutInfo loadout{};
+	};
+	struct ScoreboardTeamEntry {
+		int teamIndex = -1;
+		int bankedScore = -1;
+		int inventoryScore = -1;
+		int kills = -1;
+		int deaths = -1;
+		ScoreboardTeamEntry(int _teamIndex = -1) : teamIndex(_teamIndex) {}
+	};
+	struct Scoreboard {
+		std::vector<ScoreboardEntry> playerEntries;
+		std::vector<ScoreboardTeamEntry> teamEntries;
 	};
 
 	struct Killfeed
@@ -200,121 +229,6 @@ struct ServerToClient
 		int bankCapacity = -1;
 	};
 };
-
-//--- UDP Structs ---
-
-struct GrappleData
-{
-	bool startGrapple = false;
-	bool stopGrapple = false;
-	float3 grapplePos;
-	float3 grappleDir;
-};
-
-struct PlayerData
-{
-public:
-	ClientID playerId = CLIENT_ID_NULL;
-	bool isBot = false;
-	std::string playerName;
-	float3 positions;
-	float3 directions;
-	DirectX::SimpleMath::Quaternion rotation;
-	float health = 0.0f;
-	bool dead = false;
-	int scoreInventory = 0;
-	int scoreBank = 0;
-	double pingTime = 0.0;
-	float3 color;
-
-	GrappleData gd;
-	NetShared::AnimationEvent anim;
-};
-
-//Other players
-struct Enemy
-{
-	ClientID id = CLIENT_ID_NULL;
-	bool isBot = false;
-	std::string name;
-	float health = 0.f;
-	bool dead = false;
-	int scoreInventory = 0;
-	int scoreBank = 0;
-	float3 pos;
-	DirectX::SimpleMath::Quaternion rot;
-	float3 dir;
-	float3 color;
-	GrappleData gd;
-	NetShared::AnimationEvent animation;
-	double ping = 0.;
-
-	Enemy operator=(const PlayerData& playerData)
-	{
-		id = playerData.playerId;
-		isBot = playerData.isBot;
-		name = playerData.playerName;
-		health = playerData.health;
-		dead = playerData.dead;
-		scoreInventory = playerData.scoreInventory;
-		scoreBank = playerData.scoreBank;
-		pos = playerData.positions;
-		rot = playerData.rotation;
-		dir = playerData.directions;
-		color = playerData.color;
-		gd = playerData.gd;
-		animation = playerData.anim;
-		ping = playerData.pingTime;
-		return *this;
-	}
-};
-
-//Operator for float3
-inline DataStream& operator <<(DataStream& packet, const float3& f3) { packet << f3.x << f3.y << f3.z; return packet; }
-inline DataStream& operator >>(DataStream& packet, float3& f3) { packet >> f3.x >> f3.y >> f3.z; return packet; }
-inline DataStream& operator <<(DataStream& packet, const DirectX::SimpleMath::Quaternion& q) { packet << q.x << q.y << q.z << q.w; return packet; }
-inline DataStream& operator >>(DataStream& packet, DirectX::SimpleMath::Quaternion& q) { packet >> q.x >> q.y >> q.z >> q.w; return packet; }
-
-//Operator for packing vector in packets
-template<class T>
-inline DataStream& operator <<(DataStream& packet, const std::vector<T>& vector)
-{
-	size_t size = vector.size();
-	packet << size;
-	for (size_t i = 0; i < vector.size(); i++)
-		packet << vector[i];
-	return packet;
-}
-
-//Operator for unpacking vector from packets
-template<class T>
-inline DataStream& operator >>(DataStream& packet, std::vector<T>& vector)
-{
-	size_t size;
-	packet >> size;
-	vector.resize(size);
-	for (size_t i = 0; i < size; i++)
-		packet >> vector[i];
-	return packet;
-}
-
-//--AnimationEvent
-inline DataStream& operator << (DataStream& packet, const NetShared::AnimationEvent& data)
-{
-	packet << data.playerId;
-	packet << data.animationSpeed;
-	packet << static_cast<int>(data.type);
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, NetShared::AnimationEvent& data)
-{
-	packet >> data.playerId;
-	packet >> data.animationSpeed;
-	int i;
-	packet >> i;
-	data.type = static_cast<NetShared::AnimationEvent::AnimationType>(i);
-	return packet;
-}
 
 //--TerrainDestruction
 inline DataStream& operator << (DataStream& packet, const NetShared::TerrainDestruction& data)
@@ -386,7 +300,7 @@ inline DataStream& operator >>(DataStream& packet, ClientToServer::Message& data
 }
 
 //ScoreBoardEntry
-inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreBoardEntry& data)
+inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreboardEntry& data)
 {
 	packet << data.playerName;
 	packet << data.bankedScore;
@@ -397,7 +311,7 @@ inline DataStream& operator << (DataStream& packet, const ServerToClient::ScoreB
 	packet << data.deaths;
 	return packet;
 }
-inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardEntry& data)
+inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreboardEntry& data)
 {
 	packet >> data.playerName;
 	packet >> data.bankedScore;
@@ -409,7 +323,7 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::ScoreBoardEnt
 	return packet;
 }
 
-inline bool operator!=(ServerToClient::ScoreBoardEntry& left, ServerToClient::ScoreBoardEntry& right)
+inline bool operator!=(ServerToClient::ScoreboardEntry& left, ServerToClient::ScoreboardEntry& right)
 {
 	bool different = false;
 	if (left.id != right.id ||
@@ -442,48 +356,5 @@ inline DataStream& operator >>(DataStream& packet, ServerToClient::Killfeed& dat
 	packet >> temp;
 	data.damageType = (NetShared::DamageType)temp;
 	packet >> data.mineralsDropped;
-	return packet;
-}
-
-// PlayerLoadoutInfo
-inline DataStream& operator << (DataStream& packet, const PlayerLoadoutInfo& data)
-{
-	packet.append(data.m_explosionToolType);
-	packet.append(data.m_meleeToolType);
-	packet.append(data.m_movementToolType);
-	packet.append(data.m_scannerToolType);
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, PlayerLoadoutInfo& data)
-{
-	packet.extract(data.m_explosionToolType);
-	packet.extract(data.m_meleeToolType);
-	packet.extract(data.m_movementToolType);
-	packet.extract(data.m_scannerToolType);
-	return packet;
-}
-
-// ------------ UDP Operators -----------------------
-
-//Operator for grappleData
-inline DataStream& operator <<(DataStream& packet, const GrappleData& gd)
-{
-	return packet << gd.startGrapple << gd.stopGrapple << gd.grapplePos << gd.grappleDir;
-}
-
-inline DataStream& operator >>(DataStream& packet, GrappleData& gd)
-{
-	return packet >> gd.startGrapple >> gd.stopGrapple >> gd.grapplePos >> gd.grappleDir;
-}
-
-//Operator for PlayerData
-inline DataStream& operator <<(DataStream& packet, const PlayerData& pd)
-{
-	packet << pd.playerId << pd.isBot << pd.playerName << pd.positions << pd.directions << pd.rotation << pd.health << pd.dead << pd.scoreInventory << pd.scoreBank << pd.pingTime << pd.color << pd.gd << pd.anim;
-	return packet;
-}
-inline DataStream& operator >>(DataStream& packet, PlayerData& pd)
-{
-	packet >> pd.playerId >> pd.isBot >> pd.playerName >> pd.positions >> pd.directions >> pd.rotation >> pd.health >> pd.dead >> pd.scoreInventory >> pd.scoreBank >> pd.pingTime >> pd.color >> pd.gd >> pd.anim;
 	return packet;
 }

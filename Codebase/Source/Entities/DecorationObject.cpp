@@ -135,6 +135,17 @@ DirectX::BoundingBox DecorationObject::getLocalBoundingBox() const
 	return m_mesh.getLocalBoundingBox();
 }
 
+const std::vector<float3> DecorationObject::s_decorationColors = {
+	GamePalette::Mineral::Purple::Top.getRGB(),
+	GamePalette::Mineral::Pink::Top.getRGB(),
+	GamePalette::Mineral::Red::Top.getRGB(),
+	GamePalette::Mineral::Orange::Top.getRGB(),
+	GamePalette::Mineral::Yellow::Top.getRGB(),
+	GamePalette::Mineral::Green::Top.getRGB(),
+	GamePalette::Mineral::Cyan::Top.getRGB(),
+	GamePalette::Mineral::Blue::Top.getRGB(),
+};
+
 bool DecorationObject::raycast(float3 rayPosition, float3 rayDirection, float& distance, float3& intersectionPosition, float3& intersectionNormal)
 {
 	return m_mesh.raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal, getMatrix());

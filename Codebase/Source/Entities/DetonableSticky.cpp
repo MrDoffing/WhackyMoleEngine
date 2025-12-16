@@ -11,6 +11,8 @@
 #include "Worm.h"
 #include "DecorationObject.h"
 #include "AudioController.h"
+#include "BotPlayer.h"
+#include "Mineral.h"
 
 void DetonableSticky::setHeld(bool held)
 {
@@ -27,12 +29,8 @@ DetonableSticky::DetonableSticky() : GameObject(Identifier::GetClassID<Detonable
 {
 	InitPhysics();
 
-	m_mesh.load("Bomb.fbx");
+	m_mesh.load("detonable.fbx");
 	m_mesh.setScale(m_scale);
-
-	m_fuse.load("Bomb_fuse.fbx");
-	m_fuse.setPosition(m_fuseOffset);
-	m_fuse.setScale(m_scale);
 
 	m_rubble.setSound("rubble");
 	m_explosionSound.setSound("explosion");
@@ -90,8 +88,6 @@ void DetonableSticky::_draw(const float4x4& matrix)
 {
 	m_mesh.draw(matrix);
 
-	m_fuse.draw(matrix);
-
 	//{ // DEBUG draw expected path
 	//	physx::PxVec3 ph_velocity = static_cast<physx::PxRigidDynamic*>(getActor())->getLinearVelocity();
 	//	float3 velocity(ph_velocity.x, ph_velocity.y, ph_velocity.z);
@@ -110,8 +106,8 @@ void DetonableSticky::_draw(const float4x4& matrix)
 
 float DetonableSticky::getExplosionDamageByDistance(float blastDamage, float blastRadius, float distanceToExplosion) const
 {
-	float radius_inner = blastRadius * 0.5f;
-	float radius_middle = blastRadius * 0.75f;
+	float radius_inner = blastRadius * 0.7f;
+	float radius_middle = blastRadius * 0.85f;
 	float radius_outer = m_blastRadius * 1.f;
 	float damage = 0;
 	if (distanceToExplosion < radius_inner)
@@ -178,6 +174,14 @@ void DetonableSticky::explode()
 				shardPtr->addForce(force);
 			}
 		}
+
+		// log destruction
+		if (getOwner() == Network::getInstance()->getClientId()) {
+			float totalDestruction = 0.f;
+			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
+				totalDestruction += voxelVolume * destruction[(UINT8)i] / 255.f;
+			Network::getInstance()->getStatsManager().userStat_incrementTerrainDestroyedBomb(totalDestruction);
+		}
 	}
 
 	//Scene::ExplodingLight expLight;
@@ -236,6 +240,12 @@ void DetonableSticky::explode()
 			float bombDistanceToMineral = DirectX::SimpleMath::Vector3::Distance(minerals->at(m)->getPosition(), explosionPosition);
 			if (bombDistanceToMineral <= blastRadius - mineralExplosionErrorPadding)
 			{
+				const float damage = 50.f;
+
+				if (getOwner() == Network::getInstance()->getClientId() && minerals->at(m)->getHealth() - damage <= 0.f) {
+					Network::getInstance()->getStatsManager().userStat_incrementDestroyedMineralsUsingBombs(1);
+				}
+
 				minerals->at(m)->takeDamage(50, CLIENT_ID_NULL);
 			}
 		}
@@ -338,13 +348,13 @@ void DetonableSticky::init(ClientID clientIdOwner)
 {
 	m_owner = clientIdOwner;
 
-	//m_blastForce = 600.f;
-	//m_blastRadius = 0.85f;
-	//m_blastDamage = 80;
+	m_blastForce = 600.f;
+	m_blastRadius = 0.85f;
+	m_blastDamage = 80;
 
-	m_blastForce = 900.f;
-	m_blastRadius = 1.3f;
-	m_blastDamage = 120;
+	//m_blastForce = 900.f;
+	//m_blastRadius = 1.3f;
+	//m_blastDamage = 120;
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Init, NetworkMessageDestination::Clients);
@@ -452,20 +462,6 @@ void DetonableSticky::_update(float dt)
 	{
 		m_fuseSound.setPosition(getPosition());
 
-		// fuse updating
-		m_fuse.setPosition(Lerp(m_fuseOffset, m_fuseOffset2, 0.f));
-		m_fuse.setRotation(Lerp(DirectX::SimpleMath::Quaternion(), m_fuseRotOffset, 0.f));
-
-		// fuse particles
-		if (m_fuseParticles.get()) {
-			float4x4 fuseTipMatrix = float4x4::CreateTranslation(m_fuseTipOffset) * m_fuse.getMatrix() * getMatrix();
-			float3 fuseTipPosition = float3::Transform(float3::Zero, fuseTipMatrix);
-			float3 fuseTipNormal = float3::TransformNormal(float3(1, 0, 0), fuseTipMatrix.Transpose().Invert());
-			fuseTipNormal.Normalize();
-			m_fuseParticles->setPosition(fuseTipPosition);
-			m_fuseParticles->lookTo(fuseTipNormal);
-		}
-
 		{ // update buildup
 			m_blastBuildupTimer += dt;
 			float blastProc = m_blastBuildupTimer / m_blastBuildupDuration;
@@ -494,14 +490,10 @@ void DetonableSticky::_update(float dt)
 			if (blastProc < 1.f) {
 				// buildup
 				m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
-				m_mesh.setColor(float3::One * Lerp<float>(1.f, 20.f, anim)); // white flash
-				m_fuse.setScale(m_scale * Lerp<float>(1.f, 1.2f, anim));
 			}
 			else {
 				// constant
 				m_mesh.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
-				m_mesh.setColor(Lerp<float3>(float3::One, float3(10, 0, 0), anim)); // red flash
-				m_fuse.setScale(m_scale * Lerp<float>(1.f, 1.25f, anim));
 			}
 
 			if (int(animX) - int(m_preAnimX) >= 1) {

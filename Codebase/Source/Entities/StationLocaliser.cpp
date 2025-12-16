@@ -71,7 +71,7 @@ void StationLocaliser::update(float dt)
 		m_backgroundAlphaFactor = 0;
 
 	// Separate alpha for deposit icon. Always show when a new deposit spawns
-	for (auto &sf : m_stationIcons)
+	for (auto& sf : m_stationIcons)
 	{
 		if (sf.second.timer < m_stationVisibilityDuration)
 		{
@@ -102,13 +102,38 @@ void StationLocaliser::showStation(int stationId)
 	{
 		m_stationIcons[stationId] = StationFlash();
 
-		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 50.0f);
+		std::shared_ptr<TextFormat> titleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 50.0f);
 		titleTextFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
-		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(GridPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
+		m_stationIcons[stationId].inventoryText = std::make_shared<Text>(UIPosition(float2(), float2(400.f, 50.f)), titleTextFormat, L"TEMP");
 		m_stationIcons[stationId].inventoryText->setScale(0.3f);
 	}
 
 	m_stationIcons[stationId].timer = 0.0f;
+}
+
+static std::vector<std::shared_ptr<MineralHotspot>> getClosestHotspots(const std::vector<std::shared_ptr<MineralHotspot>>& original, float3 playerPos, bool includeLatest)
+{
+	// Limit to max 3 closest hotspots + latest spawned one.
+	constexpr int maxHotspotsToShow = 3;
+	if (original.size() <= maxHotspotsToShow) return original;
+
+	auto mineralsCopy = original;
+
+	auto distanceToPlayer = [&playerPos](const auto& obj) -> float {
+		return (playerPos - obj->getPosition()).LengthSquared();
+		};
+	auto closer = [&distanceToPlayer](const auto& a, const auto& b) {
+		return distanceToPlayer(a) < distanceToPlayer(b);
+		};
+	// Get 3 closest hotspots
+	std::ranges::nth_element(mineralsCopy, mineralsCopy.begin() + maxHotspotsToShow - 1, closer);
+	mineralsCopy.resize(3);
+
+	if (includeLatest && !xtd::contains(mineralsCopy, original.back()))
+	{
+		mineralsCopy.push_back(original.back()); // always show latest hotspot
+	}
+	return mineralsCopy;
 }
 
 void StationLocaliser::drawUI()
@@ -190,9 +215,9 @@ void StationLocaliser::drawUI()
 
 	// draw mineral icons
 	Profiler::start("Draw Mineral Icons");
-	for (size_t i = 0; i < minerals.size(); i++)
+	for (const auto& mineral : getClosestHotspots(minerals, camera.getPosition(), m_hotspotIconAlpha > 0.f))
 	{
-		float3 position = minerals[i]->getPosition();
+		float3 position = mineral->getPosition();
 
 		float distance = (scene->getPlayer().getPosition() - position).Length();
 		float scaleFactor = Map(distance, m_scaleDistanceRange.x, m_scaleDistanceRange.y, 1, 0);
@@ -202,7 +227,7 @@ void StationLocaliser::drawUI()
 		bool drawHotspotBackground = false;
 
 		//Only show the latest icon when a new hotspot spawns
-		if (i == minerals.size() - 1) {
+		if (mineral == minerals.back()) {
 			iconAlpha = max(m_hotspotIconAlpha, m_iconAlpha);
 			drawHotspotBackground = true;
 		}
@@ -232,10 +257,10 @@ void StationLocaliser::drawUI()
 
 StationLocaliser::StationLocaliser()
 {
-	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(400.0f, 400.0f)), L"DepositStationFinderIcon.svg"));
-	m_icons.push_back(SVGLoader(GridPosition(float2(), float2(350.0f, 350.0f)), L"HotSpotFinderIcon.svg"));
-	m_arrow = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"arrowV3.svg");
-	m_iconBackground = SVGLoader(GridPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg"); //not needed, but I leave it for now
+	m_icons.push_back(SVGLoader(UIPosition(float2(), float2(400.0f, 400.0f)), L"DepositStationFinderIcon.svg"));
+	m_icons.push_back(SVGLoader(UIPosition(float2(), float2(350.0f, 350.0f)), L"HotSpotFinderIcon.svg"));
+	m_arrow = SVGLoader(UIPosition(float2(), float2(200.0f, 200.0f)), L"arrowV3.svg");
+	m_iconBackground = SVGLoader(UIPosition(float2(), float2(200.0f, 200.0f)), L"hotspotBackground.svg"); //not needed, but I leave it for now
 
-	
+
 }

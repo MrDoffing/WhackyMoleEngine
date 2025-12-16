@@ -14,18 +14,29 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Stats\StatsManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\I_Leaderboard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardManager.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardQuery.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_ChallengeMode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ChallengeModeUIState.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\GroupMatchmakingWidget.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\CharacterPreviewer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerAnimationStateMachine.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\TestPlayer.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Settings\SettingsUI\SettingsUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyCallback.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_LobbyMatch.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\I_Matchmaking.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendInfo.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendListItem.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Leaderboard\UILeaderboard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.h" />
@@ -170,7 +181,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\StateStack.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\BenchmarkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CommonMenuFoundation.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ControlsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CreditsUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\EditorState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\PlayModeUIState.h" />
@@ -179,7 +189,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\RemapUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LoadingState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyListUIState.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\MenuState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\NetworkState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ParticleCreationState.h" />
@@ -240,8 +249,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Crosshair\Crosshair.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScreenFlash\ScreenFlash.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DropDown\DropDownSelection.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridPosition.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridSystem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIPosition.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Images\Image.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\FontLoader.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Input.h" />
@@ -256,7 +264,6 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WindowPanel\WindowPanel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Culling\CullingTrees.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ErrorLogger\ErrorLogger.h" />
-    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\ErrorLogger\Logger.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\Event.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventListener.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Event\EventManager.h" />
@@ -364,16 +371,26 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\ToolVisual.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WoodenSign\WoodenSign.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Stats\StatsManager.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Settings\SettingsUI\SettingsUI.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\CharacterPreviewer.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardQuery.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_ChallengeMode.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ChallengeModeUIState.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\GroupMatchmakingWidget.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendInfo.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendListItem.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Leaderboard\UILeaderboard.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.cpp" />
@@ -500,7 +517,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\StateStack.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\BenchmarkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CommonMenuFoundation.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ControlsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\CreditsUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\EditorState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\PlayModeUIState.cpp" />
@@ -509,7 +525,6 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\RemapUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LoadingState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyListUIState.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\LobbyUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\MenuState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\NetworkState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ParticleCreationState.cpp" />
@@ -538,6 +553,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UINode.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIRect.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITextFormats.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIFonts.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UITransform.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Button\UIButton.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DigitInput\DigitInput.cpp" />
@@ -566,8 +582,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Crosshair\Crosshair.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScreenFlash\ScreenFlash.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\DropDown\DropDownSelection.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridPosition.cpp" />
-    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\GridSystem.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIPosition.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Images\Image.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\FontLoader.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Input.cpp" />
@@ -712,6 +727,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\ToolVisual.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WoodenSign\WoodenSign.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_valueiterator.inl" />

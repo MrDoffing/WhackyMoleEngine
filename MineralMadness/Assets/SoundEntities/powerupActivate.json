@@ -5,8 +5,8 @@
 	"items" : 
 	[
 		{
-			"pitch" : 0.80000001192092896,
-			"sound" : "mineral_pickup_5",
+			"pitch" : 1.0,
+			"sound" : "powerup_activate",
 			"volume" : 1.0
 		}
 	],

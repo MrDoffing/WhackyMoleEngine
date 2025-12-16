@@ -25,7 +25,7 @@ private:
 	const float m_minGain = 0.0f;
 
 	float m_masterVolume = 0.5f;
-	float m_musicVolume = 0.5f;
+	float m_musicVolume = 0.2f;
 	float m_effectsVolume = 1.0f;
 
 	std::vector<SoundInstance> m_playlist;

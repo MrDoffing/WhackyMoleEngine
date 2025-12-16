@@ -52,7 +52,8 @@ v2p main(Vertex ip, Material mc /*, PerInstance instanceData*/)
     output.wPos = mul(float4(ip.pos, 1), cb_objMatrices.worldMatrix); // world space
     output.vPos = mul(output.wPos, cb_camMatrices.viewMatrix); // view space
     output.hPos = mul(output.vPos, cb_camMatrices.projMatrix); // homogenous space
-    output.oPos = mul(float4(0, 0, 0, 1), cb_objMatrices.worldMatrix); // object space in world space?
+    float4 oPosTemp = mul(float4(0, 0, 0, 1), cb_objMatrices.worldMatrix); // object space in world space?
+    output.oPos = oPosTemp.xyz;
     output.uv = ip.uv;
     
     output.vNormal = mul(float4(ip.norm, 0), cb_objMatrices.worldInvTransMatrix).xyz; // world space

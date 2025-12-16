@@ -3,8 +3,8 @@
 #include "DrawableMesh.h"
 #include "PointLight.h"
 #include "ParticleSystem.h"
-#include "EnemyPlayer.h"
 #include "TextureRepository.h"
+#include "PLayerObject.h"
 
 class MineralShard : public GameObject
 {
@@ -33,18 +33,14 @@ private:
 	const float m_pullDistance = 1.25f;
 	const float m_grabDistance = 0.6f;
 
-	std::shared_ptr<GameObject> m_targetEnemyPlayer;
-	bool m_clientPlayerLocked = false;
-	bool m_targetAquired = false;
-
 	bool m_sleeping = false;
 
 	std::string m_modelName = "";
 
 	bool m_bugTarget = false;
 
-	double m_claimableTimer = 0.0;
-	double m_claimableDelay = 0.0;
+	float m_claimableTimer = 0.0f;
+	float m_claimableDelay = 0.0f;
 
 	std::shared_ptr<ParticleSystem> m_sparkle;
 
@@ -103,6 +99,6 @@ public:
 	bool isTargetForBug() const;
 	void markAsBugTarget(bool state);
 
-	void setClaimableDelay(double delay);
+	void setClaimableDelay(float delay);
 };
 

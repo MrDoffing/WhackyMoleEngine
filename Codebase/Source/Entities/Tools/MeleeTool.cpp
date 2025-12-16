@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Scene.h"
 #include "Physics.h"
 #include "MeleeTool.h"
 
@@ -6,6 +7,9 @@
 #include "ImpenetrableBox.h"
 #include "DecorationObject.h"
 #include "Worm.h"
+#include "BotPlayer.h"
+#include "EnemyPlayer.h"
+#include "Mineral.h"
 #include "Controls.h"
 
 // Tools
@@ -58,10 +62,6 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempEnemy->getPosition() - this->getPosition());
 			tempEnemy->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.weapontype = NetShared::DamageType::Pickaxe;
-			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
 			m_sound_hit_soft.setPosition(getPosition());
@@ -79,9 +79,6 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 			float toolKnockback = getStats().knockbackStrength;
 			float3 knockbackDir = Normalize(tempBot->getBodyPosition() - this->getPosition());
 			tempBot->dealDamage(toolDamage, Network::getInstance()->getClientId(), NetShared::DamageType::Pickaxe, knockbackDir * toolKnockback);
-			// Dispatch hitmarker event
-			RenderHitMarkerEvent event;
-			event.dispatch();
 			// Play hit sound
 			m_sound_hitmarker.play();
 			m_sound_hit_soft.setPosition(getPosition());
@@ -186,6 +183,12 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 				scene->m_player->giveBagScore(mineralValue);
 			}
 
+			// log destruction
+			float totalDestruction = 0.f;
+			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
+				totalDestruction += voxelVolume * destruction[(UINT8)i] / 255.f;
+			Network::getInstance()->getStatsManager().userStat_incrementTerrainDestroyedMelee(totalDestruction);
+
 			// Destroy terrain and do hit effect
 			Event_TerrainDestruction event;
 			event.position = intersectionPoint;
@@ -194,6 +197,17 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 			event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
 			event.dispatch();
 			Network::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
+
+			// Destroy decorations
+			const std::vector<std::shared_ptr<DecorationObject>>* decors = scene->getGameObjects<DecorationObject>();
+			for (auto decor : *decors)
+			{
+				const float dist = DirectX::SimpleMath::Vector3::Distance(decor->getPosition(), intersectionPoint);
+				if (dist <= destructionRadius)
+				{
+					decor->takeDamage(true);
+				}
+			}
 		}
 		break;
 	}
@@ -500,7 +514,7 @@ std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
 	switch (toolType)
 	{
 	default:
-		LOG_WARNING("Melee Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
+		ErrorLogger::logWarning("Melee Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
 		[[fallthrough]];
 	case MeleeToolType::Pickaxe:
 		toolPtr = std::make_unique<PickaxeTool>();

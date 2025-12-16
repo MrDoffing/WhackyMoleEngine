@@ -11,7 +11,7 @@ void Client_ServerConnection::connect(CSteamID steamId)
 	SteamNetworkingIdentity hostIdentity;
 	hostIdentity.SetSteamID(steamId);
 	m_hServerConnection = SteamNetworkingSockets()->ConnectP2P(hostIdentity, 0, 0, nullptr);
-	LOG_MESSAGE("Connecting to server. SteamId: " + std::to_string(steamId.ConvertToUint64()));
+	ErrorLogger::log("Connecting to server. SteamId: " + std::to_string(steamId.ConvertToUint64()));
 	m_isConnecting = true;
 }
 
@@ -21,7 +21,7 @@ void Client_ServerConnection::disconnect()
 	m_isConnecting = false;
 	onDisconnect();
 
-	LOG_MESSAGE("Server connection closed!");
+	ErrorLogger::log("Server connection closed!");
 	if (SteamNetworkingSockets() != nullptr)
 		SteamNetworkingSockets()->CloseConnection(m_hServerConnection, ESteamNetConnectionEnd::k_ESteamNetConnectionEnd_App_Generic, nullptr, false);
 	m_hServerConnection = k_HSteamNetConnection_Invalid;
@@ -69,7 +69,7 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 	ESteamNetworkingConnectionState eOldState = pCallback->m_eOldState;
 	ESteamNetworkingConnectionState eNewState = info.m_eState;
 
-	LOG_MESSAGE("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + asString(eNewState));
+	ErrorLogger::log("Connection " + std::to_string(pCallback->m_hConn) + " changed to state " + asString(eNewState));
 
 	//-----------------------------------------------------------------------------
 	// Triggered when a server rejects our connection (when connecting or connected)
@@ -81,7 +81,7 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 		m_isConnected = false;
 		m_isConnecting = false;
 		m_clientId = CLIENT_ID_NULL;
-		LOG_MESSAGE("Server connection closed (ClosedByPeer). Code: " + std::to_string(info.m_eEndReason));
+		ErrorLogger::log("Server connection closed (ClosedByPeer). Code: " + std::to_string(info.m_eEndReason));
 		if (eOldState == k_ESteamNetworkingConnectionState_Connected)
 			onDisconnect();
 		else if (eOldState == k_ESteamNetworkingConnectionState_Connecting || eOldState == k_ESteamNetworkingConnectionState_FindingRoute)
@@ -97,7 +97,7 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 		m_isConnected = false;
 		m_isConnecting = false;
 		m_clientId = CLIENT_ID_NULL;
-		LOG_MESSAGE("Server connection closed (ProblemDetectedLocally). Code: " + std::to_string(info.m_eEndReason));
+		ErrorLogger::log("Server connection closed (ProblemDetectedLocally). Code: " + std::to_string(info.m_eEndReason));
 		if (hConn == m_hServerConnection) // should always be true
 			m_hServerConnection = k_HSteamNetConnection_Invalid;
 		if (eOldState == k_ESteamNetworkingConnectionState_Connected)
@@ -116,7 +116,7 @@ void Client_ServerConnection::onNetConnectionStatusChanged(SteamNetConnectionSta
 	//-----------------------------------------------------------------------------
 	else if (eNewState == k_ESteamNetworkingConnectionState_Connected)
 	{
-		LOG_MESSAGE("Connected to server!");
+		ErrorLogger::log("Connected to server!");
 		m_steamId = SteamUser()->GetSteamID();
 		m_isConnected = true;
 		m_isConnecting = false;
@@ -211,7 +211,7 @@ void Client_ServerConnection::_send(const DataStream& packet, bool reliable)
 	if (m_hServerConnection == k_HSteamNetConnection_Invalid)
 		return;
 	if (packet.getDataSize() == 0 || packet.getDataPtr() == nullptr) {
-		LOG_ERROR("Tried sending empty packet!");
+		ErrorLogger::logError("Tried sending empty packet!");
 		return;
 	}
 
@@ -223,19 +223,19 @@ void Client_ServerConnection::_send(const DataStream& packet, bool reliable)
 	case k_EResultIgnored:
 		break;
 	case k_EResultInvalidParam:
-		LOG_WARNING("Failed sending data to server: Invalid connection handle, or the individual message is too big");
+		ErrorLogger::logWarning("Failed sending data to server: Invalid connection handle, or the individual message is too big");
 		break;
 	case k_EResultInvalidState:
-		LOG_WARNING("Failed sending data to server: Connection is in an invalid state");
+		ErrorLogger::logWarning("Failed sending data to server: Connection is in an invalid state");
 		break;
 	case k_EResultNoConnection:
-		LOG_WARNING("Failed sending data to server: Connection has ended");
+		ErrorLogger::logWarning("Failed sending data to server: Connection has ended");
 		break;
 	case k_EResultLimitExceeded:
-		LOG_WARNING("Failed sending data to server: There was already too much data queued to be sent");
+		ErrorLogger::logWarning("Failed sending data to server: There was already too much data queued to be sent");
 		break;
 	default:
-		LOG_WARNING("Failed sending data to server. Code: " + std::to_string(res));
+		ErrorLogger::logWarning("Failed sending data to server. Code: " + std::to_string(res));
 		break;
 	}
 }

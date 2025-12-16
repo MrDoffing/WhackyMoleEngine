@@ -1,10 +1,28 @@
 {
+  "language": "Türkçe",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Kendini havaya uçur!",
+        "unlock_detonable_bomb": "Bombaları kullanarak 75 minerali yok edin",
+        "unlock_drill": "Yakın dövüş aletlerini kullanarak 20 birim arazi kazın.",
+        "unlock_jetpack": "Havada 2 saniyeden fazla kalın.",
+        "unlock_magnetic_bomb": "Mıknatıs güçlendirmesini kullanarak diğer köstebeklerden 50 mineral çalın",
+        "unlock_rocket": "Uzun mesafeden 3 köstebeği yen.",
+        "unlock_shovel": "Diğer 10 köstebeği yen."
+      }
+    },
     "bag": "Çanta",
     "benchmark": {
       "run_again": "Yeniden çalıştır",
       "show_graph": "Grafiği göster",
       "table_header": "Ortalama ve en düşük %1"
+    },
+    "category": {
+      "hats": "Şapkalar",
+      "melee": "Yakın Dövüş",
+      "movement": "Hareket",
+      "throwable": "Fırlatılabilir"
     },
     "common": {
       "all": "Tümü",
@@ -21,9 +39,12 @@
       "game_mode": "Oyun modu",
       "game_modes": "Oyun modları",
       "high": "Yüksek",
+      "large": "Büyük",
       "leave": "Ayrılın",
       "loading": "Yükleniyor...",
+      "locked": "Kilitli",
       "low": "Düşük",
+      "massive": "Massive",
       "medium": "Orta",
       "minimal": "Minimal",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "Hiçbiri",
       "off": "Kapalı",
       "ok": "Tamam",
+      "password": "Şifre",
       "play": "Oyna",
       "players": "Oyuncular",
       "reset": "Sıfırla",
       "settings": "Ayarlar",
+      "small": "Küçük",
       "status": "Durum",
+      "tiny": "Minik",
       "title": "Başlık",
+      "too high": "Çok yüksek",
+      "unlocked": "Kilitli değil",
       "windowed": "Pencere modu",
       "yes": "Evet"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "Çevrimiçi Arkadaş Yok",
       "toggle": "Arkadaşlar/Grup"
     },
+    "hats": {
+      "bowler": "Melon şapka",
+      "captainhat": "Kaptan Şapkası",
+      "descriptions": {
+        "bowler": "İlk olarak 1849 yılında William Bowler tarafından üretilen bu şapka, bir şekilde köstebek kültürüne girmiştir. Herhangi bir köstebeği gösterişli bir züppe gibi gösterir ve şimdi siz de para kazanıyor, mineralleri bankalıyormuş gibi görünebilirsiniz!",
+        "captainhat": "Gallows Wharf'taki yerel bir serseri tarafından giyildiği söyleniyor. Hook and Anchor'ın yakınında keşfedildi.",
+        "duncecap": "Magmanın sadece \"baharatlı toprak\" olduğunu düşünen köstebek için. En parlak zihinlerden değil ama kesinlikle etraftaki en hevesli kazıcılardan biri.",
+        "meloncap": "Kavununuz için bir kavun şapkası, siz kavun. İltifatlar için olgunlaşmış ferahlatıcı bir moda ifadesi.",
+        "mininghelmet": "Old Reliable, çalışkan köstebeklerin favorisi. Bu sağlam şapka, bilinmeyenin derinliklerine inerken başınızı güvende ve yolunuzu aydınlık tutar.",
+        "partyhat": "Bazı köstebekler için parti hiç bitmez! Bu yeraltı parti hayvanları gittikleri her yere kutlamaları da beraberlerinde götürüyorlar. Konfeti, kahkaha ve şüpheli dans hareketleri dahil.",
+        "sylvesterhat": "Kendisine \"Blub blub blub\" unvanını bahşeden ünlü balıkçı Gallows Wharf'lı Toby tarafından giyilmiştir.",
+        "tophat": "Mağaraları kazmak zor ve terli bir iş olabilir, ancak bu, bunu yaparken şık görünemeyeceğiniz anlamına gelmez. Silindir şapka, tünel çöküşleri arasında bir fincan çay içmekten hoşlanan sofistike köstebekler içindir."
+      },
+      "duncecap": "Aptal Şapkası",
+      "meloncap": "Kavun kapağı",
+      "mininghelmet": "Madencilik Kaskı",
+      "partyhat": "Parti Şapkası",
+      "sylvesterhat": "Sylvester Şapka",
+      "tophat": "Silindir Şapka"
+    },
     "lobby": {
       "add_bot": "Bot ekle",
+      "cart_respawn_time": "Depositstation yeniden doğma süresi",
       "column_game_mode": "Oyun modu",
       "column_players": "Oyuncular",
       "column_status": "Durum",
@@ -116,17 +163,29 @@
       "creation_title": "Lobi oluştur",
       "custom": "Özel",
       "default": "Varsayılan",
-      "ffa_8p": "Herkes için ücretsiz (8 oyuncu)",
+      "enter_password": "Şifre Girin",
+      "ffa_4p": "Herkes herkese karşı (4 oyuncu)",
+      "ffa_8p": "Herkes herkese karşı (8 oyuncu)",
       "filter_title": "Lobi filtresi",
       "full": "Tam",
+      "game_time": "Oyun zamanı",
+      "hotspots": "Sıcak Noktalar",
       "in_match": "Maçta",
       "invite": "Davet et",
       "join": "Katıl",
       "kick": "At",
+      "larry_count": "Larry sayısı",
       "list_title": "Lobi listesi",
+      "lock_settings": "Ayarları kilitle",
+      "map_size": "Harita Boyutu",
+      "minerals": "Mineraller",
       "name_prefix": "Köstebek",
+      "number_of_carts": "Depozito İstasyonu Sayısı",
       "open": "Açık",
       "players": "Oyuncular",
+      "points_per_cart": "İstasyon başına kapasite",
+      "points_to_win": "Kazanmak İçin Puanlar",
+      "powerups": "Güçlendirmeler",
       "private": "Özel",
       "ready": "Hazır",
       "search_name": "Ada göre ara",
@@ -134,13 +193,16 @@
       "show_open": "Yalnızca açık olanları göster",
       "status": "Durum",
       "teams_2v2v2v2": "Takımlar (2v2v2v2)",
+      "teams_4v4": "Takımlar (4v4)",
       "unready": "Hazır değil"
     },
     "main_menu": {
       "contributers": "Künye",
+      "more_fun_with_friends": "Arkadaşlarla daha fazla eğlence!",
       "multiplayer": "Çok Oyunculu",
       "options": "Seçenekler",
       "play": "Oyun",
+      "press_to_start": "Tutorial başlatmak için herhangi bir yere basın",
       "singleplayer": "Tek Oyunculu",
       "title": "Mineral Çılgınlığı"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "Ev sahibi sizi lobiden kovdu.",
       "msg_prohibited_group_action": "Bir grup içindeyken yasak bir eylemde bulundunuz.",
       "msg_prohibited_join_request_to_group": "Maçtayken bir gruba katılamıyorum.",
+      "msg_wrong_password": "Yanlış şifre.",
       "title_kicked": "Lobiden atıldı",
       "title_prohibited_group_action": "Gruptan ayrılıyorum!",
-      "title_prohibited_join_request_to_group": "Katılma Talebi Başarısız!"
+      "title_prohibited_join_request_to_group": "Katılma Talebi Başarısız!",
+      "title_wrong_password": "Lobi Şifresi"
     },
     "pause": {
       "how_to_play": "Nasıl oynanır",
@@ -212,7 +276,7 @@
       },
       "searching": "Aranıyor...",
       "stop_searching": "Aramayı durdur",
-      "time": "Zaman:",
+      "time": "Kuyrukta geçen süre:",
       "title": "Hızlı oyun"
     },
     "settings": {
@@ -225,11 +289,14 @@
       "display_mode": "Ekran modu",
       "effects_volume": "Efekt ses seviyesi",
       "fullscreen": "Tam Ekran",
+      "language": "Dil",
+      "language_via_steam": "Steam karar versin",
       "master_volume": "Ana ses seviyesi",
       "moss_quality": "Yosun kalitesi",
       "mouse_sensitivity": "Fare hassasiyeti",
       "music_volume": "Müzik sesi",
       "resolution": "Ekran çözünürlüğü",
+      "show_fps": "FPS Göster",
       "vibration": "Titreşim",
       "video": "Video",
       "windowed": "Pencereli"
@@ -242,11 +309,22 @@
       "how_to_play": "Nasıl oynanır",
       "multiplayer_ununavailable": "Çoklu oyuncu kullanılamıyor.",
       "play": "Oyun",
+      "play_modes": "Oyun modları",
       "steam_not_connected_title": "Buhar bağlı değil",
-      "tutorial_prompt": "Öğreticiyi oynamak ister misiniz?"
+      "tutorial_prompt": "Tutorial oynamak ister misiniz?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Patlatmak",
+          "detonate_desc": "Yerleştirilen patlayıcıları patlatın.",
+          "throw": "Atmak",
+          "throw_desc": "Yapışkan patlayıcıyı fırlat."
+        },
+        "drill": {
+          "excavate": "Kazı",
+          "excavate_desc": "Arazide hızla ilerler."
+        },
         "dynamite": {
           "detonate": "Patlatmak",
           "detonate_desc": "Atılan tüm bombaları patlatır.",
@@ -259,14 +337,33 @@
           "hook": "Kıskaç",
           "hook_desc": "Kıskaç kolunu çıkarır ve bağlı araziye çeker."
         },
+        "jetpack": {
+          "boost": "Güçlendirme",
+          "boost_desc": "Kullanıcıyı belirli bir yöne doğru iterek geçici uçuş sağlar.",
+          "dash": "Dash",
+          "dash_desc": "Hareket yönünüze doğru hızlı bir sıçrama yapın."
+        },
+        "magnetic": {
+          "throw": "Atmak",
+          "throw_desc": "Bir alana hasar veren manyetik bomba fırlatır ve mineral parçalarını kendisine doğru çeker."
+        },
         "pickaxe": {
           "swing": "Savur",
           "swing_desc": "Kısa menzilli yakın dövüş silahı.",
           "throw": "At",
           "throw_desc": "Uzak hedefleri vurmak için kazmayı bumerang gibi fırlat."
+        },
+        "rocket": {
+          "fire": "Ateş edin.",
+          "fire_desc": "Çarpma anında patlayan bir güdümlü havai fişek roketi ateşleyin."
+        },
+        "shovel": {
+          "dig": "Kazmak",
+          "dig_desc": "Ağır vuruşlu yakın dövüş darbesi"
         }
       },
       "descriptions": {
+        "detonable": "Kontrol ve hassasiyet isteyen köstebekler için mükemmeldir. Patlayıcıları yerleştirin ve bir düğmeye tıklayarak hızlı bir şekilde patlatın!",
         "drill": "İlkel aletlerin de avantajı var; ama sanayi çağı gelmişken neden matkap kullanmayalım? Kazmada üstün, düelloda kırılgan.",
         "dynamite": "Tüm patlayıcıların anası! Bir köstebeğin elini süsleyen ilk şey. Onun gücüyle yeni bir üstün tür doğdu. Yolunuza çıkan herkese hükmetmek için kullanın.",
         "grapple": "Kollarının çok kısa olduğunu düşünenler için. Bu sizin suçunuz değil, atalarınızın suçu. Ama bunlarla böyle olmak zorunda değil. Tutun ve kalbinizin istediği yere çekin kendinizi. Bir Larry gibi özgür olun!",
@@ -276,6 +373,7 @@
         "rocket": "Bazı durumlarda kişisel alanınıza gerçekten ihtiyaç duyarsınız ama yine de en sevdiğiniz benlerle etkileşimi kaçırmak istemezsiniz. Bu renkli sevgi gösterilerini ateşleyin ve sizi asla unutmasınlar.",
         "shovel": "Bazı köstebekler kazmanın bu iş için yanlış bir alet olduğunu düşünür, çünkü kazarken kullanılacak en mantıklı alet elbette kürektir. Köstebeklerin kafasına vurmak için de harikadır."
       },
+      "detonable": "Patlatılabilir",
       "drill": "Matkap",
       "dynamite": "Dinamit",
       "grapple": "Kıskaçlı Kanca",
@@ -286,6 +384,7 @@
       "shovel": "Kürek",
       "stats": {
         "arc": "Ark",
+        "controlled": "Kontrollü",
         "damage": "Hasar",
         "detonation": "Patlama",
         "explosive": "Patlayıcı",
@@ -300,21 +399,23 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Minerallerinizi Para Yatırma İstasyonuna yatırın.",
+        "kill_bots": "Bir rakibi ortadan kaldırın",
         "mine_minerals": "Kazma kullanarak Maden Çıkarın.",
-        "pick_up_shards": "Parçalanmış Minerallerden Parçalar toplayın.",
+        "pick_up_shards": "Bombanızla mineralleri patlatarak parçalar oluşturun. Parçaları toplamak için kaldırın.",
         "switch_to_bomb": "Bombalamaya geç:",
         "use_grappling_hook": "Kancanı kullan:",
         "use_scanner": "Tarayıcınızı kullanın:"
       },
-      "play_tutorial": "Öğreticiyi oynatın",
+      "play_tutorial": "Tutorial oynatın",
       "task": {
         "deposit_minerals": "Maden yatakları",
+        "kill_bots": "Rakibi ortadan kaldırın",
         "mine_minerals": "Maden mineralleri",
         "pick_up_shards": "Parçaları topla",
         "use_grappling_hook": "Kıskaçlı Kanca Kullan",
         "use_scanner": "Tarayıcı kullanın"
       },
-      "title": "Öğretici:"
+      "title": "Tutorial:"
     }
   }
 }

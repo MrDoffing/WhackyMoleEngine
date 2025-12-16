@@ -235,20 +235,20 @@ void Mineral::setColorBySimilarity(float3 color)
 
 	float mostSimilarValue = 99;
 	float mostSimilarIndex = 99;
-	int size = s_mineralColors.size();
+	int size = static_cast<int>(s_mineralColors.size());
 	//We only want to compare every 3 colors as the rest are complimentary
-	for (int i = 0; i < s_mineralColors.size(); i+= 3)
+	for (int i = 0; i < size; i+= 3)
 	{
 		float hueFromArray = rgb2hsv(s_mineralColors.at(i)).x;
 		float similarity = abs(hue - hueFromArray);
 		if (similarity < mostSimilarValue)
 		{
 			mostSimilarValue = similarity;
-			mostSimilarIndex = i;
+			mostSimilarIndex = static_cast<float>(i);
 		}
 	}
 
-	setColorByIndex(mostSimilarIndex);
+	setColorByIndex(static_cast<int>(mostSimilarIndex));
 }
 
 void Mineral::setColorByIndex(int colorIndex)

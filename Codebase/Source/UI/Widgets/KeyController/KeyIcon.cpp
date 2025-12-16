@@ -150,6 +150,10 @@ keyInfo keyIcon::findSwitchIcon(keyInfo& key, std::wstring binding)
 	return key;
 }
 
+void keyIcon::refreshUI()
+{
+}
+
 void keyIcon::draw(const D2D1::Matrix3x2F& transform)
 {
 
@@ -300,16 +304,16 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 	else
 		m_controllerType = L"NA";
 
-	m_keyboardFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, calcuateSize(m_size, m_keyFontSize));
+	m_keyboardFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), calcuateSize(m_size, m_keyFontSize));
 
 	m_keyTextNormal = std::make_shared<Text>(
-		GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),
+		UIPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),
 		m_keyboardFormat,
 		L""
 	);
 
 	m_keyTextPressed = std::make_shared<Text>(
-		GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),
+		UIPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom),
 		m_keyboardFormat,
 		L""
 	);
@@ -319,8 +323,8 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 	m_keyTextNormal->setVisibility(false);
 	m_keyTextPressed->setVisibility(false);
 
-	m_keyNormal = std::make_shared<SVGLoader>(GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom), L"NA_NA.svg");
-	m_keyPressed = std::make_shared<SVGLoader>(GridPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom), L"NA_NA.svg");
+	m_keyNormal = std::make_shared<SVGLoader>(UIPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom), L"NA_NA.svg");
+	m_keyPressed = std::make_shared<SVGLoader>(UIPosition(position, float2(100.0f, 100.0f), HorAlign::Center, VerAlign::Bottom), L"NA_NA.svg");
 	m_keyPressed->setVisibility(false);
 
 	//I do not understand at all why I have to call this function twice in the beginning to update the size of the icons, everything else works just fine
@@ -331,6 +335,25 @@ keyIcon::keyIcon(float2 position, keyIcon::ButtonSize size, Controls::ControlFun
 	m_keyNormal->addChild(m_keyTextNormal);
 	m_keyPressed->addChild(m_keyTextPressed);
 
+}
+
+void keyIcon::setOpacity(float alpha)
+{
+	m_keyNormal->setOpacity(alpha);
+	m_keyPressed->setOpacity(alpha);
+	m_keyTextNormal->setOpacity(alpha);
+	m_keyTextPressed->setOpacity(alpha);
+}
+
+float2 keyIcon::getIconSize() const
+{
+	return m_keyNormal->getUIPosition().getSize();
+}
+
+void keyIcon::setControlFunction(Controls::ControlFunction function)
+{
+	m_function = function;
+	setKey();
 }
 
 void keyIcon::setKey()
@@ -368,10 +391,10 @@ void keyIcon::setKey()
 	key.pressedSize.y = calcuateSize(m_size, key.pressedSize.y);
 
 	//because of the "pushdown" visual the icons have to be alligned at the bottom.
-	m_keyNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
-	m_keyPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
-	m_keyTextNormal->setGridPosition(GridPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
-	m_keyTextPressed->setGridPosition(GridPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyNormal->setUIPosition(UIPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyPressed->setUIPosition(UIPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyTextNormal->setUIPosition(UIPosition(m_position, key.normalSize, HorAlign::Center, VerAlign::Bottom));
+	m_keyTextPressed->setUIPosition(UIPosition(m_position, key.pressedSize, HorAlign::Center, VerAlign::Bottom));
 
 	m_keyNormal->load(key.normalFilepath);
 	m_keyPressed->load(key.pressedFilepath);

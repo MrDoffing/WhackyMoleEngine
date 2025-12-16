@@ -1,7 +1,7 @@
 #ifndef __INTERSECTION_TESTS_HLSLI__
 #define __INTERSECTION_TESTS_HLSLI__
 
-// Source: https://viclw17.github.io/2018/07/16/raytracing-ray-sphere-intersection/ 
+// Source: https://viclw17.github.io/2018/07/16/raytracing-ray-sphere-intersection
 bool sphereIntersection(float3 rayPoint, float3 rayDir, float3 spherePoint, float sphereRadius, out float2 t)
 {
 	t = float2(0, 0);
@@ -13,7 +13,9 @@ bool sphereIntersection(float3 rayPoint, float3 rayDir, float3 spherePoint, floa
 
 	float det = b * b - 4 * a * c;
 	if (det < 0)
+	{
 		return false;
+	}
 
 	float t1 = (-b + sqrt(det)) / (2 * a);
 	float t2 = (-b - sqrt(det)) / (2 * a);

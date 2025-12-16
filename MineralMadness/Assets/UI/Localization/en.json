@@ -1,10 +1,28 @@
 {
+  "language": "English",
   "ui": {
+    "achievements": {
+      "descriptions": {
+        "suicide": "Blow yourself up!",
+        "unlock_detonable_bomb": "Destroy 75 minerals using bombs",
+        "unlock_drill": "Dig 20 units of terrain using melee tools.",
+        "unlock_jetpack": "Stay airborn for more than 2 seconds.",
+        "unlock_magnetic_bomb": "Steal 50 minerals from other moles using the magnet powerup",
+        "unlock_rocket": "Defeat 3 moles from long range.",
+        "unlock_shovel": "Defeat other 10 moles."
+      }
+    },
     "bag": "Bag",
     "benchmark": {
       "run_again": "Run again",
       "show_graph": "Show graph",
       "table_header": "Average 1% low"
+    },
+    "category": {
+      "hats": "Hats",
+      "melee": "Melee",
+      "movement": "Movement",
+      "throwable": "Throwable"
     },
     "common": {
       "all": "All",
@@ -21,9 +39,12 @@
       "game_mode": "Game mode",
       "game_modes": "Game modes",
       "high": "High",
+      "large": "Large",
       "leave": "Leave",
       "loading": "Loading...",
+      "locked": "Locked",
       "low": "Low",
+      "massive": "Massive",
       "medium": "Medium",
       "minimal": "Minimal",
       "minimum": "Minimum",
@@ -33,12 +54,17 @@
       "none": "None",
       "off": "Off",
       "ok": "OK",
+      "password": "Password",
       "play": "Play",
       "players": "Players",
       "reset": "Reset",
       "settings": "Settings",
+      "small": "Small",
       "status": "Status",
+      "tiny": "Tiny",
       "title": "Title",
+      "too high": "Too high",
+      "unlocked": "Unlocked",
       "windowed": "Windowed",
       "yes": "Yes"
     },
@@ -107,8 +133,29 @@
       "no_friends_online": "No Friends Online",
       "toggle": "Friends/Group"
     },
+    "hats": {
+      "bowler": "Bowler hat",
+      "captainhat": "Captain's Hat",
+      "descriptions": {
+        "bowler": "Originally crafted in 1849 by one William Bowler, this hat somehow rolled its way into mole culture. It makes any mole look like a dashing dandy baller, and now you too can look like you make bank, banking minerals!",
+        "captainhat": "Said to be worn by the local bum from Gallows Wharf. Discovered near The Hook and Anchor.",
+        "duncecap": "For the mole who thought magma was just \"spicy dirt\". Not the brightest of minds but certainly one of the most enthusiastic diggers around.",
+        "meloncap": "A melon cap for your melon, you melon. A refreshing fashion statement that is ripe for compliments.",
+        "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
+        "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included.",
+        "sylvesterhat": "Worn by the famous fisherman Toby of Gallows Wharf, who bestowed upon himself the self-acclaimed title \"Blub blub blub.\"",
+        "tophat": "Digging through caves might be hard, sweaty work, but that doesn't mean you can't look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses."
+      },
+      "duncecap": "Dunce Cap",
+      "meloncap": "Melon cap",
+      "mininghelmet": "Mining Helmet",
+      "partyhat": "Party Hat",
+      "sylvesterhat": "Sylvester Hat",
+      "tophat": "Top Hat"
+    },
     "lobby": {
       "add_bot": "Add bot",
+      "cart_respawn_time": "Depositstation respawn time",
       "column_game_mode": "Game mode",
       "column_players": "Players",
       "column_status": "Status",
@@ -116,17 +163,29 @@
       "creation_title": "Create lobby",
       "custom": "Custom",
       "default": "Default",
+      "enter_password": "Enter Password",
+      "ffa_4p": "Free for all (4 players)",
       "ffa_8p": "Free for all (8 players)",
       "filter_title": "Lobby filter",
       "full": "Full",
+      "game_time": "Game time",
+      "hotspots": "Hotspots",
       "in_match": "In match",
       "invite": "Invite",
       "join": "Join",
       "kick": "Kick",
+      "larry_count": "Larry Count",
       "list_title": "Lobby list",
+      "lock_settings": "Lock settings",
+      "map_size": "Map Size",
+      "minerals": "Minerals",
       "name_prefix": "Mole",
+      "number_of_carts": "Number of Deposit stations",
       "open": "Open",
       "players": "Players",
+      "points_per_cart": "Depositstation Mineral Capacity",
+      "points_to_win": "Points To Win",
+      "powerups": "Powerups",
       "private": "Private",
       "ready": "Ready",
       "search_name": "Search name",
@@ -134,13 +193,16 @@
       "show_open": "Show only open",
       "status": "Status",
       "teams_2v2v2v2": "Teams (2v2v2v2)",
+      "teams_4v4": "Teams (4v4)",
       "unready": "Unready"
     },
     "main_menu": {
       "contributers": "Credits",
+      "more_fun_with_friends": "More fun with friends!",
       "multiplayer": "Multiplayer",
       "options": "Options",
       "play": "Play",
+      "press_to_start": "Press anywhere to start tutorial",
       "singleplayer": "Singleplayer",
       "title": "Mineral Madness"
     },
@@ -155,9 +217,11 @@
       "msg_kicked": "The host has kicked you from the lobby.",
       "msg_prohibited_group_action": "You did a forbidden action when in a group.",
       "msg_prohibited_join_request_to_group": "Cannot join a group when in match.",
+      "msg_wrong_password": "Wrong password.",
       "title_kicked": "Kicked from lobby",
       "title_prohibited_group_action": "Leaving Group!",
-      "title_prohibited_join_request_to_group": "Join Request Failed!"
+      "title_prohibited_join_request_to_group": "Join Request Failed!",
+      "title_wrong_password": "Lobby Password"
     },
     "pause": {
       "how_to_play": "How to play",
@@ -216,7 +280,7 @@
       },
       "searching": "Searching...",
       "stop_searching": "Stop searching",
-      "time": "Time:",
+      "time": "Time in queue:",
       "title": "Quickplay"
     },
     "challenge_mode": {
@@ -233,11 +297,14 @@
       "display_mode": "Display mode",
       "effects_volume": "Sound effect volume",
       "fullscreen": "Fullscreen",
+      "language": "Language",
+      "language_via_steam": "Let Steam decide",
       "master_volume": "Master volume",
       "moss_quality": "Moss quality",
       "mouse_sensitivity": "Mouse sensitivity",
       "music_volume": "Music volume",
       "resolution": "Resolution",
+      "show_fps": "Show FPS",
       "vibration": "Vibration",
       "video": "Video",
       "windowed": "Windowed"
@@ -250,11 +317,22 @@
       "how_to_play": "How to play",
       "multiplayer_ununavailable": "Multiplayer is unavailable.",
       "play": "Play",
+      "play_modes": "Play modes",
       "steam_not_connected_title": "Steam not connected",
       "tutorial_prompt": "Would you like to play the tutorial?"
     },
     "tools": {
       "controls": {
+        "detonable": {
+          "detonate": "Detonate",
+          "detonate_desc": "Detonate planted explosives.",
+          "throw": "Throw",
+          "throw_desc": "Throw the sticky explosive."
+        },
+        "drill": {
+          "excavate": "Excavate",
+          "excavate_desc": "Quickly burrows through terrain."
+        },
         "dynamite": {
           "detonate": "Detonate",
           "detonate_desc": "Detonates any bombs thrown.",
@@ -267,14 +345,33 @@
           "hook": "Grappling hook",
           "hook_desc": "Ejects grappling hook and pulls to attached terrain."
         },
+        "jetpack": {
+          "boost": "Boost",
+          "boost_desc": "Propel user in given direction allowing for temporary flight.",
+          "dash": "Dash",
+          "dash_desc": "Perform a quick dash in your movement direction."
+        },
+        "magnetic": {
+          "throw": "Throw",
+          "throw_desc": "Throws magnetic bomb that deals damage in an area, pulling mineral shards towards it."
+        },
         "pickaxe": {
           "swing": "Swing",
           "swing_desc": "Close-range melee weapon.",
           "throw": "Throw",
           "throw_desc": "Throw the pickaxe like a boomerang to hit distant targets."
+        },
+        "rocket": {
+          "fire": "Fire away",
+          "fire_desc": "Fire off a homing firework rocket that explodes on impact."
+        },
+        "shovel": {
+          "dig": "Dig",
+          "dig_desc": "Heavy-hitting melee swing"
         }
       },
       "descriptions": {
+        "detonable": "Perfect for the mole who desires control and precison. Plant explosives and detonate them in quick succesion with the click of a button!",
         "drill": "Primitive tools have their benefits, but when the industrial age came to fruition, why not use a drill? It comes with superior digging power but is flimsy in a duel.",
         "dynamite": "The mother of all explosives! The very first to grace a mole's hand. With its power, a new superior species was born. Use it to dominate anyone who stands in your way.",
         "grapple": "For those who think their arms are too short. It's not your fault, it's your ancestors'. But with these, it doesn't have to be this way. Grab and pull yourself wherever your heart desires. Be free like Larry!",
@@ -284,16 +381,18 @@
         "rocket": "On some occasions, you really need your personal space, but you still don't want to miss out on interacting with your favourite moles. Fire these colourful displays of affection and they will never forget about you.",
         "shovel": "Some moles simply think that the pickaxe is the wrong tool for the job, as the most logical tool to use when digging is, of course, a shovel. Great for smacking moles in the head as well."
       },
+      "detonable": "Detonable",
       "drill": "Drill",
       "dynamite": "Dynamite",
       "grapple": "Grappling Hook",
       "jetpack": "Jetpack",
-      "magnetic": "Magnetic",
+      "magnetic": "Magnetic Bomb",
       "pickaxe": "Pickaxe",
       "rocket": "Rocket",
       "shovel": "Shovel",
       "stats": {
         "arc": "Arc",
+        "controlled": "Controlled",
         "damage": "Damage",
         "detonation": "Detonation",
         "explosive": "Explosive",
@@ -308,8 +407,9 @@
     "tutorial": {
       "objective": {
         "deposit_minerals": "Deposit your minerals in the deposit station.",
+        "kill_bots": "Eliminate an opponent",
         "mine_minerals": "Mine minerals using pickaxe.",
-        "pick_up_shards": "Pick up shards from shattered minerals.",
+        "pick_up_shards": "Blast minerals with your bomb to create shards. Pick up the shards to collect them.",
         "switch_to_bomb": "Switch to bomb with:",
         "use_grappling_hook": "Use your grappling hook:",
         "use_scanner": "Use your scanner:"
@@ -317,6 +417,7 @@
       "play_tutorial": "Play the tutorial",
       "task": {
         "deposit_minerals": "Deposit minerals",
+        "kill_bots": "Eliminate opponent",
         "mine_minerals": "Mine minerals",
         "pick_up_shards": "Pick up shards",
         "use_grappling_hook": "Use grappling hook",

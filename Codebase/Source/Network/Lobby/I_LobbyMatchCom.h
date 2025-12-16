@@ -14,7 +14,7 @@ public:
 	virtual CSteamID getLobbyOwner() const = 0;
 	virtual bool isLobbyOwner() const = 0;
 	virtual std::vector<LobbyPlayerInfo> getLobbyPlayers() const = 0;
-	virtual LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) = 0;
+	virtual bool getLobbyPlayer(CSteamID steamId, LobbyPlayerInfo& player) const = 0;
 	virtual std::vector<LobbyTeamInfo> getLobbyTeams() const = 0;
 
 	/* Public Lobby Messages */

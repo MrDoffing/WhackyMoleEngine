@@ -18,9 +18,8 @@ void JetpackTool::_draw(const float4x4& matrix)
 
 float4x4 JetpackTool::getDrawTransform(DrawableAnimation& player)
 {
-	const float3 toolOffset(0.f, 0.21, -0.11f);
-	float4x4 boneMatrix = player.getBoneMatrix(0);
-	float4x4 toolMatrix = float4x4::CreateScale(0.1f) * float4x4::CreateRotationX(DirectX::XM_PI / 2) * float4x4::CreateTranslation(toolOffset) * boneMatrix;
+	float4x4 boneMatrix = player.getBoneMatrix(75);
+	float4x4 toolMatrix = float4x4::CreateScale(0.1f) * float4x4::CreateRotationX(DirectX::XM_PI / 2.f) * boneMatrix;
 
 	return toolMatrix;
 }
@@ -171,7 +170,7 @@ void JetpackTool::updateInteraction(float dt)
 	}
 	// Dash logic
 	float3 horMov = Controls::getHorizontalMovementInput();
-	if (IO::keyPressed(DirectX::Keyboard::LeftShift) || Controls::controlPressed(Controls::MOVEMENT)) {
+	if (Controls::controlPressed(Controls::MOVEMENT)) {
 		if (m_dashChargeCost <= m_charge) {
 			m_charge -= m_dashChargeCost;
 

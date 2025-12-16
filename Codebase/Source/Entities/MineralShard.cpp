@@ -29,18 +29,7 @@ void MineralShard::_draw(const float4x4& matrix)
 	if (!m_initialized)
 		return; // dont draw if not initialized
 
-	Transformation transform;
-	if (m_targetAquired)
-	{
-		float3 targetPosition = (m_clientPlayerLocked ? getScene()->getPlayer().getPosition() : m_targetEnemyPlayer->getPosition());
-		float distance = (getPosition() - targetPosition).Length();
-		float linScaleFactor = Clamp<float>(Map(distance, m_grabDistance, m_pullDistance, 1, 0), 0, 1);
-		float mappedScaleFactor = 1 - (float)pow(linScaleFactor, 2);
-		transform.setScale(mappedScaleFactor);
-	}
-	else
-		transform.setScale(1.f);
-	DrawableObject::updateMatrixBuffer(transform.getMatrix() * matrix);
+	DrawableObject::updateMatrixBuffer(matrix);
 
 	if (m_objectBuffer.isInitilized()) {
 		m_objectBuffer.cb_topColor = m_mesh.getColor().getRGBA();
@@ -408,7 +397,7 @@ void MineralShard::markAsBugTarget(bool state)
 	m_bugTarget = state;
 }
 
-void MineralShard::setClaimableDelay(double delay)
+void MineralShard::setClaimableDelay(float delay)
 {
 	m_claimableDelay = delay;
 }

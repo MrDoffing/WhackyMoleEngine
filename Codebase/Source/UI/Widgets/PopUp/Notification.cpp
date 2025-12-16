@@ -1,177 +1,146 @@
 #include "pch.h"
 #include "Notification.h"
 #include "UITextFormats.h"
+#include "UIPosition.h"
 
 
-
-void Notification::scale()
+void Notification::refreshUI()
 {
-	// Will scale later
-}
+	float scale = getGlobalScale();
+	float2 position = m_UIPosition.getPosition();
+	//The backgrounds
+	m_background->setUIPosition(UIPosition(position, m_notificationSize * scale, HorAlign::Left, VerAlign::Top));
+	m_colorStrip->setUIPosition(UIPosition(position, m_titleBackgroundSize * scale, HorAlign::Left, VerAlign::Top));
 
-void Notification::updatePosition()
-{
-	m_background->setGridPosition(m_gridPosition);
-
+	//The icon
 	if (m_icon != nullptr)
 	{
-		float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
-		m_icon->setGridPosition(
-			GridPosition(
-				iconPosition,
-				m_iconSize
-			)
-		);
+		float2 iconPosition = position + (float2(m_iconGeneric.x * 0.5f, m_titleBackgroundSize.y + (m_iconGeneric.y * 0.5f)) * scale);
+		//The triangle and circle have different sizes
+		if (m_notificationType = NotificationType::Warning) {
+			m_icon->setUIPosition(UIPosition(iconPosition, m_iconTriangleSize * scale, HorAlign::Center, VerAlign::Center));
+			m_padding = (m_notificationSize.y - m_titleBackgroundSize.y - m_iconTriangleSize.y) * 0.5f;
+			m_icon->refreshUI();
+		}
+		else {
+			m_icon->setUIPosition(UIPosition(iconPosition, m_iconCircleSize * scale, HorAlign::Center, VerAlign::Center));
+			m_padding = (m_notificationSize.y - m_titleBackgroundSize.y - m_iconCircleSize.y) * 0.5f;
+			m_icon->refreshUI();
+		}
 	}
 
-	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
-	m_title->setGridPosition(
-		GridPosition(
-			titlePosition,
-			m_titleSize,
-			HorAlign::Left, VerAlign::Center
-		)
-	);
+	//The text;
+	float2 titlePosition = position + (float2(m_iconGeneric.x, 0.0f) * scale);
+	float2 titleSize = (m_titleBackgroundSize) - float2(m_iconGeneric.x, 0.0f);
+	m_title->setUIPosition(UIPosition(titlePosition, titleSize * scale, HorAlign::Left, VerAlign::Top));
+	m_title->setFontSize(m_fontSize * scale);
+	m_title->refreshUI();
 
-	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
-	m_text->setGridPosition(
-		GridPosition(
-			textPosition,
-			m_textSize,
-			HorAlign::Left, VerAlign::Center
-		)
-	);
-
+	float2 textPosition = position + (float2(m_iconGeneric.x, m_titleBackgroundSize.y + m_padding) * scale);
+	float2 textSize = (m_notificationSize) - float2(m_iconGeneric.x + m_padding, m_titleBackgroundSize.y + m_padding + m_padding);
+	m_text->setUIPosition(UIPosition(textPosition, textSize * scale, HorAlign::Left, VerAlign::Top));
+	m_text->setFontSize(m_fontSize * scale);
+	m_text->refreshUI();
 }
 
 void Notification::updateTimeVisiable(float dt)
 {
 	if (m_fade)
 	{
-		m_timeVisiable -= dt;
+		m_timeVisiable -= (float)dt;
 		if (m_timeVisiable < 0.0f)
 		{
 			//update fade
-			m_opacity -= dt * 1.0f;
+			m_opacity -= (float)dt * 1.0f;
 			setOpacity(m_opacity);
 		}
 	}
 }
 
-GridPosition Notification::calculateGridPosition(float2 position, std::wstring title, std::shared_ptr<TextFormat> titleFormat, std::wstring text, std::shared_ptr<TextFormat> textFormat)
+float2 Notification::calculateNotificationSize(std::wstring text, std::shared_ptr<TextFormat> format)
 {
-	float2 titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
-	if (titleSize.x > m_maxTextWidth)
+	float scale = getGlobalScale();
+	float2 size = measureText(text, format->getFontName(), format->getFontSize(), m_maxWidth * scale);
+	if (size.x > m_maxWidth)
 	{
-		titleSize.x = m_maxTextWidth;
+		size.x = m_maxWidth;
 	}
-
-	float2 textSize = measureText(text, textFormat->getFontName(), textFormat->getFontSize(), m_maxTextWidth);
-	if (textSize.x > m_maxTextWidth)
-	{
-		textSize.x = m_maxTextWidth;
-	}
-
-	float width = max(titleSize.x, textSize.x) + m_iconSize.x + m_widthPadding * 3.0f;
-	float height = titleSize.y + textSize.y + m_heightPadding * 2.0f + m_titleTextPadding;
-
-	GridPosition gridPosition = GridPosition(
-		position.x,
-		position.y,
-		position.x + width,
-		position.y + height
-	);
-
-	return gridPosition;
+	return size;
 }
-
-
 
 Notification::Notification(float2 position, std::wstring title, std::wstring text, std::wstring icon, float secondsVisiable) noexcept
 {
-	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 23.0f);
-	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General, 20.0f);
+	//Steph has a 2K screen so it's just easier for me to make things after my screen first and then change
+	m_localScale = 0.5f;
+	float scale = getGlobalScale();
+	std::shared_ptr<TextFormat> titleFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_fontSize);
+	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), m_fontSize);
+	titleFormat->setParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
 	titleFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 	textFormat->setTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
 
-	m_gridPosition = calculateGridPosition(position, title, titleFormat, text, textFormat);
-	
+	if (icon == L"Info_icon.svg") {
+		m_notificationType = NotificationType::Information;
+		m_colorStripColor = UIPalette::Notification::Infomation;
+	}
+	else if (icon == L"Warning_icon.svg") {
+		m_notificationType = NotificationType::Warning;
+		m_colorStripColor = UIPalette::Notification::Warning;
+	}
+	else {
+		m_notificationType = NotificationType::Error;
+		m_colorStripColor = UIPalette::Notification::Error;
+	}
+
+	m_notificationSize = float2(m_maxWidth, m_notificationHeight);
+	m_titleBackgroundSize = float2(m_maxWidth, m_colorStripHeight);
+	m_titleSize = calculateNotificationSize(title, titleFormat);
+	m_textSize = calculateNotificationSize(text, titleFormat);
+	/*
+	if (m_titleSize.x < m_textSize.x) {
+		m_notificationSize.x = m_titleSize.x;
+		m_titleBackgroundSize.x = m_titleSize.x;
+	}
+	else {
+		m_notificationSize.x = m_textSize.x;
+		m_titleBackgroundSize.x = m_textSize.x;
+	}*/
+
+	m_notificationSize.x += m_iconGeneric.x;
+	m_titleBackgroundSize.x += m_iconGeneric.x;
+	m_UIPosition = UIPosition(position, m_notificationSize * scale, HorAlign::Left, VerAlign::Top);
 
 
-	m_titleSize = measureText(title, titleFormat->getFontName(), titleFormat->getFontSize(), m_maxTextWidth);
-	m_titleSize.x = m_maxTextWidth;
-
-	float2 titlePosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding * 2.0f + m_iconSize.x, m_gridPosition.getAbsolutePosition().m_top + m_heightPadding + m_titleSize.y / 2.0f);
-	m_title = std::make_shared<Text>(
-		GridPosition(
-			titlePosition,
-			m_titleSize,
-			HorAlign::Left, VerAlign::Center
-		),
-		titleFormat,
-		title
-	);
-	m_title->setColor(UIPalette::Notification::Text);
-
-
-	
-	m_textSize = measureText(text, textFormat->getFontName(), textFormat->getFontSize(), m_maxTextWidth);
-	m_textSize.x = m_maxTextWidth;
-
-	float2 textPosition = float2(titlePosition.x, titlePosition.y + m_titleSize.y / 2.0f + m_titleTextPadding + m_textSize.y / 2.0f);
-	m_text = std::make_shared<Text>(
-		GridPosition(textPosition, m_textSize, HorAlign::Left, VerAlign::Center),
-		textFormat,
-		text
-	);
-	
-
-
-	float2 iconPosition = float2(m_gridPosition.getAbsolutePosition().m_left + m_widthPadding + m_iconSize.x / 2.0f, (m_gridPosition.getAbsolutePosition().m_top + m_gridPosition.getAbsolutePosition().m_bottom) / 2.0f);
-	m_icon = std::make_shared<SVGLoader>(
-		GridPosition(iconPosition, m_iconSize), 
-		icon
-	);
-
-
-
-	m_background = std::make_shared<UIRectangle>(m_gridPosition);
+	m_background = std::make_shared<UIRectangle>();
 	m_background->setSolidFillColor(m_backgroundColor);
-
-
+	m_colorStrip = std::make_shared<UIRectangle>();
+	m_colorStrip->setSolidFillColor(m_colorStripColor);
+	m_title = std::make_shared<Text>(UIPosition(), titleFormat, title);
+	m_text = std::make_shared<Text>(UIPosition(), textFormat, text);
+	m_icon = std::make_shared<SVGLoader>(UIPosition(), icon);
 
 	m_UIRoot = std::make_shared<UIGroup>();
 	UINode::addChild(m_UIRoot);
+	m_UIRoot->setIsRootParent(true);
+
+	//Add children
 	m_UIRoot->addChild(m_background);
-	if (m_icon != nullptr)
-		m_UIRoot->addChild(m_icon);
-	m_UIRoot->addChild(m_title);
-	m_UIRoot->addChild(m_text);
+	m_background->addChild(m_colorStrip);
+	m_colorStrip->addChild(m_title);
+	if (m_icon != nullptr) {
+		m_background->addChild(m_icon);
+	}
+	m_background->addChild(m_text);
 
 	setTimeVisiable(secondsVisiable);
+	refreshUI();
 }
 
 
 
 void Notification::setPosition(float2 position)
 {
-	GridPosition oldGridPosition = m_gridPosition;
-	m_gridPosition = GridPosition(
-		position.x,
-		position.y,
-		position.x + oldGridPosition.getAbsolutePosition().m_width,
-		position.y + oldGridPosition.getAbsolutePosition().m_height
-	);
-}
-
-void Notification::setText(std::wstring text)
-{
-	m_text->setText(text);
-}
-
-void Notification::setTitle(std::wstring title)
-{
-	m_title->setText(title);
+	m_UIPosition = UIPosition(position, m_UIPosition.getSize(), HorAlign::Left, VerAlign::Top);
 }
 
 // Function used for fading in and out of the widget
@@ -179,11 +148,15 @@ void Notification::setTitle(std::wstring title)
 void Notification::setOpacity(float alpha)
 {
 	m_backgroundColor.m_opacity = alpha - 0.2f;
+	m_colorStripColor.m_opacity = alpha - 0.2f;
 	m_background->setSolidFillColor(m_backgroundColor);
-	m_title->setOpacity(alpha);
-	m_text->setOpacity(alpha);
+	m_colorStrip->setSolidFillColor(m_colorStripColor);
+
 	if (m_icon != nullptr)
 		m_icon->setOpacity(alpha);
+
+	m_title->setOpacity(alpha);
+	m_text->setOpacity(alpha);
 }
 
 // Used if you want to reset the timer
@@ -219,5 +192,5 @@ bool Notification::isFinished() const
 void Notification::update(float dt)
 {
 	updateTimeVisiable(dt);
-	updatePosition();
+	refreshUI();
 }

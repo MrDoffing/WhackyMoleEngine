@@ -440,19 +440,27 @@ std::shared_ptr<GameObject> Scene::raycast(float3 rayPosition, float3 rayDirecti
 		obj = m_mc;
 
 	// bounding box
-	const std::vector<std::shared_ptr<ImpenetrableBox>>* boxes = getGameObjects<ImpenetrableBox>();
-	for (size_t i = 0; i < boxes->size(); i++)
+	const std::vector<std::shared_ptr<ImpenetrableBox>>& boxes = *getGameObjects<ImpenetrableBox>();
+	for (auto box : boxes)
 	{
-		if (boxes->at(i)->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
-			obj = boxes->at(i);
+		if (box->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			obj = box;
 	}
 
 	// minerals
-	const std::vector<std::shared_ptr<Mineral>>* minerals = getGameObjects<Mineral>();
-	for (size_t i = 0; i < minerals->size(); i++)
+	const std::vector<std::shared_ptr<Mineral>>& minerals = *getGameObjects<Mineral>();
+	for (auto mineral : minerals)
 	{
-		if (minerals->at(i)->mineralRaycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
-			obj = minerals->at(i);
+		if (mineral->mineralRaycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			obj = mineral;
+	}
+
+	// worms
+	const std::vector<std::shared_ptr<Worm>>& worms = *getGameObjects<Worm>();
+	for (auto worm : worms)
+	{
+		if (worm->raycast(rayPosition, rayDirection, distance, intersectionPosition, intersectionNormal))
+			obj = worm;
 	}
 
 	return obj;

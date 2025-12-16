@@ -7,7 +7,6 @@
 // The image object is flexiable in that the position and size doesn't have to be the same as the image file.
 class Image : public UIComponent {
 private:
-	Microsoft::WRL::ComPtr<IWICImagingFactory> m_bitMapFactory;
 	Microsoft::WRL::ComPtr<IWICBitmapDecoder> m_bitMapDecoder;
 	Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> m_bitMapSource;
 	Microsoft::WRL::ComPtr<IWICFormatConverter> m_bitMapConvert;
@@ -19,23 +18,22 @@ private:
 	float m_opacity;
 
 	std::wstring getImageFilePath(std::wstring imageFile);
-	bool createBitMapFactory();
 	bool encodeBitMapFile(PCWSTR filePath);
 	bool fetchImageFrame();
 	bool createFormatConverter();
 	bool createDirect2DBitMap(ID2D1Bitmap** bitmap);
-	void scale() override;
 	void draw(const D2D1::Matrix3x2F& transform) override;
 public:
-	Image(GridPosition position = GridPosition(), std::wstring imageFile = L"") noexcept;
+	Image(UIPosition position = UIPosition(), std::wstring imageFile = L"") noexcept;
 	virtual ~Image() = default;
 
+	bool load(uint8* rawTextureRGBA, size_t width, size_t height);
 	void load(std::wstring imageFile);
 
+	std::wstring getFileName() const;
 	void setOpacity(float alpha);
-	void setGridPositionType(GRID_POSITION_TYPE positionType);
 	void keepResolutionRatio(bool state);
 
-	void update() override;
+	void refreshUI() override;
 };
 

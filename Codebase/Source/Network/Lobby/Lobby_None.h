@@ -19,7 +19,7 @@ public:
 	bool isLobbyOwner() const override { return false; }
 	bool isInLobby() const override { return false; }
 	std::vector<LobbyPlayerInfo> getLobbyPlayers() const override { return std::vector<LobbyPlayerInfo>(); }
-	LobbyPlayerInfo* getLobbyPlayer(CSteamID steamId) override { return nullptr; }
+	bool getLobbyPlayer(CSteamID steamId, LobbyPlayerInfo& player) const override { return false; }
 	std::vector<LobbyTeamInfo> getLobbyTeams() const override { return std::vector<LobbyTeamInfo>(); }
 
 	void createLobby(const LobbyCreationInfo& lobbyCreationInfo) override {}
