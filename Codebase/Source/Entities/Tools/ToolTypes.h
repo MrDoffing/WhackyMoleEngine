@@ -36,6 +36,7 @@ enum class HatType : UINT8 {
 	MelonCap,
 	CaptainHat,
 	SylvesterHat,
+	SantaHat,
 	LENGTH
 };
 
@@ -47,5 +48,6 @@ const std::vector<std::string> hatModelNames = {
 	"Mole_Hat_Bowler.fbx",
 	"Mole_Hat_MelonCap.fbx",
 	"Mole_Hat_CaptainHat.fbx",
-	"Mole_Hat_SylvesterHat.fbx"
+	"Mole_Hat_SylvesterHat.fbx",
+	"Mole_Hat_SantaHat.fbx",
 };
