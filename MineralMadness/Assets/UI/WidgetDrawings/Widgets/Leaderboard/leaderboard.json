@@ -1,0 +1,31 @@
+{
+  "Rectangle": {
+    "Widget": "Rectangle",
+    "Position": {
+      "x": 0,
+      "y": 0
+    },
+    "Rect": {
+      "Position": {
+        "x": 0,
+        "y": 0
+      },
+      "Size": {
+        "x": 600,
+        "y": 400
+      },
+      "Alignment": ""
+    },
+    "Fill_Color": "Test",
+    "Outline": {
+      "Color": {
+        "r": 255,
+        "g": 255,
+        "b": 255,
+        "a": 255
+      },
+      "Thickness": 3
+    },
+    "Roundess": 15
+  }
+}

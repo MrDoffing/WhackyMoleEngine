@@ -37,7 +37,12 @@ ChallengeModeUIState::ChallengeModeUIState() : StateItem("ChallengeModeUIState")
 	// Leaderboard Widget
 	m_leaderboardWidget = std::make_shared<UILeaderboard>(UIPosition(float2(), float2(600, 400), HorAlign::Center, VerAlign::Center));
 	m_leaderboardWidget->setTranslation(float2(screenSize.x / 2, screenSize.y / 2 - 50.f));
-	m_group->addChild(m_leaderboardWidget);
+	//m_group->addChild(m_leaderboardWidget);
+
+	m_widgetDrawing = std::make_shared<UIWidgetDrawing>();
+	m_widgetDrawing->setTranslation(float2(screenSize.x / 2, screenSize.y / 2 - 50.f));
+	m_group->addChild(m_widgetDrawing);
+	m_widgetDrawing->load("Leaderboard/leaderboard.json");
 }
 
 void ChallengeModeUIState::init()
@@ -52,6 +57,8 @@ void ChallengeModeUIState::update(float dt)
 {
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);
+
+	m_widgetDrawing->update(dt);
 
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
 

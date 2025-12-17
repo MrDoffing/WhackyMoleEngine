@@ -260,6 +260,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Notification.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIComponent.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\TextFormat.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIWidgetDrawing.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIGroup\UIGroup.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WindowPanel\WindowPanel.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Utility\Culling\CullingTrees.h" />
@@ -593,6 +594,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\PopUp\Notification.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIComponent.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\Format\TextFormat.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIWidgetDrawing.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\UIGroup\UIGroup.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WindowPanel\WindowPanel.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Utility\Culling\CullingTrees.cpp" />

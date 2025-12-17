@@ -1,0 +1,88 @@
+{
+  /* Components (or Widgets)
+   - Group,
+   - Rectangle,
+   - Ellipse,
+   - Shape,
+   - Button,
+   - Text
+  */
+  /* General Info
+  // Basic
+   - Widget : string (type of component)
+   - Components : array<Component>
+  // Transform
+   - Position : Vec2,
+   - Rotation : float (in degrees),
+   - Scale    : Vec2 | float
+  // Rect (Variants)
+   - Basic: left, right, top, bottom
+   - Oriented: Vec2 (position), Vec2 (size), HorAlignment, VerAlignment
+  */
+
+  /* Widget: Group
+  Nothing
+  */
+
+  /* Widget: Rectangle
+  Fill Color : {r,g,b} | string
+  Outline 
+    Brush : DynamicBrush
+    Thickness : float
+  Roundess : float
+  */
+
+  /* Widget: Ellipse
+  Fill Color : DynamicBrush
+  Outline 
+    Color : DynamicBrush
+    Thickness : float
+  */
+
+  "Group0": {
+    "Widget": "Group",
+    "Position": {
+      "x": 100,
+      "y": 100
+    },
+    "Rotation": 0,
+    "Scale": {
+      "x": 1,
+      "y": 1
+    },
+    "Components": {
+      "Rectangle1": {
+        "Widget": "Rectangle",
+        "Position": {
+          "x": 0,
+          "y": 0
+        },
+        "Rotation": 15,
+        "Scale": 1,
+        "Rect": {
+          "Left": 0,
+          "Right": 100,
+          "Top": 0,
+          "Bottom": 50
+        },
+        "Fill_Color": {
+          "r": 255,
+          "g": 0,
+          "b": 0,
+          "a": 255
+        },
+        "Outline_Color": "Blue",
+        "Roundess": 5
+      },
+      "test1": {
+        "Widget": "test1.json",
+        "Position": {
+          "x": 100,
+          "y": 100
+        },
+        "Rotation": 45,
+        "Scale": 2
+      }
+    }
+  }
+}
