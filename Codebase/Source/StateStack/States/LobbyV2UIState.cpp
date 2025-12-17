@@ -1700,8 +1700,8 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		{ // Santa Hat
 			HatDescription desc;
 			desc.type = HatType::SantaHat;
-			desc.name = Localization::getWString(L"ui.hats.sylvesterhat");
-			desc.iconName = "icon_sylvester.png";
+			desc.name = Localization::getWString(L"ui.hats.santahat");
+			desc.iconName = "icon_santahat.png";
 			desc.description = Localization::getWString(L"ui.hats.descriptions.santahat");
 			m_hatDescriptions.push_back(desc);
 		}
