@@ -285,7 +285,13 @@
     },
     "challenge_mode": {
       "title": "Challenge Mode",
-      "start_button_text": "Start"
+      "start_button_text": "Start Challenge",
+      "column_rank": "Rank",
+      "column_user": "User",
+      "column_score": "Score",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Friends"
     },
     "settings": {
       "audio": "Audio",

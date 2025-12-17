@@ -20,7 +20,7 @@ public:
 	virtual const std::vector<LeaderboardEntry>& getEntries() const { static std::vector<LeaderboardEntry> dummy; return dummy; };
 
 	virtual void downloadLeaderboardEntries_global(int rangeStart, int rangeEnd) {}
-	virtual void downloadLeaderboardEntries_friends(int rangeStart, int rangeEnd) {}
+	virtual void downloadLeaderboardEntries_friends() {}
 	virtual void downloadLeaderboardEntries_globalAroundUser(int rangeStart, int rangeEnd) {}
 
 	virtual void uploadScore(int score, bool forceUpdate = false) {}

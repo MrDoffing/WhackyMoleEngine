@@ -38,7 +38,7 @@ public:
 	const std::vector<LeaderboardEntry>& getEntries() const override { return m_entries; }
 
 	void downloadLeaderboardEntries_global(int rangeStart, int rangeEnd) { downloadLeaderboardEntries(ELeaderboardDataRequest::k_ELeaderboardDataRequestGlobal, rangeStart, rangeEnd); }
-	void downloadLeaderboardEntries_friends(int rangeStart, int rangeEnd) { downloadLeaderboardEntries(ELeaderboardDataRequest::k_ELeaderboardDataRequestFriends, rangeStart, rangeEnd); }
+	void downloadLeaderboardEntries_friends() { downloadLeaderboardEntries(ELeaderboardDataRequest::k_ELeaderboardDataRequestFriends, 0, 0); }
 	void downloadLeaderboardEntries_globalAroundUser(int rangeStart, int rangeEnd) { downloadLeaderboardEntries(ELeaderboardDataRequest::k_ELeaderboardDataRequestGlobalAroundUser, rangeStart, rangeEnd); }
 
 	void uploadScore(int score, bool forceUpdate = false) override;

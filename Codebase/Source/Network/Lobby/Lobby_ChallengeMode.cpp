@@ -33,7 +33,7 @@ void Lobby_ChallengeMode::createLobby(const LobbyCreationInfo& lobbyCreationInfo
 
 	// fill lobby with bots
 	const GameModeInfo gamemodeInfo = GAME_MODE_INFO[(int)lobbyCreationInfo.gamemode];
-	const int nrOfBots = gamemodeInfo.playerCapacity - 1; // minus local player
+	const int nrOfBots = 4;
 	for (size_t i = 0; i < nrOfBots; i++)
 		requestBot();
 }

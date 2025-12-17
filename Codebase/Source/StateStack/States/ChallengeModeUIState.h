@@ -18,6 +18,9 @@ private:
 	std::shared_ptr<UIGroup> m_group;
 
 	// UI
+	std::shared_ptr<UIButton> m_filterButton_friends;
+	std::shared_ptr<UIButton> m_filterButton_global;
+	std::shared_ptr<UIButton> m_filterButton_local;
 	std::shared_ptr<UIButton> m_startButton;
 	std::shared_ptr<UILeaderboard> m_leaderboardWidget;
 
