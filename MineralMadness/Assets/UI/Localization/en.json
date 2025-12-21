@@ -286,12 +286,15 @@
     "challenge_mode": {
       "title": "Challenge Mode",
       "start_button_text": "Start Challenge",
-      "column_rank": "Rank",
-      "column_user": "User",
-      "column_score": "Score",
+      "leaderboard_header": "Leaderboard",
+      "leaderboard_rank": "Rank",
+      "leaderboard_user": "User",
+      "leaderboard_score": "Score",
       "filter_global": "Global",
       "filter_local": "Local",
-      "filter_friends": "Friends"
+      "filter_friends": "Friends",
+      "rules_header": "Rules",
+      "rules_desc": "Collect as many minerals as you can within a set amount of time. Your deposited minerals will count towards your leaderboard score."
     },
     "settings": {
       "audio": "Audio",

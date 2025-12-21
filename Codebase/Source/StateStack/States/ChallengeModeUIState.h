@@ -5,7 +5,8 @@
 #include "GamePadHandler.h"
 #include "Controls.h"
 #include "GroupMatchmakingWidget.h"
-#include "UILeaderboard.h"
+#include "UIChallengeMode_Leaderboard.h"
+#include "UIChallengeMode_Rules.h"
 
 class ChallengeModeUIState : public StateItem, public CommonMenuFoundation
 {
@@ -22,7 +23,8 @@ private:
 	std::shared_ptr<UIButton> m_filterButton_global;
 	std::shared_ptr<UIButton> m_filterButton_local;
 	std::shared_ptr<UIButton> m_startButton;
-	std::shared_ptr<UILeaderboard> m_leaderboardWidget;
+	std::shared_ptr<UIChallengeMode_Leaderboard> m_leaderboardWidget;
+	std::shared_ptr<UIChallengeMode_Rules> m_rulesWidget;
 
 public:
 	ChallengeModeUIState();

@@ -6,7 +6,7 @@
 
 #include "ScrollableContentList.h"
 
-class UILeaderboard : public UIComponent
+class UIChallengeMode_Leaderboard : public UIComponent
 {
 public:
 	enum ListFilter {
@@ -53,7 +53,9 @@ public:
 
 	void setListFilter(ListFilter filter);
 	ListFilter getListFilter() const;
+	void refetchLeaderboard();
 
-	UILeaderboard(UIPosition position = UIPosition());
+
+	UIChallengeMode_Leaderboard(UIPosition position = UIPosition());
 
 };
