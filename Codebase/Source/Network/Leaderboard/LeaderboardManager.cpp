@@ -12,8 +12,8 @@ LeaderboardHandle LeaderboardManager::findLeaderboard(std::string leaderboardNam
 {
 	auto iter = std::find_if(m_leaderboards.begin(), m_leaderboards.end(), [&](const LeaderboardQuery* query) { return query->getName() == leaderboardName; });
 	if (iter != m_leaderboards.end()) {
-		int idx = m_leaderboards.end() - iter - 1; // index in vector
-		return (LeaderboardHandle)(idx + 1);
+		int idx = iter - m_leaderboards.begin(); // index in vector
+		return (LeaderboardHandle)idx;
 	}
 	else {
 		SteamAPICall_t call = SteamUserStats()->FindLeaderboard(leaderboardName.c_str());

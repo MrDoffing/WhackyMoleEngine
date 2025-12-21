@@ -4,6 +4,7 @@
 #include "UIFonts.h"
 #include "UITextFormats.h"
 #include "Localization.h"
+#include "LobbyCommon.h"
 
 // Widgets
 #include "Text.h"
@@ -159,18 +160,25 @@ UIChallengeMode_Rules::UIChallengeMode_Rules(UIPosition position)
 			m_group->addChild(shape);
 		}
 
+		const std::array<std::wstring, (int)GameModeType::LENGTH> gameModeLocalization = {
+			L"", L"ui.lobby.ffa_4p", L"ui.lobby.ffa_8p", L"ui.lobby.teams_4v4", L"ui.lobby.teams_2v2v2v2"
+		};
+		LobbySettings settings;
+		settings.gamemode = GameModeType::FFA4P;
+		settings.gameTime = 5;
+		settings.pointsGoal = 99999;
 		std::vector<std::wstring> textLines = {
-			Localization::getWString(L"ui.common.game_mode") + L": " + Localization::getWString(L"ui.lobby.ffa_8p"), // Game Mode
-			Localization::getWString(L"ui.lobby.game_time") + L": " + std::to_wstring(5), // Game Time
-			Localization::getWString(L"ui.lobby.points_to_win") + L": " + std::to_wstring(99999), // Point To Win
-			Localization::getWString(L"ui.lobby.number_of_carts") + L": " + std::to_wstring(2),
-			Localization::getWString(L"ui.lobby.points_per_cart") + L": " + std::to_wstring(20),
-			Localization::getWString(L"ui.lobby.cart_respawn_time") + L": " + std::to_wstring(30),
-			Localization::getWString(L"ui.lobby.larry_count") + L": " + std::to_wstring(3),
-			Localization::getWString(L"ui.lobby.minerals") + L": " + Localization::getWString(L"ui.common.medium"),
-			Localization::getWString(L"ui.lobby.map_size") + L": " + Localization::getWString(L"ui.common.medium"),
-			Localization::getWString(L"ui.lobby.hotspots") + L": " + Localization::getWString(L"ui.common.medium"),
-			Localization::getWString(L"ui.lobby.powerups") + L": " + Localization::getWString(L"ui.common.medium"),
+			Localization::getWString(L"ui.common.game_mode") + L": " + Localization::getWString(gameModeLocalization[(int)settings.gamemode]), // Game Mode
+			Localization::getWString(L"ui.lobby.game_time") + L": " + std::to_wstring(settings.gameTime), // Game Time
+			Localization::getWString(L"ui.lobby.points_to_win") + L": " + std::to_wstring(settings.pointsGoal), // Point To Win
+			Localization::getWString(L"ui.lobby.number_of_carts") + L": " + std::to_wstring(settings.numberOfCarts),
+			Localization::getWString(L"ui.lobby.points_per_cart") + L": " + std::to_wstring(settings.pointsPerCart),
+			Localization::getWString(L"ui.lobby.cart_respawn_time") + L": " + std::to_wstring(settings.cartRespawnTime),
+			Localization::getWString(L"ui.lobby.larry_count") + L": " + std::to_wstring(settings.wormCount),
+			Localization::getWString(L"ui.lobby.minerals") + L": " + Localization::getWString(L"ui.common.medium"), // annoying to map from int to string so i hardcode this
+			Localization::getWString(L"ui.lobby.map_size") + L": " + Localization::getWString(L"ui.common.medium"), // annoying to map from int to string so i hardcode this
+			Localization::getWString(L"ui.lobby.hotspots") + L": " + Localization::getWString(L"ui.common.medium"), // annoying to map from int to string so i hardcode this
+			Localization::getWString(L"ui.lobby.powerups") + L": " + Localization::getWString(L"ui.common.medium"), // annoying to map from int to string so i hardcode this
 		};
 		for (size_t i = 0; i < textLines.size(); i++)
 		{

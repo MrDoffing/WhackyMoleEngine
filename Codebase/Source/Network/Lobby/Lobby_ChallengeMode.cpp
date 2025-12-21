@@ -14,13 +14,7 @@ void Lobby_ChallengeMode::createLobby(const LobbyCreationInfo& lobbyCreationInfo
 	LobbySettings settings;
 	settings.settingLocked = true;
 	settings.gamemode = lobbyCreationInfo.gamemode;
-	settings.mapsize = 20;
-	settings.mineralDensity = 12;
 	settings.seed = rand();
-	settings.powerUpFrequency = 0;
-	settings.hotSpotFrequency = 0;
-	settings.wormCount = 4;
-	settings.numberOfCarts = 2;
 	settings.gameTime = 5;
 	settings.pointsGoal = 99999;
 	m_lobby.m_lobbySettings = settings;
@@ -34,7 +28,7 @@ void Lobby_ChallengeMode::createLobby(const LobbyCreationInfo& lobbyCreationInfo
 
 	// fill lobby with bots
 	const GameModeInfo gamemodeInfo = GAME_MODE_INFO[(int)lobbyCreationInfo.gamemode];
-	const int nrOfBots = 4;
+	const int nrOfBots = gamemodeInfo.playerCapacity - 1;
 	for (size_t i = 0; i < nrOfBots; i++)
 		m_lobby.addRandomBot();
 }

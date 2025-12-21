@@ -23,17 +23,18 @@ void LeaderboardQuery::OnLeaderboardScoresDownloaded(LeaderboardScoresDownloaded
 {
 	if (bIOFailure || pCallback->m_hSteamLeaderboardEntries == 0)
 		ErrorLogger::logWarning("Failed downloading leaderboard scores!");
-
-	for (int i = 0; i < pCallback->m_cEntryCount; i++)
-	{
-		LeaderboardEntry_t steamLeaderboardEntry;
-		SteamUserStats()->GetDownloadedLeaderboardEntry(pCallback->m_hSteamLeaderboardEntries, i, &steamLeaderboardEntry, nullptr, 0);
-		LeaderboardEntry userEntry;
-		userEntry.m_steamIDUser = steamLeaderboardEntry.m_steamIDUser;
-		userEntry.m_globalRank = steamLeaderboardEntry.m_nGlobalRank;
-		userEntry.m_score = steamLeaderboardEntry.m_nScore;
-		userEntry.m_name = SteamFriends()->GetFriendPersonaName(userEntry.m_steamIDUser);
-		m_entries.push_back(userEntry);
+	else {
+		for (int i = 0; i < pCallback->m_cEntryCount; i++)
+		{
+			LeaderboardEntry_t steamLeaderboardEntry;
+			SteamUserStats()->GetDownloadedLeaderboardEntry(pCallback->m_hSteamLeaderboardEntries, i, &steamLeaderboardEntry, nullptr, 0);
+			LeaderboardEntry userEntry;
+			userEntry.m_steamIDUser = steamLeaderboardEntry.m_steamIDUser;
+			userEntry.m_globalRank = steamLeaderboardEntry.m_nGlobalRank;
+			userEntry.m_score = steamLeaderboardEntry.m_nScore;
+			userEntry.m_name = SteamFriends()->GetFriendPersonaName(userEntry.m_steamIDUser);
+			m_entries.push_back(userEntry);
+		}
 	}
 }
 
@@ -41,7 +42,8 @@ void LeaderboardQuery::OnLeaderboardScoreUploaded(LeaderboardScoreUploaded_t* pC
 {
 	if (bIOFailure || !pCallback->m_bSuccess)
 		ErrorLogger::logWarning("Failed uploading leaderboard score!");
-	ErrorLogger::log("Uploaded score: " + std::to_string(pCallback->m_nScore) + " to leaderboard: " + m_leaderboardName);
+	else
+		ErrorLogger::log("Uploaded score: " + std::to_string(pCallback->m_nScore) + " to leaderboard: " + m_leaderboardName);
 }
 
 void LeaderboardQuery::downloadLeaderboardEntries(ELeaderboardDataRequest request, int rangeStart, int rangeEnd)
@@ -70,7 +72,7 @@ void LeaderboardQuery::requestUploadScore(int score, bool forceUpdate)
 }
 
 LeaderboardQuery::LeaderboardQuery(std::string leaderboardName, SteamAPICall_t findResultCall)
-	: m_leaderboardName(leaderboardName) 
+	: m_leaderboardName(leaderboardName)
 {
 	m_LeaderboardFindResultCallback.Set(findResultCall, this, &LeaderboardQuery::OnLeaderboardFindResult);
 }
