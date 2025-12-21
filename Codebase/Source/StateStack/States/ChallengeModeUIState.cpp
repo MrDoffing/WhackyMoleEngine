@@ -102,6 +102,15 @@ ChallengeModeUIState::ChallengeModeUIState() : StateItem("ChallengeModeUIState")
 		m_filterButton_local->setPressed(m_leaderboardWidget->getListFilter() == UIChallengeMode_Leaderboard::ListFilter::GlobalAroundUser);
 		m_filterButton_friends->setPressed(m_leaderboardWidget->getListFilter() == UIChallengeMode_Leaderboard::ListFilter::Friends);
 	}
+
+	// Setup Controller Mapping
+	m_startButton->setControllerSelected(true);
+	m_startButton->setNeighbour(UINode::Neighbour::right, m_filterButton_global);
+	m_filterButton_global->setNeighbour(UINode::Neighbour::left, m_startButton);
+	m_filterButton_global->setNeighbour(UINode::Neighbour::right, m_filterButton_local);
+	m_filterButton_local->setNeighbour(UINode::Neighbour::left, m_filterButton_global);
+	m_filterButton_local->setNeighbour(UINode::Neighbour::right, m_filterButton_friends);
+	m_filterButton_friends->setNeighbour(UINode::Neighbour::left, m_filterButton_local);
 }
 
 void ChallengeModeUIState::init()
