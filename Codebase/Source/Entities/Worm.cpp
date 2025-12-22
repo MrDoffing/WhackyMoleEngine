@@ -157,7 +157,7 @@ void Worm::onAte()
 		// broadcast message
 		ObjectMessage msg = createInternalMessage(WM_Ate, NetworkMessageDestination::Clients);
 		msg.send();
-	} 
+	}
 }
 
 void Worm::onAttack(ClientID clientID, float damage)
@@ -236,15 +236,17 @@ void Worm::evaluateGoal()
 		bool validAggro = true;
 		// get hunted player position
 		float3 position;
-		if (m_state == WormState::HuntingPlayer && m_targetPlayer)
+		if (m_state == WormState::HuntingPlayer && m_targetPlayer) {
 			position = m_targetPlayer->getPlayerObject()->getPosition();
+			validAggro &= ((position - getPosition()).Length() < m_sensingRange); // check if within sensing range
+			validAggro &= m_targetPlayer->isAlive(); // check if player is alive
+		}
 		else
 			validAggro = false;
-		// check if within sensing range
-		if (validAggro && (position - getPosition()).Length() < m_sensingRange)
-			return; // aggro overrides normal behavior
+		if (validAggro)
+			return; // aggro overrides normal behaviour
 		else
-			m_aggro = false; // stop being aggro
+			m_aggro = false;
 	}
 
 	if (m_state == WormState::EatingShard)
