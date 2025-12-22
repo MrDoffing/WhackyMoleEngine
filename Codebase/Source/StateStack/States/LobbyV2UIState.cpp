@@ -1697,6 +1697,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.unlockApp = Apps::DreadlineNetQuota;
 			m_hatDescriptions.push_back(desc);
 		}
+		{ // Santa Hat
+			HatDescription desc;
+			desc.type = HatType::SantaHat;
+			desc.name = Localization::getWString(L"ui.hats.santahat");
+			desc.iconName = "icon_santahat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.santahat");
+			m_hatDescriptions.push_back(desc);
+		}
 	}
 
 	m_UIRoot = std::make_shared<UIGroup>();
