@@ -3,6 +3,7 @@
 #include "UIGroup.h"
 #include "Text.h"
 #include "LeaderboardManager.h"
+#include "Leaderboards.h"
 
 #include "ScrollableContentList.h"
 
@@ -17,12 +18,6 @@ public:
 private:
 
 	std::shared_ptr<UIGroup> m_group;
-	struct LeaderboardEntryUI
-	{
-
-	};
-	std::vector<LeaderboardEntryUI> m_leaderboardEntries;
-
 	std::shared_ptr<ScrollableContentList> m_ui_list;
 
 	enum class QueryState {
@@ -33,6 +28,7 @@ private:
 	QueryState m_queryStateForEntries = QueryState::Request;
 	LeaderboardHandle m_leaderboadHandle = 0;
 	ListFilter m_listFilter = ListFilter::GlobalAroundUser;
+	std::string m_leaderboardIdentifier = LeaderboardCollectionTimeTrial::Identifier;
 
 	// UI settings
 	const Color m_blockBackgroundColor = Color(0x2E222F, 1.0f);

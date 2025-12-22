@@ -123,9 +123,6 @@ float StartUI::findLargestButtonWidth()
 	if (width < m_arcadeButton->getButtonTextMetrics().x)
 		width = m_arcadeButton->getButtonTextMetrics().x;
 
-	if (width < m_sandboxButton->getButtonTextMetrics().x)
-		width = m_sandboxButton->getButtonTextMetrics().x;
-
 	if (width < m_challengeButton->getButtonTextMetrics().x)
 		width = m_challengeButton->getButtonTextMetrics().x;
 
@@ -266,7 +263,7 @@ void StartUI::refreshUI()
 	m_root->setTranslation(float2(screenSize.x * 0.5f, (screenSize.y * 0.5f)));
 	m_buttonTextFormat->setFontSize(m_buttonFontSize * scale);
 	m_searchingTextFormat->setFontSize(m_searchingTextFont * scale);
-	
+
 	//Find biggest button and set all buttons to that size
 	float2 buttonSize = float2(findLargestButtonWidth() + (m_buttonTextPadding * 2.0f * scale), m_buttonHeight * scale);
 	float position = -((m_buttonHeight * scale * (float)NR_OF_BUTTONS + m_buttonPadding * scale * ((float)NR_OF_BUTTONS - 1.0f)) * 0.5f);
@@ -289,13 +286,6 @@ void StartUI::refreshUI()
 	m_arcadeButton->setEdgeRoundess(m_buttonRoundness * scale);
 	m_arcadeButton->setShadowOffset(m_buttonShadow * scale);
 	m_arcadeButton->init();
-
-	position = position + (m_buttonHeight + m_buttonPadding) * scale;
-	m_sandboxButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
-	m_sandboxButton->setTranslation(float2(0.0f, position));
-	m_sandboxButton->setEdgeRoundess(m_buttonRoundness * scale);
-	m_sandboxButton->setShadowOffset(m_buttonShadow * scale);
-	m_sandboxButton->init();
 
 	position = position + (m_buttonHeight + m_buttonPadding) * scale;
 	m_challengeButton->setUIPosition(UIPosition(float2(0.0f, 0.0f), buttonSize, HorAlign::Center, VerAlign::Top));
@@ -351,10 +341,6 @@ StartUI::StartUI() noexcept
 	m_arcadeButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_animatedButtonGroup->addChild(m_arcadeButton);
 
-	m_sandboxButton = std::make_shared<UIButton>();
-	m_sandboxButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
-	m_animatedButtonGroup->addChild(m_sandboxButton);
-
 	m_challengeButton = std::make_shared<UIButton>();
 	m_challengeButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 	m_animatedButtonGroup->addChild(m_challengeButton);
@@ -384,12 +370,9 @@ StartUI::StartUI() noexcept
 	m_playButton->setNeighbour(UINode::down, m_arcadeButton);
 
 	m_arcadeButton->setNeighbour(UINode::up, m_playButton);
-	m_arcadeButton->setNeighbour(UINode::down, m_sandboxButton);
+	m_arcadeButton->setNeighbour(UINode::down, m_challengeButton);
 
-	m_sandboxButton->setNeighbour(UINode::up, m_arcadeButton);
-	m_sandboxButton->setNeighbour(UINode::down, m_challengeButton);
-
-	m_challengeButton->setNeighbour(UINode::up, m_sandboxButton);
+	m_challengeButton->setNeighbour(UINode::up, m_arcadeButton);
 	m_challengeButton->setNeighbour(UINode::down, m_howToPlayButton);
 
 	m_howToPlayButton->setNeighbour(UINode::up, m_challengeButton);
@@ -408,7 +391,6 @@ void StartUI::update(float dt) {
 	//m_howToPlayButton->setVisibility(!Network::getInstance()->getLobbyManager().isConnectedToMatchLobby());
 	m_playButton->updateInteraction(dt);
 	m_arcadeButton->updateInteraction(dt);
-	m_sandboxButton->updateInteraction(dt);
 	m_challengeButton->updateInteraction(dt);
 	m_howToPlayButton->updateInteraction(dt);
 	m_creditsButton->updateInteraction(dt);
@@ -439,7 +421,6 @@ bool StartUI::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> no
 	if (neighbour == Neighbour::left) {
 		m_playButton->setNeighbour(Neighbour::left, node);
 		m_arcadeButton->setNeighbour(Neighbour::left, node);
-		m_sandboxButton->setNeighbour(Neighbour::left, node);
 		m_challengeButton->setNeighbour(Neighbour::left, node);
 		m_howToPlayButton->setNeighbour(Neighbour::left, node);
 		m_creditsButton->setNeighbour(Neighbour::left, node);
@@ -449,7 +430,6 @@ bool StartUI::setNeighbour(Neighbour neighbour, const std::shared_ptr<UINode> no
 	else if (neighbour == Neighbour::right) {
 		m_playButton->setNeighbour(Neighbour::right, node);
 		m_arcadeButton->setNeighbour(Neighbour::right, node);
-		m_sandboxButton->setNeighbour(Neighbour::right, node);
 		m_challengeButton->setNeighbour(Neighbour::right, node);
 		m_howToPlayButton->setNeighbour(Neighbour::right, node);
 		m_creditsButton->setNeighbour(Neighbour::right, node);
@@ -475,7 +455,6 @@ void StartUI::applyLocalizedTexts()
 {
 	m_playButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.quickplay.title"));
 	m_arcadeButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.play_modes"));
-	m_sandboxButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.sandbox.title"));
 	m_challengeButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.play_mode.challenge.title"));
 	m_howToPlayButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.start.how_to_play"));
 	m_creditsButton->setText(m_buttonTextFormat, Localization::getWString(L"ui.credits.title"));
@@ -519,19 +498,6 @@ bool StartUI::arcadeButtonPressed()
 	}
 	else if (m_arcadeButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
 		m_arcadeButton->setPressed(true);
-	}
-	return pressed;
-}
-
-bool StartUI::sandboxButtonPressed()
-{
-	bool pressed = false;
-	if (m_sandboxButton->isPressed() && m_sandboxButton->checkPlayingAnimation() == false) {
-		pressed = true;
-		m_sandboxButton->setPressed(false);
-	}
-	else if (m_sandboxButton->isHovered() && Controls::controlReleased(Controls::CONFIRM)) {
-		m_sandboxButton->setPressed(true);
 	}
 	return pressed;
 }
@@ -658,7 +624,7 @@ void StartUIState::update(float dt)
 		}
 
 		m_groupMatchmakingWidget->update(dt);
-		
+
 		//Play button
 		if (m_startUI->playButtonPressed()) {
 			if (Network::getInstance()->m_steamConnected) {
@@ -695,32 +661,25 @@ void StartUIState::update(float dt)
 		//Arcade button
 		if (m_startUI->arcadeButtonPressed())
 		{
-			if (Network::getInstance()->m_steamConnected)
-			{
-				// Go to play mode selection
-				StateItem::push<PlayModeUIState>();
-				// ensure animation hidden when leaving quickplay flow
-				m_startUI->toggleSearch(false);
-				m_startUI->setPlayButtonText(Localization::getWString(L"ui.play_mode.quickplay.title"));
+			// Go to play mode selection
+			StateItem::push<PlayModeUIState>();
+			// ensure animation hidden when leaving quickplay flow
+			m_startUI->toggleSearch(false);
+			m_startUI->setPlayButtonText(Localization::getWString(L"ui.play_mode.quickplay.title"));
+		}
+
+		//Challenge button
+		if (m_startUI->challengeButtonPressed()) {
+			if (Network::getInstance()->m_steamConnected) {
+				StateItem::push<ChallengeModeUIState>();
 			}
-			else
-			{
+			else {
 				NotificationEvent disconnectedNotification;
 				disconnectedNotification.title = Localization::getWString(L"ui.start.steam_not_connected_title");
 				disconnectedNotification.message = Localization::getWString(L"ui.start.multiplayer_ununavailable");
 				disconnectedNotification.type = NotificationEvent::NotificationType::Error;
 				disconnectedNotification.dispatch();
 			}
-		}
-
-		//Sandbox button
-		if (m_startUI->sandboxButtonPressed()) {
-			Network::getInstance()->getLobbyManager().createLobby_Sandbox();
-		}
-
-		//Challenge button
-		if (m_startUI->challengeButtonPressed()) {
-			StateItem::push<ChallengeModeUIState>();
 		}
 
 		//How to play button
@@ -811,7 +770,9 @@ void StartUIState::play()
 }
 
 void StartUIState::pause()
-{}
+{
+}
 
 void StartUIState::restart()
-{}
+{
+}

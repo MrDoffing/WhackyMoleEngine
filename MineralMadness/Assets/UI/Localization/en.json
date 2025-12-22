@@ -228,6 +228,7 @@
       "leave": "Leave match"
     },
     "play_mode": {
+      "locked_option_text": "Disconnected",
       "lobby_list": {
         "description": "Join or create matches with custom settings and play around to your heart's content",
         "title": "Lobby list"

@@ -34,7 +34,6 @@ private:
 
 	std::shared_ptr<UIButton> m_playButton;
 	std::shared_ptr<UIButton> m_arcadeButton;
-	std::shared_ptr<UIButton> m_sandboxButton;
 	std::shared_ptr<UIButton> m_challengeButton;
 	std::shared_ptr<UIButton> m_howToPlayButton;
 	std::shared_ptr<UIButton> m_creditsButton;
@@ -98,7 +97,6 @@ public:
 	void stopMatchmakingIfActive();
 	bool playButtonPressed();
 	bool arcadeButtonPressed();
-	bool sandboxButtonPressed();
 	bool challengeButtonPressed();
 	bool howToPlayButtonPressed();
 	bool creditsButtonPressed();

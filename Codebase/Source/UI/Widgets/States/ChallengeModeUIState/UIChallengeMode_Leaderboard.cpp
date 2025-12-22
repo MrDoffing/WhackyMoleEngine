@@ -68,7 +68,6 @@ void UIChallengeMode_Leaderboard::setupEntries(const std::vector<LeaderboardEntr
 			}
 			m_ui_list->addItem(entryText);
 		}
-		m_leaderboardEntries.push_back(LeaderboardEntryUI{ /* TODO */ });
 	}
 	if (entries.size() > 0)
 		m_ui_list->setContentHeight(itemHeight * entries.size() + itemSpacing * (entries.size() - 1) + edgePadding * 2);
@@ -89,7 +88,7 @@ void UIChallengeMode_Leaderboard::updateInteraction(float dt)
 	I_Leaderboard& leaderboard = leaderboardMan.get(m_leaderboadHandle);
 	if (m_leaderboadHandle == 0) {
 		// Fetch leaderboard entries from server
-		m_leaderboadHandle = leaderboardMan.findLeaderboard("Mineral Collection Time Trial");
+		m_leaderboadHandle = leaderboardMan.findLeaderboard(m_leaderboardIdentifier);
 	}
 	else if (leaderboard.isFound()) {
 		const int nrOfEntries = 11;

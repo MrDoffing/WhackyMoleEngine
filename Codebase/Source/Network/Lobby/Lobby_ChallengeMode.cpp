@@ -17,6 +17,8 @@ void Lobby_ChallengeMode::createLobby(const LobbyCreationInfo& lobbyCreationInfo
 	settings.seed = rand();
 	settings.gameTime = 5;
 	settings.pointsGoal = 99999;
+	settings.pointsPerCart = 40;
+	settings.cartRespawnTime = 10;
 	m_lobby.m_lobbySettings = settings;
 
 	// Setup lobby teams

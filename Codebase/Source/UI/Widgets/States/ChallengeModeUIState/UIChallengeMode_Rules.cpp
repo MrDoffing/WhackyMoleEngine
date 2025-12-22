@@ -167,6 +167,8 @@ UIChallengeMode_Rules::UIChallengeMode_Rules(UIPosition position)
 		settings.gamemode = GameModeType::FFA4P;
 		settings.gameTime = 5;
 		settings.pointsGoal = 99999;
+		settings.pointsPerCart = 40;
+		settings.cartRespawnTime = 10;
 		std::vector<std::wstring> textLines = {
 			Localization::getWString(L"ui.common.game_mode") + L": " + Localization::getWString(gameModeLocalization[(int)settings.gamemode]), // Game Mode
 			Localization::getWString(L"ui.lobby.game_time") + L": " + std::to_wstring(settings.gameTime), // Game Time

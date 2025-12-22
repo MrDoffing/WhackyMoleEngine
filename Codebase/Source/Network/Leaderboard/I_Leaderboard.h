@@ -6,6 +6,7 @@ struct LeaderboardEntry {
 	std::string m_name;
 	int m_globalRank;
 	int m_score;
+	std::vector<int32> m_scoreDetails;
 };
 
 class I_Leaderboard {
@@ -23,7 +24,7 @@ public:
 	virtual void downloadLeaderboardEntries_friends() {}
 	virtual void downloadLeaderboardEntries_globalAroundUser(int rangeStart, int rangeEnd) {}
 
-	virtual void uploadScore(int score, bool forceUpdate = false) {}
+	virtual void uploadScore(int score, bool forceUpdate = false, const std::vector<int32>& scoreDetails = std::vector<int32>()) {}
 
 	virtual ~I_Leaderboard() {}
 	I_Leaderboard() = default;

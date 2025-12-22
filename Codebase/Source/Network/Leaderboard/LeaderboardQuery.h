@@ -14,6 +14,7 @@ private:
 	struct UploadRequest {
 		int score = 0;
 		bool forceUpdate = false;
+		std::vector<int32> scoreDetails;
 	};
 	std::optional<UploadRequest> m_uploadRequest;
 
@@ -41,8 +42,8 @@ public:
 	void downloadLeaderboardEntries_friends() { downloadLeaderboardEntries(ELeaderboardDataRequest::k_ELeaderboardDataRequestFriends, 0, 0); }
 	void downloadLeaderboardEntries_globalAroundUser(int rangeStart, int rangeEnd) { downloadLeaderboardEntries(ELeaderboardDataRequest::k_ELeaderboardDataRequestGlobalAroundUser, rangeStart, rangeEnd); }
 
-	void uploadScore(int score, bool forceUpdate = false) override;
-	void requestUploadScore(int score, bool forceUpdate = false);
+	void uploadScore(int score, bool forceUpdate = false, const std::vector<int32>& scoreDetails = std::vector<int32>()) override;
+	void requestUploadScore(int score, bool forceUpdate = false, const std::vector<int32>&scoreDetails = std::vector<int32>());
 
 	LeaderboardQuery(std::string leaderboardName, SteamAPICall_t findResultCall);
 	~LeaderboardQuery();

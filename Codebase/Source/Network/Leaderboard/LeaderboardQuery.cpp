@@ -10,7 +10,7 @@ void LeaderboardQuery::OnLeaderboardFindResult(LeaderboardFindResult_t* pCallbac
 		ErrorLogger::log("Found leaderboard with handle: " + std::to_string(m_leaderboardHandle) + " with " + std::to_string(m_leaderboardEntryCount) + " entries.");
 		// upload score if requested
 		if (m_uploadRequest.has_value()) {
-			uploadScore(m_uploadRequest->score, m_uploadRequest->forceUpdate);
+			uploadScore(m_uploadRequest->score, m_uploadRequest->forceUpdate, m_uploadRequest->scoreDetails);
 			m_uploadRequest.reset();
 		}
 	}
@@ -27,12 +27,15 @@ void LeaderboardQuery::OnLeaderboardScoresDownloaded(LeaderboardScoresDownloaded
 		for (int i = 0; i < pCallback->m_cEntryCount; i++)
 		{
 			LeaderboardEntry_t steamLeaderboardEntry;
-			SteamUserStats()->GetDownloadedLeaderboardEntry(pCallback->m_hSteamLeaderboardEntries, i, &steamLeaderboardEntry, nullptr, 0);
+			std::vector<int32> scoreDetails;
+			scoreDetails.resize(k_cLeaderboardDetailsMax);
+			SteamUserStats()->GetDownloadedLeaderboardEntry(pCallback->m_hSteamLeaderboardEntries, i, &steamLeaderboardEntry, scoreDetails.data(), scoreDetails.size());
 			LeaderboardEntry userEntry;
 			userEntry.m_steamIDUser = steamLeaderboardEntry.m_steamIDUser;
 			userEntry.m_globalRank = steamLeaderboardEntry.m_nGlobalRank;
 			userEntry.m_score = steamLeaderboardEntry.m_nScore;
 			userEntry.m_name = SteamFriends()->GetFriendPersonaName(userEntry.m_steamIDUser);
+			userEntry.m_scoreDetails = scoreDetails;
 			m_entries.push_back(userEntry);
 		}
 	}
@@ -55,19 +58,22 @@ void LeaderboardQuery::downloadLeaderboardEntries(ELeaderboardDataRequest reques
 	}
 }
 
-void LeaderboardQuery::uploadScore(int score, bool forceUpdate)
+void LeaderboardQuery::uploadScore(int score, bool forceUpdate, const std::vector<int32>& scoreDetails)
 {
+	if (scoreDetails.size() > k_cLeaderboardDetailsMax) {
+		ErrorLogger::logWarning("Score details exceeds capacity! (" + std::to_string(scoreDetails.size()) + "/" + std::to_string(k_cLeaderboardDetailsMax) + ")");
+	}
 	const ELeaderboardUploadScoreMethod method = (forceUpdate ? k_ELeaderboardUploadScoreMethodForceUpdate : k_ELeaderboardUploadScoreMethodKeepBest);
-	SteamAPICall_t call = SteamUserStats()->UploadLeaderboardScore(m_leaderboardHandle, method, score, nullptr, 0);
+	SteamAPICall_t call = SteamUserStats()->UploadLeaderboardScore(m_leaderboardHandle, method, score, scoreDetails.data(), min(scoreDetails.size(), k_cLeaderboardDetailsMax));
 	m_LeaderboardScoreUploadedCallback.Set(call, this, &LeaderboardQuery::OnLeaderboardScoreUploaded);
 }
 
-void LeaderboardQuery::requestUploadScore(int score, bool forceUpdate)
+void LeaderboardQuery::requestUploadScore(int score, bool forceUpdate, const std::vector<int32>& scoreDetails)
 {
 	if (isFound())
-		uploadScore(score, forceUpdate);
+		uploadScore(score, forceUpdate, scoreDetails);
 	else {
-		m_uploadRequest = UploadRequest{ score, forceUpdate };
+		m_uploadRequest = UploadRequest{ score, forceUpdate, scoreDetails };
 	}
 }
 
