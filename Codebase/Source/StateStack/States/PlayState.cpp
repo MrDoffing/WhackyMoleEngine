@@ -11,22 +11,23 @@
 #include "Settings.h"
 #include <unordered_map>
 #include <algorithm>
+#include "Leaderboards.h"
 
 namespace
 {
-    bool comparePlayers(const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
-    {
-        if (a.bankedScore != b.bankedScore)
-            return a.bankedScore > b.bankedScore;
-        return a.inventoryScore > b.inventoryScore;
-    }
+	bool comparePlayers(const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
+	{
+		if (a.bankedScore != b.bankedScore)
+			return a.bankedScore > b.bankedScore;
+		return a.inventoryScore > b.inventoryScore;
+	}
 
-    bool compareTeams(const ServerToClient::ScoreboardTeamEntry& a, const ServerToClient::ScoreboardTeamEntry& b)
-    {
-        if (a.bankedScore != b.bankedScore)
-            return a.bankedScore > b.bankedScore;
-        return a.inventoryScore > b.inventoryScore;
-    }
+	bool compareTeams(const ServerToClient::ScoreboardTeamEntry& a, const ServerToClient::ScoreboardTeamEntry& b)
+	{
+		if (a.bankedScore != b.bankedScore)
+			return a.bankedScore > b.bankedScore;
+		return a.inventoryScore > b.inventoryScore;
+	}
 }
 
 void PlayState::onEvent(const Event* e)
@@ -369,6 +370,64 @@ void PlayState::logMatchInfo(ServerToClient::ScoreboardEntry playerResults)
 	}
 }
 
+void PlayState::onGameCompleted()
+{
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+
+	AudioController::getInstance()->flush(SoundType::Effect);
+
+	GameCompletedEvent ev;
+	ev.dispatch();
+
+	if (m_isTutorial)
+	{
+		pop_one(false);
+		lobbyManager.leaveMatchLobby();
+		Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::completed_tutorial);
+		Network::getInstance()->getStatsManager().uploadStats(); // upload and give player notification
+	}
+	else {
+		if (m_isChallengeMode) {
+			lobbyManager.leaveMatchLobby(); // need to leave lobby, otherwise challenge mode will be reentered.
+			{ // Upload score
+				const ServerToClient::Scoreboard& scoreboard = Network::getInstance()->m_postMatchScoreboard.m_scoreboard;
+				auto entryIter = std::find_if(scoreboard.playerEntries.begin(), scoreboard.playerEntries.end(), [](const auto& item) { return item.id == Network::getInstance()->getClientId(); });
+				if (entryIter != scoreboard.playerEntries.end()) {
+					const ServerToClient::ScoreboardEntry& entry = *entryIter;
+					const std::vector<int32> scoreDetails = LeaderboardCollectionTimeTrial::ToScoreDetails(entry.loadout.m_meleeToolType, entry.loadout.m_explosionToolType, entry.loadout.m_movementToolType, entry.loadout.m_scannerToolType);
+					MeleeToolType meleeTool;
+					ExplosionToolType explosionTool;
+					MovementToolType movementToolType;
+					ScannerToolType scannerToolType;
+					LeaderboardCollectionTimeTrial::FromScoreDetails(scoreDetails, meleeTool, explosionTool, movementToolType, scannerToolType);
+					Network::getInstance()->getLeaderboardManager().uploadScore(LeaderboardCollectionTimeTrial::Identifier, entry.bankedScore, false, scoreDetails);
+				}
+			}
+		}
+
+		push<PostMatchScoreState>();
+
+		if (m_isWinner)
+		{
+			m_victorySound.play();
+			m_victorySound.fadeIn(3.0f);
+		}
+		else
+			m_defeatSound.play();
+
+		// handle won/lost match user stats upload
+		if (!Network::getInstance()->m_postMatchScoreboard.m_scoreboard.playerEntries.empty()) {
+			const bool isLocalPlayerWinner = Network::getInstance()->m_postMatchScoreboard.m_scoreboard.playerEntries.front().id == Network::getInstance()->getClientId();
+			if (isLocalPlayerWinner)
+				Network::getInstance()->getStatsManager().userStat_wonMatch();
+			else
+				Network::getInstance()->getStatsManager().userStat_lostMatch();
+		}
+	}
+	// upload all stats collected during match
+	Network::getInstance()->getStatsManager().uploadStats();
+}
+
 void PlayState::refreshLocalizedText()
 {
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
@@ -664,6 +723,10 @@ void PlayState::init()
 		m_tutorial = std::make_unique<Tutorial>();
 		m_tutorial->setIsRootParent(true);
 	}
+	if (lobbyManager.getType() == LobbyMatchType::ChallengeMode)
+	{
+		m_isChallengeMode = true;
+	}
 }
 
 void PlayState::destruct()
@@ -793,30 +856,30 @@ void PlayState::update(float dt)
 			}
 
 			std::sort(orderedEntries.begin(), orderedEntries.end(), [&](const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
-			{
-				const int teamDepositA = (a.teamIndex >= 0) ? teamDeposits[a.teamIndex] : a.bankedScore;
-				const int teamDepositB = (b.teamIndex >= 0) ? teamDeposits[b.teamIndex] : b.bankedScore;
-				if (teamDepositA != teamDepositB)
-					return teamDepositA > teamDepositB;
-				if (a.teamIndex == b.teamIndex)
 				{
-					if (a.inventoryScore != b.inventoryScore)
-						return a.inventoryScore > b.inventoryScore;
-					return a.bankedScore > b.bankedScore;
-				}
-				if (a.bankedScore != b.bankedScore)
-					return a.bankedScore > b.bankedScore;
-				return a.inventoryScore > b.inventoryScore;
-			});
+					const int teamDepositA = (a.teamIndex >= 0) ? teamDeposits[a.teamIndex] : a.bankedScore;
+					const int teamDepositB = (b.teamIndex >= 0) ? teamDeposits[b.teamIndex] : b.bankedScore;
+					if (teamDepositA != teamDepositB)
+						return teamDepositA > teamDepositB;
+					if (a.teamIndex == b.teamIndex)
+					{
+						if (a.inventoryScore != b.inventoryScore)
+							return a.inventoryScore > b.inventoryScore;
+						return a.bankedScore > b.bankedScore;
+					}
+					if (a.bankedScore != b.bankedScore)
+						return a.bankedScore > b.bankedScore;
+					return a.inventoryScore > b.inventoryScore;
+				});
 		}
 		else
 		{
 			std::sort(orderedEntries.begin(), orderedEntries.end(), [](const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
-			{
-				if (a.bankedScore != b.bankedScore)
-					return a.bankedScore > b.bankedScore;
-				return a.inventoryScore > b.inventoryScore;
-			});
+				{
+					if (a.bankedScore != b.bankedScore)
+						return a.bankedScore > b.bankedScore;
+					return a.inventoryScore > b.inventoryScore;
+				});
 		}
 
 		for (int i = 0; i < orderedEntries.size(); i++)
@@ -921,39 +984,7 @@ void PlayState::update(float dt)
 
 			if (m_postMatchDelayTimer <= 0)
 			{
-				AudioController::getInstance()->flush();
-				if (m_isTutorial)
-				{
-					pop_one(false);
-					lobbyManager.leaveMatchLobby();
-					Network::getInstance()->getStatsManager().earnAchievement(StatsManager::Achievement::completed_tutorial);
-					Network::getInstance()->getStatsManager().uploadStats(); // upload and give player notification
-					return;
-				}
-				else {
-					if (m_isWinner)
-					{
-						m_victorySound.play();
-						m_victorySound.fadeIn(3.0f);
-					}
-					else
-						m_defeatSound.play();
-
-					push<PostMatchScoreState>();
-					GameCompletedEvent ev;
-					ev.dispatch();
-
-					// handle won/lost match user stats upload
-					if (!Network::getInstance()->m_scoreboard.playerEntries.empty()) {
-						const bool isLocalPlayerWinner = Network::getInstance()->m_scoreboard.playerEntries.front().id == Network::getInstance()->getClientId();
-						if (isLocalPlayerWinner)
-							Network::getInstance()->getStatsManager().userStat_wonMatch();
-						else
-							Network::getInstance()->getStatsManager().userStat_lostMatch();
-					}
-				}
-				// upload all stats collected during match
-				Network::getInstance()->getStatsManager().uploadStats();
+				onGameCompleted();
 			}
 		}
 	}

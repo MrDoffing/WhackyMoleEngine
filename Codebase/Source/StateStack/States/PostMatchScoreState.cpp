@@ -318,11 +318,10 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const Server
 {
 	std::shared_ptr<UIGroup> group = std::make_shared<UIGroup>();
 
-	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
-	std::wstring teamName = teamInfo[teamEntry.teamIndex].m_teamName;
-	Color teamColor = TeamVariables::getTeamColor(teamInfo[teamEntry.teamIndex].m_teamColor);
+	const std::wstring teamName = m_scoreboardData.m_teamsInfo.at(teamEntry.teamIndex).m_teamName;
+	const Color teamColor = getTeamColor(teamEntry.teamIndex);
 
-	std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
+	const std::wstring texts[(uint8_t)ScoreboardElements::LENGTH] = {
 		teamName,
 		std::to_wstring(teamEntry.bankedScore),
 		std::to_wstring(teamEntry.inventoryScore),
@@ -330,11 +329,11 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const Server
 		std::to_wstring(teamEntry.deaths),
 	};
 
-	float horizontalEdgePadding = 10.f;
+	const float horizontalEdgePadding = 10.f;
 
 	const float itemStep = 5.f;
 
-	float2 widgetSize(770 + horizontalEdgePadding * 2, 50);
+	const float2 widgetSize(770 + horizontalEdgePadding * 2, 50);
 
 	{ // background (color)
 		float2 pos(0, 0);
@@ -378,8 +377,7 @@ std::shared_ptr<UIGroup> PostMatchScoreState::createTeamHeaderEntry(const Server
 
 Color PostMatchScoreState::getTeamColor(int teamIndex) const
 {
-	const std::vector<LobbyTeamInfo> teamInfo = Network::getInstance()->getLobbyManager().getLobby().getLobbyTeams();
-	return TeamVariables::getTeamColor(teamInfo[teamIndex].m_teamColor);
+	return TeamVariables::getTeamColor(m_scoreboardData.m_teamsInfo.at(teamIndex).m_teamColor);
 }
 
 void PostMatchScoreState::onEvent(const Event* e)
@@ -396,7 +394,8 @@ PostMatchScoreState::PostMatchScoreState() : StateItem("PostMatchScoreState")
 	EventListener::attach<ForceLeaveScoreboardStateEvent>();
 	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
 
-	m_scoreboard = std::make_shared<ScoreboardUI>(static_cast<int>(Network::getInstance()->m_scoreboard.playerEntries.size()));
+	m_scoreboardData = Network::getInstance()->m_postMatchScoreboard;
+	m_scoreboard = std::make_shared<ScoreboardUI>(static_cast<int>(m_scoreboardData.m_scoreboard.playerEntries.size()));
 
 
 	std::shared_ptr<TextFormat> mainTitleTextFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 60.0f);
@@ -465,11 +464,10 @@ void PostMatchScoreState::update(float dt)
 	}
 
 	// init scoreboard
-	const auto& scoreboard = Network::getInstance()->m_scoreboard;
-	if (scoreboard.playerEntries.size() > 0 && !m_hasInitScore) {
+	if (m_scoreboardData.m_scoreboard.playerEntries.size() > 0 && !m_hasInitScore) {
 		m_hasInitScore = true;
 
-		initScoreboard(scoreboard, Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().isTeams());
+		initScoreboard(m_scoreboardData.m_scoreboard, m_scoreboardData.m_settings.isTeams());
 	}
 
 	m_rootScene->update(dt);

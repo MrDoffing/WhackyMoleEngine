@@ -167,8 +167,14 @@ void MatchState::onMatchEnd()
 		m_matchStateType = MatchStateType::Ended;
 
 		// store so that PostMatchScoreState may use.
-		Network::getInstance()->m_scoreboard.playerEntries = getScoreboardEntries(scene);
-		Network::getInstance()->m_scoreboard.teamEntries = getScoreboardTeamEntries(scene);
+		Network::PostMatchScoreboard& postMatchScoreboard = Network::getInstance()->m_postMatchScoreboard;
+		std::map<size_t, LobbyTeamInfo> teamInfoMap;
+		for (size_t i = 0; i < m_teamsInfo.size(); i++)
+			teamInfoMap[i] = m_teamsInfo[i];
+		postMatchScoreboard.m_teamsInfo = teamInfoMap;
+		postMatchScoreboard.m_settings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
+		postMatchScoreboard.m_scoreboard.playerEntries = getScoreboardEntries(scene);
+		postMatchScoreboard.m_scoreboard.teamEntries = getScoreboardTeamEntries(scene);
 
 		GameOverEvent e;
 		e.dispatch();
@@ -202,8 +208,10 @@ void MatchState::onInternalMessage(int type, DataStream& message)
 	{
 	case Message::Init: {
 		LobbySettings settings;
+		std::vector<LobbyTeamInfo> teamsInfo;
 		message >> settings;
-		init(settings);
+		message >> teamsInfo;
+		init(settings, teamsInfo);
 		break;
 	}
 	case Message::MatchStart:
@@ -240,16 +248,18 @@ void MatchState::onInitilization()
 {
 }
 
-void MatchState::init(const LobbySettings& lobbySettings)
+void MatchState::init(const LobbySettings& lobbySettings, std::vector<LobbyTeamInfo> teamsInfo)
 {
 	m_isInitialized = true;
 	m_lobbySettings = lobbySettings;
+	m_teamsInfo = teamsInfo;
 
 	m_matchTimer = (float)lobbySettings.gameTime * 60.f; // gameTime is stored as minutes
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
 		msg << lobbySettings;
+		msg << teamsInfo;
 		msg.send();
 	}
 }
@@ -291,7 +301,7 @@ std::vector<ServerToClient::ScoreboardTeamEntry> MatchState::getScoreboardTeamEn
 			ServerToClient::ScoreboardEntry playerEntry = playerState->getScoreboardEntry();
 			auto iterEntry = std::find_if(entries.begin(), entries.end(), [&playerEntry](const auto& entry) { return entry.teamIndex == playerEntry.teamIndex; });
 			if (iterEntry == entries.end()) {
-				entries.push_back(ServerToClient::ScoreboardTeamEntry());
+				entries.push_back(ServerToClient::ScoreboardTeamEntry(playerEntry.teamIndex));
 				iterEntry = entries.end() - 1;
 			}
 			iterEntry->bankedScore += playerEntry.bankedScore;

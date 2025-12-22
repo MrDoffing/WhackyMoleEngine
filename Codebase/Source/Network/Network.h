@@ -3,6 +3,7 @@
 #include "GameServer.h"
 #include "GameServerConnection.h"
 #include "LobbyManager.h"
+#include "LeaderboardManager.h"
 #include "StatsManager.h"
 
 // Note: Online if non-zero.
@@ -45,12 +46,16 @@ private:
 	// Loadout data
 	PlayerLoadoutInfo m_playerLoadoutInfo;
 
+	// Leaderboard manager
+	LeaderboardManager m_leaderboardManager;
+
 public:
 	// - Singleton -
 	static Network* getInstance();
 	static GameServer* getGameServer();
 
 	LobbyManager& getLobbyManager() { return m_lobbyManager; }
+	LeaderboardManager& getLeaderboardManager() { return m_leaderboardManager; }
 	StatsManager& getStatsManager() { return m_statsManager; }
 
 	ClientID getClientId() const;
@@ -113,7 +118,12 @@ public:
 	//True if Steam connection was succesful
 	bool m_steamConnected = false;
 
-	ServerToClient::Scoreboard m_scoreboard; // only used to transfer info from PlayState to PostMatchScoreState
+	struct PostMatchScoreboard {
+		LobbySettings m_settings;
+		std::map<size_t, LobbyTeamInfo> m_teamsInfo; // teamIndex coupled with team info
+		ServerToClient::Scoreboard m_scoreboard;
+	};
+	PostMatchScoreboard m_postMatchScoreboard; // only used to transfer info from PlayState to PostMatchScoreState
 };
 
 template<typename STRUCT>

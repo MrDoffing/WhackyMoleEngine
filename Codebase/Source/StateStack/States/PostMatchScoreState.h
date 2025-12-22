@@ -12,6 +12,7 @@
 class PostMatchScoreState : public StateItem, public CommonMenuFoundation, EventListener
 {
 private:
+	Network::PostMatchScoreboard m_scoreboardData;
 	std::shared_ptr<ScoreboardUI> m_scoreboard;
 
 	enum class ScoreboardElements : uint8_t {

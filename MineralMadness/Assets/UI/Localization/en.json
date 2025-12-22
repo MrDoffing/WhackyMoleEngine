@@ -230,6 +230,7 @@
       "leave": "Leave match"
     },
     "play_mode": {
+      "locked_option_text": "Disconnected",
       "lobby_list": {
         "description": "Join or create matches with custom settings and play around to your heart's content",
         "title": "Lobby list"
@@ -241,6 +242,10 @@
       "sandbox": {
         "description": "Go in alone to the sandbox mode and explore at your own pace",
         "title": "Sandbox mode"
+      },
+      "challenge": {
+        "description": "Compete against other players in this time trial challenge!",
+        "title": "Challenge mode"
       },
       "title": "Game mode"
     },
@@ -280,6 +285,19 @@
       "stop_searching": "Stop searching",
       "time": "Time in queue:",
       "title": "Quickplay"
+    },
+    "challenge_mode": {
+      "title": "Challenge Mode",
+      "start_button_text": "Start Challenge",
+      "leaderboard_header": "Leaderboard",
+      "leaderboard_rank": "Rank",
+      "leaderboard_user": "User",
+      "leaderboard_score": "Score",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Friends",
+      "rules_header": "Rules",
+      "rules_desc": "Collect as many minerals as you can within a set amount of time. Your deposited minerals will count towards your leaderboard score."
     },
     "settings": {
       "audio": "Audio",

@@ -15,6 +15,7 @@ private:
 
 	bool m_isInitialized = false;
 	LobbySettings m_lobbySettings;
+	std::vector<LobbyTeamInfo> m_teamsInfo;
 
 	float m_matchTimer = 0.f;
 	enum class MatchStateType {
@@ -51,7 +52,7 @@ public:
 	DirectX::BoundingBox getLocalBoundingBox() const override;
 
 	void onInitilization() override;
-	void init(const LobbySettings& lobbySettings);
+	void init(const LobbySettings& lobbySettings, std::vector<LobbyTeamInfo> teamsInfo);
 
 	// Returns scoreboard info. Is sorted on winning player.
 	static std::vector<ServerToClient::ScoreboardEntry> getScoreboardEntries(Scene& scene);

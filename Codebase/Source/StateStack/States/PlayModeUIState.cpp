@@ -7,23 +7,11 @@
 
 void PlayModeUIState::updateHover()
 {
-	if (m_selectedButton == 0)
+	for (size_t i = 0; i < m_selectionCards.size(); i++)
 	{
-		m_lobbyListCard->setGamepadSelect(false);
-		m_quickplayCard->setGamepadSelect(true);
-		m_sandboxCard->setGamepadSelect(false);
-	}
-	else if (m_selectedButton == 1)
-	{
-		m_lobbyListCard->setGamepadSelect(true);
-		m_quickplayCard->setGamepadSelect(false);
-		m_sandboxCard->setGamepadSelect(false);
-	}
-	else if (m_selectedButton == 2)
-	{
-		m_lobbyListCard->setGamepadSelect(false);
-		m_quickplayCard->setGamepadSelect(false);
-		m_sandboxCard->setGamepadSelect(true);
+		auto selectionCard = m_selectionCards[i];
+		const bool isSelected = (m_selectedButton == i);
+		selectionCard->setGamepadSelect(isSelected);
 	}
 }
 
@@ -55,32 +43,48 @@ PlayModeUIState::PlayModeUIState() : StateItem("PlayModeUIState")
 	m_title->setDynamicScaling(true);
 	m_title->setIsRootParent();
 
-	float2 sectionSize(300, 450);
-	m_lobbyListCard = std::make_shared<SelectionCard>(L"listIcon.svg", 
-		Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"),
-		Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
-	m_lobbyListCard->setSkew(0, 0);
-	m_lobbyListCard->setTranslation(0, 0);
-	
-	m_quickplayCard = std::make_shared<SelectionCard>(L"Flag.svg", 
-		Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"),
-		Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
-	m_quickplayCard->setSkew(0, -10);
-	m_quickplayCard->setTranslation(-sectionSize.x - 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
-	
-	m_sandboxCard = std::make_shared<SelectionCard>(L"depositIcon.svg", 
-		Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"),
-		Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
-	m_sandboxCard->setSkew(0, 10);
-	m_sandboxCard->setTranslation(sectionSize.x + 40, tan(10.f * (3.1415f / 180.f)) * sectionSize.x / 2);
 
 	m_group = std::make_shared<UIGroup>();
 	m_group->setDynamicScaling(true);
 	m_group->setIsRootParent();
 	m_group->setTranslation(screenSize / 2);
-	m_group->addChild(m_lobbyListCard);
-	m_group->addChild(m_quickplayCard);
-	m_group->addChild(m_sandboxCard);
+
+	struct CardItem {
+		std::shared_ptr<SelectionCard>& card;
+		std::wstring iconSvg;
+		std::wstring title;
+		std::wstring description;
+	};
+	const std::array<CardItem, (size_t)SelectionCardEnum::LENGTH> cards = {
+		CardItem{ m_selectionCards[(int)SelectionCardEnum::Quickplay], L"Flag.svg", Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"), Localization::getInstance().getWString(L"ui.play_mode.quickplay.description")},
+		CardItem{ m_selectionCards[(int)SelectionCardEnum::LobbyList], L"listIcon.svg", Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"), Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description")},
+		CardItem{ m_selectionCards[(int)SelectionCardEnum::Sandbox], L"depositIcon.svg", Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"), Localization::getInstance().getWString(L"ui.play_mode.sandbox.description") },
+		CardItem{ m_selectionCards[(int)SelectionCardEnum::Challenge], L"depositIcon.svg", Localization::getInstance().getWString(L"ui.play_mode.challenge.title"), Localization::getInstance().getWString(L"ui.play_mode.challenge.description") }
+	};
+	const int nrOfCards = (int)cards.size();
+	const float2 cardSize(300, 450);
+	const float cardOffsetX = 40.f;
+	const float2 fullSize = cardSize * nrOfCards + float2(cardOffsetX, 0) * (nrOfCards - 1);
+	const float skewRange = 20.f;
+	float skewSum = 0.f;
+	std::vector<float> skewOffsets;
+	for (size_t i = 0; i < cards.size(); i++) {
+		float skew = -skewRange / 2 + (skewRange / (nrOfCards - 1)) * i;
+		skewOffsets.push_back(tan(DegreeToRadian(skew)) * cardSize.x);
+		skewSum += abs(skewOffsets.back());
+	}
+	float skewOffset = skewSum / 2;
+	for (size_t i = 0; i < cards.size(); i++)
+	{
+		skewOffset += skewOffsets[i] / 2;
+		const CardItem& item = cards[i];
+		const float skew = -skewRange / 2 + (skewRange / (nrOfCards - 1)) * i;
+		item.card = std::make_shared<SelectionCard>(item.iconSvg, item.title, item.description);
+		item.card->setSkew(0, skew);
+		item.card->setTranslation(-fullSize.x / 2 + (fullSize.x / (2 * nrOfCards)) + (fullSize.x / nrOfCards) * i, skewOffset);
+		m_group->addChild(item.card);
+		skewOffset += skewOffsets[i] / 2;
+	}
 }
 
 void PlayModeUIState::init()
@@ -96,13 +100,15 @@ void PlayModeUIState::update(float dt)
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);
 
-	bool multiplayerCardsLocked = !Network::getInstance()->m_steamConnected;
-	m_lobbyListCard->setLocked(multiplayerCardsLocked);
-	m_quickplayCard->setLocked(multiplayerCardsLocked);
-
     if (Network::getInstance()->getLobbyManager().isReadyToDisplayLobby()) {
-        push<LobbyV2UIState>();
+        StateItem::push<LobbyV2UIState>();
     }
+
+	// Handle selection card locking (regarding online play)
+	bool multiplayerCardsLocked = !Network::getInstance()->m_steamConnected;
+	m_selectionCards[(int)SelectionCardEnum::LobbyList]->setLocked(multiplayerCardsLocked);
+	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setLocked(multiplayerCardsLocked);
+	m_selectionCards[(int)SelectionCardEnum::Challenge]->setLocked(multiplayerCardsLocked);
 
 	// Back button
 	if (m_groupMatchmakingWidget->backButtonPressed() || Controls::controlReleased(Controls::BACK))
@@ -115,6 +121,7 @@ void PlayModeUIState::update(float dt)
 		push<SettingsUIState>();
 	}
 
+	// Handle selection card selection with gamepad
 	if (Controls::usingGamePad())
 	{
 		if (m_selectedButton == -1) {
@@ -122,62 +129,50 @@ void PlayModeUIState::update(float dt)
 			updateHover();
 		}
 		if (GP::getInstance()->gamePadPressed(GamePadButton::D_RIGHT)) {
-			m_selectedButton = min(m_selectedButton + 1, 2);
+			m_selectedButton = Clamp<int>(m_selectedButton + 1, 0, (int)SelectionCardEnum::LENGTH - 1);
 			updateHover();
 		}
 		if (GP::getInstance()->gamePadPressed(GamePadButton::D_LEFT)) {
-			m_selectedButton = max(m_selectedButton - 1, 0);
+			m_selectedButton = Clamp<int>(m_selectedButton - 1, 0, (int)SelectionCardEnum::LENGTH - 1);
 			updateHover();
 		}
 	}
 
-	bool lobbyListClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 1)
+	// Handle selection card update and interaction
+	for (size_t i = 0; i < m_selectionCards.size(); i++)
 	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_lobbyListCard->setGamepadSelect(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
+		auto selectionCard = m_selectionCards[i];
+		bool cardClickedByGamepad = false;
+		if (Controls::usingGamePad() && m_selectedButton == i)
 		{
-			m_lobbyListCard->setGamepadSelect(false);
-			lobbyListClicked = true;
+			const GamePadButton triggerButton = GamePadButton::A;
+			if (GP::getInstance()->gamePadPressed(triggerButton))
+				selectionCard->setGamepadSelect(true);
+			if (GP::getInstance()->gamePadReleased(triggerButton))
+			{
+				selectionCard->setGamepadSelect(false);
+				cardClickedByGamepad = true;
+			}
 		}
-	}
-	m_lobbyListCard->updateInteraction(dt);
-	if ((m_lobbyListCard->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || lobbyListClicked) {
-		StateItem::push<LobbyListUIState>();
-	}
-
-	bool quickplayClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 0)
-	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_quickplayCard->setGamepadSelect(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
-		{
-			m_quickplayCard->setGamepadSelect(false);
-			quickplayClicked = true;
+		selectionCard->updateInteraction(dt);
+		if ((selectionCard->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || cardClickedByGamepad) {
+			switch ((SelectionCardEnum)i)
+			{
+			case SelectionCardEnum::Quickplay:
+				StateItem::push<QuickplayUIState>();
+				break;
+			case SelectionCardEnum::LobbyList:
+				StateItem::push<LobbyListUIState>();
+				break;
+			case SelectionCardEnum::Sandbox:
+				// Setup sandbox lobby
+				Network::getInstance()->getLobbyManager().createLobby_Sandbox();
+				break;
+			case SelectionCardEnum::Challenge:
+				StateItem::push<ChallengeModeUIState>();
+				break;
+			}
 		}
-	}
-	m_quickplayCard->updateInteraction(dt);
-	if ((m_quickplayCard->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || quickplayClicked) {
-		StateItem::push<QuickplayUIState>();
-	}
-
-	bool sandboxClicked = false;
-	if (Controls::usingGamePad() && m_selectedButton == 2)
-	{
-		if (GP::getInstance()->gamePadPressed(GamePadButton::A))
-			m_sandboxCard->setGamepadSelect(true);
-		if (GP::getInstance()->gamePadReleased(GamePadButton::A))
-		{
-			m_sandboxCard->setGamepadSelect(false);
-			sandboxClicked = true;
-		}
-	}
-	m_sandboxCard->updateInteraction(dt);
-	if ((m_sandboxCard->checkMouseClick() && !m_groupMatchmakingWidget->checkMouseIntersection()) || sandboxClicked) {
-		// Setup sandbox lobby
-		Network::getInstance()->getLobbyManager().createLobby_Sandbox();
 	}
 }
 
@@ -205,21 +200,18 @@ void PlayModeUIState::applyLocalizedTexts()
 	if (m_title)
 		m_title->setText(Localization::getInstance().getWString(L"ui.play_mode.title"));
 
-	if (m_lobbyListCard)
-	{
-		m_lobbyListCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"));
-		m_lobbyListCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
-	}
-	if (m_quickplayCard)
-	{
-		m_quickplayCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"));
-		m_quickplayCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
-	}
-	if (m_sandboxCard)
-	{
-		m_sandboxCard->setTitle(Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"));
-		m_sandboxCard->setDescription(Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
-	}
+	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"));
+	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
+	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
+	m_selectionCards[(int)SelectionCardEnum::LobbyList]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"));
+	m_selectionCards[(int)SelectionCardEnum::LobbyList]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
+	m_selectionCards[(int)SelectionCardEnum::LobbyList]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
+	m_selectionCards[(int)SelectionCardEnum::Sandbox]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"));
+	m_selectionCards[(int)SelectionCardEnum::Sandbox]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
+	m_selectionCards[(int)SelectionCardEnum::Sandbox]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
+	m_selectionCards[(int)SelectionCardEnum::Challenge]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.challenge.title"));
+	m_selectionCards[(int)SelectionCardEnum::Challenge]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.challenge.description"));
+	m_selectionCards[(int)SelectionCardEnum::Challenge]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
 }
 
 void PlayModeUIState::play()

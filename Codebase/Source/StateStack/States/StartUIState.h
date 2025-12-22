@@ -12,6 +12,7 @@
 class StartUI : public UIComponent
 {
 private:
+	float m_titleAnimationTimer = 0;
 	const float m_buttonHeight = 60.0f;
 	const float m_buttonTextPadding = 50.0f;
 	const float m_buttonPadding = 30.0f;
@@ -33,7 +34,7 @@ private:
 
 	std::shared_ptr<UIButton> m_playButton;
 	std::shared_ptr<UIButton> m_arcadeButton;
-	std::shared_ptr<UIButton> m_sandboxButton;
+	std::shared_ptr<UIButton> m_challengeButton;
 	std::shared_ptr<UIButton> m_howToPlayButton;
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_discordButton;
@@ -96,7 +97,7 @@ public:
 	void stopMatchmakingIfActive();
 	bool playButtonPressed();
 	bool arcadeButtonPressed();
-	bool sandboxButtonPressed();
+	bool challengeButtonPressed();
 	bool howToPlayButtonPressed();
 	bool creditsButtonPressed();
 	bool discordButtonPressed();
@@ -106,6 +107,7 @@ public:
 class StartUIState : public StateItem, public CommonMenuFoundation
 {
 private:
+	LeaderboardHandle m_leaderboardHandle = 0;
 	std::shared_ptr<MineralMadnessLogo> m_mineralMadnessLogo;
 	std::shared_ptr<WoodenSign> m_woodenSign;
 	std::unique_ptr<StartUI> m_startUI;

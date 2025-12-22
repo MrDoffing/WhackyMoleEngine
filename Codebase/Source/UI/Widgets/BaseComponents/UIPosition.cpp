@@ -87,9 +87,9 @@ UIPosition::UIPosition(const D2D1_RECT_F& rect)
 	m_position = m_center;
 }
 
-D2D1_RECT_F UIPosition::getRect()
+UIRect UIPosition::getRect()
 {
-	return D2D1::RectF(
+	return UIRect(
 		m_left,
 		m_top,
 		m_right,

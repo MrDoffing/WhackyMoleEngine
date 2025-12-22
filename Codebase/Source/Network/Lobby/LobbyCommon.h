@@ -131,6 +131,18 @@ struct LobbyTeamInfo {
 
 	bool operator==(const LobbyTeamInfo& other) const { return m_teamColor == other.m_teamColor && m_teamName == other.m_teamName; }
 };
+inline DataStream& operator << (DataStream& packet, const LobbyTeamInfo& data)
+{
+	packet << (int)data.m_teamColor;
+	packet << data.m_teamName;
+	return packet;
+}
+inline DataStream& operator >>(DataStream& packet, LobbyTeamInfo& data)
+{
+	packet.extract(&data.m_teamColor, sizeof(int));
+	packet >> data.m_teamName;
+	return packet;
+}
 
 struct SyncTeamsData {
 	TeamVariables::ColorType m_teamColor = TeamVariables::ColorType::Grey;

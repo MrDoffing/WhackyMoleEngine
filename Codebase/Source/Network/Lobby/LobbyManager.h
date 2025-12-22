@@ -11,6 +11,7 @@ enum class LobbyMatchType {
 	Sandbox,
 	Online,
 	Tutorial,
+	ChallengeMode,
 	LENGTH
 };
 static std::string LobbyMatchTypeToString(LobbyMatchType type) {
@@ -20,6 +21,7 @@ static std::string LobbyMatchTypeToString(LobbyMatchType type) {
 	case LobbyMatchType::Sandbox: return "Sandbox";
 	case LobbyMatchType::Online: return "Online";
 	case LobbyMatchType::Tutorial: return "Tutorial";
+	case LobbyMatchType::ChallengeMode: return "ChallengeMode";
 	default: return "Unknown";
 	}
 }
@@ -104,6 +106,8 @@ public:
 	void createLobby_Sandbox();
 	// Create lobby (tutorial)
 	void createLobby_Tutorial();
+	// Create lobby (challenge mode)
+	void createLobby_ChallengeMode();
 
 	void inviteToMatchLobby();
 	void inviteToMatchLobby(CSteamID steamIdInvitee);

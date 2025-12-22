@@ -14,8 +14,14 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\Leaderboards.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Stats\StatsManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\I_Leaderboard.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardManager.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardQuery.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_ChallengeMode.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ChallengeModeUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\CharacterPreviewer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerAnimationStateMachine.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\TestPlayer.h" />
@@ -32,6 +38,8 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendInfo.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendListItem.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\States\ChallengeModeUIState\UIChallengeMode_Rules.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\States\ChallengeModeUIState\UIChallengeMode_Leaderboard.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Tutorial.h" />
@@ -376,11 +384,17 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\CharacterPreviewer.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\GroupMatchmakingWidget.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardManager.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardQuery.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_ChallengeMode.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ChallengeModeUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_Group.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\ScoreboardUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\NotificationHandler.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendInfo.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\PlayerGroup\FriendListItem.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\States\ChallengeModeUIState\UIChallengeMode_Rules.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\States\ChallengeModeUIState\UIChallengeMode_Leaderboard.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\Text\CustomText.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\DepositStationSpotlight.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\HUD\Tutorial\Tutorial.cpp" />
