@@ -145,7 +145,7 @@
         "partyhat": "För vissa mullvadar tar festen aldrig slut! Dessa underjordiska partydjur tar med sig firandet vart de än går. Konfetti, skratt och tvivelaktiga danssteg ingår.",
         "sylvesterhat": "Bärs av den berömde fiskaren Toby från Gallows Wharf, som gav sig själv den självutnämnda titeln \"Blub blub blub\".",
         "tophat": "Att gräva i grottor må vara ett hårt och svettigt arbete, men det betyder inte att du inte kan se elegant ut medan du gör det. Den höga hatten är för den sofistikerade mullvaden som njuter av en kopp te mellan tunnelkollapserna.",
-        "santahat": "Högtiderna har kommit till gruvorna, men mullvadar arbetar fortfarande heltid. För att känna julglädje bär de en jultröja, men \"Åh nej!\", ingen huvudlampa för att lysa. Så nyfikna mullvadar improviserar och binder julljus runt sina huvuden som en festlig kompromiss."
+        "santahat": "Högtiderna har kommit till gruvorna, men mullvadar arbetar fortfarande heltid. För att känna julglädje bär de en tomteluva, men \"Åh nej!\", ingen huvudlampa för att lysa. Så nyfikna mullvadar improviserar och binder julljus runt sina huvuden som en festlig kompromiss."
       },
       "duncecap": "Dumstrut",
       "meloncap": "Melonlock",
@@ -153,7 +153,7 @@
       "partyhat": "Partyhatt",
       "sylvesterhat": "Sylvester hatt",
       "tophat": "Hög hatt",
-      "santahat": "Jultröja"
+      "santahat": "Tomteluva"
     },
     "lobby": {
       "add_bot": "Lägg till bot",
