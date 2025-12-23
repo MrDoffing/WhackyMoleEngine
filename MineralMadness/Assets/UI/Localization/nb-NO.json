@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, en favoritt blant hardtarbeidende muldvarper. Denne robuste hatten holder hodet ditt trygt og veien lys når du graver deg dypt inn i det ukjente.",
         "partyhat": "For noen muldvarper tar festen aldri slutt! Disse underjordiske festdyrene tar med seg feiringen hvor enn de går. Konfetti, latter og tvilsomme dansetrinn inkludert.",
         "sylvesterhat": "Båret av den berømte fiskeren Toby fra Gallows Wharf, som ga seg selv den selverklærte tittelen \"Blub blub blub\".",
-        "tophat": "Det kan være hardt og svett arbeid å grave seg gjennom huler, men det betyr ikke at du ikke kan se stilig ut mens du gjør det. Flosshatten er for den sofistikerte muldvarpen som nyter en kopp te mellom tunnelkollapsene."
+        "tophat": "Det kan være hardt og svett arbeid å grave seg gjennom huler, men det betyr ikke at du ikke kan se stilig ut mens du gjør det. Flosshatten er for den sofistikerte muldvarpen som nyter en kopp te mellom tunnelkollapsene.",
+        "santahat": "Helligdagene har kommet til gruvene, men muldvarper jobber fortsatt fulltid. For å føle juleglede bærer de en julemannslue, men \"Å nei!\", ingen hodelykt for å lyse. Så nysgjerrige muldvarper improviserer og binder julelys rundt hodene sine som en festlig kompromiss."
       },
       "duncecap": "Toskhette",
       "meloncap": "Melonhette",
       "mininghelmet": "Gruvehjelm",
       "partyhat": "Partyhatt",
       "sylvesterhat": "Sylvester Hat",
-      "tophat": "Flosshatt"
+      "tophat": "Flosshatt",
+      "santahat": "Julemannslue"
     },
     "lobby": {
       "add_bot": "Legg til bot",
@@ -240,6 +242,10 @@
         "description": "Gå inn alene i sandkassemodus og utforsk i ditt eget tempo",
         "title": "Sandkassemodus"
       },
+      "challenge": {
+        "description": "Konkurrer mot andre spillere i denne tidsutfordringen!",
+        "title": "Utfordringsmodus"
+      },
       "title": "Spillmodus"
     },
     "position": "Plassering",
@@ -278,6 +284,19 @@
       "stop_searching": "Stopp søkingen",
       "time": "Tid i kø:",
       "title": "Hurtigspill"
+    },
+    "challenge_mode": {
+      "title": "Utfordringsmodus",
+      "start_button_text": "Start utfordring",
+      "leaderboard_header": "Rangliste",
+      "leaderboard_rank": "Rang",
+      "leaderboard_user": "Bruker",
+      "leaderboard_score": "Poeng",
+      "filter_global": "Global",
+      "filter_local": "Lokal",
+      "filter_friends": "Venner",
+      "rules_header": "Regler",
+      "rules_desc": "Samle så mange mineraler som mulig innenfor en fastsatt tid. Dine deponerte mineraler teller mot din ranglistepoeng."
     },
     "settings": {
       "audio": "Lyd",

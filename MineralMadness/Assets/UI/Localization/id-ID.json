@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, favorit di antara para pekerja keras. Topi yang kokoh ini menjaga kepala Anda tetap aman dan jalan Anda tetap terang saat Anda menggali jauh ke dalam yang tidak diketahui.",
         "partyhat": "Bagi beberapa tahi lalat, pesta tidak pernah berhenti! Hewan-hewan pesta bawah tanah ini membawa perayaan ke mana pun mereka pergi. Termasuk di dalamnya confetti, tawa, dan gerakan tarian yang meragukan.",
         "sylvesterhat": "Dikenakan oleh nelayan terkenal Toby dari Gallows Wharf, yang menganugerahkan gelar \"Blub blub blub\" pada dirinya sendiri.",
-        "tophat": "Menggali gua mungkin merupakan pekerjaan yang berat dan menguras keringat, namun bukan berarti Anda tidak bisa tampil berkelas saat melakukannya. Topi ini cocok untuk si tukang gali yang menikmati secangkir teh di sela-sela runtuhnya terowongan."
+        "tophat": "Menggali gua mungkin merupakan pekerjaan yang berat dan menguras keringat, namun bukan berarti Anda tidak bisa tampil berkelas saat melakukannya. Topi ini cocok untuk si tukang gali yang menikmati secangkir teh di sela-sela runtuhnya terowongan.",
+        "santahat": "Liburan telah tiba di tambang, tetapi mol masih bekerja penuh waktu. Untuk merasakan kegembiraan Natal, mereka memakai topi Sinterklas, tetapi \"Oh tidak!\", tidak ada lampu kepala untuk menerangi. Jadi mol yang penasaran berimprovisasi, mengikat lampu Natal di sekitar kepala mereka sebagai kompromi perayaan."
       },
       "duncecap": "Topi Bodoh",
       "meloncap": "Topi melon",
       "mininghelmet": "Helm Penambangan",
       "partyhat": "Topi Pesta",
       "sylvesterhat": "Topi Sylvester",
-      "tophat": "Topi Atas"
+      "tophat": "Topi Atas",
+      "santahat": "Topi Sinterklas"
     },
     "lobby": {
       "add_bot": "Tambahkan bot",
@@ -240,6 +242,10 @@
         "description": "Masuk sendiri ke mode kotak pasir dan jelajahi sesukamu.",
         "title": "Mode kotak pasir"
       },
+      "challenge": {
+        "description": "Bersainglah dengan pemain lain dalam tantangan waktu ini!",
+        "title": "Mode tantangan"
+      },
       "title": "Mode permainan"
     },
     "position": "Posisi",
@@ -278,6 +284,19 @@
       "stop_searching": "Berhenti mencari",
       "time": "Waktu dalam antrian:",
       "title": "Pertandingan cepat"
+    },
+    "challenge_mode": {
+      "title": "Mode Tantangan",
+      "start_button_text": "Mulai tantangan",
+      "leaderboard_header": "Papan peringkat",
+      "leaderboard_rank": "Peringkat",
+      "leaderboard_user": "Pengguna",
+      "leaderboard_score": "Skor",
+      "filter_global": "Global",
+      "filter_local": "Lokal",
+      "filter_friends": "Teman",
+      "rules_header": "Aturan",
+      "rules_desc": "Kumpulkan sebanyak mungkin mineral dalam waktu yang ditentukan. Mineral yang Anda depositkan akan dihitung untuk skor papan peringkat Anda."
     },
     "settings": {
       "audio": "Audio",

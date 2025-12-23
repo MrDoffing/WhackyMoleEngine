@@ -144,14 +144,16 @@
         "mininghelmet": "Vecchio e affidabile, uno dei preferiti dalle talpe che lavorano sodo. Questo robusto cappello mantiene la testa al sicuro e il cammino luminoso mentre si scava nelle profondità dell'ignoto.",
         "partyhat": "Per alcune talpe la festa non finisce mai! Questi animali da festa sotterranei portano con sé i festeggiamenti ovunque vadano. Coriandoli, risate e discutibili passi di danza inclusi.",
         "sylvesterhat": "Indossato dal famoso pescatore Toby di Gallows Wharf, che si è autoproclamato \"Blub blub blub\".",
-        "tophat": "Scavare nelle grotte può essere un lavoro duro e sudato, ma questo non significa che non si possa avere un aspetto di classe mentre lo si fa. Il cappello a cilindro è per la talpa sofisticata che si gode una tazza di tè tra un crollo e l'altro."
+        "tophat": "Scavare nelle grotte può essere un lavoro duro e sudato, ma questo non significa che non si possa avere un aspetto di classe mentre lo si fa. Il cappello a cilindro è per la talpa sofisticata che si gode una tazza di tè tra un crollo e l'altro.",
+        "santahat": "Le vacanze sono arrivate nelle miniere, ma le talpe lavorano ancora a tempo pieno. Per sentire lo spirito natalizio, indossano un cappello da Babbo Natale ma \"Oh no!\", nessuna lampada frontale per illuminare. Così le talpe curiose improvvisano, legando luci natalizie intorno alle loro teste come compromesso festivo."
       },
       "duncecap": "Berretto da asino",
       "meloncap": "Tappo per melone",
       "mininghelmet": "Casco da miniera",
       "partyhat": "Cappello da festa",
       "sylvesterhat": "Cappello Sylvester",
-      "tophat": "Cappello a cilindro"
+      "tophat": "Cappello a cilindro",
+      "santahat": "Cappello di Babbo Natale"
     },
     "lobby": {
       "add_bot": "Aggiungi bot",
@@ -240,6 +242,10 @@
         "description": "Entra da solo nella modalità sandbox ed esplora al tuo ritmo",
         "title": "Modalità sandbox"
       },
+      "challenge": {
+        "description": "Competi contro altri giocatori in questa sfida a tempo!",
+        "title": "Modalità sfida"
+      },
       "title": "Modalità di gioco"
     },
     "position": "Posizione",
@@ -278,6 +284,19 @@
       "stop_searching": "Interrompi la ricerca",
       "time": "Tempo in coda:",
       "title": "Gioco rapido"
+    },
+    "challenge_mode": {
+      "title": "Modalità Sfida",
+      "start_button_text": "Inizia sfida",
+      "leaderboard_header": "Classifica",
+      "leaderboard_rank": "Posizione",
+      "leaderboard_user": "Utente",
+      "leaderboard_score": "Punteggio",
+      "filter_global": "Globale",
+      "filter_local": "Locale",
+      "filter_friends": "Amici",
+      "rules_header": "Regole",
+      "rules_desc": "Raccogli quanti più minerali possibile entro un tempo prestabilito. I tuoi minerali depositati conteranno per il tuo punteggio in classifica."
     },
     "settings": {
       "audio": "Audio",

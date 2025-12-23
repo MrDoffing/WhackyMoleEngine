@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, een favoriet onder hardwerkende mollen. Deze stevige muts houdt je hoofd veilig en je pad helder terwijl je diep graaft in het onbekende.",
         "partyhat": "Voor sommige mollen houdt het feest nooit op! Deze ondergrondse feestbeesten nemen het feest overal mee naartoe. Inclusief confetti, gelach en dubieuze danspasjes.",
         "sylvesterhat": "Gedragen door de beroemde visser Toby van Gallows Wharf, die zichzelf de zelfbenoemde titel \"Blub blub blub\" toedichtte.",
-        "tophat": "Graven in grotten is misschien hard en zweterig werk, maar dat betekent niet dat je er niet stijlvol uit kunt zien. De hoge hoed is voor de verfijnde mol die graag een kopje thee drinkt tussen het tunnelgraven door."
+        "tophat": "Graven in grotten is misschien hard en zweterig werk, maar dat betekent niet dat je er niet stijlvol uit kunt zien. De hoge hoed is voor de verfijnde mol die graag een kopje thee drinkt tussen het tunnelgraven door.",
+        "santahat": "De feestdagen zijn aangebroken in de mijnen, maar mollen werken nog steeds voltijd. Om kerstvreugde te voelen, dragen ze een kerstmuts, maar \"Oh nee!\", geen hoofdlamp om licht te geven. Dus nieuwsgierige mollen improviseren en binden kerstlichtjes rond hun hoofden als een feestelijk compromis."
       },
       "duncecap": "Ezelsmuts",
       "meloncap": "Meloenmuts",
       "mininghelmet": "Mijnbouw Helm",
       "partyhat": "Feestmuts",
       "sylvesterhat": "Sylvester Hoed",
-      "tophat": "Hoge hoed"
+      "tophat": "Hoge hoed",
+      "santahat": "Kerstmuts"
     },
     "lobby": {
       "add_bot": "Bot toevoegen",
@@ -240,6 +242,10 @@
         "description": "Ga alleen naar de zandbakmodus en verken in je eigen tempo",
         "title": "Zandbakmodus"
       },
+      "challenge": {
+        "description": "Strijd tegen andere spelers in deze tijdrit-uitdaging!",
+        "title": "Uitdagingsmodus"
+      },
       "title": "Spelmodus"
     },
     "position": "Plaats",
@@ -278,6 +284,19 @@
       "stop_searching": "Stoppen met zoeken",
       "time": "Tijd in wachtrij:",
       "title": "Snelle match"
+    },
+    "challenge_mode": {
+      "title": "Uitdagingsmodus",
+      "start_button_text": "Start uitdaging",
+      "leaderboard_header": "Ranglijst",
+      "leaderboard_rank": "Rang",
+      "leaderboard_user": "Gebruiker",
+      "leaderboard_score": "Score",
+      "filter_global": "Wereldwijd",
+      "filter_local": "Lokaal",
+      "filter_friends": "Vrienden",
+      "rules_header": "Regels",
+      "rules_desc": "Verzamel zoveel mogelijk mineralen binnen een bepaalde tijd. Je gedeponeerde mineralen tellen mee voor je ranglijstscore."
     },
     "settings": {
       "audio": "Audio",

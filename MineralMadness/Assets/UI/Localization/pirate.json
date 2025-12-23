@@ -144,14 +144,16 @@
         "mininghelmet": "Old Copper, a stalwart helm with a lantern that keeps yer skull safe an' lights the darkest shafts.",
         "partyhat": "Fer the merry mate who turns every dig into a deck shindig — streamers flyin', drums poundin', spirits high.",
         "sylvesterhat": "Worn by th' famous fisherman Toby o' Gallows Wharf, who gave 'imself th' self-proclaimed title \"Blub blub blub.\"",
-        "tophat": "A silk stovepipe fit fer a captain who plunders in style, sippin' grog between glorious digs."
+        "tophat": "A silk stovepipe fit fer a captain who plunders in style, sippin' grog between glorious digs.",
+        "santahat": "Th' holidays have come t' th' mines, but moles still work full time, arr! T' feel Christmas cheer, they wear a Santa hat but \"Oh no!\", no headlamp t' shine light. So inquisitive moles improvise, tyin' Christmas lights around their heads as a festive compromise, ye scallywag!"
       },
       "duncecap": "Scallywag Cone",
       "meloncap": "Melon cap",
       "mininghelmet": "Miner's Helm",
       "partyhat": "Deck Party Hat",
       "sylvesterhat": "Sylvester Hat",
-      "tophat": "Captain's Topper"
+      "tophat": "Captain's Topper",
+      "santahat": "Santa's Cap"
     },
     "lobby": {
       "add_bot": "Add deckhand",
@@ -240,6 +242,10 @@
         "description": "Go alone into th' sandbox an' explore at yer own pace",
         "title": "Sandbox mode"
       },
+      "challenge": {
+        "description": "Compete against other scallywags in this time trial challenge!",
+        "title": "Challenge mode"
+      },
       "title": "Voyage mode"
     },
     "position": "Position",
@@ -278,6 +284,19 @@
       "stop_searching": "Belay searchin'",
       "time": "Time in queue:",
       "title": "Quickplay"
+    },
+    "challenge_mode": {
+      "title": "Challenge Mode",
+      "start_button_text": "Start Challenge",
+      "leaderboard_header": "Leaderboard",
+      "leaderboard_rank": "Rank",
+      "leaderboard_user": "Crew",
+      "leaderboard_score": "Score",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Crewmates",
+      "rules_header": "Rules",
+      "rules_desc": "Collect as many minerals as ye can within a set amount o' time. Yer deposited minerals will count towards yer leaderboard score."
     },
     "settings": {
       "audio": "Audio",

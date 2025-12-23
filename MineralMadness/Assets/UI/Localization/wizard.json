@@ -144,14 +144,16 @@
         "mininghelmet": "The Emberhood keeps your snout safe while its rune lamp floods the tunnels with guiding light.",
         "partyhat": "Some moles believe every delve deserves confetti; this enchanted cone never stops sprinkling sparks.",
         "sylvesterhat": "Worn by the famous angler Toby of Gallows Wharf, who bestowed upon himself the self-proclaimed title \"Blub blub blub.\"",
-        "tophat": "A satin topper for the refined digger who pauses between collapses for tea and prophecy."
+        "tophat": "A satin topper for the refined digger who pauses between collapses for tea and prophecy.",
+        "santahat": "The holidays have come to the mines, but practitioners still work full time. To feel festive cheer, they wear a Santa cap but \"Oh no!\", no headlamp to illuminate. So curious practitioners improvise, weaving holiday lights around their heads as a festive compromise."
       },
       "duncecap": "Fool's Cap",
       "meloncap": "Rune Cap",
       "mininghelmet": "Emberhood",
       "partyhat": "Festive Focus",
       "sylvesterhat": "Sylvester's Spellcap",
-      "tophat": "Sage Topper"
+      "tophat": "Sage Topper",
+      "santahat": "Festive Focus"
     },
     "lobby": {
       "add_bot": "Add familiar",
@@ -240,6 +242,10 @@
         "description": "Venture alone into the sandbox and explore at your own cadence.",
         "title": "Sandbox mode"
       },
+      "challenge": {
+        "description": "Compete against other practitioners in this time trial challenge!",
+        "title": "Challenge mode"
+      },
       "title": "Arcane modes"
     },
     "position": "Rank",
@@ -278,6 +284,19 @@
       "stop_searching": "Cease scrying",
       "time": "Time attuning:",
       "title": "Swift ritual"
+    },
+    "challenge_mode": {
+      "title": "Challenge Mode",
+      "start_button_text": "Begin Challenge",
+      "leaderboard_header": "Leaderboard",
+      "leaderboard_rank": "Rank",
+      "leaderboard_user": "Practitioner",
+      "leaderboard_score": "Score",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Coven",
+      "rules_header": "Rules",
+      "rules_desc": "Collect as many minerals as you can within a set amount of time. Your deposited minerals will count towards your leaderboard score."
     },
     "settings": {
       "audio": "Resonance",

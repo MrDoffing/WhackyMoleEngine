@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, o favorită printre cârtițele harnice. Această pălărie robustă îți menține capul în siguranță și calea luminoasă în timp ce sapi adânc în necunoscut.",
         "partyhat": "Pentru unele cârtițe, petrecerea nu se oprește niciodată! Aceste animale de petrecere subterane duc sărbătoarea cu ele oriunde merg. Confetti, râsete și mișcări de dans dubioase incluse.",
         "sylvesterhat": "Purtat de faimosul pescar Toby din Gallows Wharf, care și-a acordat titlul autoproclamat \"Blub blub blub\".",
-        "tophat": "Săpatul prin peșteri poate fi o muncă grea și transpirată, dar asta nu înseamnă că nu poți arăta elegant în timp ce o faci. Pălăria superioară este pentru cârtița sofisticată care se bucură de o ceașcă de ceai între prăbușirile din tunel."
+        "tophat": "Săpatul prin peșteri poate fi o muncă grea și transpirată, dar asta nu înseamnă că nu poți arăta elegant în timp ce o faci. Pălăria superioară este pentru cârtița sofisticată care se bucură de o ceașcă de ceai între prăbușirile din tunel.",
+        "santahat": "Sărbătorile au ajuns la mine, dar cârtițele încă lucrează cu normă întreagă. Pentru a simți bucuria Crăciunului, poartă o pălărie de Moș Crăciun, dar \"Oh nu!\", fără lampă frontală pentru a lumina. Așa că cârtițele curioase improvizează, legând lumini de Crăciun în jurul capului ca un compromis festiv."
       },
       "duncecap": "Șapcă de prost",
       "meloncap": "Capac pepene galben",
       "mininghelmet": "Cască de minerit",
       "partyhat": "Pălărie de petrecere",
       "sylvesterhat": "Pălărie Sylvester",
-      "tophat": "Pălărie de toamnă"
+      "tophat": "Pălărie de toamnă",
+      "santahat": "Pălărie de Moș Crăciun"
     },
     "lobby": {
       "add_bot": "Adaugă bot",
@@ -240,6 +242,10 @@
         "description": "Intră singur în modul sandbox și explorează în ritmul tău",
         "title": "Modul Sandbox"
       },
+      "challenge": {
+        "description": "Concurează cu alți jucători în această provocare contra cronometrului!",
+        "title": "Modul provocare"
+      },
       "title": "Modul de joc"
     },
     "position": "Locul",
@@ -278,6 +284,19 @@
       "stop_searching": "Oprește căutarea",
       "time": "Timp în coadă:",
       "title": "Joc rapid"
+    },
+    "challenge_mode": {
+      "title": "Modul Provocare",
+      "start_button_text": "Începe provocarea",
+      "leaderboard_header": "Clasament",
+      "leaderboard_rank": "Poziție",
+      "leaderboard_user": "Utilizator",
+      "leaderboard_score": "Scor",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Prieteni",
+      "rules_header": "Reguli",
+      "rules_desc": "Colectează cât mai multe minerale într-un timp stabilit. Mineralele tale depozitate vor conta pentru scorul tău în clasament."
     },
     "settings": {
       "audio": "Audio",

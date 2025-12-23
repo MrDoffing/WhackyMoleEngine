@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, oblíbený mezi pracovitými krtky. Tato robustní čepice vám zajistí bezpečí a jasnou cestu při noření hluboko do neznáma.",
         "partyhat": "Pro některé krtky večírek nikdy nekončí! Tito podzemní pařmeni si oslavu berou všude s sebou. Včetně konfet, smíchu a pochybných tanečních pohybů.",
         "sylvesterhat": "Nosil ho slavný rybář Toby ze Šibeničního přístaviště, který si sám sobě propůjčil titul \"Blub blub blub\".",
-        "tophat": "Prokopávání jeskyní je sice těžká a zpocená práce, ale to neznamená, že při ní nemůžete vypadat elegantně. Klobouk je pro kultivované krtky, kteří si mezi závaly v tunelech rádi dopřejí šálek čaje."
+        "tophat": "Prokopávání jeskyní je sice těžká a zpocená práce, ale to neznamená, že při ní nemůžete vypadat elegantně. Klobouk je pro kultivované krtky, kteří si mezi závaly v tunelech rádi dopřejí šálek čaje.",
+        "santahat": "Sváteční dny přišly do dolů, ale krtci stále pracují na plný úvazek. Aby cítili vánoční radost, nosí čepici Santy, ale \"Ach ne!\", nemají čelovku na osvětlení. Takže zvědaví krtci improvizují a vážou vánoční světla kolem hlav jako sváteční kompromis."
       },
       "duncecap": "Bláznovská čepice",
       "meloncap": "Melounová čepice",
       "mininghelmet": "Hornická přilba",
       "partyhat": "Párty klobouk",
       "sylvesterhat": "Klobouk Sylvester",
-      "tophat": "Klobouk na hlavě"
+      "tophat": "Klobouk na hlavě",
+      "santahat": "Čepice Santy"
     },
     "lobby": {
       "add_bot": "Přidat bota",
@@ -240,6 +242,10 @@
         "description": "Vydejte se sami do režimu pískoviště a prozkoumávejte vlastním tempem.",
         "title": "Režim pískoviště"
       },
+      "challenge": {
+        "description": "Soupeřte s ostatními hráči v tomto časovém výzvě!",
+        "title": "Režim výzvy"
+      },
       "title": "Herní režim"
     },
     "position": "Pozice",
@@ -278,6 +284,19 @@
       "stop_searching": "Přestat hledat",
       "time": "Čas ve frontě:",
       "title": "Rychlá hra"
+    },
+    "challenge_mode": {
+      "title": "Režim Výzvy",
+      "start_button_text": "Spustit výzvu",
+      "leaderboard_header": "Žebříček",
+      "leaderboard_rank": "Pozice",
+      "leaderboard_user": "Uživatel",
+      "leaderboard_score": "Skóre",
+      "filter_global": "Globální",
+      "filter_local": "Místní",
+      "filter_friends": "Přátelé",
+      "rules_header": "Pravidla",
+      "rules_desc": "Nasbírejte co nejvíce minerálů v daném čase. Vaše uložené minerály se započítají do vašeho skóre v žebříčku."
     },
     "settings": {
       "audio": "Audio",

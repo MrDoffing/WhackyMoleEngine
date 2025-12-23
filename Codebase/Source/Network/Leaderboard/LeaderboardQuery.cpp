@@ -29,7 +29,7 @@ void LeaderboardQuery::OnLeaderboardScoresDownloaded(LeaderboardScoresDownloaded
 			LeaderboardEntry_t steamLeaderboardEntry;
 			std::vector<int32> scoreDetails;
 			scoreDetails.resize(k_cLeaderboardDetailsMax);
-			SteamUserStats()->GetDownloadedLeaderboardEntry(pCallback->m_hSteamLeaderboardEntries, i, &steamLeaderboardEntry, scoreDetails.data(), scoreDetails.size());
+			SteamUserStats()->GetDownloadedLeaderboardEntry(pCallback->m_hSteamLeaderboardEntries, i, &steamLeaderboardEntry, scoreDetails.data(), (int)scoreDetails.size());
 			LeaderboardEntry userEntry;
 			userEntry.m_steamIDUser = steamLeaderboardEntry.m_steamIDUser;
 			userEntry.m_globalRank = steamLeaderboardEntry.m_nGlobalRank;
@@ -64,7 +64,7 @@ void LeaderboardQuery::uploadScore(int score, bool forceUpdate, const std::vecto
 		ErrorLogger::logWarning("Score details exceeds capacity! (" + std::to_string(scoreDetails.size()) + "/" + std::to_string(k_cLeaderboardDetailsMax) + ")");
 	}
 	const ELeaderboardUploadScoreMethod method = (forceUpdate ? k_ELeaderboardUploadScoreMethodForceUpdate : k_ELeaderboardUploadScoreMethodKeepBest);
-	SteamAPICall_t call = SteamUserStats()->UploadLeaderboardScore(m_leaderboardHandle, method, score, scoreDetails.data(), min(scoreDetails.size(), k_cLeaderboardDetailsMax));
+	SteamAPICall_t call = SteamUserStats()->UploadLeaderboardScore(m_leaderboardHandle, method, score, scoreDetails.data(), (int)min(scoreDetails.size(), k_cLeaderboardDetailsMax));
 	m_LeaderboardScoreUploadedCallback.Set(call, this, &LeaderboardQuery::OnLeaderboardScoreUploaded);
 }
 

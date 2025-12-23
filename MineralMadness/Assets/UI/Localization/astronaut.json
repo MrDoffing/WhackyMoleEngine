@@ -144,14 +144,16 @@
         "mininghelmet": "A rugged hard hat with a visor that shrugs off debris and lights the darkest shafts.",
         "partyhat": "Sometimes you need streamers in zero G; this cone keeps the celebration spinning.",
         "sylvesterhat": "Worn by the famous angler Toby from Gallows Wharf, who awarded himself the title \"Blub blub blub.\"",
-        "tophat": "A classic topper for the officer who enjoys tea service between asteroid belt shifts."
+        "tophat": "A classic topper for the officer who enjoys tea service between asteroid belt shifts.",
+        "santahat": "The holidays have reached the mining stations, but cadets still work full shifts. To feel festive cheer, they wear a Santa cap but \"Oh no!\", no headlamp to illuminate. So curious cadets improvise, wrapping holiday lights around their helmets as a festive compromise."
       },
       "duncecap": "Training cone",
       "meloncap": "Crew cap",
       "mininghelmet": "Utility helmet",
       "partyhat": "Orbit party hat",
       "sylvesterhat": "Sylvester's cap",
-      "tophat": "Command topper"
+      "tophat": "Command topper",
+      "santahat": "Holiday cap"
     },
     "lobby": {
       "add_bot": "Add drone",
@@ -240,6 +242,10 @@
         "description": "Fly solo in sandbox mode and explore at your own pace.",
         "title": "Sandbox mode"
       },
+      "challenge": {
+        "description": "Compete against other pilots in this time trial challenge!",
+        "title": "Challenge mode"
+      },
       "title": "Mission profiles"
     },
     "position": "Position",
@@ -278,6 +284,19 @@
       "stop_searching": "Hold scan",
       "time": "Time in queue:",
       "title": "Quick launch"
+    },
+    "challenge_mode": {
+      "title": "Challenge Mode",
+      "start_button_text": "Launch Challenge",
+      "leaderboard_header": "Leaderboard",
+      "leaderboard_rank": "Rank",
+      "leaderboard_user": "Pilot",
+      "leaderboard_score": "Score",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Squadron",
+      "rules_header": "Mission Parameters",
+      "rules_desc": "Collect as many minerals as you can within a set amount of time. Your deposited minerals will count towards your leaderboard score."
     },
     "settings": {
       "audio": "Audio",

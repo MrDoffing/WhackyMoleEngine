@@ -144,14 +144,16 @@
         "mininghelmet": null,
         "partyhat": null,
         "sylvesterhat": null,
-        "tophat": null
+        "tophat": null,
+        "santahat": null
       },
       "duncecap": null,
       "meloncap": null,
       "mininghelmet": null,
       "partyhat": null,
       "sylvesterhat": null,
-      "tophat": null
+      "tophat": null,
+      "santahat": null
     },
     "lobby": {
       "add_bot": null,
@@ -240,6 +242,10 @@
         "description": null,
         "title": null
       },
+      "challenge": {
+        "description": null,
+        "title": null
+      },
       "title": null
     },
     "position": null,
@@ -278,6 +284,19 @@
       "stop_searching": null,
       "time": null,
       "title": null
+    },
+    "challenge_mode": {
+      "title": null,
+      "start_button_text": null,
+      "leaderboard_header": null,
+      "leaderboard_rank": null,
+      "leaderboard_user": null,
+      "leaderboard_score": null,
+      "filter_global": null,
+      "filter_local": null,
+      "filter_friends": null,
+      "rules_header": null,
+      "rules_desc": null
     },
     "settings": {
       "audio": null,

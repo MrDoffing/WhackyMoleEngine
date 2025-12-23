@@ -144,14 +144,16 @@
         "mininghelmet": "La vieille fiabilité, un favori parmi les taupes qui travaillent dur. Ce chapeau robuste garde votre tête en sécurité et votre chemin éclairé lorsque vous vous enfoncez dans l'inconnu.",
         "partyhat": "Pour certaines taupes, la fête ne s'arrête jamais ! Ces animaux fêtards souterrains emportent la fête avec eux où qu'ils aillent. Confettis, rires et mouvements de danse douteux inclus.",
         "sylvesterhat": "Porté par le célèbre pêcheur Toby de Gallows Wharf, qui s'est attribué le titre autoproclamé de \"Blub blub blub\".",
-        "tophat": "Creuser dans les cavernes est peut-être un travail difficile, qui fait transpirer, mais cela ne veut pas dire qu'on ne peut pas avoir l'air classe en le faisant. Le chapeau haut de forme est destiné à la taupe sophistiquée qui apprécie une tasse de thé entre deux effondrements de tunnel."
+        "tophat": "Creuser dans les cavernes est peut-être un travail difficile, qui fait transpirer, mais cela ne veut pas dire qu'on ne peut pas avoir l'air classe en le faisant. Le chapeau haut de forme est destiné à la taupe sophistiquée qui apprécie une tasse de thé entre deux effondrements de tunnel.",
+        "santahat": "Les vacances sont arrivées dans les mines, mais les taupes travaillent toujours à temps plein. Pour ressentir la joie de Noël, elles portent un chapeau de Père Noël mais \"Oh non !\", pas de lampe frontale pour éclairer. Alors les taupes curieuses improvisent, attachant des guirlandes de Noël autour de leur tête comme compromis festif."
       },
       "duncecap": "Bonnet d'âne",
       "meloncap": "Capuchon de melon",
       "mininghelmet": "Casque minier",
       "partyhat": "Chapeau de fête",
       "sylvesterhat": "Chapeau Sylvester",
-      "tophat": "Chapeau haut de forme"
+      "tophat": "Chapeau haut de forme",
+      "santahat": "Chapeau du Père Noël"
     },
     "lobby": {
       "add_bot": "Ajouter un bot",
@@ -240,6 +242,10 @@
         "description": "Entrez seul dans le mode bac à sable et explorez à votre rythme.",
         "title": "Mode bac à sable"
       },
+      "challenge": {
+        "description": "Affrontez d'autres joueurs dans ce défi contre la montre !",
+        "title": "Mode défi"
+      },
       "title": "Mode de jeu"
     },
     "position": "Position",
@@ -278,6 +284,19 @@
       "stop_searching": "Arrêter la recherche",
       "time": "Temps d'attente :",
       "title": "Jeu rapide"
+    },
+    "challenge_mode": {
+      "title": "Mode Défi",
+      "start_button_text": "Démarrer le défi",
+      "leaderboard_header": "Classement",
+      "leaderboard_rank": "Rang",
+      "leaderboard_user": "Utilisateur",
+      "leaderboard_score": "Score",
+      "filter_global": "Mondial",
+      "filter_local": "Local",
+      "filter_friends": "Amis",
+      "rules_header": "Règles",
+      "rules_desc": "Collectez autant de minéraux que possible dans un temps imparti. Vos minéraux déposés compteront pour votre score au classement."
     },
     "settings": {
       "audio": "Audio",

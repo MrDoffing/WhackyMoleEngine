@@ -144,14 +144,16 @@
         "mininghelmet": "Velho de confiança, um favorito entre as toupeiras trabalhadoras. Este chapéu robusto mantém a tua cabeça segura e o teu caminho brilhante enquanto te enterras no desconhecido.",
         "partyhat": "Para algumas toupeiras, a festa nunca pára! Estes animais de festa subterrâneos levam a celebração com eles para onde quer que vão. Confettis, risos e movimentos de dança questionáveis incluídos.",
         "sylvesterhat": "Usado pelo famoso pescador Toby de Gallows Wharf, que se auto-intitulou \"Blub blub blub\".",
-        "tophat": "Escavar cavernas pode ser um trabalho árduo e suado, mas isso não significa que não se possa ter classe enquanto se faz isso. A cartola é para a toupeira sofisticada que gosta de tomar uma chávena de chá entre os desabamentos do túnel."
+        "tophat": "Escavar cavernas pode ser um trabalho árduo e suado, mas isso não significa que não se possa ter classe enquanto se faz isso. A cartola é para a toupeira sofisticada que gosta de tomar uma chávena de chá entre os desabamentos do túnel.",
+        "santahat": "As férias chegaram às minas, mas as toupeiras ainda trabalham em tempo integral. Para sentir o espírito natalino, usam um chapéu de Pai Natal, mas \"Oh não!\", sem lanterna para iluminar. Então as toupeiras curiosas improvisam, amarrando luzes de Natal ao redor de suas cabeças como um compromisso festivo."
       },
       "duncecap": "Boné de palhaço",
       "meloncap": "Tampa de melão",
       "mininghelmet": "Capacete para minas",
       "partyhat": "Chapéu de festa",
       "sylvesterhat": "Chapéu Sylvester",
-      "tophat": "Cartola"
+      "tophat": "Cartola",
+      "santahat": "Chapéu de Pai Natal"
     },
     "lobby": {
       "add_bot": "Adicionar bot",
@@ -240,6 +242,10 @@
         "description": "Entra sozinho no modo sandbox e explora ao teu ritmo",
         "title": "Modo Sandbox"
       },
+      "challenge": {
+        "description": "Competi contra outros jogadores neste desafio contra o relógio!",
+        "title": "Modo desafio"
+      },
       "title": "Modo de jogo"
     },
     "position": "Colocação",
@@ -278,6 +284,19 @@
       "stop_searching": "Parar de procurar",
       "time": "Tempo em fila de espera:",
       "title": "Jogo rápido"
+    },
+    "challenge_mode": {
+      "title": "Modo Desafio",
+      "start_button_text": "Iniciar desafio",
+      "leaderboard_header": "Classificação",
+      "leaderboard_rank": "Posição",
+      "leaderboard_user": "Utilizador",
+      "leaderboard_score": "Pontuação",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Amigos",
+      "rules_header": "Regras",
+      "rules_desc": "Recolhe o máximo de minerais possível dentro de um tempo determinado. Os teus minerais depositados contarão para a tua pontuação na classificação."
     },
     "settings": {
       "audio": "Áudio",
