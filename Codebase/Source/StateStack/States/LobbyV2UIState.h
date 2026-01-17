@@ -347,15 +347,6 @@ private:
 	std::shared_ptr<UIButton> m_lbButtonReference;
 	std::shared_ptr<UIButton> m_rbButtonReference;
 
-	static D2D1_RECT_F insetRect(const D2D1_RECT_F& rect, float padding) {
-		if (padding == 0.f)
-			return rect;
-		return D2D1::RectF(rect.left + padding, rect.top + padding, rect.right - padding, rect.bottom - padding);
-	}
-	static D2D1_RECT_F moveRect(const D2D1_RECT_F& rect, float2 movement) {
-		return D2D1::RectF(rect.left + movement.x, rect.top + movement.y, rect.right + movement.x, rect.bottom + movement.y);
-	}
-
 public:
 	LobbyV2UIState();
 
