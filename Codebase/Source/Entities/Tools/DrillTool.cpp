@@ -18,6 +18,10 @@ void DrillTool::_draw(const float4x4& matrix)
 	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	toolMatrix = shakeTranslationMatrix * toolMatrix; // apply shake
 	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
+
+	m_flames.draw();
+
+	//m_debugDamageArea.draw();
 }
 
 float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
@@ -32,6 +36,7 @@ float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
 
 void DrillTool::_update(float dt)
 {
+	m_flames.update(dt);
 
 	// Update sound positions
 	m_drillActive.setPosition(m_linkedScene->getPlayer().getPosition());
@@ -50,6 +55,12 @@ void DrillTool::_update(float dt)
 			setState(State::DrillBegin);
 			//m_drillIdle.stop();
 			m_drillWindUp.play();
+		}
+		else if (m_specialActionPressed) {
+			m_flamerTimer = 0.f;
+			m_flames.setEmitingState(true);
+			setState(State::Special);
+			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::T_Pose, 1.f, RightArmAnimMode::Freeze);
 		}
 		break;
 	case State::DrillBegin:
@@ -91,6 +102,21 @@ void DrillTool::_update(float dt)
 			m_drillWindDown.play();
 		}
 		break;
+	case State::Special:
+
+		if (m_specialActionPressed)
+		{
+			flamerDealDamage(dt);
+		}
+		else
+		{
+			m_flames.setEmitingState(false);
+			setState(State::Idle);
+			getScene()->getPlayer().resetDigAnim();
+		}
+
+		break;
+
 	}
 
 	//// update strike state
@@ -112,6 +138,48 @@ void DrillTool::setState(State state)
 	m_state = state;
 }
 
+void DrillTool::flamerDealDamage(float dt)
+{
+	if (isHost())
+	{
+		Camera& camera = Graphics::getInstance()->getActiveCamera();
+		PlayerClient& player = getScene()->getPlayer();
+		float3 startPos = getPosition();
+		float3 endPos = startPos + camera.getForward() * m_flamerRange;
+		//float3 endPos = startPos + getForward() * .5f;
+
+		m_flames.setPosition(startPos);
+		m_flames.lookTo(camera.getForward());
+
+		m_debugDamageArea.setPosition(startPos);
+		m_debugDamageArea.lookTo(camera.getForward());
+
+		m_flamerTimer += dt;
+		if (m_flamerTimer >= m_flamer_hitInterval)
+		{
+			m_flamerTimer -= m_flamer_hitInterval;
+
+			ClientID ownerId = player.getClientId();
+			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+
+			for (int i = 0; i < players.size(); i++)
+			{
+				float3 playerPos = players[i]->getPlayerObject()->getPosition();
+				if (SphereCylinderIntersection(startPos, endPos, m_flamerRadius, playerPos, 0.5f))
+				{
+					//ErrorLogger::log("Player ID; Owner ID " + std::to_string(players[i]->getClientId()) + " " + std::to_string(getOwner()));
+
+					if (players[i]->getClientId() != ownerId)
+					{
+						players[i]->dealDamage(m_flamerDamage, ownerId, NetShared::DamageType::Pickaxe, float3::Zero);
+						//ErrorLogger::log("------------------------ HIT ------------------------");
+					}
+				}
+			}
+		}
+	}
+}
+
 void DrillTool::onEquipped()
 {
 }
@@ -121,6 +189,7 @@ void DrillTool::onUnequipped()
 	m_digActionPressed = false;
 	setState(State::Idle);
 	m_drillTimer = 0.f;
+	m_flamerTimer = 0.f;
 	m_shakeTimer = 0.f;
 
 	m_drillActive.stop();
@@ -138,6 +207,7 @@ bool DrillTool::isActive() const
 void DrillTool::updateInteraction(float dt)
 {
 	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+	m_specialActionPressed = (Controls::controlDown(Controls::PRIMARY_SPECIAL) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
 }
 
 void DrillTool::reset()
@@ -152,6 +222,13 @@ void DrillTool::onInitilization()
 	m_drillWindUp.setSound("drillWindUp");
 	m_drillWindDown.setSound("drillWindDown");
 
+	m_flames.link(getScene());
+	m_flames.loadPreset("flamer");
+	m_flames.setEmitingState(false);
+
+	m_debugDamageArea.load("cone.fbx");
+	m_debugDamageArea.setScale(float3(m_flamerRadius, m_flamerRadius, m_flamerRange));
+
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
 	event.toolType = SupplyLoadoutQuickViewEvent::MeleeTool;
@@ -162,6 +239,12 @@ void DrillTool::onInitilization()
 			(int)Controls::ControlFunction::PRIMARY,
 			Localization::getWString(L"ui.tools.controls.drill.excavate_desc")
 	});
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo{
+		L"drill.svg",
+			Localization::getWString(L"ui.tools.controls.drill.flamer"),
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
+			Localization::getWString(L"ui.tools.controls.drill.flamer_desc")
+		});
 	event.dispatch();
 }
 

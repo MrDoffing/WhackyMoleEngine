@@ -2,6 +2,8 @@
 #include "MeleeTool.h"
 #include "DrawableAnimation.h"
 
+#include "DrawableMesh.h"
+
 class DrillTool : public MeleeTool
 {
 private:
@@ -9,17 +11,29 @@ private:
 		Idle,
 		DrillBegin,
 		DrillEnd,
-		Digging
+		Digging,
+		Special
 	};
 	State m_state = State::Idle;
 
 	bool m_digActionPressed = false;
+	bool m_specialActionPressed = false;
 	
+	float m_flamerTimer = 0.f;
 	float m_drillTimer = 0.f;
 	float m_shakeTimer = 0.f;
+	const float m_flamer_hitInterval = 0.2f;
 	const float m_drillAnim_hitsPerSecond = 5.f; // attacks per second
 	const float m_drillAnim_beginDuration = 0.35f; // windup time in seconds
 	const float m_drillAnim_endDuration = 0.35f; // winddown time in seconds
+
+	const float m_flamerRange = 1.0f;
+	const float m_flamerRadius = 0.5f;
+	const float m_flamerDamage = 5.0f;
+
+	ParticleSystem m_flames;
+
+	DrawableMesh m_debugDamageArea;
 
 	SoundEntity m_drillActive;
 	SoundEntity m_drillWindUp;
@@ -27,6 +41,7 @@ private:
 
 private:
 	void setState(State state);
+	void flamerDealDamage(float dt);
 
 	void _draw(const float4x4& matrix) override;
 	void _update(float dt) override;
