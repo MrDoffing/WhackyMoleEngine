@@ -3,6 +3,7 @@
 #include "Scene.h"
 #include "Controls.h"
 #include "Localization.h"
+#include "Worm.h"
 
 void DrillTool::_draw(const float4x4& matrix)
 {
@@ -19,7 +20,7 @@ void DrillTool::_draw(const float4x4& matrix)
 	toolMatrix = shakeTranslationMatrix * toolMatrix; // apply shake
 	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
 
-	m_flames.draw();
+	m_flamerFlames.draw();
 
 	//m_debugDamageArea.draw();
 }
@@ -36,7 +37,7 @@ float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
 
 void DrillTool::_update(float dt)
 {
-	m_flames.update(dt);
+	m_flamerFlames.update(dt);
 
 	// Update sound positions
 	m_drillActive.setPosition(m_linkedScene->getPlayer().getPosition());
@@ -58,7 +59,7 @@ void DrillTool::_update(float dt)
 		}
 		else if (m_specialActionPressed) {
 			m_flamerTimer = 0.f;
-			m_flames.setEmitingState(true);
+			m_flamerFlames.setEmitingState(true);
 			setState(State::Special);
 			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::T_Pose, 1.f, RightArmAnimMode::Freeze);
 		}
@@ -110,7 +111,7 @@ void DrillTool::_update(float dt)
 		}
 		else
 		{
-			m_flames.setEmitingState(false);
+			m_flamerFlames.setEmitingState(false);
 			setState(State::Idle);
 			getScene()->getPlayer().resetDigAnim();
 		}
@@ -144,12 +145,12 @@ void DrillTool::flamerDealDamage(float dt)
 	{
 		Camera& camera = Graphics::getInstance()->getActiveCamera();
 		PlayerClient& player = getScene()->getPlayer();
-		float3 startPos = getPosition();
+		float3 startPos = getPosition() + player.getRight() * 0.3f;
 		float3 endPos = startPos + camera.getForward() * m_flamerRange;
 		//float3 endPos = startPos + getForward() * .5f;
 
-		m_flames.setPosition(startPos);
-		m_flames.lookTo(camera.getForward());
+		m_flamerFlames.setPosition(startPos);
+		m_flamerFlames.lookTo(camera.getForward());
 
 		m_debugDamageArea.setPosition(startPos);
 		m_debugDamageArea.lookTo(camera.getForward());
@@ -160,8 +161,9 @@ void DrillTool::flamerDealDamage(float dt)
 			m_flamerTimer -= m_flamer_hitInterval;
 
 			ClientID ownerId = player.getClientId();
-			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
 
+			// damage players
+			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
 			for (int i = 0; i < players.size(); i++)
 			{
 				float3 playerPos = players[i]->getPlayerObject()->getPosition();
@@ -176,6 +178,12 @@ void DrillTool::flamerDealDamage(float dt)
 					}
 				}
 			}
+
+			// damage worms
+			const std::vector<std::shared_ptr<Worm>>& worms = *getScene()->getGameObjects<Worm>();
+			for (size_t i = 0; i < worms.size(); i++)
+				worms[i]->damageCylinder(startPos, endPos, m_flamerRadius, m_flamerDamage, ownerId);
+
 		}
 	}
 }
@@ -222,9 +230,9 @@ void DrillTool::onInitilization()
 	m_drillWindUp.setSound("drillWindUp");
 	m_drillWindDown.setSound("drillWindDown");
 
-	m_flames.link(getScene());
-	m_flames.loadPreset("flamer");
-	m_flames.setEmitingState(false);
+	m_flamerFlames.link(getScene());
+	m_flamerFlames.loadPreset("flamerFlames");
+	m_flamerFlames.setEmitingState(false);
 
 	m_debugDamageArea.load("cone.fbx");
 	m_debugDamageArea.setScale(float3(m_flamerRadius, m_flamerRadius, m_flamerRange));
