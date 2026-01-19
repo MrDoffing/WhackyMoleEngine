@@ -25,11 +25,6 @@ void ShovelTool::_update(float dt)
 {
 	bool canReachTerrain = this->canReachTerrain();
 
-	if (ImGui::Begin("Testing Window")) {
-		ImGui::SliderFloat("Hit Threshold", &m_hitAnim_hitThreshold, 0, 1.f);
-	}
-	ImGui::End();
-
 	// update animation
 	float preAnimationTime = m_hitAnim_timer;
 	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt * m_hitAnim_speed, 0, m_hitAnim_fullDuration);
