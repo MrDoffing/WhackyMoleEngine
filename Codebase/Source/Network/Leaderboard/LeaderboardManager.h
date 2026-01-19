@@ -23,7 +23,7 @@ public:
 		LeaderboardHandle leaderboardHandle = findLeaderboard(leaderboardName);
 		LeaderboardQuery* leaderboard = getLeaderboard(leaderboardHandle);
 		if (leaderboard)
-			leaderboard->requestUploadScore(score, forceUpdate);
+			leaderboard->requestUploadScore(score, forceUpdate, scoreDetails);
 	}
 
 };
