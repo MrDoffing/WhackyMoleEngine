@@ -151,6 +151,7 @@ ShovelTool::ShovelTool()
 	toolSettings.sweepOffset = 0.05f; // sweep offset from origin position
 	toolSettings.sweepRange = 0.6f; // sweep distance
 	toolSettings.damage = 60.f; // damage per hit
+	toolSettings.mineralDamage = 22.f; // damage per hit
 	toolSettings.hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
 	toolSettings.digRadius = 0.6f; // terrain destruction radius
 	toolSettings.knockbackStrength = 4.f;
