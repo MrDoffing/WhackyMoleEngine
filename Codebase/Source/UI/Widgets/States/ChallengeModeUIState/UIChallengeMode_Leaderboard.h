@@ -43,6 +43,10 @@ private:
 	void setupEntries(const std::vector<LeaderboardEntry>& entries);
 	void clearEntries();
 
+	static std::wstring getToolSvgName(ExplosionToolType tool);
+	static std::wstring getToolSvgName(MovementToolType tool);
+	static std::wstring getToolSvgName(MeleeToolType tool);
+
 public:
 
 	void updateInteraction(float dt);

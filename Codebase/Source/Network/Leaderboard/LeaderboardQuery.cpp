@@ -36,6 +36,7 @@ void LeaderboardQuery::OnLeaderboardScoresDownloaded(LeaderboardScoresDownloaded
 			userEntry.m_score = steamLeaderboardEntry.m_nScore;
 			userEntry.m_name = SteamFriends()->GetFriendPersonaName(userEntry.m_steamIDUser);
 			userEntry.m_scoreDetails = scoreDetails;
+			userEntry.m_scoreDetails.resize(steamLeaderboardEntry.m_cDetails); // shrink to fit size
 			m_entries.push_back(userEntry);
 		}
 	}
