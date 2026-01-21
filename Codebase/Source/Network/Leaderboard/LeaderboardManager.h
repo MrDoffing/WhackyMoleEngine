@@ -19,11 +19,11 @@ public:
 
 	I_Leaderboard& get(LeaderboardHandle leaderboardHandle);
 
-	void uploadScore(std::string leaderboardName, int score, bool forceUpdate = false) {
+	void uploadScore(std::string leaderboardName, int score, bool forceUpdate = false, const std::vector<int32>& scoreDetails = std::vector<int32>()) {
 		LeaderboardHandle leaderboardHandle = findLeaderboard(leaderboardName);
 		LeaderboardQuery* leaderboard = getLeaderboard(leaderboardHandle);
 		if (leaderboard)
-			leaderboard->requestUploadScore(score, forceUpdate);
+			leaderboard->requestUploadScore(score, forceUpdate, scoreDetails);
 	}
 
 };

@@ -11,22 +11,23 @@
 #include "Settings.h"
 #include <unordered_map>
 #include <algorithm>
+#include "Leaderboards.h"
 
 namespace
 {
-    bool comparePlayers(const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
-    {
-        if (a.bankedScore != b.bankedScore)
-            return a.bankedScore > b.bankedScore;
-        return a.inventoryScore > b.inventoryScore;
-    }
+	bool comparePlayers(const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
+	{
+		if (a.bankedScore != b.bankedScore)
+			return a.bankedScore > b.bankedScore;
+		return a.inventoryScore > b.inventoryScore;
+	}
 
-    bool compareTeams(const ServerToClient::ScoreboardTeamEntry& a, const ServerToClient::ScoreboardTeamEntry& b)
-    {
-        if (a.bankedScore != b.bankedScore)
-            return a.bankedScore > b.bankedScore;
-        return a.inventoryScore > b.inventoryScore;
-    }
+	bool compareTeams(const ServerToClient::ScoreboardTeamEntry& a, const ServerToClient::ScoreboardTeamEntry& b)
+	{
+		if (a.bankedScore != b.bankedScore)
+			return a.bankedScore > b.bankedScore;
+		return a.inventoryScore > b.inventoryScore;
+	}
 }
 
 void PlayState::onEvent(const Event* e)
@@ -393,7 +394,13 @@ void PlayState::onGameCompleted()
 				auto entryIter = std::find_if(scoreboard.playerEntries.begin(), scoreboard.playerEntries.end(), [](const auto& item) { return item.id == Network::getInstance()->getClientId(); });
 				if (entryIter != scoreboard.playerEntries.end()) {
 					const ServerToClient::ScoreboardEntry& entry = *entryIter;
-					Network::getInstance()->getLeaderboardManager().uploadScore("Mineral Collection Time Trial", entry.bankedScore, false);
+					const std::vector<int32> scoreDetails = LeaderboardCollectionTimeTrial::ToScoreDetails(entry.loadout.m_meleeToolType, entry.loadout.m_explosionToolType, entry.loadout.m_movementToolType, entry.loadout.m_scannerToolType);
+					MeleeToolType meleeTool;
+					ExplosionToolType explosionTool;
+					MovementToolType movementToolType;
+					ScannerToolType scannerToolType;
+					LeaderboardCollectionTimeTrial::FromScoreDetails(scoreDetails, meleeTool, explosionTool, movementToolType, scannerToolType);
+					Network::getInstance()->getLeaderboardManager().uploadScore(LeaderboardCollectionTimeTrial::Identifier, entry.bankedScore, false, scoreDetails);
 				}
 			}
 		}
@@ -849,30 +856,30 @@ void PlayState::update(float dt)
 			}
 
 			std::sort(orderedEntries.begin(), orderedEntries.end(), [&](const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
-			{
-				const int teamDepositA = (a.teamIndex >= 0) ? teamDeposits[a.teamIndex] : a.bankedScore;
-				const int teamDepositB = (b.teamIndex >= 0) ? teamDeposits[b.teamIndex] : b.bankedScore;
-				if (teamDepositA != teamDepositB)
-					return teamDepositA > teamDepositB;
-				if (a.teamIndex == b.teamIndex)
 				{
-					if (a.inventoryScore != b.inventoryScore)
-						return a.inventoryScore > b.inventoryScore;
-					return a.bankedScore > b.bankedScore;
-				}
-				if (a.bankedScore != b.bankedScore)
-					return a.bankedScore > b.bankedScore;
-				return a.inventoryScore > b.inventoryScore;
-			});
+					const int teamDepositA = (a.teamIndex >= 0) ? teamDeposits[a.teamIndex] : a.bankedScore;
+					const int teamDepositB = (b.teamIndex >= 0) ? teamDeposits[b.teamIndex] : b.bankedScore;
+					if (teamDepositA != teamDepositB)
+						return teamDepositA > teamDepositB;
+					if (a.teamIndex == b.teamIndex)
+					{
+						if (a.inventoryScore != b.inventoryScore)
+							return a.inventoryScore > b.inventoryScore;
+						return a.bankedScore > b.bankedScore;
+					}
+					if (a.bankedScore != b.bankedScore)
+						return a.bankedScore > b.bankedScore;
+					return a.inventoryScore > b.inventoryScore;
+				});
 		}
 		else
 		{
 			std::sort(orderedEntries.begin(), orderedEntries.end(), [](const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
-			{
-				if (a.bankedScore != b.bankedScore)
-					return a.bankedScore > b.bankedScore;
-				return a.inventoryScore > b.inventoryScore;
-			});
+				{
+					if (a.bankedScore != b.bankedScore)
+						return a.bankedScore > b.bankedScore;
+					return a.inventoryScore > b.inventoryScore;
+				});
 		}
 
 		for (int i = 0; i < orderedEntries.size(); i++)

@@ -202,12 +202,16 @@ void PlayModeUIState::applyLocalizedTexts()
 
 	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.quickplay.title"));
 	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.quickplay.description"));
+	m_selectionCards[(int)SelectionCardEnum::Quickplay]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
 	m_selectionCards[(int)SelectionCardEnum::LobbyList]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.title"));
 	m_selectionCards[(int)SelectionCardEnum::LobbyList]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.lobby_list.description"));
+	m_selectionCards[(int)SelectionCardEnum::LobbyList]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
 	m_selectionCards[(int)SelectionCardEnum::Sandbox]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.sandbox.title"));
 	m_selectionCards[(int)SelectionCardEnum::Sandbox]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.sandbox.description"));
+	m_selectionCards[(int)SelectionCardEnum::Sandbox]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
 	m_selectionCards[(int)SelectionCardEnum::Challenge]->setTitle(Localization::getInstance().getWString(L"ui.play_mode.challenge.title"));
 	m_selectionCards[(int)SelectionCardEnum::Challenge]->setDescription(Localization::getInstance().getWString(L"ui.play_mode.challenge.description"));
+	m_selectionCards[(int)SelectionCardEnum::Challenge]->setLockedText(Localization::getInstance().getWString(L"ui.play_mode.locked_option_text"));
 }
 
 void PlayModeUIState::play()

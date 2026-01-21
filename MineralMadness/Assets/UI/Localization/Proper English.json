@@ -144,14 +144,16 @@
         "mininghelmet": "Old Faithful, the miner's trusty bonnet that keeps your noggin safe and the tunnel lit while you graft.",
         "partyhat": "For the mole who never leaves a knees-up — tassels, tooters, and good cheer wherever they burrow.",
         "sylvesterhat": "Worn by the famous fisherman Toby of Gallows Wharf, my old China, who bestowed upon himself the self-acclaimed title \"Blub blub blub.\" Too right, youth!",
-        "tophat": "For the refined burrower who fancies a spot of spelunking between tea breaks — dig smart, look smarter."
+        "tophat": "For the refined burrower who fancies a spot of spelunking between tea breaks — dig smart, look smarter.",
+        "santahat": "The holidays have come to the mines, but moles still work full time, innit. To feel Christmas cheer, they wear a Santa hat but \"Oh no!\", no headlamp to shine light. So inquisitive moles improvise, tying Christmas lights around their heads as a festive compromise, too right!"
       },
       "duncecap": "Dunce Cap",
       "meloncap": "Melon cap",
       "mininghelmet": "Miner's Helmet",
       "partyhat": "Party Hat",
       "sylvesterhat": "Sylvester Hat",
-      "tophat": "Top Hat"
+      "tophat": "Top Hat",
+      "santahat": "Santa Hat"
     },
     "lobby": {
       "add_bot": "Add bot",
@@ -240,6 +242,10 @@
         "description": "Go solo in sandbox and have a nice little potter",
         "title": "Sandbox mode"
       },
+      "challenge": {
+        "description": "Compete against other players in this time trial challenge!",
+        "title": "Challenge mode"
+      },
       "title": "Game flavour"
     },
     "position": "Position",
@@ -278,6 +284,19 @@
       "stop_searching": "That’ll do, stop",
       "time": "Time in queue:",
       "title": "Quickplay"
+    },
+    "challenge_mode": {
+      "title": "Challenge Mode",
+      "start_button_text": "Start Challenge",
+      "leaderboard_header": "Leaderboard",
+      "leaderboard_rank": "Rank",
+      "leaderboard_user": "User",
+      "leaderboard_score": "Score",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Friends",
+      "rules_header": "Rules",
+      "rules_desc": "Collect as many minerals as you can within a set amount of time. Your deposited minerals will count towards your leaderboard score."
     },
     "settings": {
       "audio": "Audio",

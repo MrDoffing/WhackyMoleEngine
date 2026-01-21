@@ -5,7 +5,8 @@
 #include "GamePadHandler.h"
 #include "Controls.h"
 #include "GroupMatchmakingWidget.h"
-#include "UILeaderboard.h"
+#include "UIChallengeMode_Leaderboard.h"
+#include "UIChallengeMode_Rules.h"
 
 #include "UIWidgetDrawing.h"
 
@@ -20,8 +21,12 @@ private:
 	std::shared_ptr<UIGroup> m_group;
 
 	// UI
+	std::shared_ptr<UIButton> m_filterButton_friends;
+	std::shared_ptr<UIButton> m_filterButton_global;
+	std::shared_ptr<UIButton> m_filterButton_local;
 	std::shared_ptr<UIButton> m_startButton;
-	std::shared_ptr<UILeaderboard> m_leaderboardWidget;
+	std::shared_ptr<UIChallengeMode_Leaderboard> m_leaderboardWidget;
+	std::shared_ptr<UIChallengeMode_Rules> m_rulesWidget;
 
 	std::shared_ptr<UIWidgetDrawing> m_widgetDrawing;
 

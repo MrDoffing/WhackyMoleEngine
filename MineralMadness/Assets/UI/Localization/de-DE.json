@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, ein Favorit unter fleißigen Maulwürfen. Dieser robuste Hut hält deinen Kopf sicher und deinen Weg hell, während du dich tief ins Unbekannte gräbst.",
         "partyhat": "Für manche Maulwürfe hört die Party nie auf! Diese unterirdischen Partytiere nehmen die Feier mit, wohin sie auch gehen. Konfetti, Gelächter und fragwürdige Tanzschritte inklusive.",
         "sylvesterhat": "Getragen von dem berühmten Fischer Toby of Gallows Wharf, der sich selbst den Titel \"Blub blub blub\" gegeben hat.",
-        "tophat": "Sich durch Höhlen zu graben mag harte, schweißtreibende Arbeit sein, aber das bedeutet nicht, dass man dabei nicht stilvoll aussehen kann. Der Zylinder ist für den kultivierten Maulwurf, der zwischen den Tunneldurchbrüchen eine Tasse Tee genießt."
+        "tophat": "Sich durch Höhlen zu graben mag harte, schweißtreibende Arbeit sein, aber das bedeutet nicht, dass man dabei nicht stilvoll aussehen kann. Der Zylinder ist für den kultivierten Maulwurf, der zwischen den Tunneldurchbrüchen eine Tasse Tee genießt.",
+        "santahat": "Die Feiertage sind in den Minen angekommen, aber Maulwürfe arbeiten immer noch Vollzeit. Um Weihnachtsstimmung zu bekommen, tragen sie eine Weihnachtsmütze, aber \"Oh nein!\", keine Kopflampe zum Leuchten. Also improvisieren neugierige Maulwürfe und binden Weihnachtslichter um ihre Köpfe als festlichen Kompromiss."
       },
       "duncecap": "Narrenkappe",
       "meloncap": "Melonenkappe",
       "mininghelmet": "Bergbau-Helm",
       "partyhat": "Party-Hut",
       "sylvesterhat": "Sylvester Hut",
-      "tophat": "Zylinder"
+      "tophat": "Zylinder",
+      "santahat": "Weihnachtsmütze"
     },
     "lobby": {
       "add_bot": "KI hinzufügen",
@@ -240,6 +242,10 @@
         "description": "Gehe in den Sandkastenmodus und erkunde ihn in deinem eigenen Tempo.",
         "title": "Sandkasten"
       },
+      "challenge": {
+        "description": "Tritt gegen andere Spieler in diesem Zeitrennen an!",
+        "title": "Herausforderungsmodus"
+      },
       "title": "Spielmodus"
     },
     "position": "Position",
@@ -278,6 +284,19 @@
       "stop_searching": "Suche beenden",
       "time": "Zeit in der Warteschlange:",
       "title": "Schnellspiel"
+    },
+    "challenge_mode": {
+      "title": "Herausforderungsmodus",
+      "start_button_text": "Herausforderung starten",
+      "leaderboard_header": "Bestenliste",
+      "leaderboard_rank": "Rang",
+      "leaderboard_user": "Benutzer",
+      "leaderboard_score": "Punktzahl",
+      "filter_global": "Global",
+      "filter_local": "Lokal",
+      "filter_friends": "Freunde",
+      "rules_header": "Regeln",
+      "rules_desc": "Sammle so viele Mineralien wie möglich innerhalb einer festgelegten Zeit. Deine deponierten Mineralien zählen für deine Bestenlisten-Punktzahl."
     },
     "settings": {
       "audio": "Audio",

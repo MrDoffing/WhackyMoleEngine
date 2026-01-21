@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, a szorgalmas vakondok kedvence. Ez a strapabíró sapka biztonságban tartja a fejed, és fényes az utad, miközben mélyen beásod magad az ismeretlenbe.",
         "partyhat": "Néhány vakond számára a buli sosem ér véget! Ezek a földalatti partiállatok mindenhová magukkal viszik az ünneplést. Konfetti, nevetés és megkérdőjelezhető táncmozdulatok.",
         "sylvesterhat": "A híres halász, Toby of Gallows Wharf viselte, aki a \"Blub blub blub blub\" címet adományozta magának.",
-        "tophat": "A barlangokban való ásás kemény, izzasztó munka lehet, de ez nem jelenti azt, hogy nem nézhetsz ki elegánsan, miközben csinálod. A cilinder a kifinomult vakondnak való, aki az alagútbeomlások között szívesen iszik egy csésze teát."
+        "tophat": "A barlangokban való ásás kemény, izzasztó munka lehet, de ez nem jelenti azt, hogy nem nézhetsz ki elegánsan, miközben csinálod. A cilinder a kifinomult vakondnak való, aki az alagútbeomlások között szívesen iszik egy csésze teát.",
+        "santahat": "Az ünnepek elérkeztek a bányákhoz, de a vakondok még mindig teljes munkaidőben dolgoznak. Hogy érezzék a karácsonyi örömöt, Mikulás sapkát viselnek, de \"Ó, ne!\", nincs fejlámpa a világításhoz. Így a kíváncsi vakondok improvizálnak, karácsonyi fényeket kötnek a fejük köré ünnepi kompromisszumként."
       },
       "duncecap": "Bolond Sapka",
       "meloncap": "Dinnye sapka",
       "mininghelmet": "Bányász sisak",
       "partyhat": "Party kalap",
       "sylvesterhat": "Sylvester kalap",
-      "tophat": "Top Hat"
+      "tophat": "Top Hat",
+      "santahat": "Mikulás sapka"
     },
     "lobby": {
       "add_bot": "Robot hozzáadása",
@@ -240,6 +242,10 @@
         "description": "Lépj be egyedül a sandbox módba, és fedezd fel a saját tempódban.",
         "title": "Sandbox mód"
       },
+      "challenge": {
+        "description": "Versenyezz más játékosokkal ebben az időfutam kihívásban!",
+        "title": "Kihívás mód"
+      },
       "title": "Játékmód"
     },
     "position": "Helyezés",
@@ -278,6 +284,19 @@
       "stop_searching": "Keresés leállítása",
       "time": "Idő a sorban:",
       "title": "Gyorsjáték"
+    },
+    "challenge_mode": {
+      "title": "Kihívás Mód",
+      "start_button_text": "Kihívás indítása",
+      "leaderboard_header": "Ranglista",
+      "leaderboard_rank": "Helyezés",
+      "leaderboard_user": "Felhasználó",
+      "leaderboard_score": "Pontszám",
+      "filter_global": "Globális",
+      "filter_local": "Helyi",
+      "filter_friends": "Barátok",
+      "rules_header": "Szabályok",
+      "rules_desc": "Gyűjts minél több ásványt egy meghatározott időn belül. A letétbe helyezett ásványaid beleszámítanak a ranglistás pontszámodba."
     },
     "settings": {
       "audio": "Hang",

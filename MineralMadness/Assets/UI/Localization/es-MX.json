@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, un favorito entre los topos trabajadores. Este robusto sombrero mantiene tu cabeza a salvo y tu camino iluminado mientras te adentras en lo desconocido.",
         "partyhat": "Para algunos topos, ¡la fiesta nunca termina! Estos fiesteros subterráneos llevan la fiesta con ellos allá donde van. Confeti, risas y movimientos de baile cuestionables incluidos.",
         "sylvesterhat": "Lo llevaba el famoso pescador Toby de Gallows Wharf, que se autoproclamó \"Blub blub blub\".",
-        "tophat": "Puede que excavar en cuevas sea un trabajo duro y sudoroso, pero eso no significa que no puedas ir elegante mientras lo haces. El sombrero de copa es para el topo sofisticado que disfruta con una taza de té entre túnel y túnel."
+        "tophat": "Puede que excavar en cuevas sea un trabajo duro y sudoroso, pero eso no significa que no puedas ir elegante mientras lo haces. El sombrero de copa es para el topo sofisticado que disfruta con una taza de té entre túnel y túnel.",
+        "santahat": "Las vacaciones han llegado a las minas, pero los topos siguen trabajando a tiempo completo. Para sentir el espíritu navideño, usan un gorro de Papá Noel, pero \"¡Oh no!\", no tienen linterna para iluminar. Así que los topos curiosos improvisan, atando luces navideñas alrededor de sus cabezas como un compromiso festivo."
       },
       "duncecap": "Gorro de burro",
       "meloncap": "Tapa de melón",
       "mininghelmet": "Casco minero",
       "partyhat": "Sombrero de fiesta",
       "sylvesterhat": "Gorro Silvestre",
-      "tophat": "Sombrero de copa"
+      "tophat": "Sombrero de copa",
+      "santahat": "Gorro de Papá Noel"
     },
     "lobby": {
       "add_bot": "Añadir bot",
@@ -240,6 +242,10 @@
         "description": "Entra solo en el modo sandbox y explora a tu ritmo",
         "title": "Modo Sandbox"
       },
+      "challenge": {
+        "description": "¡Compite contra otros jugadores en este desafío contrarreloj!",
+        "title": "Modo desafío"
+      },
       "title": "Modo de juego"
     },
     "position": "Posición",
@@ -278,6 +284,19 @@
       "stop_searching": "Detener búsqueda",
       "time": "Tiempo en cola:",
       "title": "Partida rápida"
+    },
+    "challenge_mode": {
+      "title": "Modo Desafío",
+      "start_button_text": "Iniciar desafío",
+      "leaderboard_header": "Clasificación",
+      "leaderboard_rank": "Rango",
+      "leaderboard_user": "Usuario",
+      "leaderboard_score": "Puntuación",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Amigos",
+      "rules_header": "Reglas",
+      "rules_desc": "Recolecta tantos minerales como puedas en un tiempo determinado. Tus minerales depositados contarán para tu puntuación en la clasificación."
     },
     "settings": {
       "audio": "Audio",

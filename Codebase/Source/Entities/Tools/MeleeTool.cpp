@@ -91,7 +91,7 @@ bool MeleeTool::handleSweep(GameObject* gobj, bool onlyCheck)
 		Mineral* mineralPtr = (Mineral*)temp;
 		if (!onlyCheck) {
 			// damage mineral and gain score
-			mineralPtr->takeDamage(11, Network::getInstance()->getClientId());
+			mineralPtr->takeDamage(getStats().mineralDamage, Network::getInstance()->getClientId());
 			// Plat hit sound
 			m_sound_hit_hard.setPosition(getPosition());
 			m_sound_hit_hard.play();
@@ -247,7 +247,7 @@ bool MeleeTool::raycastForHitables(bool onlyCheck)
 		{
 			objectHit = true;
 			if (!onlyCheck) {
-				boxes->at(i)->takeDamage(11);
+				boxes->at(i)->takeDamage(getStats().mineralDamage);
 				m_sound_hit_hard.setPosition(getPosition());
 				m_sound_hit_hard.play();
 

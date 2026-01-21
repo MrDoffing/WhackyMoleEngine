@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, ulubieniec ciężko pracujących kretów. Ten wytrzymały kapelusz zapewnia bezpieczeństwo głowy i jasną ścieżkę podczas zagłębiania się w nieznane.",
         "partyhat": "Dla niektórych kretów impreza nigdy się nie kończy! Te podziemne zwierzęta imprezowe niosą ze sobą święto, gdziekolwiek się udadzą. W zestawie konfetti, śmiech i wątpliwe ruchy taneczne.",
         "sylvesterhat": "Noszony przez słynnego rybaka Toby'ego z Gallows Wharf, który nadał sobie samozwańczy tytuł \"Blub blub blub\".",
-        "tophat": "Przekopywanie jaskiń może być ciężką, spoconą pracą, ale to nie znaczy, że nie można podczas niej wyglądać z klasą. Nakrycie głowy jest dla wyrafinowanego kreta, który lubi filiżankę herbaty między zawaleniami tuneli."
+        "tophat": "Przekopywanie jaskiń może być ciężką, spoconą pracą, ale to nie znaczy, że nie można podczas niej wyglądać z klasą. Nakrycie głowy jest dla wyrafinowanego kreta, który lubi filiżankę herbaty między zawaleniami tuneli.",
+        "santahat": "Święta nadeszły do kopalni, ale krety wciąż pracują na pełen etat. Aby poczuć świąteczną radość, noszą czapkę Świętego Mikołaja, ale \"O nie!\", nie mają latarki czołowej do oświetlania. Więc ciekawskie krety improwizują, wiążąc lampki świąteczne wokół głów jako świąteczny kompromis."
       },
       "duncecap": "Czapeczka głupka",
       "meloncap": "Czapka z melona",
       "mininghelmet": "Kask górniczy",
       "partyhat": "Kapelusz imprezowy",
       "sylvesterhat": "Czapka Sylvester",
-      "tophat": "Top Hat"
+      "tophat": "Top Hat",
+      "santahat": "Czapka Świętego Mikołaja"
     },
     "lobby": {
       "add_bot": "Dodaj bota",
@@ -240,6 +242,10 @@
         "description": "Wejdź sam do trybu piaskownicy i eksploruj we własnym tempie.",
         "title": "Tryb piaskownicy"
       },
+      "challenge": {
+        "description": "Rywalizuj z innymi graczami w tym wyzwaniu na czas!",
+        "title": "Tryb wyzwania"
+      },
       "title": "Tryb gry"
     },
     "position": "Miejsce",
@@ -278,6 +284,19 @@
       "stop_searching": "Przestań szukać",
       "time": "Czas w kolejce:",
       "title": "Szybka gra"
+    },
+    "challenge_mode": {
+      "title": "Tryb Wyzwania",
+      "start_button_text": "Rozpocznij wyzwanie",
+      "leaderboard_header": "Ranking",
+      "leaderboard_rank": "Pozycja",
+      "leaderboard_user": "Użytkownik",
+      "leaderboard_score": "Wynik",
+      "filter_global": "Globalny",
+      "filter_local": "Lokalny",
+      "filter_friends": "Przyjaciele",
+      "rules_header": "Zasady",
+      "rules_desc": "Zbierz jak najwięcej minerałów w określonym czasie. Twoje zdeponowane minerały będą liczone do twojego wyniku w rankingu."
     },
     "settings": {
       "audio": "Audio",

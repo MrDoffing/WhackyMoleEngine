@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, ahkerien myyrien suosikki. Tämä tukeva hattu pitää pääsi turvassa ja polkusi kirkkaana, kun kaivautuu syvälle tuntemattomaan.",
         "partyhat": "Joillekin myyrille juhlat eivät lopu koskaan! Nämä maanalaiset juhlaeläimet vievät juhlat mukanaan kaikkialle. Mukana konfettia, naurua ja kyseenalaisia tanssiliikkeitä.",
         "sylvesterhat": "Sitä käytti kuuluisa Gallows Wharfin kalastaja Toby, joka antoi itselleen itseoikeutetun tittelin \"Blub blub blub\".",
-        "tophat": "Luolissa kaivaminen voi olla kovaa ja hikistä työtä, mutta se ei tarkoita, ettetkö voisi näyttää tyylikkäältä sitä tehdessäsi. Silinterihattu on hienostuneelle myyrälle, joka nauttii kupin teetä tunnelin romahdusten välillä."
+        "tophat": "Luolissa kaivaminen voi olla kovaa ja hikistä työtä, mutta se ei tarkoita, ettetkö voisi näyttää tyylikkäältä sitä tehdessäsi. Silinterihattu on hienostuneelle myyrälle, joka nauttii kupin teetä tunnelin romahdusten välillä.",
+        "santahat": "Lomat ovat tulleet kaivoksiin, mutta myyrät työskentelevät edelleen kokopäiväisesti. Tunteakseen joulun ilon ne käyttävät joulupukin hattua, mutta \"Voi ei!\", ei otsalamppua valaisemaan. Joten uteliaat myyrät improvisoivat, sitomalla jouluvalot päänsä ympärille juhlavana kompromissina."
       },
       "duncecap": "Typeryyslakki",
       "meloncap": "Melonin korkki",
       "mininghelmet": "Kaivos kypärä",
       "partyhat": "Juhlahattu",
       "sylvesterhat": "Sylvester hattu",
-      "tophat": "Lippalakki"
+      "tophat": "Lippalakki",
+      "santahat": "Joulupukin hattu"
     },
     "lobby": {
       "add_bot": "Lisää robotti",
@@ -240,6 +242,10 @@
         "description": "Mene yksin hiekkalaatikkotilaan ja tutki sitä omaan tahtiisi.",
         "title": "Hiekkalaatikkotila"
       },
+      "challenge": {
+        "description": "Kilpaile muita pelaajia vastaan tässä aika-ajossa!",
+        "title": "Haastemoodi"
+      },
       "title": "Pelitila"
     },
     "position": "Sijoitus",
@@ -278,6 +284,19 @@
       "stop_searching": "Lopeta etsiminen",
       "time": "Aika jonossa:",
       "title": "Pikapeli"
+    },
+    "challenge_mode": {
+      "title": "Haastemoodi",
+      "start_button_text": "Aloita haaste",
+      "leaderboard_header": "Tulostaulu",
+      "leaderboard_rank": "Sijoitus",
+      "leaderboard_user": "Käyttäjä",
+      "leaderboard_score": "Pisteet",
+      "filter_global": "Maailmanlaajuinen",
+      "filter_local": "Paikallinen",
+      "filter_friends": "Ystävät",
+      "rules_header": "Säännöt",
+      "rules_desc": "Kerää mahdollisimman paljon mineraaleja määrätyn ajan sisällä. Talletetut mineraalisi lasketaan tulostaulupisteisiisi."
     },
     "settings": {
       "audio": "Audio",

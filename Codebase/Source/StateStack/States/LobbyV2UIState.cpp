@@ -1697,6 +1697,14 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 			desc.unlockApp = Apps::DreadlineNetQuota;
 			m_hatDescriptions.push_back(desc);
 		}
+		{ // Santa Hat
+			HatDescription desc;
+			desc.type = HatType::SantaHat;
+			desc.name = Localization::getWString(L"ui.hats.santahat");
+			desc.iconName = "icon_santahat.png";
+			desc.description = Localization::getWString(L"ui.hats.descriptions.santahat");
+			m_hatDescriptions.push_back(desc);
+		}
 	}
 
 	m_UIRoot = std::make_shared<UIGroup>();
@@ -1862,7 +1870,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					// parts
 					{ // highlight
 						float2 size = float2(250.f);
-						D2D1_RECT_F rect = moveRect(D2D1::RectF(-size.x / 2, -size.y / 2, size.x / 2, size.y / 2), float2(0, 30.f));
+						UIRect rect = UIRect(-size.x / 2, -size.y / 2, size.x / 2, size.y / 2).move(0, 30.f);
 						std::shared_ptr<UIEllipse> node = std::make_shared<UIEllipse>(UIPosition(rect));
 						partGroup->addChild(node);
 						float3 mixColor;
@@ -1950,7 +1958,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 		parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 150) / float2(1920.f, 1080.f));
 		//parent->setTranslation(screenSize * float2(600, 1080 - bodySize.y - 75) / float2(1920.f, 1080.f));
 		const float indent = 25.f;
-		const D2D1_RECT_F bodyRect = D2D1::RectF(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
+		const UIRect bodyRect = UIRect(-bodySize.x / 2, 0, bodySize.x / 2, bodySize.y);
 		{ // background
 			std::shared_ptr<UIShape> node = std::make_shared<UIShape>();
 			parent->addChild(node);
@@ -1997,7 +2005,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				std::shared_ptr<UIGroup> contentGroup = fNewParentScope(parent);
 				contentGroup->setVisibility(false);
 				m_setupTabContent[0] = contentGroup;
-				UIRect contentRect = insetRect(bodyRect, indent);
+				UIRect contentRect = bodyRect.inset(indent);
 				{ // scrollable content
 					UIRect contentListRect = D2D1::RectF(contentRect.left, contentRect.top, contentRect.right - 37, contentRect.bottom);
 					std::shared_ptr<ScrollableContentList> contentList = std::make_shared<ScrollableContentList>(UIPosition(contentListRect));
@@ -2008,7 +2016,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					contentList->setContentHeight(itemHeight * numberOfItems + itemVerOffset * (numberOfItems - 1));
 					m_settingsTab_contentList = contentList;
 					{ // items
-						D2D1_RECT_F itemRect = D2D1::RectF(contentListRect.left, contentListRect.top, contentListRect.right, contentListRect.top + itemHeight);
+						UIRect itemRect = D2D1::RectF(contentListRect.left, contentListRect.top, contentListRect.right, contentListRect.top + itemHeight);
 						{ // Lock Settings
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2020,7 +2028,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(20.f, 0.f)),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.lock_settings"));
 								itemGroup->addChild(node);
@@ -2043,7 +2051,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.lockSettingsGreyout = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Teams
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2055,7 +2063,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.common.game_mode"));
 								itemGroup->addChild(node);
@@ -2071,7 +2079,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.gamemode = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Game Time
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2083,7 +2091,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.game_time"));
 								itemGroup->addChild(node);
@@ -2097,7 +2105,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.gameTime = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Point To Win
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2109,7 +2117,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.points_to_win"));
 								itemGroup->addChild(node);
@@ -2123,7 +2131,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.pointToWin = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Number of Carts
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2135,7 +2143,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.number_of_carts"));
 								itemGroup->addChild(node);
@@ -2149,7 +2157,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.numberOfCarts = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Point per cart
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2161,7 +2169,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.points_per_cart"));
 								itemGroup->addChild(node);
@@ -2175,7 +2183,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.pointsPerCart = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Cart respawn Time
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2187,7 +2195,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.cart_respawn_time"));
 								itemGroup->addChild(node);
@@ -2201,7 +2209,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.cartRespawnTime = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Larry Count
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2213,7 +2221,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.larry_count"));
 								itemGroup->addChild(node);
@@ -2227,7 +2235,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.larryCount = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Minerals
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2239,7 +2247,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.minerals"));
 								itemGroup->addChild(node);
@@ -2261,7 +2269,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.minerals = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Map Size
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2273,7 +2281,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.map_size"));
 								itemGroup->addChild(node);
@@ -2295,7 +2303,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.mapSize = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Hotspots
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2307,7 +2315,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.hotspots"));
 								itemGroup->addChild(node);
@@ -2329,7 +2337,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.hotspots = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Powerups
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2341,7 +2349,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.lobby.powerups"));
 								itemGroup->addChild(node);
@@ -2363,7 +2371,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								m_settingsTab.powerups = node;
 							}
 						}
-						itemRect = moveRect(itemRect, float2(0.f, itemHeight + itemVerOffset));
+						itemRect = itemRect.move(float2(0.f, itemHeight + itemVerOffset));
 						{ // Reset Button
 							std::shared_ptr<UIGroup> itemGroup = std::make_shared<UIGroup>();
 							contentList->addItem(itemGroup);
@@ -2375,7 +2383,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
-									UIPosition(moveRect(itemRect, float2(20.f, 0.f))),
+									UIPosition(itemRect.move(float2(20.f, 0.f))),
 									UITextFormats::CreateFormat(UIFonts::GameUI::General(), itemHeight * 0.4f, DWRITE_TEXT_ALIGNMENT_LEADING, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
 									Localization::getWString(L"ui.common.reset"));
 								itemGroup->addChild(node);
@@ -2434,10 +2442,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				m_setupTabContent[1] = contentGroup;
 				descComponents.unlockedGroup = unlockedGroup;
 				descComponents.lockedGroup = lockedGroup;
-				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
-				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
-				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
-				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				UIRect contentRect = bodyRect.inset(indent);
+				UIRect toolInfoRect = UIRect(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom).inset(5.f);
+				UIRect toolDescRect = UIRect(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f).inset(5.f);
+				UIRect toolListRect = UIRect(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom).inset(5.f);
 				{ // tool info
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
@@ -2445,7 +2453,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					UIRect iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					UIRect iconRect = UIRect(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)).inset(10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
@@ -2459,7 +2467,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						descComponents.icon = node;
 					}
 					{ // lock icon
-						UIRect greyoutRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 17.5f);
+						UIRect greyoutRect = UIRect(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)).inset(17.5f);
 						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
 						greyout->setRoundness(10.f);
 						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
@@ -2469,11 +2477,11 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						lockedGroup->addChild(node);
 					}
 					{ // stats
-						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
-						D2D1_RECT_F damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
-						D2D1_RECT_F typeStatRect = D2D1::RectF(statsRect.left, damageStatRect.bottom, statsRect.right, damageStatRect.bottom + 25.f + 5.f);
-						D2D1_RECT_F movementStatRect = D2D1::RectF(statsRect.left, typeStatRect.bottom, statsRect.right, typeStatRect.bottom + 25.f + 5.f);
-						D2D1_RECT_F detonationStatRect = D2D1::RectF(statsRect.left, movementStatRect.bottom, statsRect.right, movementStatRect.bottom + 25.f + 5.f);
+						UIRect statsRect = UIRect(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom).inset(20.f);
+						UIRect damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
+						UIRect typeStatRect = D2D1::RectF(statsRect.left, damageStatRect.bottom, statsRect.right, damageStatRect.bottom + 25.f + 5.f);
+						UIRect movementStatRect = D2D1::RectF(statsRect.left, typeStatRect.bottom, statsRect.right, typeStatRect.bottom + 25.f + 5.f);
+						UIRect detonationStatRect = D2D1::RectF(statsRect.left, movementStatRect.bottom, statsRect.right, movementStatRect.bottom + 25.f + 5.f);
 						{ // damage stat
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
@@ -2666,7 +2674,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					const float edgePadding = 20.f;
 					const float itemPadding = 30.f;
 					const float itemSize = ((toolListRect.right - toolListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
-					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					const UIRect itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
 					toolList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
 					{ // items
 						listComponents.resize(itemCount);
@@ -2682,7 +2690,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 							toolList->addItem(itemGroup);
 							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect.inset(-itemPadding / 2)));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(UIPalette::Transparent);
 								if (i < itemCount)
@@ -2698,7 +2706,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									listComponents[i].highlight = node;
 							}
 							{ // icon
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -2715,7 +2723,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								if (i < itemCount)
 									listComponents[i].greyout = greyout;
 
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -2727,7 +2735,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Xbox Y select icon
 								float2 size(45, 45);
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
 								node->setTranslation(float2(iconRect.left, iconRect.top));
 								node->setVisibility(false);
@@ -2749,10 +2757,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				m_setupTabContent[2] = contentGroup;
 				descComponents.unlockedGroup = unlockedGroup;
 				descComponents.lockedGroup = lockedGroup;
-				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
-				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
-				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
-				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				UIRect contentRect = bodyRect.inset(indent);
+				UIRect toolInfoRect = UIRect(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom).inset(5.f);
+				UIRect toolDescRect = UIRect(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f).inset(5.f);
+				UIRect toolListRect = UIRect(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom).inset(5.f);
 				{ // tool info
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
@@ -2760,7 +2768,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					UIRect iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					UIRect iconRect = UIRect(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)).inset(10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
@@ -2769,12 +2777,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						node->setRoundness(15.f);
 					}
 					{ // icon
-						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(iconRect.inset(30.f)));
 						contentGroup->addChild(node);
 						m_movementTools_descComponents.icon = node;
 					}
 					{ // lock icon
-						UIRect greyoutRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 17.5f);
+						UIRect greyoutRect = UIRect(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)).inset(17.5f);
 						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
 						greyout->setRoundness(10.f);
 						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
@@ -2784,7 +2792,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						lockedGroup->addChild(node);
 					}
 					{ // stats
-						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
+						D2D1_RECT_F statsRect = UIRect(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom).inset(20.f);
 						// stats ??
 					}
 				}
@@ -2883,7 +2891,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					const float edgePadding = 20.f;
 					const float itemPadding = 30.f;
 					const float itemSize = ((toolListRect.right - toolListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
-					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					const UIRect itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
 					toolList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
 					{ // items
 						m_movementTools_listComponents.resize(itemCount);
@@ -2899,7 +2907,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 							toolList->addItem(itemGroup);
 							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect.inset(-itemPadding / 2)));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(UIPalette::Transparent);
 								if (i < itemCount)
@@ -2915,7 +2923,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									m_movementTools_listComponents[i].highlight = node;
 							}
 							{ // icon
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -2932,7 +2940,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								if (i < itemCount)
 									listComponents[i].greyout = greyout;
 
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -2944,7 +2952,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Xbox Y select icon
 								float2 size(45, 45);
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
 								node->setTranslation(float2(iconRect.left, iconRect.top));
 								node->setVisibility(false);
@@ -2966,10 +2974,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				m_setupTabContent[3] = contentGroup;
 				descComponents.unlockedGroup = unlockedGroup;
 				descComponents.lockedGroup = lockedGroup;
-				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
-				D2D1_RECT_F toolInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
-				D2D1_RECT_F toolDescRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
-				D2D1_RECT_F toolListRect = insetRect(D2D1::RectF(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				UIRect contentRect = bodyRect.inset(indent);
+				UIRect toolInfoRect = UIRect(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom).inset(5.f);
+				UIRect toolDescRect = UIRect(toolInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f).inset(5.f);
+				UIRect toolListRect = UIRect(toolInfoRect.right + 15.f, toolDescRect.bottom, contentRect.right - 50.f, contentRect.bottom).inset(5.f);
 				{ // tool info
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
@@ -2977,7 +2985,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					UIRect iconRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 10.f);
+					UIRect iconRect = UIRect(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)).inset(10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
@@ -2986,12 +2994,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						node->setRoundness(15.f);
 					}
 					{ // icon
-						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(iconRect.inset(30.f)));
 						contentGroup->addChild(node);
 						m_meleeTools_descComponents.icon = node;
 					}
 					{ // lock icon
-						UIRect greyoutRect = insetRect(D2D1::RectF(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)), 17.5f);
+						UIRect greyoutRect = UIRect(toolInfoRect.left, toolInfoRect.top, toolInfoRect.right, toolInfoRect.top + (toolInfoRect.right - toolInfoRect.left)).inset(17.5f);
 						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
 						greyout->setRoundness(10.f);
 						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
@@ -3001,9 +3009,9 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						lockedGroup->addChild(node);
 					}
 					{ // stats
-						D2D1_RECT_F statsRect = insetRect(D2D1::RectF(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom), 20.f);
-						D2D1_RECT_F damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
-						D2D1_RECT_F speedStatRect = moveRect(damageStatRect, float2(0, 25.f + 5.f));
+						UIRect statsRect = UIRect(toolInfoRect.left, iconRect.bottom + 5.f, toolInfoRect.right, toolInfoRect.bottom).inset(20.f);
+						UIRect damageStatRect = D2D1::RectF(statsRect.left, statsRect.top, statsRect.right, statsRect.top + 25.f);
+						UIRect speedStatRect = damageStatRect.move(float2(0, 25.f + 5.f));
 						{ // damage stat
 							{ // text
 								std::shared_ptr<Text> node = std::make_shared<Text>(
@@ -3170,7 +3178,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					const float edgePadding = 20.f;
 					const float itemPadding = 30.f;
 					const float itemSize = ((toolListRect.right - toolListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
-					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					const UIRect itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
 					toolList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
 					{ // items
 						m_meleeTools_listComponents.resize(itemCount);
@@ -3186,7 +3194,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								toolListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 							toolList->addItem(itemGroup);
 							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect.inset(-itemPadding / 2)));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(UIPalette::Transparent);
 								if (i < itemCount)
@@ -3202,7 +3210,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									m_meleeTools_listComponents[i].highlight = node;
 							}
 							{ // icon
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -3219,7 +3227,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								if (i < itemCount)
 									listComponents[i].greyout = greyout;
 
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -3231,7 +3239,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Xbox Y select icon
 								float2 size(45, 45);
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
 								node->setTranslation(float2(iconRect.left, iconRect.top));
 								node->setVisibility(false);
@@ -3253,10 +3261,10 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 				m_setupTabContent[4] = contentGroup;
 				descComponents.unlockedGroup = unlockedGroup;
 				descComponents.lockedGroup = lockedGroup;
-				D2D1_RECT_F contentRect = insetRect(bodyRect, indent);
-				D2D1_RECT_F hatInfoRect = insetRect(D2D1::RectF(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom), 5.f);
-				D2D1_RECT_F hatDescRect = insetRect(D2D1::RectF(hatInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f), 5.f);
-				D2D1_RECT_F hatListRect = insetRect(D2D1::RectF(hatInfoRect.right + 15.f, hatDescRect.bottom, contentRect.right - 50.f, contentRect.bottom), 5.f);
+				UIRect contentRect = bodyRect.inset(indent);
+				UIRect hatInfoRect = UIRect(contentRect.left, contentRect.top, contentRect.left + 300.f, contentRect.bottom).inset(5.f);
+				UIRect hatDescRect = UIRect(hatInfoRect.right + 15.f, contentRect.top, contentRect.right, contentRect.top + 180.f).inset(5.f);
+				UIRect hatListRect = UIRect(hatInfoRect.right + 15.f, hatDescRect.bottom, contentRect.right - 50.f, contentRect.bottom).inset(5.f);
 				{ // tool info
 					{ // DEBUG rect
 						//std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(toolInfoRect));
@@ -3264,7 +3272,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						//node->setSolidFillColor(UIPalette::White);
 					}
 
-					UIRect iconRect = insetRect(D2D1::RectF(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)), 10.f);
+					UIRect iconRect = UIRect(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)).inset(10.f);
 					{ // background for icon
 						std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(iconRect));
 						contentGroup->addChild(node);
@@ -3273,12 +3281,12 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 						node->setRoundness(15.f);
 					}
 					{ // icon
-						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(insetRect(iconRect, 30.f)));
+						std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(iconRect.inset(30.f)));
 						contentGroup->addChild(node);
 						m_hats_descComponents.icon = node;
 					}
 					{ // lock icon
-						UIRect greyoutRect = insetRect(D2D1::RectF(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)), 17.5f);
+						UIRect greyoutRect = UIRect(hatInfoRect.left, hatInfoRect.top, hatInfoRect.right, hatInfoRect.top + (hatInfoRect.right - hatInfoRect.left)).inset(17.5f);
 						std::shared_ptr<UIRectangle> greyout = std::make_shared<UIRectangle>(UIPosition(greyoutRect));
 						greyout->setRoundness(10.f);
 						greyout->setSolidFillColor(Color(0.1f, 0.1f, 0.1f, 0.6f));
@@ -3396,7 +3404,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 					const float edgePadding = 20.f;
 					const float itemPadding = 30.f;
 					const float itemSize = ((hatListRect.right - hatListRect.left) - edgePadding * 2 - (itemsPerRow - 1) * itemPadding) / itemsPerRow;
-					const D2D1_RECT_F itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
+					const UIRect itemRect = D2D1::RectF(0.f, 0.f, itemSize, itemSize);
 					hatList->setContentHeight((itemSize + itemPadding) * ceil((float)itemCap / itemsPerRow) - itemPadding + edgePadding * 2);
 					{ // items
 						m_hat_listComponents.resize(itemCount);
@@ -3412,7 +3420,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								hatListRect.top + edgePadding + float(i / itemsPerRow) * (itemSize + itemPadding));
 							m_hatList->addItem(itemGroup);
 							{ // bounding area
-								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(insetRect(itemRect, -itemPadding / 2)));
+								std::shared_ptr<UIRectangle> node = std::make_shared<UIRectangle>(UIPosition(itemRect.inset(-itemPadding / 2)));
 								itemGroup->addChild(node);
 								node->setSolidFillColor(UIPalette::Transparent);
 								if (i < itemCount)
@@ -3428,7 +3436,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 									m_hat_listComponents[i].highlight = node;
 							}
 							{ // icon
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<Image> node = std::make_shared<Image>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center));
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -3445,7 +3453,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 								if (i < itemCount)
 									listComponents[i].greyout = greyout;
 
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), iconRect.size(), HorAlign::Center, VerAlign::Center), L"Lobby_Lock.svg");
 								node->setTranslation(iconRect.center());
 								itemGroup->addChild(node);
@@ -3457,7 +3465,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // Xbox Y select icon
 								float2 size(45, 45);
-								UIRect iconRect = insetRect(itemRect, 20.f);
+								UIRect iconRect = itemRect.inset(20.f);
 								std::shared_ptr<SVGLoader> node = std::make_shared<SVGLoader>(UIPosition(float2(), size), L"Xbox_Y_Normal.svg");
 								node->setTranslation(float2(iconRect.left, iconRect.top));
 								node->setVisibility(false);

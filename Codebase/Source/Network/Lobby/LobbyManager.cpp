@@ -450,7 +450,7 @@ void LobbyManager::createLobby_ChallengeMode()
 	this->handleProhibitedGroupExecutiveCall();
 
 	LobbyCreationInfo lobbyCreationInfo;
-	lobbyCreationInfo.gamemode = GameModeType::FFA8P;
+	lobbyCreationInfo.gamemode = GameModeType::FFA4P;
 	lobbyCreationInfo.isCustom = false;
 	lobbyCreationInfo.isPrivate = true;
 	lobbyCreationInfo.name = L"Challenge Mode";

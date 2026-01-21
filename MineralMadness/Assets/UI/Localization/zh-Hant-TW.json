@@ -144,14 +144,16 @@
         "mininghelmet": "老式可靠，勤劳的鼹鼠们的最爱。这顶坚固的帽子可以保护你的头部安全，让你在深入未知领域时保持光明。",
         "partyhat": "对于一些鼹鼠来说，派对从不间断！这些地下派对动物无论走到哪里，都会把庆祝活动带到哪里。包括彩纸、笑声和可疑的舞蹈动作。",
         "sylvesterhat": "由 Gallows Wharf 的著名渔夫 Toby 佩戴，他自封为 \"Blub blub blub\"。",
-        "tophat": "在洞穴中挖掘可能是一项艰苦而又汗流浃背的工作，但这并不意味着你在工作时不能显得优雅。高礼帽是为那些在隧道塌方间隙喜欢喝茶的老练鼹鼠准备的。"
+        "tophat": "在洞穴中挖掘可能是一項艱苦而又汗流浹背的工作，但這並不意味著你在工作時不能顯得優雅。高禮帽是為那些在隧道塌方間隙喜歡喝茶的老練鼴鼠準備的。",
+        "santahat": "假期已經來到礦山，但鼴鼠們仍在全職工作。為了感受聖誕節的歡樂，它們戴著聖誕帽，但「哦不！」，沒有頭燈來照明。所以好奇的鼴鼠們即興發揮，把聖誕彩燈繫在頭上作為節日的折中方案。"
       },
       "duncecap": "傻瓜帽",
       "meloncap": "瓜帽",
       "mininghelmet": "采矿头盔",
       "partyhat": "派对帽",
       "sylvesterhat": "西尔维斯特帽子",
-      "tophat": "礼帽"
+      "tophat": "禮帽",
+      "santahat": "聖誕帽"
     },
     "lobby": {
       "add_bot": "添加机器人",
@@ -237,10 +239,14 @@
         "title": "快速對戰"
       },
       "sandbox": {
-        "description": "独自进入沙盒模式，按自己的节奏进行探索",
+        "description": "獨自進入沙盒模式，按自己的節奏進行探索",
         "title": "沙盒模式"
       },
-      "title": "游戏模式"
+      "challenge": {
+        "description": "在這個計時挑戰中與其他玩家競爭！",
+        "title": "挑戰模式"
+      },
+      "title": "遊戲模式"
     },
     "position": "名次",
     "post_match": {
@@ -278,6 +284,19 @@
       "stop_searching": "停止搜索",
       "time": "排队时间：",
       "title": "快速對戰"
+    },
+    "challenge_mode": {
+      "title": "挑戰模式",
+      "start_button_text": "開始挑戰",
+      "leaderboard_header": "排行榜",
+      "leaderboard_rank": "排名",
+      "leaderboard_user": "使用者",
+      "leaderboard_score": "分數",
+      "filter_global": "全球",
+      "filter_local": "本地",
+      "filter_friends": "好友",
+      "rules_header": "規則",
+      "rules_desc": "在限定時間內收集盡可能多的礦物。您存入的礦物將計入您的排行榜分數。"
     },
     "settings": {
       "audio": "音訊",

@@ -144,14 +144,16 @@
         "mininghelmet": "Old Reliable, çalışkan köstebeklerin favorisi. Bu sağlam şapka, bilinmeyenin derinliklerine inerken başınızı güvende ve yolunuzu aydınlık tutar.",
         "partyhat": "Bazı köstebekler için parti hiç bitmez! Bu yeraltı parti hayvanları gittikleri her yere kutlamaları da beraberlerinde götürüyorlar. Konfeti, kahkaha ve şüpheli dans hareketleri dahil.",
         "sylvesterhat": "Kendisine \"Blub blub blub\" unvanını bahşeden ünlü balıkçı Gallows Wharf'lı Toby tarafından giyilmiştir.",
-        "tophat": "Mağaraları kazmak zor ve terli bir iş olabilir, ancak bu, bunu yaparken şık görünemeyeceğiniz anlamına gelmez. Silindir şapka, tünel çöküşleri arasında bir fincan çay içmekten hoşlanan sofistike köstebekler içindir."
+        "tophat": "Mağaraları kazmak zor ve terli bir iş olabilir, ancak bu, bunu yaparken şık görünemeyeceğiniz anlamına gelmez. Silindir şapka, tünel çöküşleri arasında bir fincan çay içmekten hoşlanan sofistike köstebekler içindir.",
+        "santahat": "Tatiller madenlere geldi, ama köstebekler hala tam zamanlı çalışıyor. Noel neşesini hissetmek için Noel Baba şapkası takıyorlar ama \"Ah hayır!\", ışık vermek için baş lambası yok. Bu yüzden meraklı köstebekler doğaçlama yapıyor, başlarının etrafına Noel ışıkları bağlayarak festiv bir uzlaşma sağlıyorlar."
       },
       "duncecap": "Aptal Şapkası",
       "meloncap": "Kavun kapağı",
       "mininghelmet": "Madencilik Kaskı",
       "partyhat": "Parti Şapkası",
       "sylvesterhat": "Sylvester Şapka",
-      "tophat": "Silindir Şapka"
+      "tophat": "Silindir Şapka",
+      "santahat": "Noel Baba Şapkası"
     },
     "lobby": {
       "add_bot": "Bot ekle",
@@ -240,6 +242,10 @@
         "description": "Sandbox moduna tek başınıza girin ve kendi hızınızda keşfedin",
         "title": "Sandbox modu"
       },
+      "challenge": {
+        "description": "Bu zaman yarışı mücadelesinde diğer oyuncularla yarışın!",
+        "title": "Mücadele modu"
+      },
       "title": "Oyun modu"
     },
     "position": "Sıra",
@@ -278,6 +284,19 @@
       "stop_searching": "Aramayı durdur",
       "time": "Kuyrukta geçen süre:",
       "title": "Hızlı oyun"
+    },
+    "challenge_mode": {
+      "title": "Mücadele Modu",
+      "start_button_text": "Mücadeleyi başlat",
+      "leaderboard_header": "Liderlik Tablosu",
+      "leaderboard_rank": "Sıra",
+      "leaderboard_user": "Kullanıcı",
+      "leaderboard_score": "Skor",
+      "filter_global": "Küresel",
+      "filter_local": "Yerel",
+      "filter_friends": "Arkadaşlar",
+      "rules_header": "Kurallar",
+      "rules_desc": "Belirli bir süre içinde mümkün olduğunca fazla mineral toplayın. Yatırdığınız mineraller liderlik tablosu skorunuza sayılacaktır."
     },
     "settings": {
       "audio": "Ses",

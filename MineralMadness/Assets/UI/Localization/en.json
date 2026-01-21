@@ -134,8 +134,6 @@
       "toggle": "Friends/Group"
     },
     "hats": {
-      "bowler": "Bowler hat",
-      "captainhat": "Captain's Hat",
       "descriptions": {
         "bowler": "Originally crafted in 1849 by one William Bowler, this hat somehow rolled its way into mole culture. It makes any mole look like a dashing dandy baller, and now you too can look like you make bank, banking minerals!",
         "captainhat": "Said to be worn by the local bum from Gallows Wharf. Discovered near The Hook and Anchor.",
@@ -144,14 +142,18 @@
         "mininghelmet": "Old Reliable, a favorite among hardworking moles. This sturdy hat keeps your head safe and your path bright as you burrow deep into the unknown.",
         "partyhat": "For some moles, the party never stops! These underground party animals bring the celebration with them wherever they go. Confetti, laughter, and questionable dance moves included.",
         "sylvesterhat": "Worn by the famous fisherman Toby of Gallows Wharf, who bestowed upon himself the self-acclaimed title \"Blub blub blub.\"",
-        "tophat": "Digging through caves might be hard, sweaty work, but that doesn't mean you can't look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses."
+        "tophat": "Digging through caves might be hard, sweaty work, but that doesn't mean you can't look classy while doing it. The top hat is for the sophisticated mole who enjoys a cup of tea between tunnel collapses.",
+        "santahat": "The holidays have come to the mines, but moles still work full time. To feel Christmas cheer, they wear a Santa hat but \"Oh no!\", no headlamp to shine light. So inquisitive moles improvise, tying Christmas lights around their heads as a festive compromise."
       },
+      "bowler": "Bowler hat",
+      "captainhat": "Captain's Hat",
       "duncecap": "Dunce Cap",
       "meloncap": "Melon cap",
       "mininghelmet": "Mining Helmet",
       "partyhat": "Party Hat",
       "sylvesterhat": "Sylvester Hat",
-      "tophat": "Top Hat"
+      "tophat": "Top Hat",
+      "santahat": "Santa Hat"
     },
     "lobby": {
       "add_bot": "Add bot",
@@ -228,6 +230,7 @@
       "leave": "Leave match"
     },
     "play_mode": {
+      "locked_option_text": "Disconnected",
       "lobby_list": {
         "description": "Join or create matches with custom settings and play around to your heart's content",
         "title": "Lobby list"
@@ -285,7 +288,17 @@
     },
     "challenge_mode": {
       "title": "Challenge Mode",
-      "start_button_text": "Start"
+      "start_button_text": "Start Challenge",
+      "leaderboard_header": "Leaderboard",
+      "leaderboard_rank": "Rank",
+      "leaderboard_user": "User",
+      "leaderboard_score": "Score",
+      "leaderboard_tools": "Tools",
+      "filter_global": "Global",
+      "filter_local": "Local",
+      "filter_friends": "Friends",
+      "rules_header": "Rules",
+      "rules_desc": "Collect as many minerals as you can within a set amount of time. Your deposited minerals will count towards your leaderboard score."
     },
     "settings": {
       "audio": "Audio",

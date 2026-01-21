@@ -14,15 +14,11 @@ void Lobby_ChallengeMode::createLobby(const LobbyCreationInfo& lobbyCreationInfo
 	LobbySettings settings;
 	settings.settingLocked = true;
 	settings.gamemode = lobbyCreationInfo.gamemode;
-	settings.mapsize = 20;
-	settings.mineralDensity = 12;
 	settings.seed = rand();
-	settings.powerUpFrequency = 0;
-	settings.hotSpotFrequency = 0;
-	settings.wormCount = 4;
-	settings.numberOfCarts = 2;
 	settings.gameTime = 5;
 	settings.pointsGoal = 99999;
+	settings.pointsPerCart = 40;
+	settings.cartRespawnTime = 10;
 	m_lobby.m_lobbySettings = settings;
 
 	// Setup lobby teams
@@ -30,12 +26,13 @@ void Lobby_ChallengeMode::createLobby(const LobbyCreationInfo& lobbyCreationInfo
 
 	// Add local player
 	m_lobby.addMember(this->getSteamId());
+	m_lobby.getMember(this->getSteamId())->m_name = str2wstr(Network::getInstance()->getName());
 
 	// fill lobby with bots
 	const GameModeInfo gamemodeInfo = GAME_MODE_INFO[(int)lobbyCreationInfo.gamemode];
-	const int nrOfBots = gamemodeInfo.playerCapacity - 1; // minus local player
+	const int nrOfBots = (int)(gamemodeInfo.playerCapacity - 1);
 	for (size_t i = 0; i < nrOfBots; i++)
-		requestBot();
+		m_lobby.addRandomBot();
 }
 
 void Lobby_ChallengeMode::leaveLobby()
@@ -48,24 +45,34 @@ void Lobby_ChallengeMode::update(float dt)
 	switch (m_lobbyState)
 	{
 	case Setup: {
-		startMatch();
-
+		if (m_lobby.isMembersReady()) {
+			m_lobbyState = LobbyState::Countdown;
+			m_countdownTimer = m_countdownDuration;
+		}
 	} break;
 	case Countdown: {
-
+		if (m_lobby.isMembersReady()) {
+			m_countdownTimer -= dt;
+			if (m_countdownTimer <= -1.f) {
+				// Update seed for next match
+				srand((unsigned int)time(NULL));
+				m_lobby.m_lobbySettings.seed = rand();
+				startMatch();
+			}
+		}
+		else {
+			// abort countdown
+			m_lobbyState = LobbyState::Setup;
+			m_countdownTimer = m_countdownDuration;
+		}
 	} break;
 	case Connecting: {
 
 	} break;
 	case InGame: {
-		/*if (Controls::controlPressed(Controls::INTERACT))
-			std::cout << "Seed: " << std::to_string(m_lobby.m_lobbySettings.seed) << "\n";*/
+
 	} break;
 	}
-}
-
-void Lobby_ChallengeMode::requestTeam(int teamIndex)
-{
 }
 
 void Lobby_ChallengeMode::requestColor(TeamVariables::ColorType color)
@@ -81,15 +88,9 @@ void Lobby_ChallengeMode::requestColor(TeamVariables::ColorType color)
 
 void Lobby_ChallengeMode::requestReadyState(bool readyState)
 {
-}
-
-void Lobby_ChallengeMode::requestBot()
-{
-	m_lobby.addRandomBot();
-}
-
-void Lobby_ChallengeMode::requestSettings(const LobbySettings& settings)
-{
+	LobbyBasic::PlayerInfo* player = m_lobby.getMember(getSteamId());
+	if (player)
+		player->m_readyState = readyState;
 }
 
 Lobby_ChallengeMode::Lobby_ChallengeMode()
@@ -153,7 +154,7 @@ bool Lobby_ChallengeMode::isCountdownActive() const
 
 size_t Lobby_ChallengeMode::getCountdown() const
 {
-	return 0;
+	return (size_t)ceil(max(m_countdownTimer, 0.f));
 }
 
 CSteamID Lobby_ChallengeMode::getLobbyOwner() const

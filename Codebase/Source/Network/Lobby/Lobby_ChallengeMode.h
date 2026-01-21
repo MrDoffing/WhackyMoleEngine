@@ -15,6 +15,9 @@ private:
 
 	LobbyState m_lobbyState = LobbyState::Setup;
 
+	const float m_countdownDuration = 3.f;
+	float m_countdownTimer = m_countdownDuration;
+
 private:
 	void clear();
 
@@ -48,11 +51,11 @@ public:
 	/* Public Lobby Messages */
 
 	void requestTimeLimit(size_t duration) override {}
-	void requestTeam(int teamIndex) override;
+	void requestTeam(int teamIndex) override {}
 	void requestColor(TeamVariables::ColorType color) override;
 	void requestReadyState(bool readyState) override;
-	void requestBot() override;
-	void requestSettings(const LobbySettings& settings) override;
+	void requestBot() override {}
+	void requestSettings(const LobbySettings& settings) override {}
 	void requestKickPlayer(CSteamID steamId) override {}
 	void requestKickBot(std::wstring botName) override {}
 

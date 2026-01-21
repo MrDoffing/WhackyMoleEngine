@@ -6,6 +6,7 @@
 #include "GamePadHandler.h"
 #include "Controls.h"
 #include "GroupMatchmakingWidget.h"
+#include "Localization.h"
 
 class SelectionCard : public UIComponent
 {
@@ -17,6 +18,7 @@ private:
 	// Localized text elements
 	std::shared_ptr<Text> m_headerText;
 	std::shared_ptr<Text> m_descriptionText;
+	std::shared_ptr<Text> m_lockedText;
 
 	std::shared_ptr<UIGroup> m_lockGroup;
 	bool m_isLocked = false;
@@ -49,6 +51,11 @@ public:
 	{
 		if (m_descriptionText)
 			m_descriptionText->setText(description);
+	}
+	void setLockedText(std::wstring text) 
+	{
+		if (m_lockedText)
+			m_lockedText->setText(text);
 	}
 	bool checkMouseClick() const
 	{
@@ -157,7 +164,8 @@ public:
 			{ // disable Header
 				float2 pos(0, 0);
 				float2 size(sectionSize.x, 30);
-				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), sectionHeaderTextFormat, L"DISCONNECTED\n[LOCKED]");
+				std::shared_ptr<Text> shape = std::make_shared<Text>(UIPosition(pos, size, HorAlign::Center, VerAlign::Center), sectionHeaderTextFormat, Localization::getWString(L"ui.play_mode.locked_option_text"));
+				m_lockedText = shape;
 				m_lockGroup->addChild(shape);
 			}
 		}
