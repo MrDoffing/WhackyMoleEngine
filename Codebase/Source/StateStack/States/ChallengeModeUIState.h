@@ -8,8 +8,6 @@
 #include "UIChallengeMode_Leaderboard.h"
 #include "UIChallengeMode_Rules.h"
 
-#include "UIWidgetDrawing.h"
-
 class ChallengeModeUIState : public StateItem, public CommonMenuFoundation
 {
 private:
@@ -27,8 +25,6 @@ private:
 	std::shared_ptr<UIButton> m_startButton;
 	std::shared_ptr<UIChallengeMode_Leaderboard> m_leaderboardWidget;
 	std::shared_ptr<UIChallengeMode_Rules> m_rulesWidget;
-
-	std::shared_ptr<UIWidgetDrawing> m_widgetDrawing;
 
 public:
 	ChallengeModeUIState();

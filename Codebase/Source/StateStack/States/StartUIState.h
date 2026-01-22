@@ -8,6 +8,8 @@
 #include "MineralMadnessLogo.h"
 #include "WoodenSign.h"
 
+#include "UIWidgetDrawing.h"
+
 // Separate container class to handle the start menu UI logic
 class StartUI : public UIComponent
 {
@@ -116,6 +118,8 @@ private:
 
 	std::unique_ptr<ConfirmationPopup> m_feedbackPopup;
 	std::unique_ptr<Input> m_ipInput;
+
+	std::shared_ptr<UIWidgetDrawing> m_widgetDrawing;
 
 	bool m_loadSandbox = false;
 

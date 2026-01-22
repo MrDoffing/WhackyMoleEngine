@@ -6,6 +6,7 @@
    - Shape,
    - Button,
    - Text
+   - *.json
   */
   /* General Info
   // Basic
@@ -72,7 +73,7 @@
           "a": 255
         },
         "Outline_Color": "Blue",
-        "Roundess": 5
+        "Roundness": 5
       },
       "test1": {
         "Widget": "test1.json",

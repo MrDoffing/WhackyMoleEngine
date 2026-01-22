@@ -589,6 +589,11 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 		disconnectedNotification.type = NotificationEvent::NotificationType::Error;
 		disconnectedNotification.dispatch();
 	}
+
+	float2 screenSize = float2((float)Graphics::getInstance()->getScreenSize().x, (float)Graphics::getInstance()->getScreenSize().y);
+	m_widgetDrawing = std::make_shared<UIWidgetDrawing>(UIPosition(UIRect(float2(), float2(300, 500), HorAlign::Center, VerAlign::Center)));
+	m_widgetDrawing->setTranslation(screenSize.x / 4, screenSize.y / 2);
+	m_widgetDrawing->load("Leaderboard/leaderboard.json");
 }
 
 StartUIState::~StartUIState()
@@ -735,6 +740,8 @@ void StartUIState::update(float dt)
 		pop_one(false);
 	}
 	m_feedbackPopup->updateButtons(dt);
+
+	m_widgetDrawing->update(dt);
 }
 
 void StartUIState::draw()
@@ -755,6 +762,8 @@ void StartUIState::drawUI()
 	m_startUI->render();
 
 	m_groupMatchmakingWidget->render();
+
+	m_widgetDrawing->render();
 
 	m_feedbackPopup->render();
 

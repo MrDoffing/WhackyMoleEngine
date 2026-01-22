@@ -26,6 +26,58 @@
       },
       "Thickness": 3
     },
-    "Roundess": 15
+    "Roundness": 15,
+    "Components": {
+      "Group_Divider1": {
+        "Widget": "Divider",
+        "Split": "Top_Relative", // Left[_Relative] or Right[_Relative] or Top[_Relative] or Bottom[_Relative]
+        "Split_Offset": 0.2, // absolute value or relative depending on split type
+        "Components_First": {
+          "Text1": {
+            "Widget": "Text",
+            "Rect": "Inherit",
+            "Rect_Padding": {
+              "Left": 20,
+              "Right": 20,
+              "Top": 20,
+              "Bottom": 0
+            },
+            "Text": "Hello World",
+            "Components": {
+              "Underline": {
+                "Widget": "Rectangle",
+                "Rect": {
+                  "Left": "Inherit.Rect.Left",
+                  "Right": "Inherit.Rect.Right",
+                  "Top": "Inherit.Rect.Bottom",
+                  "Bottom": "Inherit.Rect.Bottom"
+                },
+                "Rect_Padding": {
+                  "Bottom": -5
+                },
+                "Roundness": 2.5
+              }
+            }
+          }
+        },
+        "Components_Second": {
+          "Rectangle2": {
+            "Widget": "Rectangle",
+            "Rect": "Inherit",
+            "Rect_Padding": 20,
+            "Roundness": 10,
+            "Fill_Color": {
+              "r": 200,
+              "g": 100,
+              "b": 100
+            },
+            "Outline": {
+              "Color": "Black",
+              "Thickness": 3
+            }
+          }
+        }
+      }
+    }
   }
 }

@@ -126,8 +126,6 @@ void ChallengeModeUIState::update(float dt)
 	CommonMenuFoundation::update(dt);
 	m_groupMatchmakingWidget->update(dt);
 
-	m_widgetDrawing->update(dt);
-
 	LobbyManager& lobbyMan = Network::getInstance()->getLobbyManager();
 
 	if (lobbyMan.isReadyToDisplayLobby()) {
