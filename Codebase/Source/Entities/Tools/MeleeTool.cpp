@@ -508,7 +508,7 @@ MeleeTool::MeleeTool(MeleeToolType toolType)
 	m_mineralsPerVolumeUnit = MINERALS_PER_VOLUME_UNIT;
 }
 
-std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
+std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType, PlayerState& playerState)
 {
 	std::unique_ptr<MeleeTool> toolPtr;
 	switch (toolType)
@@ -523,7 +523,7 @@ std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
 		toolPtr = std::make_unique<ShovelTool>();
 		break;
 	case MeleeToolType::Drill:
-		toolPtr = std::make_unique<DrillTool>();
+		toolPtr = std::make_unique<DrillTool>(playerState);
 		break;
 	}
 

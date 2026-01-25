@@ -60,6 +60,7 @@ void DrillTool::_update(float dt)
 		else if (m_specialActionPressed) {
 			m_flamerTimer = 0.f;
 			m_flamerFlames.setEmitingState(true);
+			m_playerState.syncDrillFlamer(true);
 			setState(State::Special);
 			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::T_Pose, 1.f, RightArmAnimMode::Freeze);
 			m_flamerIgnite.play();
@@ -114,6 +115,7 @@ void DrillTool::_update(float dt)
 		else
 		{
 			m_flamerFlames.setEmitingState(false);
+			m_playerState.syncDrillFlamer(false);
 			setState(State::Idle);
 			getScene()->getPlayer().resetDigAnim();
 			m_flamerActive.stop();
@@ -262,8 +264,9 @@ void DrillTool::onInitilization()
 	event.dispatch();
 }
 
-DrillTool::DrillTool()
-	: MeleeTool(MeleeToolType::Drill)
+DrillTool::DrillTool(PlayerState& playerState)
+	: MeleeTool(MeleeToolType::Drill),
+	m_playerState(playerState)
 {
 	MeleeToolSettings toolSettings;
 	toolSettings.sweepHitSphereRadius = 0.2f; // sweep sphere radius

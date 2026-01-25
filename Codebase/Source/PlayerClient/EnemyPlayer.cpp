@@ -358,8 +358,8 @@ void EnemyPlayer::initialize(Scene* sc)
 		m_flamerFlames.lookTo(getForward());
 		m_flamerFlames.setEmitingState(false);
 	}
-	m_flamerIgnite.setSound("flamerIgnite");
-	m_flamerActive.setSound("flamerActive");
+	m_flamerIgnite.setSound("flamethrowerIgnite");
+	m_flamerActive.setSound("flamethrowerActive");
 
 	const PlayerData& playerData = I_PlayerForwarder::getPlayerData();
 	m_hat.load(hatModelNames[(int)playerData.loadoutInfo.m_hatType]);

@@ -304,7 +304,7 @@ void PlayerClient::onInitilization()
 	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this, *m_playerState);
 	m_movementTool->link(getScene());
 	m_movementTool->onInitilization();
-	m_meleeTool = CreateMeleeTool(loadoutInfo.m_meleeToolType);
+	m_meleeTool = CreateMeleeTool(loadoutInfo.m_meleeToolType, *m_playerState);
 	m_meleeTool->link(getScene());
 	m_meleeTool->onInitilization();
 

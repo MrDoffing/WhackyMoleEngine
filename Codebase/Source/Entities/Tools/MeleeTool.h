@@ -4,6 +4,7 @@
 #include "ParticleSystem.h"
 #include "SoundEntity.h"
 #include "FilterGroups.h"
+#include "PlayerState.h"
 
 struct MeleeToolSettings
 {
@@ -86,4 +87,4 @@ public:
 	virtual ~MeleeTool() {}
 };
 
-std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType);
+std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType, PlayerState& playerState);

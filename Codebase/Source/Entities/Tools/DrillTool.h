@@ -15,6 +15,7 @@ private:
 		Special
 	};
 	State m_state = State::Idle;
+	PlayerState& m_playerState;
 
 	bool m_digActionPressed = false;
 	bool m_specialActionPressed = false;
@@ -29,7 +30,7 @@ private:
 
 	const float m_flamerRange = 1.5f;
 	const float m_flamerRadius = 0.5f;
-	const float m_flamerDamage = 10.0f;
+	const float m_flamerDamage = 5.0f;
 
 	ParticleSystem m_flamerFlames;
 
@@ -61,7 +62,7 @@ public:
 
 	void onInitilization() override;
 
-	DrillTool();
+	DrillTool(PlayerState& playerState);
 
 	static float4x4 getDrawTransform(DrawableAnimation& player);
 	
