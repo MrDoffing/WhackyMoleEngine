@@ -28,8 +28,8 @@ private:
 	const float m_drillAnim_beginDuration = 0.35f; // windup time in seconds
 	const float m_drillAnim_endDuration = 0.35f; // winddown time in seconds
 
-	const float m_flamerRange = 1.5f;
-	const float m_flamerRadius = 0.5f;
+	const float m_flamerRange = 1.0f;
+	const float m_flamerRadius = 0.3f;
 	const float m_flamerDamage = 5.0f;
 
 	ParticleSystem m_flamerFlames;

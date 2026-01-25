@@ -435,7 +435,7 @@ void EnemyPlayer::_update(float dt)
 			float4x4 headMatrix = m_animated_character.getBoneMatrix(13);
 			float3 headPos = headMatrix.Translation();
 			float4 dir = float4::Transform(float4(0, 0, 1, 0), headMatrix);
-			float3 offset = getRight() * 0.3f;
+			float3 offset = getUp() * 0.3f + getRight() * 0.3f;
 			m_flamerFlames.setPosition(getPosition() + offset);
 			m_flamerFlames.lookTo(float3(dir));
 			m_flamerFlames.update(dt);
