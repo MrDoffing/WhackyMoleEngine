@@ -39,6 +39,9 @@ private:
 	SoundEntity m_drillWindUp;
 	SoundEntity m_drillWindDown;
 
+	SoundEntity m_flamerIgnite;
+	SoundEntity	m_flamerActive;
+
 private:
 	void setState(State state);
 	void flamerDealDamage(float dt);

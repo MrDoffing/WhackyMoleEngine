@@ -62,6 +62,8 @@ void DrillTool::_update(float dt)
 			m_flamerFlames.setEmitingState(true);
 			setState(State::Special);
 			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::T_Pose, 1.f, RightArmAnimMode::Freeze);
+			m_flamerIgnite.play();
+			m_flamerActive.play();
 		}
 		break;
 	case State::DrillBegin:
@@ -114,6 +116,7 @@ void DrillTool::_update(float dt)
 			m_flamerFlames.setEmitingState(false);
 			setState(State::Idle);
 			getScene()->getPlayer().resetDigAnim();
+			m_flamerActive.stop();
 		}
 
 		break;
@@ -229,6 +232,9 @@ void DrillTool::onInitilization()
 	m_drillActive.setSound("drillActive");
 	m_drillWindUp.setSound("drillWindUp");
 	m_drillWindDown.setSound("drillWindDown");
+
+	m_flamerIgnite.setSound("flamethrowerIgnite");
+	m_flamerActive.setSound("flamethrowerActive");
 
 	m_flamerFlames.link(getScene());
 	m_flamerFlames.loadPreset("flamerFlames");

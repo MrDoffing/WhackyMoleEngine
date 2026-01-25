@@ -1,0 +1,28 @@
+{
+	"culling" : null,
+	"effect" : 
+	{
+		"attenuation" : 
+		{
+			"clamp" : null,
+			"func" : "NegativeExponential",
+			"offset" : 0.0,
+			"rolloff" : 0.0
+		},
+		"muffle" : 
+		{
+			"minPitch" : 1.0,
+			"minVolume" : 0.0
+		}
+	},
+	"isLooping" : true,
+	"items" : 
+	[
+		{
+			"pitch" : 1.0,
+			"sound" : "flamethrower_active",
+			"volume" : 1.0
+		}
+	],
+	"timeOffset" : 0.0
+}
