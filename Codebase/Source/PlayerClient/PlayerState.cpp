@@ -478,6 +478,16 @@ void PlayerState::syncGrappleStop()
 	msg.send();
 }
 
+void PlayerState::syncDrillFlamer(bool active)
+{
+	if (assertHost())
+		return;
+
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)PlayerStateMessage::DrillFlamer, NetworkMessageDestination::Clients);
+	msg << active;
+	msg.send();
+}
+
 void PlayerState::owner_earnLongRangeKill()
 {
 	if (getClientId() == Network::getInstance()->getClientId())

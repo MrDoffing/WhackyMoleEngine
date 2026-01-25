@@ -124,6 +124,19 @@ void EnemyPlayer::onPlayerStateMessage(PlayerStateMessage messageType, DataStrea
 		m_sound_jetpackDash.play();
 		break;
 	}
+	case PlayerStateMessage::DrillFlamer: {
+		bool active;
+		message >> active;
+		m_flamerFlames.setEmitingState(active);
+		m_flamerFlames.setEmitingState(active);
+
+		m_flamerIgnite.play();
+		if (active)
+			m_flamerActive.play();
+		else
+			m_flamerActive.stop();
+		break;
+	}
 	case PlayerStateMessage::Deposit: {
 		bool enabled;
 		float3 target;
@@ -297,6 +310,9 @@ void EnemyPlayer::_draw(const float4x4& matrix)
 		m_system_leftThrusterDash.draw();
 		m_system_rightThrusterDash.draw();
 	}
+
+	// Drill: particles
+	m_flamerFlames.draw();
 }
 
 void EnemyPlayer::initialize(Scene* sc)
@@ -334,6 +350,16 @@ void EnemyPlayer::initialize(Scene* sc)
 	}
 	m_sound_jetpackThruster.setSound("jetpackThruster");
 	m_sound_jetpackDash.setSound("jetpackDash");
+
+	// init drill flamer
+	if (!m_flamerFlames.isLinked() && SceneItem::isLinked()) {
+		m_flamerFlames.link(SceneItem::getScene());
+		m_flamerFlames.loadPreset("flamerFlames");
+		m_flamerFlames.lookTo(getForward());
+		m_flamerFlames.setEmitingState(false);
+	}
+	m_flamerIgnite.setSound("flamerIgnite");
+	m_flamerActive.setSound("flamerActive");
 
 	const PlayerData& playerData = I_PlayerForwarder::getPlayerData();
 	m_hat.load(hatModelNames[(int)playerData.loadoutInfo.m_hatType]);
@@ -401,6 +427,19 @@ void EnemyPlayer::_update(float dt)
 		{ // sound
 			m_sound_jetpackThruster.setPosition(getPosition());
 			m_sound_jetpackDash.setPosition(getPosition());
+		}
+	}
+
+	{ // Drill Flamer
+		{ // particles
+			float3 offset = getRight() * 0.3f;
+			m_flamerFlames.setPosition(getPosition() + offset);
+			m_flamerFlames.lookTo(getForward());
+			m_flamerFlames.update(dt);
+		}
+		{ // sound
+			m_flamerIgnite.setPosition(getPosition());
+			m_flamerActive.setPosition(getPosition());
 		}
 	}
 

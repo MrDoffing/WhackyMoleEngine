@@ -86,6 +86,7 @@ public: /* FUNCTION */
 	void syncDepositEffect(bool enabled, float3 target);
 	void syncGrappleStart(float3 pos, float3 dir);
 	void syncGrappleStop();
+	void syncDrillFlamer(bool active);
 
 	/* IPlayer Interface */
 	PlayerObject* getPlayerObject() const override;

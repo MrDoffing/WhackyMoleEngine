@@ -68,6 +68,11 @@ private:
 	SoundEntity m_sound_jetpackThruster;
 	SoundEntity m_sound_jetpackDash;
 
+	// Drill
+	ParticleSystem m_flamerFlames;
+	SoundEntity m_flamerIgnite;
+	SoundEntity	m_flamerActive;
+
 	// Animation State Machine
 	void onStateMachineTransition(StateMachineModeId from, StateMachineModeId to, StateMachineEvent event) override;
 

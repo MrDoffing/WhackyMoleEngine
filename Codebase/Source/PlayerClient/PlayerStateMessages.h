@@ -41,6 +41,8 @@ enum class PlayerStateMessage {
 	// Grappling
 	StartGrappling,
 	StopGrappling,
+	// Drill
+	DrillFlamer,
 };
 
 struct UpdateEnemyData {
