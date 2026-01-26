@@ -21,7 +21,7 @@
 		{
 			"pitch" : 1.0,
 			"sound" : "flamethrower_active",
-			"volume" : 1.0
+			"volume" : 0.30000001192092896
 		}
 	],
 	"timeOffset" : 0.0
