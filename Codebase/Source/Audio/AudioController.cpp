@@ -260,23 +260,9 @@ void AudioController::update(float dt)
 	Profiler::stop();
 
 	Profiler::start("Update Sounds");
-	// Count how many instances of each sound are currently playing to prevent volume stacking
-	std::unordered_map<std::string, int> soundInstanceCounts;
 	for (unsigned int i = 0; i < m_playlist.size(); i++)
 	{
-		if (m_playlist[i].isActive())
-		{
-			std::string soundName = m_playlist[i].getSoundName();
-			soundInstanceCounts[soundName]++;
-		}
-	}
-
-	// Update each sound instance with its instance count
-	for (unsigned int i = 0; i < m_playlist.size(); i++)
-	{
-		std::string soundName = m_playlist[i].getSoundName();
-		int instanceCount = soundInstanceCounts[soundName];
-		m_playlist[i].update(dt, position, m_masterVolume, m_effectsVolume, m_musicVolume, instanceCount);
+		m_playlist[i].update(dt, position, m_masterVolume, m_effectsVolume, m_musicVolume);
 	}
 	Profiler::stop();
 

@@ -126,7 +126,7 @@ void SoundInstance::release()
 
 
 
-void SoundInstance::update(float dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume, int instanceCount)
+void SoundInstance::update(float dt, const float3& listenerPos, float masterVolume, float effectsVolume, float musicVolume)
 {
 	m_currentTimeOffset = getTimeOffset();
 
@@ -137,14 +137,6 @@ void SoundInstance::update(float dt, const float3& listenerPos, float masterVolu
 
 	// Reset the effects applied on the sound data from the previous frame
 	clearModifiers(masterVolume, effectsVolume, musicVolume);
-
-	// Reduce volume when multiple instances of the same sound are playing to prevent volume stacking
-	// Ensure instanceCount is at least 1 to avoid division by zero
-	int safeInstanceCount = instanceCount > 0 ? instanceCount : 1;
-	if (safeInstanceCount > 1)
-	{
-		m_instanceVolume /= static_cast<float>(safeInstanceCount);
-	}
 
 	if (m_data.effectsEnabled)
 	{
@@ -385,13 +377,6 @@ bool SoundInstance::isPlaying() const
 		playing = true;
 
 	return playing;
-}
-
-bool SoundInstance::isActive() const
-{
-	ALint state;
-	alCall(alGetSourcei, m_source, AL_SOURCE_STATE, &state);
-	return state == AL_PLAYING || m_startPlaying;
 }
 
 bool SoundInstance::isRelative() const
