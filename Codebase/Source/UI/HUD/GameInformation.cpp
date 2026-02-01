@@ -166,12 +166,20 @@ void PlayerInfo::updateName(std::wstring name)
 
 void PlayerInfo::updateBag(int bag)
 {
-	m_bag.text->setText(std::to_wstring(bag));
+	std::wstring bagText = std::to_wstring(bag);
+	if (bag > 999)
+		bagText = L"999+";
+
+	m_bag.text->setText(bagText);
 }
 
 void PlayerInfo::updateDeposit(int deposit)
 {
-	m_deposit.text->setText(std::to_wstring(deposit));
+	std::wstring depositText = std::to_wstring(deposit);
+	if (deposit > 999)
+		depositText = L"999+";
+
+	m_deposit.text->setText(depositText);
 }
 
 void PlayerInfo::updatePlayerColor(UINT32 color)

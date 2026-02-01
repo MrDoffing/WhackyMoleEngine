@@ -19,19 +19,19 @@ private:
 	block m_ping;
 
 	//sizes and margins for editing
-	const float2 m_backgroundSize = float2(492.0f, 84.0f);
-	const float2 m_nameTextBoxSize = float2(415.0f, 68.0f);
+	const float2 m_backgroundSize = float2(550.0f, 75.0f);
+	const float2 m_nameTextBoxSize = float2(415.0f, 60.0f);
 	const float m_backgroundRoundness = 9.0f; 
 
 	const float m_outlineSize = 10.0f;
 
 	const float m_ItemBoxPadding = 12.0f; //between bag, deposit and background outline
 	const float m_ItemBoxPaddingInternal = 12.0f; //between the bag and deposit box & Name and position
-	const float2 m_itemBackgroundSize = float2(65.0f, 60.0f); 
+	const float2 m_itemBackgroundSize = float2(90.0f, 50.0f); 
 
 	const float m_item_roundness = 5.0f;
 	const float m_positionBoxPadding = 8.0f; //between position background and background outline
-	const float2 m_positionBackgroundSize = float2(52.0f, 68.0f); 
+	const float2 m_positionBackgroundSize = float2(52.0f, 60.0f); 
 	void draw(const D2D1::Matrix3x2F& transform) override {}
 public:
 	PlayerInfo(
@@ -82,9 +82,9 @@ private:
 	std::shared_ptr<TextFormat> m_itemFormat;
 	std::shared_ptr<TextFormat> m_mineralPickupFormat;
 
-	const float m_positionFontSize = 72.0f;
+	const float m_positionFontSize = 60.0f;
 	const float m_playerFontSize = 36.0f;
-	const float m_itemFontSize = 48.0f;
+	const float m_itemFontSize = 36.0f;
 	const float m_pingFontSize = 24.0f;
 	const float m_mineralPickupFontSize = 36.0f;
 
