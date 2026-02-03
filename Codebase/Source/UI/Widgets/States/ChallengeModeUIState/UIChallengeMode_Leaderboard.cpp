@@ -19,7 +19,7 @@ void UIChallengeMode_Leaderboard::setupEntries(const std::vector<LeaderboardEntr
 	const float colRankWidth = 80.f;
 	const float colScoreWidth = 100.f;
 	const float colToolsWidth = 3 * toolIconSize + 2 * itemSpacing; // icon_sizes + icon_padding
-	const float colNameWidth = (rect.width() - edgePadding * 2) - (colRankWidth + colScoreWidth + colToolsWidth) - (itemSpacing * 3);
+	const float colNameWidth = (rect.width() - edgePadding * 2) - (colRankWidth + colScoreWidth + (m_showTools ? colToolsWidth : 0)) - (itemSpacing * 3);
 	for (size_t i = 0; i < entries.size(); i++) {
 		const LeaderboardEntry& entry = entries[i];
 		const bool isLocalUser = (entry.m_steamIDUser == Network::getInstance()->getSteamId());
@@ -92,7 +92,7 @@ void UIChallengeMode_Leaderboard::setupEntries(const std::vector<LeaderboardEntr
 			m_ui_list->addItem(entryText);
 			columnOffset += columnRect.width() + itemSpacing;
 		}
-		{ // tools
+		if (m_showTools) { // tools
 			const UIRect columnRect = UIRect(
 				rect.edge(HorAlign::Left, VerAlign::Top) + float2(edgePadding + columnOffset, edgePadding + (itemHeight + itemSpacing) * i),
 				float2(colToolsWidth, itemHeight),
@@ -263,7 +263,14 @@ void UIChallengeMode_Leaderboard::refetchLeaderboard()
 	}
 }
 
-UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position)
+void UIChallengeMode_Leaderboard::applyLocalization()
+{
+	for (size_t i = 0; i < m_localizedTextComponents.size(); i++)
+		m_localizedTextComponents[i].first->setText(Localization::getWString(m_localizedTextComponents[i].second));
+}
+
+UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position, bool showTools)
+	: m_showTools(showTools)
 {
 	setUIPosition(position);
 
@@ -343,6 +350,7 @@ UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position)
 			text->setSkew(-10.f, 0.f);
 			text->setTranslation(rect.edge(HorAlign::Center, VerAlign::Top));
 			m_group->addChild(text);
+			m_localizedTextComponents.push_back({ text, L"ui.challenge_mode.leaderboard_header" });
 		}
 	}
 	{ // ribbon footer background
@@ -379,7 +387,7 @@ UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position)
 	const float colRankWidth = 80.f;
 	const float colScoreWidth = 100.f;
 	const float colToolsWidth = 3 * toolIconSize + 2 * itemSpacing; // icon_sizes + icon_padding
-	const float colNameWidth = (rect.width() - edgePadding * 2) - (colRankWidth + colScoreWidth + colToolsWidth) - (itemSpacing * 3);
+	const float colNameWidth = (rect.width() - edgePadding * 2) - (colRankWidth + colScoreWidth + (m_showTools ? colToolsWidth : 0)) - (itemSpacing * 3);
 
 	float headerOffset = edgePadding;
 	{ // Header - Rank
@@ -391,6 +399,7 @@ UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position)
 		text->setTranslation(rect.edge(HorAlign::Left, VerAlign::Top) + float2(headerOffset, 5.f));
 		text->setSkew(-10.f, 0.f);
 		m_group->addChild(text);
+		m_localizedTextComponents.push_back({text, L"ui.challenge_mode.leaderboard_rank" });
 		headerOffset += headerRect.width() + itemSpacing;
 	}
 	{ // Header - Name
@@ -402,6 +411,7 @@ UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position)
 		text->setTranslation(rect.edge(HorAlign::Left, VerAlign::Top) + float2(headerOffset, 5.f));
 		text->setSkew(-10.f, 0.f);
 		m_group->addChild(text);
+		m_localizedTextComponents.push_back({ text, L"ui.challenge_mode.leaderboard_user" });
 		headerOffset += headerRect.width() + itemSpacing;
 	}
 	{ // Header - Score
@@ -413,9 +423,10 @@ UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position)
 		text->setTranslation(rect.edge(HorAlign::Left, VerAlign::Top) + float2(headerOffset, 5.f));
 		text->setSkew(-10.f, 0.f);
 		m_group->addChild(text);
+		m_localizedTextComponents.push_back({ text, L"ui.challenge_mode.leaderboard_score" });
 		headerOffset += headerRect.width() + itemSpacing;
 	}
-	{ // Header - Tools
+	if (m_showTools) { // Header - Tools
 		UIRect headerRect = UIRect(float2(), float2(colToolsWidth, 30.f), HorAlign::Left, VerAlign::Top);
 		std::shared_ptr<Text> text = std::make_shared<Text>(
 			UIPosition(headerRect),
@@ -424,6 +435,7 @@ UIChallengeMode_Leaderboard::UIChallengeMode_Leaderboard(UIPosition position)
 		text->setTranslation(rect.edge(HorAlign::Left, VerAlign::Top) + float2(headerOffset, 5.f));
 		text->setSkew(-10.f, 0.f);
 		m_group->addChild(text);
+		m_localizedTextComponents.push_back({ text, L"ui.challenge_mode.leaderboard_tools" });
 		headerOffset += headerRect.width() + itemSpacing;
 	}
 

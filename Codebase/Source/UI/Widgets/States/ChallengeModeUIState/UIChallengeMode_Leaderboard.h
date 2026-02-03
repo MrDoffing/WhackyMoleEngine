@@ -37,6 +37,10 @@ private:
 
 	const Color m_backgroundOutlineColor = Color(0x3D3445, 1.0f);
 
+	bool m_showTools = false;
+
+	std::vector<std::pair<std::shared_ptr<Text>, std::wstring>> m_localizedTextComponents;
+
 private:
 	void draw(const D2D1::Matrix3x2F& transform) override {};
 
@@ -55,7 +59,8 @@ public:
 	ListFilter getListFilter() const;
 	void refetchLeaderboard();
 
+	void applyLocalization();
 
-	UIChallengeMode_Leaderboard(UIPosition position = UIPosition());
+	UIChallengeMode_Leaderboard(UIPosition position = UIPosition(), bool showTools = true);
 
 };
