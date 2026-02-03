@@ -7,6 +7,7 @@
 #include "GroupMatchmakingWidget.h"
 #include "MineralMadnessLogo.h"
 #include "WoodenSign.h"
+#include "UIChallengeMode_Leaderboard.h"
 
 // Separate container class to handle the start menu UI logic
 class StartUI : public UIComponent
@@ -34,7 +35,6 @@ private:
 
 	std::shared_ptr<UIButton> m_playButton;
 	std::shared_ptr<UIButton> m_arcadeButton;
-	std::shared_ptr<UIButton> m_challengeButton;
 	std::shared_ptr<UIButton> m_howToPlayButton;
 	std::shared_ptr<UIButton> m_creditsButton;
 	std::shared_ptr<UIButton> m_discordButton;
@@ -97,7 +97,6 @@ public:
 	void stopMatchmakingIfActive();
 	bool playButtonPressed();
 	bool arcadeButtonPressed();
-	bool challengeButtonPressed();
 	bool howToPlayButtonPressed();
 	bool creditsButtonPressed();
 	bool discordButtonPressed();
@@ -111,6 +110,8 @@ private:
 	std::shared_ptr<MineralMadnessLogo> m_mineralMadnessLogo;
 	std::shared_ptr<WoodenSign> m_woodenSign;
 	std::unique_ptr<StartUI> m_startUI;
+	std::shared_ptr<UIChallengeMode_Leaderboard> m_leaderboardWidget;
+	std::shared_ptr<UIButton> m_challengeButton;
 
 	std::shared_ptr<GroupMatchmakingWidget> m_groupMatchmakingWidget;
 
