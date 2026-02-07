@@ -6,6 +6,7 @@
 
 void DrillTool::_draw(const float4x4& matrix)
 {
+	// Draw drill tool
 	const bool canReach = this->hitWorld(true); // check if hit
 	const float shakeIntensity = (canReach ? 0.3f : 0.1f);
 	const float shakeSpeed = 100.f;
@@ -29,6 +30,7 @@ void DrillTool::_draw(const float4x4& matrix)
 		Graphics::getInstance()->debugDraw_model("spring.fbx", mat, float3::One);
 	}
 
+	// Draw debug
 	m_debugDamageArea.setScale(float3(m_punchRadius, m_punchRadius, m_punchCurrentRange));
 	if (m_state == State::BoxingGlovePunch)
 		m_debugDamageArea.draw();
@@ -69,6 +71,7 @@ void DrillTool::_update(float dt)
 			m_punchCurrentRange = 0.f;
 			setState(State::BoxingGlovePunch);
 			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::T_Pose, 1.f, RightArmAnimMode::Freeze);
+			m_springBoing.play();
 		}
 		break;
 	case State::DrillBegin:
@@ -117,7 +120,8 @@ void DrillTool::_update(float dt)
 			float progress = m_boxingGlovePunchTimer / m_boxingGlovePunchDuration;
 			m_punchCurrentRange = springAnimation(progress) * m_punchMaxRange;
 
-			punchHit(dt);
+			if (punchHit(dt))
+				m_boxingGlovePunch.play();
 		}
 		else {
 			m_boxingGlovePunchTimer = 0.f;
@@ -254,6 +258,8 @@ void DrillTool::onInitilization()
 	m_drillActive.setSound("drillActive");
 	m_drillWindUp.setSound("drillWindUp");
 	m_drillWindDown.setSound("drillWindDown");
+	m_boxingGlovePunch.setSound("boxingPunch");
+	m_springBoing.setSound("spring");
 
 	m_debugDamageArea.load("cone.fbx");
 

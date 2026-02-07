@@ -42,6 +42,8 @@ private:
 	SoundEntity m_drillActive;
 	SoundEntity m_drillWindUp;
 	SoundEntity m_drillWindDown;
+	SoundEntity m_boxingGlovePunch;
+	SoundEntity m_springBoing;
 
 	DrawableMesh m_debugDamageArea;
 
