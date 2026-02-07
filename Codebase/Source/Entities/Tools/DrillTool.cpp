@@ -18,6 +18,20 @@ void DrillTool::_draw(const float4x4& matrix)
 	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	toolMatrix = shakeTranslationMatrix * toolMatrix; // apply shake
 	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
+
+	// Draw boxing glove and spring
+	if (m_state == State::BoxingGlovePunch || m_state == State::BoxingGloveRetract)
+	{
+		const float3 springOffset = float3(0.f, 0.2f, 0.02f);
+		const float rotX = DirectX::XM_PIDIV2 + 0.5;
+		float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(49);
+		float4x4 mat = float4x4::CreateScale(float3(1.0f, 1.0f, m_punchCurrentRange * m_springScaleFactor)) * float4x4::CreateRotationX(rotX) * float4x4::CreateTranslation(springOffset) * boneMatrix;
+		Graphics::getInstance()->debugDraw_model("spring.fbx", mat, float3::One);
+	}
+
+	m_debugDamageArea.setScale(float3(m_punchRadius, m_punchRadius, m_punchCurrentRange));
+	if (m_state == State::BoxingGlovePunch)
+		m_debugDamageArea.draw();
 }
 
 float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
@@ -50,6 +64,11 @@ void DrillTool::_update(float dt)
 			setState(State::DrillBegin);
 			//m_drillIdle.stop();
 			m_drillWindUp.play();
+		}
+		else if (m_specialActionPressed) {
+			m_punchCurrentRange = 0.f;
+			setState(State::BoxingGlovePunch);
+			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::T_Pose, 1.f, RightArmAnimMode::Freeze);
 		}
 		break;
 	case State::DrillBegin:
@@ -91,6 +110,33 @@ void DrillTool::_update(float dt)
 			m_drillWindDown.play();
 		}
 		break;
+	case State::BoxingGlovePunch:
+		if (m_boxingGlovePunchTimer < m_boxingGlovePunchDuration) {
+			m_boxingGlovePunchTimer += dt;
+
+			float progress = m_boxingGlovePunchTimer / m_boxingGlovePunchDuration;
+			m_punchCurrentRange = springAnimation(progress) * m_punchMaxRange;
+
+			punchHit(dt);
+		}
+		else {
+			m_boxingGlovePunchTimer = 0.f;
+			setState(State::BoxingGloveRetract);
+		}
+		break;
+	case State::BoxingGloveRetract:
+		if (m_boxingGloveRetractTimer < m_boxingGloveRetractDuration) {
+			m_boxingGloveRetractTimer += dt;
+
+			float progress =  Clamp(1 - m_boxingGloveRetractTimer / m_boxingGloveRetractDuration, 0.0f, 1.0f);
+			m_punchCurrentRange = springAnimation(progress) * m_punchMaxRange;
+		}
+		else {
+			m_boxingGloveRetractTimer = 0.f;
+			setState(State::Idle);
+			getScene()->getPlayer().resetDigAnim();
+		}
+		break;
 	}
 
 	//// update strike state
@@ -110,6 +156,62 @@ void DrillTool::_update(float dt)
 void DrillTool::setState(State state)
 {
 	m_state = state;
+}
+
+float DrillTool::springAnimation(float x)
+{
+	const float k = 25.f;
+	float y = 1 - powf(2.71828f, -k * x);
+	y = Clamp(y, 0.f, 1.0f);
+
+	return y;
+}
+
+bool DrillTool::punchHit(float dt)
+{
+	bool hit = false;
+
+	m_hitCheckTimer -= dt;
+	if (m_hitCheckTimer <= 0.f)
+	{
+		m_hitCheckTimer = m_hitCheckInterval;
+
+		if (isHost())
+		{
+			Camera& camera = Graphics::getInstance()->getActiveCamera();
+			PlayerClient& player = getScene()->getPlayer();
+			ClientID ownerId = player.getClientId();
+			float3 camDir = camera.getForward();
+
+			float3 startPos = getPosition() + player.getRight() * 0.3f;
+			float3 endPos = startPos + float3(camDir.x, 0.f, camDir.z) * m_punchCurrentRange;
+
+			float3 knockback = float3(camDir.x, 0.5f, camDir.z);
+			knockback.Normalize();
+			knockback *= m_punchKnockback;
+
+			m_debugDamageArea.setPosition(startPos);
+			m_debugDamageArea.lookTo(float3(camDir.x, 0.f, camDir.z));
+
+			// damage players
+			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+			for (int i = 0; i < players.size(); i++)
+			{
+				float3 playerPos = players[i]->getPlayerObject()->getPosition();
+				if (SphereCylinderIntersection(startPos, endPos, m_punchRadius, playerPos, 0.5f))
+				{
+					if (players[i]->getClientId() != ownerId)
+					{
+						players[i]->dealDamage(m_punchDamage, ownerId, NetShared::DamageType::Pickaxe, knockback);
+						hit = true;
+					}
+				}
+			}
+
+		}
+	}
+
+	return hit;
 }
 
 void DrillTool::onEquipped()
@@ -138,6 +240,7 @@ bool DrillTool::isActive() const
 void DrillTool::updateInteraction(float dt)
 {
 	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+	m_specialActionPressed = (Controls::controlPressed(Controls::PRIMARY_SPECIAL) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
 }
 
 void DrillTool::reset()
@@ -151,6 +254,8 @@ void DrillTool::onInitilization()
 	m_drillActive.setSound("drillActive");
 	m_drillWindUp.setSound("drillWindUp");
 	m_drillWindDown.setSound("drillWindDown");
+
+	m_debugDamageArea.load("cone.fbx");
 
 	// update loadout quick view with info
 	SupplyLoadoutQuickViewEvent event;
