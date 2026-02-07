@@ -273,6 +273,12 @@ void DrillTool::onInitilization()
 			(int)Controls::ControlFunction::PRIMARY,
 			Localization::getWString(L"ui.tools.controls.drill.excavate_desc")
 	});
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo{
+		L"Spring_Punch.svg",
+			Localization::getWString(L"ui.tools.controls.drill.spring_punch"),
+			(int)Controls::ControlFunction::PRIMARY_SPECIAL,
+			Localization::getWString(L"ui.tools.controls.drill.spring_punch_desc")
+		});
 	event.dispatch();
 }
 
