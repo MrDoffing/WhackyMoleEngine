@@ -20,20 +20,31 @@ void DrillTool::_draw(const float4x4& matrix)
 	toolMatrix = shakeTranslationMatrix * toolMatrix; // apply shake
 	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
 
-	// Draw boxing glove and spring
+	// Draw special ability: Spring Punch
 	if (m_state == State::BoxingGlovePunch || m_state == State::BoxingGloveRetract)
 	{
-		const float3 springOffset = float3(0.f, 0.2f, 0.02f);
-		const float rotX = DirectX::XM_PIDIV2 + 0.5;
-		float4x4 boneMatrix = getScene()->getPlayer().getAnimatedCharacter().getBoneMatrix(49);
-		float4x4 mat = float4x4::CreateScale(float3(1.0f, 1.0f, m_punchCurrentRange * m_springScaleFactor)) * float4x4::CreateRotationX(rotX) * float4x4::CreateTranslation(springOffset) * boneMatrix;
-		Graphics::getInstance()->debugDraw_model("spring.fbx", mat, float3::One);
+		float3 bonePos = getScene()->getPlayer().getAnimatedCharacter().getBonePosition(49);
+		float3 forward = getScene()->getPlayer().getAnimatedCharacter().getForward();
+		float3 right = getScene()->getPlayer().getAnimatedCharacter().getRight();
+		float3 up = getScene()->getPlayer().getAnimatedCharacter().getUp();
+		float3 offset = forward * 0.1f + up * -0.1f + right * -0.02f;
+
+		// Spring
+		m_springMesh.setScale(float3(1.0f, 1.0f, m_punchCurrentRange * m_springScaleFactor));
+		m_springMesh.setPosition(bonePos + offset);
+		m_springMesh.lookTo(forward);
+		m_springMesh.draw();
+
+		// Boxing glove
+		m_boxingGloveMesh.setPosition(bonePos + offset + forward * m_punchCurrentRange);
+		m_boxingGloveMesh.lookTo(forward);
+		m_boxingGloveMesh.draw();
 	}
 
 	// Draw debug
-	m_debugDamageArea.setScale(float3(m_punchRadius, m_punchRadius, m_punchCurrentRange));
-	if (m_state == State::BoxingGlovePunch)
-		m_debugDamageArea.draw();
+	//m_debugDamageArea.setScale(float3(m_punchRadius, m_punchRadius, m_punchCurrentRange));
+	//if (m_state == State::BoxingGlovePunch)
+	//	m_debugDamageArea.draw();
 }
 
 float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
@@ -261,6 +272,8 @@ void DrillTool::onInitilization()
 	m_boxingGlovePunch.setSound("boxingPunch");
 	m_springBoing.setSound("spring");
 
+	m_springMesh.load("spring.fbx");
+	m_boxingGloveMesh.load("boxing_glove.fbx");
 	m_debugDamageArea.load("cone.fbx");
 
 	// update loadout quick view with info

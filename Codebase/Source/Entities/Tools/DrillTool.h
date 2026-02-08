@@ -45,6 +45,9 @@ private:
 	SoundEntity m_boxingGlovePunch;
 	SoundEntity m_springBoing;
 
+	DrawableMesh m_springMesh;
+	DrawableMesh m_boxingGloveMesh;
+
 	DrawableMesh m_debugDamageArea;
 
 private:
