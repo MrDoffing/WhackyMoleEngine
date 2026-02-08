@@ -29,26 +29,27 @@ bool SpringGlove::punchHit(float dt)
 
 			// damage players
 			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
-			float3 playerPos;
+			float3 hitPosition;
 			for (int i = 0; i < players.size(); i++)
 			{
-				playerPos = players[i]->getPlayerObject()->getPosition();
+				float3 playerPos = players[i]->getPlayerObject()->getPosition();
 				if (SphereCylinderIntersection(startPos, endPos, m_punchRadius, playerPos, 0.5f))
 				{
 					if (players[i]->getClientId() != ownerId)
 					{
 						players[i]->dealDamage(m_punchDamage, ownerId, NetShared::DamageType::Pickaxe, knockback);
 						hit = true;
+						hitPosition = playerPos;
 					}
 				}
 			}
 
 			if (hit)
 			{
-				m_boxingGlovePunch.setPosition(playerPos);
+				m_boxingGlovePunch.setPosition(hitPosition);
 				m_boxingGlovePunch.play();
 				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Hit, NetworkMessageDestination::Clients);
-				msg << playerPos;
+				msg << hitPosition;
 				msg.send();
 			}
 		}
