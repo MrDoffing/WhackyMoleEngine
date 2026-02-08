@@ -182,6 +182,7 @@ void DrillTool::onInitilization()
 	std::shared_ptr<GameObject> springGlovePtr = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_SpringGlove);
 	m_springGlove = std::static_pointer_cast<SpringGlove>(springGlovePtr);
 	m_springGlove->init(getScene()->getPlayer().getClientId());
+	m_springGlove->setVisibility(false);
 
 	m_drillActive.setSound("drillActive");
 	m_drillWindUp.setSound("drillWindUp");
