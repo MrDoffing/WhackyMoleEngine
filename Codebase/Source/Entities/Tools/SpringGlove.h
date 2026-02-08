@@ -40,6 +40,8 @@ private:
 	bool m_syncMessageReceived = false;
 	float3 m_syncPosition;
 	DirectX::SimpleMath::Quaternion m_syncRotation;
+	const float m_syncInterval = 1.f / 15.f;
+	CountdownTimer m_syncTimer{ m_syncInterval, true, true };
 
 	DrawableMesh m_springMesh;
 	DrawableMesh m_boxingGloveMesh;

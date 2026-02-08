@@ -138,6 +138,14 @@ void SpringGlove::update(float dt)
 
 	if (isHost())
 	{
+		if (m_syncTimer.update()) {
+			ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Transform, NetworkMessageDestination::Clients, false);
+			msg << getPosition();
+			msg << getRotation();
+			msg << m_punchCurrentRange;
+			msg.send();
+		}
+
 		switch (m_state)
 		{
 
