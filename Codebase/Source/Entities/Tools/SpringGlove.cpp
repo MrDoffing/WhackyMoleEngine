@@ -29,9 +29,10 @@ bool SpringGlove::punchHit(float dt)
 
 			// damage players
 			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
+			float3 playerPos;
 			for (int i = 0; i < players.size(); i++)
 			{
-				float3 playerPos = players[i]->getPlayerObject()->getPosition();
+				playerPos = players[i]->getPlayerObject()->getPosition();
 				if (SphereCylinderIntersection(startPos, endPos, m_punchRadius, playerPos, 0.5f))
 				{
 					if (players[i]->getClientId() != ownerId)
@@ -42,6 +43,14 @@ bool SpringGlove::punchHit(float dt)
 				}
 			}
 
+			if (hit)
+			{
+				m_boxingGlovePunch.setPosition(playerPos);
+				m_boxingGlovePunch.play();
+				ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Hit, NetworkMessageDestination::Clients);
+				msg << playerPos;
+				msg.send();
+			}
 		}
 	}
 
@@ -78,6 +87,18 @@ void SpringGlove::onInternalMessage(int type, DataStream& message)
 			message >> m_syncPosition >> m_syncRotation >> m_punchCurrentRange >> isVisable;
 			setVisibility(isVisable);
 			m_syncMessageReceived = true;
+			break;
+		}
+		case InternalMessage::Punch: {
+			m_springBoing.setPosition(getPosition());
+			m_springBoing.play();
+			break;
+		}
+		case InternalMessage::Hit: {
+			float3 hitPosition;
+			message >> hitPosition;
+			m_boxingGlovePunch.setPosition(hitPosition);
+			m_boxingGlovePunch.play();
 			break;
 		}
 	}
@@ -158,9 +179,7 @@ void SpringGlove::update(float dt)
 
 				float progress = m_boxingGlovePunchTimer / m_boxingGlovePunchDuration;
 				m_punchCurrentRange = springAnimation(progress) * m_punchMaxRange;
-
-				if (punchHit(dt))
-					m_boxingGlovePunch.play();
+				punchHit(dt);
 			}
 			else {
 				m_boxingGlovePunchTimer = 0.f;
@@ -207,8 +226,11 @@ DirectX::BoundingBox SpringGlove::getLocalBoundingBox() const
 void SpringGlove::punch()
 {
 	m_punchCurrentRange = 0.f;
+	m_springBoing.setPosition(getPosition());
 	m_springBoing.play();
 	setState(State::BoxingGlovePunching);
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)InternalMessage::Punch, NetworkMessageDestination::Clients);
+	msg.send();
 }
 
 bool SpringGlove::isIdle()

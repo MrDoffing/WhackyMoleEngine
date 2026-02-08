@@ -11,7 +11,9 @@ class SpringGlove : public GameObject
 private:
 	enum class InternalMessage {
 		Init,
-		Transform
+		Transform,
+		Punch,
+		Hit
 	};
 
 	enum class State {
@@ -26,7 +28,7 @@ private:
 	float m_boxingGloveRetractTimer = 0.0f;
 	float m_boxingGlovePunchTimer = 0.0f;
 	float m_hitCheckTimer = 0.f;
-	const float m_hitCheckInterval = 0.1f;
+	const float m_hitCheckInterval = 0.2f;
 
 	const float m_boxingGlovePunchDuration = 0.5f;
 	const float m_boxingGloveRetractDuration = 0.8f;
@@ -35,7 +37,7 @@ private:
 	const float m_punchMaxRange = 1.f;
 	const float m_punchKnockback = 10.f;
 	const float m_punchDamage = 10.f;
-	const float m_punchRadius = 0.5f;
+	const float m_punchRadius = 0.25f;
 	const float m_springScaleFactor = 1.f / 0.18f; // 0.18 is the lenght of the spring
 
 	bool m_syncMessageReceived = false;
