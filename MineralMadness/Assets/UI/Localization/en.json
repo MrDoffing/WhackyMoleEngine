@@ -346,7 +346,7 @@
           "excavate": "Excavate",
           "excavate_desc": "Quickly burrows through terrain.",
           "spring_punch": "Spring punch",
-          "spring_punch_desc": "Ejects a spring loaded boxing glove with high knockback."
+          "spring_punch_desc": "Ejects a hidden spring loaded boxing glove with high knockback."
         },
         "dynamite": {
           "detonate": "Detonate",

@@ -19,9 +19,6 @@ void DrillTool::_draw(const float4x4& matrix)
 	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	toolMatrix = shakeTranslationMatrix * toolMatrix; // apply shake
 	Graphics::getInstance()->debugDraw_model("drill.fbx", toolMatrix, float3::One);
-
-	// Draw special ability: Spring Punch
-	m_springGlove->setVisibility(m_state == State::DrillSpecialActive);
 }
 
 float4x4 DrillTool::getDrawTransform(DrawableAnimation& player)
@@ -72,6 +69,7 @@ void DrillTool::_update(float dt)
 			m_springGlove->punch();
 			getScene()->getPlayer().triggerDigAnim(PlayerStateMachine::Animation::T_Pose, 1.f, RightArmAnimMode::Freeze);
 			setState(State::DrillSpecialActive);
+			m_springGlove->setVisibility(true);
 		}
 		break;
 	case State::DrillBegin:
@@ -117,6 +115,7 @@ void DrillTool::_update(float dt)
 		if (m_springGlove->isIdle())
 		{
 			setState(State::Idle);
+			m_springGlove->setVisibility(false);
 		}
 		break;
 	
@@ -148,6 +147,8 @@ void DrillTool::onEquipped()
 void DrillTool::onUnequipped()
 {
 	m_digActionPressed = false;
+	m_specialActionPressed = false;
+	m_springGlove->setVisibility(false);
 	setState(State::Idle);
 	m_drillTimer = 0.f;
 	m_shakeTimer = 0.f;
