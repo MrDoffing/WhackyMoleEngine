@@ -14,20 +14,18 @@ bool SpringGlove::punchHit(float dt)
 
 		if (isHost())
 		{
-			Camera& camera = Graphics::getInstance()->getActiveCamera();
-			PlayerClient& player = getScene()->getPlayer();
-			ClientID ownerId = player.getClientId();
-			float3 camDir = camera.getForward();
+			ClientID ownerId = getScene()->getPlayer().getClientId();
+			float3 forward = getForward();
 
-			float3 startPos = getPosition() + player.getRight() * 0.3f;
-			float3 endPos = startPos + float3(camDir.x, 0.f, camDir.z) * m_punchCurrentRange;
+			float3 startPos = getPosition();
+			float3 endPos = startPos + forward * m_punchCurrentRange;
 
-			float3 knockback = float3(camDir.x, 0.5f, camDir.z);
+			float3 knockback = float3(forward.x, 0.25f, forward.z);
 			knockback.Normalize();
 			knockback *= m_punchKnockback;
 
 			m_debugDamageArea.setPosition(startPos);
-			m_debugDamageArea.lookTo(float3(camDir.x, 0.f, camDir.z));
+			m_debugDamageArea.lookAt(endPos);
 
 			// damage players
 			const std::vector<std::shared_ptr<PlayerState>>& players = *getScene()->getGameObjects<PlayerState>();
@@ -76,7 +74,9 @@ void SpringGlove::onInternalMessage(int type, DataStream& message)
 			break;
 		}
 		case InternalMessage::Transform: {
-			message >> m_syncPosition >> m_syncRotation >> m_punchCurrentRange;
+			bool isVisable;
+			message >> m_syncPosition >> m_syncRotation >> m_punchCurrentRange >> isVisable;
+			setVisibility(isVisable);
 			m_syncMessageReceived = true;
 			break;
 		}
@@ -90,8 +90,7 @@ void SpringGlove::_draw(const float4x4& matrix)
 
 	// Draw debug
 	//m_debugDamageArea.setScale(float3(m_punchRadius, m_punchRadius, m_punchCurrentRange));
-	//if (m_state == State::BoxingGlovePunch)
-	//	m_debugDamageArea.draw();
+	//m_debugDamageArea.draw();
 }
 
 SpringGlove::SpringGlove() : GameObject(Identifier::GetClassID<SpringGlove>(), PhysicsType::None)
@@ -143,6 +142,7 @@ void SpringGlove::update(float dt)
 			msg << getPosition();
 			msg << getRotation();
 			msg << m_punchCurrentRange;
+			msg << isVisible();
 			msg.send();
 		}
 

@@ -33,7 +33,7 @@ private:
 
 	float m_punchCurrentRange = 0.f;
 	const float m_punchMaxRange = 1.f;
-	const float m_punchKnockback = 15.f;
+	const float m_punchKnockback = 10.f;
 	const float m_punchDamage = 10.f;
 	const float m_punchRadius = 0.5f;
 	const float m_springScaleFactor = 1.f / 0.18f; // 0.18 is the lenght of the spring
