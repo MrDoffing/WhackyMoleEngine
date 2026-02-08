@@ -374,6 +374,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WoodenSign\WoodenSign.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\SpringGlove.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.cpp" />
@@ -731,6 +732,7 @@
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\KeyController\KeyIcon.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Graphics\Text2D.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\WoodenSign\WoodenSign.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\SpringGlove.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="$(MSBuildThisFileDirectory)JsonCpp\src\lib_json\json_valueiterator.inl" />

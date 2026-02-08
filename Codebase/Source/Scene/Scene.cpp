@@ -22,6 +22,7 @@
 #include "NuclearBomb.h"
 #include "DrillRocket.h"
 #include "MineralMagnet.h"
+#include "SpringGlove.h"
 
 void Scene::addGameObject(std::shared_ptr<GameObject> obj)
 {
@@ -207,6 +208,9 @@ std::shared_ptr<GameObject> Scene::createObjectFromNetworkClass(NetworkClass net
 		break;
 	case NetworkClass::NOT_MineralMagnet:
 		obj = std::make_shared<MineralMagnet>();
+		break;
+	case NetworkClass::NOT_SpringGlove:
+		obj = std::make_shared<SpringGlove>();
 		break;
 	}
 	return obj;

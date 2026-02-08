@@ -36,7 +36,8 @@ public:
 		NOT_Nuke,
 		NOT_Laser,
 		NOT_drillRocket,
-		NOT_MineralMagnet
+		NOT_MineralMagnet,
+		NOT_SpringGlove
 	};
 	struct NetworkObjectData {
 		ClientID clientId_owner = CLIENT_ID_NULL;
