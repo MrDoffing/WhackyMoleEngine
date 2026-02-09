@@ -202,6 +202,11 @@ void ShovelHook::_update(float dt)
 		onReturn();
 	}
 
+	// destroy object after despawn timer. (fail safe, in case bug)
+	m_despawnTimer += dt;
+	if (m_despawnTimer > m_despawnDuration)
+		markForDeletion();
+
 	// spin mesh
 	//m_mesh.rotateByAxis(float3(1, 0, 0), dt * m_spinSpeed);
 	lookTo(Normalize(m_velocity));

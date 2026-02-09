@@ -28,6 +28,9 @@ private:
 	const float m_destructionRadius = 0.6f;
 	const float m_pullStrength = 6.f;
 
+	float m_despawnTimer = 0.f; // seconds until object is destroyed
+	const float m_despawnDuration = 5.f;
+
 	GameObject* m_source = nullptr;
 
 	ClientID m_clientId = CLIENT_ID_NULL; // owner
