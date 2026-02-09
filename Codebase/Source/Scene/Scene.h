@@ -32,6 +32,7 @@ public:
 		NOT_DetonableSticky,
 		NOT_Rocket,
 		NOT_BoomerangPickaxe,
+		NOT_ShovelHook,
 		NOT_MagneticBomb,
 		NOT_Nuke,
 		NOT_Laser,

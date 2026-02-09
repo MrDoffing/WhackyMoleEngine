@@ -8,7 +8,9 @@ class ShovelTool : public MeleeTool
 private:
 	enum class State {
 		Idle,
-		Digging
+		Digging,
+		Throwing_Begin,
+		Throwing_Active
 	};
 	State m_state = State::Idle;
 
@@ -21,6 +23,11 @@ private:
 
 	SoundEntity m_sound_swing;
 	SoundEntity m_sound_hit;
+
+	InstanceID m_throwedShovel = INSTANCE_ID_NULL;
+
+	const float THROWED_SHOVEL_COOLDOWN = 1.f; // Time until player can throw shovel again
+	float m_throwedCooldownTimer = 0.f;
 
 private:
 	bool canReachTerrain() const;

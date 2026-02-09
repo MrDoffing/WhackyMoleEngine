@@ -1,0 +1,330 @@
+#include "pch.h"
+#include "ShovelHook.h"
+#include "scene.h"
+#include "Color.h"
+
+#include "DecorationObject.h"
+#include "Worm.h"
+#include "Mineral.h"
+#include "MineralShard.h"
+#include "DepositStation.h"
+
+void ShovelHook::_draw(const float4x4& matrix)
+{
+	float3 outlineColor = (isHost() ? float3(1, 1, 1) * 0.5f : m_color);
+
+	m_mesh.draw(matrix);
+	m_mesh.renderOutline(true);
+	m_mesh.getOutline()->setThickness(0.005f);
+	m_mesh.getOutline()->hideBehindDepth(true);
+	m_mesh.getOutline()->setColor(outlineColor);
+
+	if (m_linesParticles.size() > 0) {
+		for (size_t i = 0; i < m_linesParticles.size() - 1; i++)
+		{
+			Graphics::getInstance()->debugDraw_line(m_linesParticles[i].position, m_linesParticles[i + 1].position, outlineColor);
+		}
+		Graphics::getInstance()->debugDraw_line(m_linesParticles.back().position, getPickHeadPos(), outlineColor);
+	}
+}
+
+void ShovelHook::checkCollision(float3 movement)
+{
+	bool anyHit = false;
+
+	float movDistance = movement.Length();
+
+	{ // Terrain Collision
+		float3 intersectionPos, intersectionDir;
+		float rayDist = movDistance + 0.01f;
+		if (getScene()->m_mc->raycast(getPosition(), m_direction, rayDist, intersectionPos, intersectionDir)) {
+			destroySphere(intersectionPos, m_destructionRadius);
+			anyHit = true;
+		}
+	}
+	{ // Worm collision
+		float3 pos = getPosition();
+		float3 dir = m_direction;
+
+		Scene* scene = SceneItem::getScene();
+		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
+		for (size_t i = 0; i < worms.size(); i++)
+		{
+			float distance = movDistance; // pickaxe range
+			float3 iPos, iNorm;
+			anyHit |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_damageOnHit, Network::getInstance()->getClientId());
+		}
+	}
+	if (anyHit == true)
+		onReturn();
+}
+
+void ShovelHook::destroySphere(float3 position, float radius)
+{
+	if (!SceneItem::isLinked())
+		return;
+	Scene* scene = SceneItem::getScene();
+
+	// play sound
+	m_sound_hit.setPosition(position);
+	m_sound_hit.play();
+
+	// particles
+	float3 sampledColor = getScene()->m_mc->sampleTerrainColor(position);
+	float3 terrainHSV = rgb2hsv(sampledColor);
+	if (m_diggingParticles->getCacheCount() > 0) {
+		std::vector<float3>& particleColors = m_diggingParticles->getCache(0)->getDescription().colors;
+		particleColors.clear();
+		particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+		particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+		particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+	}
+	m_diggingParticles->setPosition(position);
+	m_diggingParticles->burst();
+
+	// Destroy the terrain
+	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
+	scene->m_mc->damageSphere(position, radius, 0.5f, destruction);
+	if (isHost()) {
+		float3 voxelSize = scene->m_mc->getVoxelSize();
+		float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
+		float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
+		float mineralUnits = mineralVolumeDestruction * MINERALS_PER_VOLUME_UNIT;
+		int mineralValue = (int)round(mineralUnits);
+		if (mineralValue > 0) {
+			// Spawn Shards
+			int shardsToSpawn = mineralValue;
+			for (size_t i = 0; i < shardsToSpawn; i++)
+			{
+				// spawn mineral shard
+				Transformation shardTransform;
+				float spawnRadius = max(radius - 0.5f, 0.f);
+				shardTransform.setPosition(position + Normalize(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1))) * spawnRadius);
+				shardTransform.lookTo(float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1)));
+				shardTransform.setScale(float3(1.f) * 1.5f);
+				std::shared_ptr<GameObject> object = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_Shard, shardTransform.getPosition(), shardTransform.getRotation(), shardTransform.getScale());
+				MineralShard* shardPtr = static_cast<MineralShard*>(object.get());
+				float3 color = Mineral::s_mineralColors[rand() % Mineral::s_mineralColors.size()];
+				std::string particleMeshName = Mineral::s_mineralParticles[rand() % Mineral::s_mineralParticles.size()];
+				shardPtr->init(particleMeshName, color);
+				float3 force = float3(RandomFloat(-1, 1), RandomFloat(-1, 1), RandomFloat(-1, 1));
+				force.Normalize();
+				force *= 2.f;
+				shardPtr->addForce(force);
+			}
+		}
+	}
+
+	// wake up mineral shards
+	const std::vector<std::shared_ptr<MineralShard>>& shards = *scene->getGameObjects<MineralShard>();
+	for (size_t i = 0; i < shards.size(); i++)
+	{
+		float3 toShard = shards[i]->getPosition() - position;
+		float distance = toShard.Length();
+		toShard.Normalize();
+		if (distance < radius + 0.5f) {
+			shards[i]->wakeUp();
+		}
+	}
+
+	// Destroy decor items
+	if (isHost()) {
+		const std::vector<std::shared_ptr<DecorationObject>>* decor = scene->getGameObjects<DecorationObject>();
+		for (int m = 0; m < decor->size(); m++)
+		{
+			float dist = DirectX::SimpleMath::Vector3::Distance(decor->at(m)->getPosition(), position);
+			if (dist <= radius)
+			{
+				decor->at(m)->takeDamage(true);
+			}
+		}
+	}
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Destroy, NetworkMessageDestination::Clients);
+		msg << position << radius;
+		msg.send();
+	}
+}
+
+void ShovelHook::onReturn()
+{
+	m_isReturning = true;
+
+	m_returnDirection = -m_direction;
+
+	float distToSource = (getSourcePosition() - getPosition()).Length();
+	m_returnDist = distToSource;
+
+	m_rotZ = RandomFloat(0, 1) * DirectX::XM_2PI;
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Return, NetworkMessageDestination::Clients);
+		msg << m_returnDirection;
+		msg.send();
+	}
+}
+
+void ShovelHook::onInternalMessage(int type, DataStream& message)
+{
+	Message msgType = (Message)type;
+	if (msgType == Message::Init) {
+		float3 pos, dir;
+		float3 color;
+		ClientID ownerId;
+		message >> pos >> dir >> color >> ownerId;
+		init(pos, dir, color, ownerId);
+	}
+	else if (msgType == Message::Return) {
+		float3 returnDir;
+		message >> returnDir;
+		onReturn();
+		m_returnDirection = returnDir; // overwrite return dir. Better visuals consistency between clients.
+	}
+	else if (msgType == Message::Destroy) {
+		float3 pos;
+		float radius;
+		message >> pos >> radius;
+		destroySphere(pos, radius);
+	}
+}
+
+void ShovelHook::_update(float dt)
+{
+	float distToSource = (getSourcePosition() - getPosition()).Length();
+	float speed = (m_isReturning ? m_speedReturn : m_speedThrow);
+	float movDistance = dt * speed;
+	float3 movement = m_direction * movDistance;
+	if (!m_isReturning) {
+		if (isHost()) {
+			checkCollision(movement);
+		}
+	}
+	else {
+		float3 desiredDir = Normalize(getSourcePosition() - getPosition());
+		float f = Clamp<float>(1.f - distToSource / m_returnDist, 0, 1);
+		float f2 = pow(f, 1.f / 4.f);
+		m_direction = Normalize(Lerp<float3>(m_returnDirection, desiredDir, f2));
+		if (distToSource < 0.1f) {
+			markForDeletion();
+		}
+	}
+	if (distToSource > 10.f) {
+		onReturn();
+	}
+	move(movement);
+
+	// spin mesh
+	//m_mesh.rotateByAxis(float3(1, 0, 0), dt * m_spinSpeed);
+	lookTo(m_direction);
+	rotateByAxis(getForward(), m_rotZ);
+
+	// line particles
+	m_spawnTimer += dt;
+	if (m_spawnTimer > 1.f / m_lineSpawnRate) {
+		m_spawnTimer = fmod(m_spawnTimer, 1.f / m_lineSpawnRate);
+		//m_spawnTimer -= 1.f / m_lineSpawnRate;
+		float3 pos = getPickHeadPos();
+		m_linesParticles.push_back({ pos, m_lineLifetime });
+	}
+
+	auto decrementTime = [dt](auto& line) {line.lifetime -= dt; };
+	std::ranges::for_each(m_linesParticles, decrementTime);
+	std::erase_if(m_linesParticles, [](auto line) {return line.lifetime <= 0.f; });
+}
+
+DirectX::BoundingBox ShovelHook::getLocalBoundingBox() const
+{
+	return DirectX::BoundingBox();
+}
+
+void ShovelHook::onInitilization()
+{
+	m_diggingParticles = SceneItem::getScene()->createGameObject<ParticleSystem>();
+	m_diggingParticles->loadPreset("digging");
+
+	m_sound_hit.setSound("hitRock");
+	m_sound_hitmarker.setSound("hitmarker");
+	m_sound_throw.setSound("boomerangThrow");
+}
+
+void ShovelHook::init(float3 pos, float3 dir, float3 color, ClientID ownerId)
+{
+	dir.Normalize();
+	setPosition(pos);
+	m_direction = dir;
+	m_color = color;
+	m_clientId = ownerId;
+
+	// find owner object
+	const auto& playerStates = *getScene()->getGameObjects<PlayerState>();
+	auto stateIter = std::ranges::find(playerStates, ownerId, &PlayerState::getClientId);
+	if (stateIter != playerStates.end())
+		m_source = (*stateIter)->getPlayerObject();
+
+	// reserve particle lines
+	size_t cap = (size_t)ceil(m_lineSpawnRate * m_lineLifetime);
+	m_linesParticles.reserve(cap);
+
+	m_sound_throw.setPosition(getPosition());
+	m_sound_throw.play();
+
+	if (isHost()) {
+		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
+		msg << pos << dir << color << ownerId;
+		msg.send();
+	}
+}
+
+ShovelHook::ShovelHook() : GameObject(Identifier::GetClassID<ShovelHook>(), PhysicsType::Dynamic)
+{
+	m_mesh.load("shovel.fbx");
+	m_mesh.setYawPitchRoll(0.f, DirectX::XM_PI, 0.f);
+	m_mesh.setScale(float3::One);
+
+	float3 material(5, 5, 0.7f);
+	physx::PxFilterData filterData(FilterGroups::GROUP7, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
+	attachSphere(
+		float3(),															// pos
+		Quaternion::CreateFromAxisAngle(float3(0, 1, 0), DirectX::XM_PIDIV2),// rot
+		0.15f,																// radius 
+		material,															// material
+		true,																// query shape
+		false,																// simulation
+		true,																// is trigger shape
+		filterData,															// filter data
+		queryFilterData);													// query filter data
+	setMass(100.f);
+}
+
+void ShovelHook::onCollision(GameObject* object)
+{
+	bool isHost = NetworkObjectIdentifier::isHost();
+	if (isHost && !m_isReturning) {
+
+		onReturn();
+
+		if (object == nullptr)
+			return;
+		I_Player* playerInterface = object->getComponent<I_Player>();
+		if (object->getClassID() == Identifier::GetClassID<Mineral>()) {
+			Mineral* mineralObj = static_cast<Mineral*>(object);
+			mineralObj->takeDamage(11, CLIENT_ID_NULL);
+		}
+		else if (playerInterface != nullptr) {
+			float3 pullForce = Normalize(getPosition() - object->getPosition()) * m_pullStrength;
+			playerInterface->dealDamage(m_damageOnHit, m_clientId, NetShared::DamageType::Pickaxe, pullForce);
+
+			// Play hit sound
+			m_sound_hitmarker.play();
+		}
+		else if (object->getClassID() == Identifier::GetClassID<DepositStation>()) {
+			DepositStation* obj = static_cast<DepositStation*>(object);
+		}
+		else if (object->getClassID() == Identifier::GetClassID<PowerupBox>()) {
+			PowerupBox* obj = static_cast<PowerupBox*>(object);
+			obj->takeDamage(11);
+		}
+	}
+}

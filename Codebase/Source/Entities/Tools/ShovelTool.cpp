@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "ShovelTool.h"
+#include "ShovelHook.h"
 #include "Scene.h"
 #include "Controls.h"
 #include "Localization.h"
@@ -29,6 +30,9 @@ void ShovelTool::_update(float dt)
 	float preAnimationTime = m_hitAnim_timer;
 	m_hitAnim_timer = Clamp<float>(m_hitAnim_timer + dt * m_hitAnim_speed, 0, m_hitAnim_fullDuration);
 
+	// Update throw cooldown
+	m_throwedCooldownTimer = max(m_throwedCooldownTimer - dt, 0.f);
+
 	// update state
 	switch (m_state)
 	{
@@ -52,6 +56,32 @@ void ShovelTool::_update(float dt)
 			}
 		}
 		break;
+	case State::Throwing_Begin: {
+		setState(State::Throwing_Active);
+		// spawn hook
+		std::shared_ptr<GameObject> gobj = getScene()->createNetworkGameObject(Scene::NOT_ShovelHook);
+		ShovelHook* obj = static_cast<ShovelHook*>(gobj.get());
+		float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
+		float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
+		obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
+		m_throwedShovel = obj->getID();
+
+		const PlayerStateMachine::Animation::Enum playerAnim = canReachTerrain ? PlayerStateMachine::Animation::Spade_Mining : PlayerStateMachine::Animation::Spade_Hit;
+		getScene()->getPlayer().triggerDigAnim(playerAnim, m_hitAnim_speed, RightArmAnimMode::Single);
+		break;
+	}
+	case State::Throwing_Active: {
+		if (m_throwedShovel != INSTANCE_ID_NULL) {
+			std::shared_ptr<GameObject> obj = getScene()->getGameObject(m_throwedShovel);
+			if (obj.get() == nullptr) {
+				m_throwedShovel = INSTANCE_ID_NULL;
+			}
+		}
+		if (m_throwedShovel == INSTANCE_ID_NULL) {
+			setState(State::Idle);
+		}
+		break;
+	}
 	}
 
 	// update strike state
@@ -111,7 +141,16 @@ bool ShovelTool::isActive() const
 
 void ShovelTool::updateInteraction(float dt)
 {
-	m_digActionPressed = (Controls::controlDown(Controls::PRIMARY) && IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE);
+	if (IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE) {
+		if (m_state == State::Idle || m_state == State::Digging) {
+			m_digActionPressed = Controls::controlDown(Controls::PRIMARY);
+			const bool isReadyToThrow = m_throwedCooldownTimer <= 0.f;
+			if (Controls::controlDown(Controls::PRIMARY_SPECIAL) && isReadyToThrow) {
+				setState(State::Throwing_Begin);
+				m_throwedCooldownTimer = THROWED_SHOVEL_COOLDOWN;
+			}
+		}
+	}
 }
 
 void ShovelTool::reset()

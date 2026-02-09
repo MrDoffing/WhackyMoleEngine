@@ -14,6 +14,7 @@
     <ProjectCapability Include="SourceItemsFromImports" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\ShovelHook.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\Leaderboards.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Stats\StatsManager.h" />
@@ -377,6 +378,7 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\SpringGlove.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\ShovelHook.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Stats\StatsManager.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Settings\SettingsUI\SettingsUI.cpp" />
