@@ -9,6 +9,24 @@ void ShovelTool::_draw(const float4x4& matrix)
 {
 	float4x4 toolMatrix = getDrawTransform(getScene()->getPlayer().getAnimatedCharacter());
 	Graphics::getInstance()->debugDraw_model("shovel.fbx", toolMatrix, float3::One);
+
+	if (m_state == State::Throwing_Charge) {
+		const float timeSpan = 1.f; // in seconds
+		const int linesPerSec = 50;
+		const int lineCount = int(timeSpan * linesPerSec);
+		const float timeStep = 1.f / linesPerSec;
+		const float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
+		const float throwForce = Lerp<float>(m_throwForce_min, m_throwForce_max, m_throwCharge / m_throwChargeDuration);
+		float3 velocity = dir * throwForce;
+		float3 linePos = getPosition();
+		for (size_t i = 0; i < lineCount; i++)
+		{
+			velocity += m_shovelHookGravity * float3(0, -1, 0) * timeStep;
+			float3 nextLinePos = linePos + velocity * timeStep;
+			Graphics::getInstance()->debugDraw_line(linePos, nextLinePos, float3::One);
+			linePos = nextLinePos;
+		}
+	}
 }
 
 float4x4 ShovelTool::getDrawTransform(DrawableAnimation& player)
@@ -56,6 +74,14 @@ void ShovelTool::_update(float dt)
 			}
 		}
 		break;
+	case State::Throwing_Charge: {
+		m_throwCharge = Clamp(m_throwCharge + dt, 0.f, m_throwChargeDuration);
+		if (!m_specialActionPressed) {
+			m_throwedCooldownTimer = THROWED_SHOVEL_COOLDOWN;
+			setState(State::Throwing_Begin);
+		}
+		break;
+	}
 	case State::Throwing_Begin: {
 		setState(State::Throwing_Active);
 		// spawn hook
@@ -63,7 +89,8 @@ void ShovelTool::_update(float dt)
 		ShovelHook* obj = static_cast<ShovelHook*>(gobj.get());
 		float3 dir = float3::Transform(float3(0, 0, 1), float4x4::CreateFromQuaternion(getRotation()));
 		float3 color = (getScene() ? getScene()->getPlayer().getPlayerState()->getData().teamColor : float3::One);
-		obj->init(getPosition(), dir, color, Network::getInstance()->getClientId());
+		float throwForce = Lerp<float>(m_throwForce_min, m_throwForce_max, m_throwCharge / m_throwChargeDuration);
+		obj->init(getPosition(), dir * throwForce, color, Network::getInstance()->getClientId());
 		m_throwedShovel = obj->getID();
 
 		const PlayerStateMachine::Animation::Enum playerAnim = canReachTerrain ? PlayerStateMachine::Animation::Spade_Mining : PlayerStateMachine::Animation::Spade_Hit;
@@ -142,12 +169,13 @@ bool ShovelTool::isActive() const
 void ShovelTool::updateInteraction(float dt)
 {
 	if (IO::get()->getMouseMode() == DirectX::Mouse::MODE_RELATIVE) {
+		m_specialActionPressed = Controls::controlDown(Controls::PRIMARY_SPECIAL);
+		m_digActionPressed = Controls::controlDown(Controls::PRIMARY);
 		if (m_state == State::Idle || m_state == State::Digging) {
-			m_digActionPressed = Controls::controlDown(Controls::PRIMARY);
 			const bool isReadyToThrow = m_throwedCooldownTimer <= 0.f;
-			if (Controls::controlDown(Controls::PRIMARY_SPECIAL) && isReadyToThrow) {
-				setState(State::Throwing_Begin);
-				m_throwedCooldownTimer = THROWED_SHOVEL_COOLDOWN;
+			if (m_specialActionPressed && isReadyToThrow) {
+				setState(State::Throwing_Charge);
+				m_throwCharge = 0.f;
 			}
 		}
 	}

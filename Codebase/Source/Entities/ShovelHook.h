@@ -19,20 +19,14 @@ private:
 
 	float m_rotZ = 0.f;
 	float3 m_velocity;
-	float3 m_direction;
-	float m_speedThrow = 20.f;
+	float m_gravity = 20.f;
 	float m_speedReturn = 12.f;
-	float m_spinSpeed = 25.f;
-
-	const float m_pullStrength = 10.f;
-
-	float3 m_returnDirection;
-	float m_returnDist = 0.f;
 
 	bool m_isReturning = false;
 
-	const float m_damageOnHit = 30.f;
-	const float m_destructionRadius = 0.5f;
+	const float m_damageOnThrowHit = 20.f;
+	const float m_destructionRadius = 0.6f;
+	const float m_pullStrength = 6.f;
 
 	GameObject* m_source = nullptr;
 
@@ -80,7 +74,7 @@ public:
 	void onCollision(GameObject* object) override;
 
 	void onInitilization() override;
-	void init(float3 pos, float3 dir, float3 color, ClientID ownerId);
+	void init(float3 pos, float3 velocity, float3 color, ClientID ownerId);
 
 	ShovelHook();
 };

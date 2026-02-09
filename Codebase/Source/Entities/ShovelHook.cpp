@@ -33,18 +33,18 @@ void ShovelHook::checkCollision(float3 movement)
 	bool anyHit = false;
 
 	float movDistance = movement.Length();
+	float3 dir = Normalize(movement);
 
 	{ // Terrain Collision
 		float3 intersectionPos, intersectionDir;
 		float rayDist = movDistance + 0.01f;
-		if (getScene()->m_mc->raycast(getPosition(), m_direction, rayDist, intersectionPos, intersectionDir)) {
+		if (getScene()->m_mc->raycast(getPosition(), dir, rayDist, intersectionPos, intersectionDir)) {
 			destroySphere(intersectionPos, m_destructionRadius);
 			anyHit = true;
 		}
 	}
 	{ // Worm collision
 		float3 pos = getPosition();
-		float3 dir = m_direction;
 
 		Scene* scene = SceneItem::getScene();
 		const std::vector<std::shared_ptr<Worm>>& worms = *scene->getGameObjects<Worm>();
@@ -52,7 +52,7 @@ void ShovelHook::checkCollision(float3 movement)
 		{
 			float distance = movDistance; // pickaxe range
 			float3 iPos, iNorm;
-			anyHit |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_damageOnHit, Network::getInstance()->getClientId());
+			anyHit |= worms[i]->damageRay(pos, dir, distance, iPos, iNorm, m_damageOnThrowHit, Network::getInstance()->getClientId());
 		}
 	}
 	if (anyHit == true)
@@ -151,16 +151,10 @@ void ShovelHook::onReturn()
 {
 	m_isReturning = true;
 
-	m_returnDirection = -m_direction;
-
-	float distToSource = (getSourcePosition() - getPosition()).Length();
-	m_returnDist = distToSource;
-
 	m_rotZ = RandomFloat(0, 1) * DirectX::XM_2PI;
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Return, NetworkMessageDestination::Clients);
-		msg << m_returnDirection;
 		msg.send();
 	}
 }
@@ -169,17 +163,15 @@ void ShovelHook::onInternalMessage(int type, DataStream& message)
 {
 	Message msgType = (Message)type;
 	if (msgType == Message::Init) {
-		float3 pos, dir;
+		float3 pos, velocity;
 		float3 color;
 		ClientID ownerId;
-		message >> pos >> dir >> color >> ownerId;
-		init(pos, dir, color, ownerId);
+		message >> pos >> velocity >> color >> ownerId;
+		init(pos, velocity, color, ownerId);
 	}
 	else if (msgType == Message::Return) {
 		float3 returnDir;
-		message >> returnDir;
 		onReturn();
-		m_returnDirection = returnDir; // overwrite return dir. Better visuals consistency between clients.
 	}
 	else if (msgType == Message::Destroy) {
 		float3 pos;
@@ -192,31 +184,27 @@ void ShovelHook::onInternalMessage(int type, DataStream& message)
 void ShovelHook::_update(float dt)
 {
 	float distToSource = (getSourcePosition() - getPosition()).Length();
-	float speed = (m_isReturning ? m_speedReturn : m_speedThrow);
-	float movDistance = dt * speed;
-	float3 movement = m_direction * movDistance;
-	if (!m_isReturning) {
-		if (isHost()) {
-			checkCollision(movement);
-		}
-	}
-	else {
-		float3 desiredDir = Normalize(getSourcePosition() - getPosition());
-		float f = Clamp<float>(1.f - distToSource / m_returnDist, 0, 1);
-		float f2 = pow(f, 1.f / 4.f);
-		m_direction = Normalize(Lerp<float3>(m_returnDirection, desiredDir, f2));
+	float3 toSource = Normalize(getSourcePosition() - getPosition());
+	if (m_isReturning) {
+		m_velocity = toSource * m_speedReturn;
 		if (distToSource < 0.1f) {
 			markForDeletion();
 		}
+	} else {
+		m_velocity += float3(0, -1, 0) * m_gravity * dt;
+
+		if (isHost()) {
+			checkCollision(m_velocity * dt);
+		}
 	}
+	move(m_velocity * dt);
 	if (distToSource > 10.f) {
 		onReturn();
 	}
-	move(movement);
 
 	// spin mesh
 	//m_mesh.rotateByAxis(float3(1, 0, 0), dt * m_spinSpeed);
-	lookTo(m_direction);
+	lookTo(Normalize(m_velocity));
 	rotateByAxis(getForward(), m_rotZ);
 
 	// line particles
@@ -248,11 +236,10 @@ void ShovelHook::onInitilization()
 	m_sound_throw.setSound("boomerangThrow");
 }
 
-void ShovelHook::init(float3 pos, float3 dir, float3 color, ClientID ownerId)
+void ShovelHook::init(float3 pos, float3 velocity, float3 color, ClientID ownerId)
 {
-	dir.Normalize();
 	setPosition(pos);
-	m_direction = dir;
+	m_velocity = velocity;
 	m_color = color;
 	m_clientId = ownerId;
 
@@ -271,7 +258,7 @@ void ShovelHook::init(float3 pos, float3 dir, float3 color, ClientID ownerId)
 
 	if (isHost()) {
 		ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage((int)Message::Init, NetworkMessageDestination::Clients);
-		msg << pos << dir << color << ownerId;
+		msg << pos << velocity << color << ownerId;
 		msg.send();
 	}
 }
@@ -288,7 +275,7 @@ ShovelHook::ShovelHook() : GameObject(Identifier::GetClassID<ShovelHook>(), Phys
 	attachSphere(
 		float3(),															// pos
 		Quaternion::CreateFromAxisAngle(float3(0, 1, 0), DirectX::XM_PIDIV2),// rot
-		0.15f,																// radius 
+		0.3f,																// radius 
 		material,															// material
 		true,																// query shape
 		false,																// simulation
@@ -313,8 +300,8 @@ void ShovelHook::onCollision(GameObject* object)
 			mineralObj->takeDamage(11, CLIENT_ID_NULL);
 		}
 		else if (playerInterface != nullptr) {
-			float3 pullForce = Normalize(getPosition() - object->getPosition()) * m_pullStrength;
-			playerInterface->dealDamage(m_damageOnHit, m_clientId, NetShared::DamageType::Pickaxe, pullForce);
+			float3 pullForce = Normalize(getSourcePosition() - object->getPosition()) * m_pullStrength;
+			playerInterface->dealDamage(m_damageOnThrowHit, m_clientId, NetShared::DamageType::Pickaxe, pullForce);
 
 			// Play hit sound
 			m_sound_hitmarker.play();
