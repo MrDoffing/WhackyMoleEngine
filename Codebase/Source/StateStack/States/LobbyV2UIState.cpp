@@ -246,7 +246,6 @@ void LobbyV2UIState::updateReadyButton(float dt)
 
 	if (m_readyButtonInteractionTimer > m_readyButtonInteractionDelay)
 	{
-		m_isLocalPlayerReady = false;
 		LobbyPlayerInfo localPlayerInfo;
 		if (lobbyCom.getLobbyPlayer(Network::getInstance()->getSteamId(), localPlayerInfo))
 		{
@@ -3770,7 +3769,7 @@ void LobbyV2UIState::applyLocalizedTexts()
 {
 	// Ready button
 	if (m_UIReadyButton)
-		m_UIReadyButton->updateText(Localization::getWString(L"ui.lobby.ready"));
+		m_UIReadyButton->updateText(m_UIReadyButton->isPressed() ? Localization::getWString(L"ui.lobby.unready") : Localization::getWString(L"ui.lobby.ready"));
 
 	// Invite button inside lobby state header
 	if (m_lobbyState_inviteButton)
