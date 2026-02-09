@@ -382,7 +382,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Heavy-hitting melee swing"
+          "dig_desc": "Heavy-hitting melee swing",
+          "throw": "Throw",
+          "throw_desc": "Throw shovel like a spear and pull enemies towards you."
         }
       },
       "descriptions": {

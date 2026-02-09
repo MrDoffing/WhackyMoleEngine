@@ -202,6 +202,12 @@ void ShovelTool::onInitilization()
 			(int)Controls::ControlFunction::PRIMARY,
 			Localization::getWString(L"ui.tools.controls.shovel.dig_desc")
 		});
+	event.controlsInfo.push_back(SupplyLoadoutQuickViewEvent::ControlSetupInfo{
+	L"shovelThrow.svg",
+		Localization::getWString(L"ui.tools.controls.shovel.throw"),
+		(int)Controls::ControlFunction::PRIMARY_SPECIAL,
+		Localization::getWString(L"ui.tools.controls.shovel.throw_desc")
+		});
 	event.dispatch();
 }
 
