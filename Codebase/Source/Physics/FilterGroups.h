@@ -32,6 +32,8 @@ word1: Reserved for sweeps
 			 (word0)             (word1)
 Groups:       0 1 2 3 4 5 6 7     0 1 2 3 4 5 6 7
 Boomerang    | | | | | | | |x|   | | | | | | | | |
+ShovelHook   | | | | | | | |x|   | | | | | | | | |
+Dynamite     |x|x|x|x|x|x|x| |   | | | | | | | | |
 MarchingCube |x|x|x|x|x|x|x| |   | | | | | | | | |
 Other*       |x|x|x|x|x|x|x|x|   | | | | | | | | |
 
