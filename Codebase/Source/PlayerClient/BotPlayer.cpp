@@ -1433,7 +1433,7 @@ void BotPlayer::_update(float dt)
 		CharacterController::addForce(float3::Down * m_gravity * dt); // apply gravity
 
 		// movement
-		physx::PxFilterData queryFilterData(FilterGroups::GROUP2 | FilterGroups::GROUP3 | FilterGroups::GROUP4, 0, 0, 0);
+		physx::PxFilterData queryFilterData(FilterGroups::GROUP2 | FilterGroups::GROUP3, 0, 0, 0);
 		physx::PxControllerFilters filters(&queryFilterData);
 		float3 movement = getVelocity() * dt;
 		float3 preMoveVelocity = getVelocity();
