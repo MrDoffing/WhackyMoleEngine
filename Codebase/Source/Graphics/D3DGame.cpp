@@ -64,6 +64,13 @@ HWND D3DGame::initWindow(HINSTANCE hInstance, UINT clientWidth, UINT clientHeigh
 	wcex.lpfnWndProc = WndProc;
 	wcex.hInstance = hInstance;
 	wcex.lpszClassName = className;
+
+	// Load custom window icon from crystals.ico
+	HICON hIcon = (HICON)LoadImage(nullptr, L"crystals.ico", IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE);
+	HICON hIconSm = (HICON)LoadImage(nullptr, L"crystals.ico", IMAGE_ICON, GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_LOADFROMFILE);
+	wcex.hIcon = hIcon ? hIcon : LoadIcon(nullptr, IDI_APPLICATION);
+	wcex.hIconSm = hIconSm ? hIconSm : LoadIcon(nullptr, IDI_APPLICATION);
+
 	if (!RegisterClassEx(&wcex))
 		return nullptr;
 
