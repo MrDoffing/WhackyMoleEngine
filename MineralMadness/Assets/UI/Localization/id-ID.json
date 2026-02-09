@@ -230,6 +230,7 @@
       "leave": "Tinggalkan pertandingan"
     },
     "play_mode": {
+      "locked_option_text": "Terputus",
       "lobby_list": {
         "description": "Gabung atau buat pertandingan dengan pengaturan kustom, dan main sesukamu.",
         "title": "Daftar lobi"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Bersainglah dengan pemain lain dalam tantangan waktu ini!",
-        "title": "Mode tantangan"
+        "title": "Mode tantangan",
+        "play_button_text": "Mainkan Tantangan"
       },
       "title": "Mode permainan"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Peringkat",
       "leaderboard_user": "Pengguna",
       "leaderboard_score": "Skor",
+      "leaderboard_tools": "Alat",
       "filter_global": "Global",
       "filter_local": "Lokal",
       "filter_friends": "Teman",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Menggali",
-          "excavate_desc": "Dengan cepat menggali medan."
+          "excavate_desc": "Dengan cepat menggali medan.",
+          "spring_punch": "Pukulan pegas",
+          "spring_punch_desc": "Mengeluarkan sarung tinju pegas tersembunyi dengan knockback tinggi."
         },
         "dynamite": {
           "detonate": "Detonasi",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Menggali",
-          "dig_desc": "Ayunan jarak dekat yang menghantam keras"
+          "dig_desc": "Ayunan jarak dekat yang menghantam keras",
+          "throw": "Lempar",
+          "throw_desc": "Lemparkan sekop seperti tombak dan tarik musuh ke arahmu."
         }
       },
       "descriptions": {

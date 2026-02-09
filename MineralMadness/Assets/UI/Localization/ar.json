@@ -230,6 +230,7 @@
       "leave": "مغادرة المباراة"
     },
     "play_mode": {
+      "locked_option_text": "غير متصل",
       "lobby_list": {
         "description": "انضم إلى المباريات أو أنشئ مباريات بإعدادات مخصصة والعب كما يحلو لك",
         "title": "قائمة الردهة"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "تنافس مع اللاعبين الآخرين في هذا التحدي ضد الوقت!",
-        "title": "وضع التحدي"
+        "title": "وضع التحدي",
+        "play_button_text": "العب التحدي"
       },
       "title": "وضع اللعب"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "الترتيب",
       "leaderboard_user": "المستخدم",
       "leaderboard_score": "النقاط",
+      "leaderboard_tools": "الأدوات",
       "filter_global": "عالمي",
       "filter_local": "محلي",
       "filter_friends": "الأصدقاء",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "التنقيب",
-          "excavate_desc": "تحفر بسرعة عبر التضاريس."
+          "excavate_desc": "تحفر بسرعة عبر التضاريس.",
+          "spring_punch": "لكمة زنبركية",
+          "spring_punch_desc": "يُطلق قفاز ملاكمة مخفي محمّل بنابض مع ارتداد عالٍ."
         },
         "dynamite": {
           "detonate": "تفجير",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "احفر",
-          "dig_desc": "أرجوحة الالتحام القوية"
+          "dig_desc": "أرجوحة الالتحام القوية",
+          "throw": "رمي",
+          "throw_desc": "ارمِ المجرفة كالرمح واسحب الأعداء نحوك."
         }
       },
       "descriptions": {

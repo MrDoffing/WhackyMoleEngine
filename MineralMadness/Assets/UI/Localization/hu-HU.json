@@ -230,6 +230,7 @@
       "leave": "Hagyja el a mérkőzést"
     },
     "play_mode": {
+      "locked_option_text": "Leválasztva",
       "lobby_list": {
         "description": "Csatlakozz vagy hozz létre mérkőzéseket egyéni beállításokkal, és játssz kedved szerint.",
         "title": "Lobby lista"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Versenyezz más játékosokkal ebben az időfutam kihívásban!",
-        "title": "Kihívás mód"
+        "title": "Kihívás mód",
+        "play_button_text": "Kihívás indítása"
       },
       "title": "Játékmód"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Helyezés",
       "leaderboard_user": "Felhasználó",
       "leaderboard_score": "Pontszám",
+      "leaderboard_tools": "Eszközök",
       "filter_global": "Globális",
       "filter_local": "Helyi",
       "filter_friends": "Barátok",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Excavate",
-          "excavate_desc": "Gyorsan átfúrja magát a terepen."
+          "excavate_desc": "Gyorsan átfúrja magát a terepen.",
+          "spring_punch": "Rugós ütés",
+          "spring_punch_desc": "Kilövi a rejtett rugós boxkesztyűt nagy visszalökéssel."
         },
         "dynamite": {
           "detonate": "Robbants",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Nehéz közelharci lendítés"
+          "dig_desc": "Nehéz közelharci lendítés",
+          "throw": "Dobás",
+          "throw_desc": "Dobd a lapátot, mint egy lándzsát, és húzd magad felé az ellenségeket."
         }
       },
       "descriptions": {

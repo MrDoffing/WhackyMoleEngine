@@ -230,6 +230,7 @@
       "leave": "Abandon skirmish"
     },
     "play_mode": {
+      "locked_option_text": "Marooned",
       "lobby_list": {
         "description": "Join or forge skirmishes wit' custom settings an' play t' yer heart's content",
         "title": "Tavern list"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Compete against other scallywags in this time trial challenge!",
-        "title": "Challenge mode"
+        "title": "Challenge mode",
+        "play_button_text": "Set sail fer th' challenge"
       },
       "title": "Voyage mode"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rank",
       "leaderboard_user": "Crew",
       "leaderboard_score": "Score",
+      "leaderboard_tools": "Armaments",
       "filter_global": "Global",
       "filter_local": "Local",
       "filter_friends": "Crewmates",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Excavate",
-          "excavate_desc": "Quickly burrows through terrain."
+          "excavate_desc": "Quickly burrows through terrain.",
+          "spring_punch": "Spring punch",
+          "spring_punch_desc": "Fires a hidden spring-loaded fist with mighty knockback."
         },
         "dynamite": {
           "detonate": "Detonate",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Heavy-hittin' melee swing"
+          "dig_desc": "Heavy-hittin' melee swing",
+          "throw": "Heave",
+          "throw_desc": "Heave th' shovel like a spear an' haul scallywags towards ye."
         }
       },
       "descriptions": {

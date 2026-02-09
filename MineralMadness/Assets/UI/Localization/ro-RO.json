@@ -230,6 +230,7 @@
       "leave": "Părăsiți meciul"
     },
     "play_mode": {
+      "locked_option_text": "Deconectat",
       "lobby_list": {
         "description": "Alătură-te sau creează meciuri cu setări personalizate și joacă după bunul plac",
         "title": "Lista lobby-urilor"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Concurează cu alți jucători în această provocare contra cronometrului!",
-        "title": "Modul provocare"
+        "title": "Modul provocare",
+        "play_button_text": "Joacă provocarea"
       },
       "title": "Modul de joc"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Poziție",
       "leaderboard_user": "Utilizator",
       "leaderboard_score": "Scor",
+      "leaderboard_tools": "Instrumente",
       "filter_global": "Global",
       "filter_local": "Local",
       "filter_friends": "Prieteni",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Excavați",
-          "excavate_desc": "Sapă rapid prin teren."
+          "excavate_desc": "Sapă rapid prin teren.",
+          "spring_punch": "Pumn cu arc",
+          "spring_punch_desc": "Lansează o mănușă de box ascunsă cu arc cu respingere mare."
         },
         "dynamite": {
           "detonate": "Detonare",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Legătură melee cu lovituri puternice"
+          "dig_desc": "Legătură melee cu lovituri puternice",
+          "throw": "Aruncă",
+          "throw_desc": "Aruncă lopata ca o suliță și trage inamicii spre tine."
         }
       },
       "descriptions": {

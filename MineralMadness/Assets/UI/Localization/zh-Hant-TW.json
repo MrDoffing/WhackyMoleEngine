@@ -230,6 +230,7 @@
       "leave": "离开比赛"
     },
     "play_mode": {
+      "locked_option_text": "已斷開連線",
       "lobby_list": {
         "description": "加入或创建具有自定义设置的比赛，尽情玩耍",
         "title": "大厅名单"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "在這個計時挑戰中與其他玩家競爭！",
-        "title": "挑戰模式"
+        "title": "挑戰模式",
+        "play_button_text": "開始挑戰"
       },
       "title": "遊戲模式"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "排名",
       "leaderboard_user": "使用者",
       "leaderboard_score": "分數",
+      "leaderboard_tools": "工具",
       "filter_global": "全球",
       "filter_local": "本地",
       "filter_friends": "好友",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "挖掘",
-          "excavate_desc": "快速钻过地形"
+          "excavate_desc": "快速钻过地形",
+          "spring_punch": "彈簧拳",
+          "spring_punch_desc": "彈出隱藏的彈簧拳擊手套，具有高擊退效果。"
         },
         "dynamite": {
           "detonate": "引爆",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "挖掘",
-          "dig_desc": "重击近战挥杆"
+          "dig_desc": "重击近战挥杆",
+          "throw": "投擲",
+          "throw_desc": "像長矛一樣投擲鏟子，將敵人拉向自己。"
         }
       },
       "descriptions": {

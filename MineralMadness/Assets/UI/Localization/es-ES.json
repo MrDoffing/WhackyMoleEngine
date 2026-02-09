@@ -230,6 +230,7 @@
       "leave": "Dejar partido"
     },
     "play_mode": {
+      "locked_option_text": "Desconectado",
       "lobby_list": {
         "description": "Únete o crea partidas con ajustes personalizados y juega hasta hartarte.",
         "title": "Lista de lobbies"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "¡Compite contra otros jugadores en este desafío contrarreloj!",
-        "title": "Modo desafío"
+        "title": "Modo desafío",
+        "play_button_text": "Jugar desafío"
       },
       "title": "Modo de juego"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rango",
       "leaderboard_user": "Usuario",
       "leaderboard_score": "Puntuación",
+      "leaderboard_tools": "Herramientas",
       "filter_global": "Global",
       "filter_local": "Local",
       "filter_friends": "Amigos",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Excavar",
-          "excavate_desc": "Se adentra rápidamente en el terreno."
+          "excavate_desc": "Se adentra rápidamente en el terreno.",
+          "spring_punch": "Puñetazo de resorte",
+          "spring_punch_desc": "Lanza un guante de boxeo oculto con resorte y alto retroceso."
         },
         "dynamite": {
           "detonate": "Detonar",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Cavar",
-          "dig_desc": "Golpe fuerte cuerpo a cuerpo"
+          "dig_desc": "Golpe fuerte cuerpo a cuerpo",
+          "throw": "Lanzar",
+          "throw_desc": "Lanza la pala como una lanza y atrae a los enemigos hacia ti."
         }
       },
       "descriptions": {

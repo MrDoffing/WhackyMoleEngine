@@ -230,6 +230,7 @@
       "leave": null
     },
     "play_mode": {
+      "locked_option_text": null,
       "lobby_list": {
         "description": null,
         "title": null
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": null,
-        "title": null
+        "title": null,
+        "play_button_text": null
       },
       "title": null
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": null,
       "leaderboard_user": null,
       "leaderboard_score": null,
+      "leaderboard_tools": null,
       "filter_global": null,
       "filter_local": null,
       "filter_friends": null,
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": null,
-          "excavate_desc": null
+          "excavate_desc": null,
+          "spring_punch": null,
+          "spring_punch_desc": null
         },
         "dynamite": {
           "detonate": null,
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": null,
-          "dig_desc": null
+          "dig_desc": null,
+          "throw": null,
+          "throw_desc": null
         }
       },
       "descriptions": {

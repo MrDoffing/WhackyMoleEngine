@@ -230,6 +230,7 @@
       "leave": "Gå fra kampen"
     },
     "play_mode": {
+      "locked_option_text": "Frakoblet",
       "lobby_list": {
         "description": "Bli med i eller opprett kamper med egendefinerte innstillinger, og spill så mye du vil",
         "title": "Lobbyliste"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Konkurrer mot andre spillere i denne tidsutfordringen!",
-        "title": "Utfordringsmodus"
+        "title": "Utfordringsmodus",
+        "play_button_text": "Spill utfordring"
       },
       "title": "Spillmodus"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rang",
       "leaderboard_user": "Bruker",
       "leaderboard_score": "Poeng",
+      "leaderboard_tools": "Verktøy",
       "filter_global": "Global",
       "filter_local": "Lokal",
       "filter_friends": "Venner",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Grave ut",
-          "excavate_desc": "Graver seg raskt gjennom terrenget."
+          "excavate_desc": "Graver seg raskt gjennom terrenget.",
+          "spring_punch": "Fjærslag",
+          "spring_punch_desc": "Skyter ut en skjult fjærbelastet boksehanske med høy tilbakeslag."
         },
         "dynamite": {
           "detonate": "Detonere",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Grave",
-          "dig_desc": "Kraftig slagkraft i nærkamp"
+          "dig_desc": "Kraftig slagkraft i nærkamp",
+          "throw": "Kast",
+          "throw_desc": "Kast spaden som et spyd og trekk fiender mot deg."
         }
       },
       "descriptions": {

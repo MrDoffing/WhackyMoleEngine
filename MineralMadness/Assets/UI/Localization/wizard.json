@@ -230,6 +230,7 @@
       "leave": "Leave ritual"
     },
     "play_mode": {
+      "locked_option_text": "Severed",
       "lobby_list": {
         "description": "Join or conjure sancta with bespoke settings and experiment to your heart's delight.",
         "title": "Sanctum ledger"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Compete against other practitioners in this time trial challenge!",
-        "title": "Challenge mode"
+        "title": "Challenge mode",
+        "play_button_text": "Commence the Challenge"
       },
       "title": "Arcane modes"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rank",
       "leaderboard_user": "Practitioner",
       "leaderboard_score": "Score",
+      "leaderboard_tools": "Implements",
       "filter_global": "Global",
       "filter_local": "Local",
       "filter_friends": "Coven",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Bore through",
-          "excavate_desc": "Carves a tunnel through stone in a heartbeat."
+          "excavate_desc": "Carves a tunnel through stone in a heartbeat.",
+          "spring_punch": "Spring punch",
+          "spring_punch_desc": "Releases a concealed spring-loaded gauntlet with potent knockback."
         },
         "dynamite": {
           "detonate": "Light fuse",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Earthcall",
-          "dig_desc": "Deliver a heavy, rune-charged shovel swing."
+          "dig_desc": "Deliver a heavy, rune-charged shovel swing.",
+          "throw": "Hurl spade",
+          "throw_desc": "Hurl the spade like a javelin, drawing foes unto you."
         }
       },
       "descriptions": {

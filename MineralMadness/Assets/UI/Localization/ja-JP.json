@@ -230,6 +230,7 @@
       "leave": "試合終了"
     },
     "play_mode": {
+      "locked_option_text": "切断されました",
       "lobby_list": {
         "description": "カスタム設定で試合に参加したり、試合を作ったりして、思う存分遊びしよう。",
         "title": "ロビーリスト"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "このタイムトライアルチャレンジで他のプレイヤーと競争しよう！",
-        "title": "チャレンジモード"
+        "title": "チャレンジモード",
+        "play_button_text": "チャレンジをプレイ"
       },
       "title": "ゲームモード"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "ランク",
       "leaderboard_user": "ユーザー",
       "leaderboard_score": "スコア",
+      "leaderboard_tools": "ツール",
       "filter_global": "グローバル",
       "filter_local": "ローカル",
       "filter_friends": "フレンド",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "掘削",
-          "excavate_desc": "地形に素早く潜り込む。"
+          "excavate_desc": "地形に素早く潜り込む。",
+          "spring_punch": "スプリングパンチ",
+          "spring_punch_desc": "高いノックバックを持つ隠されたバネ仕掛けのボクシンググローブを射出する。"
         },
         "dynamite": {
           "detonate": "起爆",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "ディグ",
-          "dig_desc": "強打の近接スイング"
+          "dig_desc": "強打の近接スイング",
+          "throw": "投げる",
+          "throw_desc": "シャベルを槍のように投げて敵を引き寄せる。"
         }
       },
       "descriptions": {

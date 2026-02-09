@@ -230,6 +230,7 @@
       "leave": "Odejít ze zápasu"
     },
     "play_mode": {
+      "locked_option_text": "Odpojeno",
       "lobby_list": {
         "description": "Připojte se k zápasům nebo je vytvářejte s vlastním nastavením a hrajte si podle libosti.",
         "title": "Seznam lobby"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Soupeřte s ostatními hráči v tomto časovém výzvě!",
-        "title": "Režim výzvy"
+        "title": "Režim výzvy",
+        "play_button_text": "Hrát výzvu"
       },
       "title": "Herní režim"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Pozice",
       "leaderboard_user": "Uživatel",
       "leaderboard_score": "Skóre",
+      "leaderboard_tools": "Nástroje",
       "filter_global": "Globální",
       "filter_local": "Místní",
       "filter_friends": "Přátelé",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Vykopejte",
-          "excavate_desc": "Rychle se prokopává terénem."
+          "excavate_desc": "Rychle se prokopává terénem.",
+          "spring_punch": "Pružinový úder",
+          "spring_punch_desc": "Vystřelí skrytou pružinovou boxerskou rukavici s vysokým odrazem."
         },
         "dynamite": {
           "detonate": "Odpálit",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Vykopejte",
-          "dig_desc": "Těžký úder při boji zblízka"
+          "dig_desc": "Těžký úder při boji zblízka",
+          "throw": "Hodit",
+          "throw_desc": "Hoďte lopatou jako kopím a přitáhněte nepřátele k sobě."
         }
       },
       "descriptions": {

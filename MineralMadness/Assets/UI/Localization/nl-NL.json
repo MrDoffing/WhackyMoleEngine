@@ -230,6 +230,7 @@
       "leave": "Wedstrijd verlaten"
     },
     "play_mode": {
+      "locked_option_text": "Verbinding verbroken",
       "lobby_list": {
         "description": "Doe mee of maak wedstrijden met aangepaste instellingen en speel naar hartenlust",
         "title": "Lobbylijst"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Strijd tegen andere spelers in deze tijdrit-uitdaging!",
-        "title": "Uitdagingsmodus"
+        "title": "Uitdagingsmodus",
+        "play_button_text": "Speel uitdaging"
       },
       "title": "Spelmodus"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rang",
       "leaderboard_user": "Gebruiker",
       "leaderboard_score": "Score",
+      "leaderboard_tools": "Gereedschap",
       "filter_global": "Wereldwijd",
       "filter_local": "Lokaal",
       "filter_friends": "Vrienden",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Opgraven",
-          "excavate_desc": "Graaft snel door terrein."
+          "excavate_desc": "Graaft snel door terrein.",
+          "spring_punch": "Veerstoot",
+          "spring_punch_desc": "Schiet een verborgen veerbeladen bokshandschoen af met hoge terugslag."
         },
         "dynamite": {
           "detonate": "Ontsteek",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Graaf",
-          "dig_desc": "Zwaar rakende zwaai"
+          "dig_desc": "Zwaar rakende zwaai",
+          "throw": "Werpen",
+          "throw_desc": "Gooi de schop als een speer en trek vijanden naar je toe."
         }
       },
       "descriptions": {

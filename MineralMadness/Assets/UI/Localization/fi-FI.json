@@ -230,6 +230,7 @@
       "leave": "Jätä ottelu"
     },
     "play_mode": {
+      "locked_option_text": "Yhteys katkaistu",
       "lobby_list": {
         "description": "Liity otteluihin tai luo otteluita mukautetuilla asetuksilla ja leiki sydämesi kyllyydestä.",
         "title": "Lobbyluettelo"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Kilpaile muita pelaajia vastaan tässä aika-ajossa!",
-        "title": "Haastemoodi"
+        "title": "Haastemoodi",
+        "play_button_text": "Pelaa haaste"
       },
       "title": "Pelitila"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Sijoitus",
       "leaderboard_user": "Käyttäjä",
       "leaderboard_score": "Pisteet",
+      "leaderboard_tools": "Työkalut",
       "filter_global": "Maailmanlaajuinen",
       "filter_local": "Paikallinen",
       "filter_friends": "Ystävät",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Kaiva",
-          "excavate_desc": "Kaivautuu nopeasti maaston läpi."
+          "excavate_desc": "Kaivautuu nopeasti maaston läpi.",
+          "spring_punch": "Jousinyrkki",
+          "spring_punch_desc": "Laukaisee piilotetun jousikäyttöisen nyrkkeilyhanskan suurella takaiskulla."
         },
         "dynamite": {
           "detonate": "Räjäytä",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Raskas lähitaisteluisku"
+          "dig_desc": "Raskas lähitaisteluisku",
+          "throw": "Heitä",
+          "throw_desc": "Heitä lapio keihään tavoin ja vedä viholliset luoksesi."
         }
       },
       "descriptions": {

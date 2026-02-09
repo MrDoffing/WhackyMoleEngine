@@ -230,6 +230,7 @@
       "leave": "Leave match"
     },
     "play_mode": {
+      "locked_option_text": "Disconnected",
       "lobby_list": {
         "description": "Join or cobble together matches with custom bits and bobs and muck about to your heart’s content",
         "title": "Lobby list"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Compete against other players in this time trial challenge!",
-        "title": "Challenge mode"
+        "title": "Challenge mode",
+        "play_button_text": "Play Challenge"
       },
       "title": "Game flavour"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rank",
       "leaderboard_user": "User",
       "leaderboard_score": "Score",
+      "leaderboard_tools": "Tools",
       "filter_global": "Global",
       "filter_local": "Local",
       "filter_friends": "Friends",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Excavate",
-          "excavate_desc": "Burrows through like the clappers."
+          "excavate_desc": "Burrows through like the clappers.",
+          "spring_punch": "Spring punch",
+          "spring_punch_desc": "Ejects a hidden spring-loaded boxing glove with considerable knockback."
         },
         "dynamite": {
           "detonate": "Detonate",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "A meaty wallop, that."
+          "dig_desc": "A meaty wallop, that.",
+          "throw": "Chuck",
+          "throw_desc": "Fling the shovel like a spear and haul the blighters towards you."
         }
       },
       "descriptions": {

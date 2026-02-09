@@ -230,6 +230,7 @@
       "leave": "Lämna match"
     },
     "play_mode": {
+      "locked_option_text": "Frånkopplad",
       "lobby_list": {
         "description": "Gå med i eller skapa matcher med anpassade inställningar och spela så mycket du vill",
         "title": "Lobbylista"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Tävla mot andra spelare i denna tidsutmaning!",
-        "title": "Utmaningsläge"
+        "title": "Utmaningsläge",
+        "play_button_text": "Spela utmaning"
       },
       "title": "Spelläge"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rank",
       "leaderboard_user": "Användare",
       "leaderboard_score": "Poäng",
+      "leaderboard_tools": "Verktyg",
       "filter_global": "Global",
       "filter_local": "Lokal",
       "filter_friends": "Vänner",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Gräva",
-          "excavate_desc": "Gräver sig snabbt fram i terrängen."
+          "excavate_desc": "Gräver sig snabbt fram i terrängen.",
+          "spring_punch": "Fjäderslag",
+          "spring_punch_desc": "Skjuter ut en dold fjäderbelastad boxhandske med hög knockback."
         },
         "dynamite": {
           "detonate": "Detonera",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Tungt slående närstridssving"
+          "dig_desc": "Tungt slående närstridssving",
+          "throw": "Kasta",
+          "throw_desc": "Kasta spaden som ett spjut och dra fiender mot dig."
         }
       },
       "descriptions": {

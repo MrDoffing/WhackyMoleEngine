@@ -230,6 +230,7 @@
       "leave": "Spiel verlassen"
     },
     "play_mode": {
+      "locked_option_text": "Getrennt",
       "lobby_list": {
         "description": "Nimm an Spielen teil oder erstelle Spiele mit deinen eigenen Einstellungen.",
         "title": "Lobby-Liste"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Tritt gegen andere Spieler in diesem Zeitrennen an!",
-        "title": "Herausforderungsmodus"
+        "title": "Herausforderungsmodus",
+        "play_button_text": "Herausforderung spielen"
       },
       "title": "Spielmodus"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rang",
       "leaderboard_user": "Benutzer",
       "leaderboard_score": "Punktzahl",
+      "leaderboard_tools": "Werkzeuge",
       "filter_global": "Global",
       "filter_local": "Lokal",
       "filter_friends": "Freunde",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Ausgraben",
-          "excavate_desc": "Wühlt sich schnell durch das Gelände."
+          "excavate_desc": "Wühlt sich schnell durch das Gelände.",
+          "spring_punch": "Federschlag",
+          "spring_punch_desc": "Schleudert einen versteckten, federbelasteten Boxhandschuh mit hohem Rückstoß."
         },
         "dynamite": {
           "detonate": "Detonieren",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Schwerer Nahkampf-Schlag"
+          "dig_desc": "Schwerer Nahkampf-Schlag",
+          "throw": "Werfen",
+          "throw_desc": "Wirf die Schaufel wie einen Speer und zieh Feinde zu dir."
         }
       },
       "descriptions": {

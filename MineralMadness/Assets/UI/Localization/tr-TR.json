@@ -230,6 +230,7 @@
       "leave": "Maçtan ayrıl"
     },
     "play_mode": {
+      "locked_option_text": "Bağlantı kesildi",
       "lobby_list": {
         "description": "Özel ayarlarla eşleşmelere katılın veya eşleşmeler oluşturun ve gönlünüzce oynayın",
         "title": "Lobi listesi"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Bu zaman yarışı mücadelesinde diğer oyuncularla yarışın!",
-        "title": "Mücadele modu"
+        "title": "Mücadele modu",
+        "play_button_text": "Mücadeleyi oyna"
       },
       "title": "Oyun modu"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Sıra",
       "leaderboard_user": "Kullanıcı",
       "leaderboard_score": "Skor",
+      "leaderboard_tools": "Araçlar",
       "filter_global": "Küresel",
       "filter_local": "Yerel",
       "filter_friends": "Arkadaşlar",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Kazı",
-          "excavate_desc": "Arazide hızla ilerler."
+          "excavate_desc": "Arazide hızla ilerler.",
+          "spring_punch": "Yaylı yumruk",
+          "spring_punch_desc": "Yüksek geri itme gücüne sahip gizli yaylı bir boks eldiveni fırlatır."
         },
         "dynamite": {
           "detonate": "Patlatmak",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Kazmak",
-          "dig_desc": "Ağır vuruşlu yakın dövüş darbesi"
+          "dig_desc": "Ağır vuruşlu yakın dövüş darbesi",
+          "throw": "At",
+          "throw_desc": "Küreği mızrak gibi fırlat ve düşmanları kendine doğru çek."
         }
       },
       "descriptions": {

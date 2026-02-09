@@ -245,7 +245,8 @@
       },
       "challenge": {
         "description": "Compete against other players in this time trial challenge!",
-        "title": "Challenge mode"
+        "title": "Challenge mode",
+        "play_button_text": "Play Challenge"
       },
       "title": "Game mode"
     },

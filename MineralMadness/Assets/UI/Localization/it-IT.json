@@ -230,6 +230,7 @@
       "leave": "Lascia la partita"
     },
     "play_mode": {
+      "locked_option_text": "Disconnesso",
       "lobby_list": {
         "description": "Partecipa o crea partite con impostazioni personalizzate e gioca come preferisci.",
         "title": "Elenco delle lobby"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Competi contro altri giocatori in questa sfida a tempo!",
-        "title": "Modalità sfida"
+        "title": "Modalità sfida",
+        "play_button_text": "Gioca sfida"
       },
       "title": "Modalità di gioco"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Posizione",
       "leaderboard_user": "Utente",
       "leaderboard_score": "Punteggio",
+      "leaderboard_tools": "Strumenti",
       "filter_global": "Globale",
       "filter_local": "Locale",
       "filter_friends": "Amici",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Scavare",
-          "excavate_desc": "Scavare rapidamente nel terreno."
+          "excavate_desc": "Scavare rapidamente nel terreno.",
+          "spring_punch": "Pugno a molla",
+          "spring_punch_desc": "Espelle un guantone da boxe nascosto a molla con alto contraccolpo."
         },
         "dynamite": {
           "detonate": "Detona",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Scavare",
-          "dig_desc": "Colpo pesante in mischia"
+          "dig_desc": "Colpo pesante in mischia",
+          "throw": "Lancia",
+          "throw_desc": "Lancia la pala come una lancia e attira i nemici verso di te."
         }
       },
       "descriptions": {

@@ -230,6 +230,7 @@
       "leave": "Sair do jogo"
     },
     "play_mode": {
+      "locked_option_text": "Desligado",
       "lobby_list": {
         "description": "Entra ou cria partidas com definições personalizadas e joga à vontade",
         "title": "Lista de lobbies"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Competi contra outros jogadores neste desafio contra o relógio!",
-        "title": "Modo desafio"
+        "title": "Modo desafio",
+        "play_button_text": "Jogar desafio"
       },
       "title": "Modo de jogo"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Posição",
       "leaderboard_user": "Utilizador",
       "leaderboard_score": "Pontuação",
+      "leaderboard_tools": "Ferramentas",
       "filter_global": "Global",
       "filter_local": "Local",
       "filter_friends": "Amigos",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Escavar",
-          "excavate_desc": "Escava rapidamente o terreno."
+          "excavate_desc": "Escava rapidamente o terreno.",
+          "spring_punch": "Soco de mola",
+          "spring_punch_desc": "Ejeta uma luva de boxe oculta carregada por mola com alto recuo."
         },
         "dynamite": {
           "detonate": "Detonar",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Escavação",
-          "dig_desc": "Golpe corpo a corpo de grande impacto"
+          "dig_desc": "Golpe corpo a corpo de grande impacto",
+          "throw": "Atirar",
+          "throw_desc": "Atire a pá como uma lança e puxe os inimigos para si."
         }
       },
       "descriptions": {

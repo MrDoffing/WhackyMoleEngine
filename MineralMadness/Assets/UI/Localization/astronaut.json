@@ -230,6 +230,7 @@
       "leave": "Abort mission"
     },
     "play_mode": {
+      "locked_option_text": "Signal lost",
       "lobby_list": {
         "description": "Join or assemble missions with custom parameters and experiment freely.",
         "title": "Staging area list"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Compete against other pilots in this time trial challenge!",
-        "title": "Challenge mode"
+        "title": "Challenge mode",
+        "play_button_text": "Launch Challenge"
       },
       "title": "Mission profiles"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rank",
       "leaderboard_user": "Pilot",
       "leaderboard_score": "Score",
+      "leaderboard_tools": "Equipment",
       "filter_global": "Global",
       "filter_local": "Local",
       "filter_friends": "Squadron",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Excavate",
-          "excavate_desc": "Chews through terrain at high RPM."
+          "excavate_desc": "Chews through terrain at high RPM.",
+          "spring_punch": "Spring punch",
+          "spring_punch_desc": "Deploys a concealed spring-loaded boxing glove with powerful knockback."
         },
         "dynamite": {
           "detonate": "Detonate",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Deliver a heavy shovel strike."
+          "dig_desc": "Deliver a heavy shovel strike.",
+          "throw": "Throw",
+          "throw_desc": "Throw the shovel like a spear and pull targets toward you."
         }
       },
       "descriptions": {

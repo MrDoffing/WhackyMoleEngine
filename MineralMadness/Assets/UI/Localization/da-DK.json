@@ -230,6 +230,7 @@
       "leave": "Forlad kampen"
     },
     "play_mode": {
+      "locked_option_text": "Afbrudt",
       "lobby_list": {
         "description": "Deltag i eller opret kampe med brugerdefinerede indstillinger, og leg så meget du vil.",
         "title": "Lobby-liste"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Konkurrér mod andre spillere i denne tidsudfordring!",
-        "title": "Udfordringstilstand"
+        "title": "Udfordringstilstand",
+        "play_button_text": "Spil udfordring"
       },
       "title": "Spiltilstand"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rang",
       "leaderboard_user": "Bruger",
       "leaderboard_score": "Score",
+      "leaderboard_tools": "Værktøj",
       "filter_global": "Global",
       "filter_local": "Lokal",
       "filter_friends": "Venner",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Grave ud",
-          "excavate_desc": "Graver sig hurtigt gennem terrænet."
+          "excavate_desc": "Graver sig hurtigt gennem terrænet.",
+          "spring_punch": "Fjederslag",
+          "spring_punch_desc": "Udskyder en skjult fjederbelastet boksehandske med høj tilbagekast."
         },
         "dynamite": {
           "detonate": "Detonér",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Grave",
-          "dig_desc": "Hårdtslående nærkampsslag"
+          "dig_desc": "Hårdtslående nærkampsslag",
+          "throw": "Kast",
+          "throw_desc": "Kast skovlen som et spyd og træk fjender mod dig."
         }
       },
       "descriptions": {

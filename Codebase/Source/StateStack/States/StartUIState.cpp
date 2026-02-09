@@ -551,7 +551,7 @@ StartUIState::StartUIState() : StateItem("StartUIState")
 			m_challengeButton->setColor(UIPalette::Button::Standard::Base, UIPalette::Button::Standard::Shadow, UIPalette::Button::Standard::Text);
 			m_challengeButton->setText(
 				UITextFormats::CreateFormat(UIFonts::GameUI::General(), 30, DWRITE_TEXT_ALIGNMENT_CENTER, DWRITE_PARAGRAPH_ALIGNMENT_CENTER),
-				Localization::getWString(L"ui.play_mode.challenge.title"));
+				Localization::getWString(L"ui.play_mode.challenge.play_button_text"));
 			m_challengeButton->setEdgeRoundess(7.5f);
 			m_challengeButton->setShadowOffset(7.5f);
 			m_challengeButton->init();
@@ -767,7 +767,7 @@ void StartUIState::play()
 	m_startUI->applyLocalizedTexts();
 	m_startUI->stopMatchmakingIfActive();
 	m_leaderboardWidget->applyLocalization();
-	m_challengeButton->updateText(Localization::getWString(L"ui.play_mode.challenge.title"));
+	m_challengeButton->updateText(Localization::getWString(L"ui.play_mode.challenge.play_button_text"));
 }
 
 void StartUIState::pause()

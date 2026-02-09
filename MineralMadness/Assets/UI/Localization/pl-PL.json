@@ -230,6 +230,7 @@
       "leave": "Opuść mecz"
     },
     "play_mode": {
+      "locked_option_text": "Rozłączono",
       "lobby_list": {
         "description": "Dołączaj lub twórz mecze z niestandardowymi ustawieniami i graj do woli",
         "title": "Lista lobby"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Rywalizuj z innymi graczami w tym wyzwaniu na czas!",
-        "title": "Tryb wyzwania"
+        "title": "Tryb wyzwania",
+        "play_button_text": "Graj wyzwanie"
       },
       "title": "Tryb gry"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Pozycja",
       "leaderboard_user": "Użytkownik",
       "leaderboard_score": "Wynik",
+      "leaderboard_tools": "Narzędzia",
       "filter_global": "Globalny",
       "filter_local": "Lokalny",
       "filter_friends": "Przyjaciele",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Wykop",
-          "excavate_desc": "Szybko przebija się przez teren."
+          "excavate_desc": "Szybko przebija się przez teren.",
+          "spring_punch": "Sprężynowy cios",
+          "spring_punch_desc": "Wystrzeliwuje ukrytą sprężynową rękawicę bokserską z dużym odrzutem."
         },
         "dynamite": {
           "detonate": "Detonacja",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Dig",
-          "dig_desc": "Mocne uderzenie w walce wręcz"
+          "dig_desc": "Mocne uderzenie w walce wręcz",
+          "throw": "Rzut",
+          "throw_desc": "Rzuć łopatą jak włócznią i przyciągnij wrogów do siebie."
         }
       },
       "descriptions": {

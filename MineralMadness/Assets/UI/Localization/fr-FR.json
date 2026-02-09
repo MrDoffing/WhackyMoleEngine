@@ -230,6 +230,7 @@
       "leave": "Quitter le match"
     },
     "play_mode": {
+      "locked_option_text": "Déconnecté",
       "lobby_list": {
         "description": "Rejoignez ou créez des matchs avec des paramètres personnalisés et jouez à votre guise.",
         "title": "Liste des lobbies"
@@ -244,7 +245,8 @@
       },
       "challenge": {
         "description": "Affrontez d'autres joueurs dans ce défi contre la montre !",
-        "title": "Mode défi"
+        "title": "Mode défi",
+        "play_button_text": "Jouer le défi"
       },
       "title": "Mode de jeu"
     },
@@ -292,6 +294,7 @@
       "leaderboard_rank": "Rang",
       "leaderboard_user": "Utilisateur",
       "leaderboard_score": "Score",
+      "leaderboard_tools": "Outils",
       "filter_global": "Mondial",
       "filter_local": "Local",
       "filter_friends": "Amis",
@@ -342,7 +345,9 @@
         },
         "drill": {
           "excavate": "Excavation",
-          "excavate_desc": "S'enfonce rapidement dans le sol."
+          "excavate_desc": "S'enfonce rapidement dans le sol.",
+          "spring_punch": "Coup de poing à ressort",
+          "spring_punch_desc": "Éjecte un gant de boxe caché à ressort avec un fort recul."
         },
         "dynamite": {
           "detonate": "Détoner",
@@ -378,7 +383,9 @@
         },
         "shovel": {
           "dig": "Creuser",
-          "dig_desc": "Coup de mêlée puissant"
+          "dig_desc": "Coup de mêlée puissant",
+          "throw": "Lancer",
+          "throw_desc": "Lancez la pelle comme une lance et attirez les ennemis vers vous."
         }
       },
       "descriptions": {
