@@ -315,8 +315,7 @@ void MagneticBomb::onInternalMessage(int type, DataStream& message)
 	{
 	case InternalMessage::Init: {
 		ClientID clientIdOwner;
-		int type;
-		message >> clientIdOwner >> type;
+		message >> clientIdOwner;
 		init(clientIdOwner);
 		break;
 	}
@@ -511,26 +510,26 @@ void MagneticBomb::updateExploded(float dt)
 			applyTickDamage();
 
 		updateMovement(dt); // after seekMinerals
+	}
 
-		// gather shards
-		const float fieldRadius = calcFieldScale();
-		auto inRange = [position = getPosition(), radius = fieldRadius](const auto& obj)
-			{ return float3::Distance(obj->getPosition(), position) < radius; };
+	// gather shards
+	const float fieldRadius = calcFieldScale();
+	auto inRange = [position = getPosition(), radius = fieldRadius](const auto& obj)
+		{ return float3::Distance(obj->getPosition(), position) < radius; };
 
-		for (auto mineral : *getScene()->getGameObjects<MineralShard>())
+	for (auto mineral : *getScene()->getGameObjects<MineralShard>())
+	{
+		if (inRange(mineral) && mineral->isHost())
 		{
-			if (inRange(mineral))
-			{
-				mineral->wakeUp();
-				mineral->setVelocity({ 0.f,0.f,0.f });		// cancel gravity buildup
-				float3 dir = getPosition() - mineral->getPosition();
-				dir.Normalize();
-				const float attractSpeed = 0.007f;
-				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
+			mineral->wakeUp();
+			mineral->setVelocity({ 0.f,0.f,0.f });		// cancel gravity buildup
+			float3 dir = getPosition() - mineral->getPosition();
+			dir.Normalize();
+			const float attractSpeed = 0.007f;
+			mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
 
-				m_colorFromMinerals += mineral->getColor().getRGB();
-				m_nrColorFromMinerals++;
-			}
+			m_colorFromMinerals += mineral->getColor().getRGB();
+			m_nrColorFromMinerals++;
 		}
 	}
 
@@ -552,25 +551,25 @@ void MagneticBomb::updateGather(float dt)
 
 		seekMinerals();	 // for visual effect and movement
 		updateMovement(dt); // after seekMinerals
+	}
 
-		// gather shards
-		auto inRange = [position = getPosition(), radius = m_gatherRadius](const auto& obj)	
-			{ return float3::Distance(obj->getPosition(), position) < radius; };
+	// gather shards
+	auto inRange = [position = getPosition(), radius = m_gatherRadius](const auto& obj)
+		{ return float3::Distance(obj->getPosition(), position) < radius; };
 
-		for (auto mineral : *getScene()->getGameObjects<MineralShard>())
+	for (auto mineral : *getScene()->getGameObjects<MineralShard>())
+	{
+		if (inRange(mineral) && mineral->isHost())
 		{
-			if (inRange(mineral))
-			{
-				mineral->wakeUp();
-				mineral->setVelocity({ 0.f,0.f,0.f });		// cancel gravity buildup
-				float3 dir = getPosition() - mineral->getPosition();
-				dir.Normalize();
-				const float attractSpeed = 0.005f;
-				mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
+			mineral->wakeUp();
+			mineral->setVelocity({ 0.f,0.f,0.f });		// cancel gravity buildup
+			float3 dir = getPosition() - mineral->getPosition();
+			dir.Normalize();
+			const float attractSpeed = 0.005f;
+			mineral->move(dir * attractSpeed);			// bug: pulls through terrain. idea: check wall between first? Think audio does that
 
-				m_colorFromMinerals += mineral->getColor().getRGB();
-				m_nrColorFromMinerals++;
-			}
+			m_colorFromMinerals += mineral->getColor().getRGB();
+			m_nrColorFromMinerals++;
 		}
 	}
 
