@@ -42,8 +42,10 @@ void DrillTool::_update(float dt)
 		float3 up = anim.getUp();
 		float3 offset = forward * 0.1f + up * -0.1f + right * -0.02f;
 
+		const Camera& camera = Graphics::getInstance()->getActiveCamera();
+		float3 desiredToolTarget = camera.getPosition() + camera.getForward() * 2.f;
 		m_springGlove->setPosition(bonePos + offset);
-		m_springGlove->lookTo(forward);
+		m_springGlove->lookAt(desiredToolTarget);
 		m_springGlove->update(dt);
 	}
 
