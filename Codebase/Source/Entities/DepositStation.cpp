@@ -798,6 +798,6 @@ void DepositStation::multicast_init(const float& mapHeight, const int& stationId
 
 	// Set hitbox
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
-	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1 | FilterGroups::GROUP4, 0, 0, 0);
 	attachBox(float3(0.0f, 0.14f, 0.0f), DirectX::SimpleMath::Quaternion(), float3(0.15f, 0.17f, 0.15f), float3(0.5f, 0.5f, 0.1f), filterData, queryFilterData);
 }

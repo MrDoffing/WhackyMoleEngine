@@ -292,7 +292,7 @@ BoomerangPickaxe::BoomerangPickaxe() : GameObject(Identifier::GetClassID<Boomera
 
 	float3 material(5, 5, 0.7f);
 	physx::PxFilterData filterData(FilterGroups::GROUP7, 0, 0, 0);
-	physx::PxFilterData queryFilterData(FilterGroups::GROUP1 | FilterGroups::GROUP3, 0, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP4, 0, 0, 0);
 	attachSphere(
 		float3(),															// pos
 		Quaternion::CreateFromAxisAngle(float3(0, 1, 0), DirectX::XM_PIDIV2),// rot

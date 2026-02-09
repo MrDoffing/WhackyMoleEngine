@@ -9,13 +9,13 @@ word0: Reserved for collision
 word1: Reserved for sweeps
 			 (word0)             (word1)
 Groups:       0 1 2 3 4 5 6 7     0 1 2 3 4 5 6 7
-Minerals     |x|x| | | | | | |   | |x| | | | | | |
-EnemyPlayer  | | |x|x| | | | |   |x| | | | | | | |
+Minerals     |x|x| | |x| | | |   | |x| | | | | | |
+EnemyPlayer  | | |x|x|x| | | |   |x| | | | | | | |
 PlayerClient |x| |x| | | | | |   | | | | | | | | |
 Dynamite     | |x| |x| | | | |   | | | | | | | | |
-Boomerang    | |x| |x| | | | |   | | | | | | | | |
-DepositSt.   |x|x| | | | | | |   | | | | | | | | |
-BotPlayer    | | | | | | | | |   |x| | | | | | | |
+Boomerang    | |x| |x|x| | | |   | | | | | | | | |
+DepositSt.   |x|x| | |x| | | |   | | | | | | | | |
+BotPlayer    | | | | |x| | | |   |x| | | | | | | |
 Other*       |x|x|x|x|x|x|x|x|   | | | | | | | | |
 * Others in this case refers to all other shapes not mentioned in table.
  - MarchingCube

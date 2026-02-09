@@ -205,7 +205,7 @@ void Mineral::setHitbox()
 	position += (up * 0.10f);
 
 	physx::PxFilterData filterData(FilterGroups::ALL, 0, 0, 0);
-	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1, FilterGroups::GROUP1, 0, 0);
+	physx::PxFilterData queryFilterData(FilterGroups::GROUP0 | FilterGroups::GROUP1 | FilterGroups::GROUP4, FilterGroups::GROUP1, 0, 0);
 	attachSphere(float3(), DirectX::SimpleMath::Quaternion(), 0.14f, float3(0.5f, 0.5f, 0.5f), true, true, false, filterData, queryFilterData);
 	setActorPosition(position);
 }
