@@ -108,10 +108,10 @@ AudioController* AudioController::getInstance()
 	return &m_this;
 }
 
-void AudioController::initilize()
+void AudioController::initialize()
 {
 	// Check if audio initialization was successful
-	if (!m_audioDeviceManager.initilize())
+	if (!m_audioDeviceManager.initialize())
 	{
 		ErrorLogger::logWarning("(AudioController) Audio system initialization failed - audio will be disabled");
 	}

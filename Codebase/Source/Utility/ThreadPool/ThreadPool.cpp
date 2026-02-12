@@ -40,10 +40,10 @@ int ThreadPool::nrOfWorkItems() const { return (int)m_workQueue.size(); }
 
 void ThreadPool::WaitForAll()
 {
-	while (!m_workQueue.empty() || m_nrOfWorkingThreads > 0)
-	{
-		Sleep(0); //Yield processing time
-	}
+	std::unique_lock<std::mutex> lock(m_queueMutex);
+	m_workFinishedFence.wait(lock, [this] {
+		return m_workQueue.empty() && m_nrOfWorkingThreads == 0;
+	});
 }
 
 int ThreadPool::nrOfWorkerThreads() const { return (int)m_workerThreads.size(); }

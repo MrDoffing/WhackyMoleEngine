@@ -101,18 +101,18 @@ HWND D3DGame::getHandle() const
 	return m_hMainWnd;
 }
 
-bool D3DGame::initilize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
+bool D3DGame::initialize(HINSTANCE hInstance, UINT clientWidth, UINT clientHeight)
 {
-	ErrorLogger::initilize();
+	ErrorLogger::initialize();
 
 	m_hMainWnd = initWindow(hInstance, clientWidth, clientHeight);
 
 	// Singelton Init
-	IO::get()->initilize(m_hMainWnd);
+	IO::get()->initialize(m_hMainWnd);
 	GP::getInstance()->initialize();
-	Graphics::getInstance()->initilize(m_hMainWnd);
-	FontLoader::getInstance()->initilize();
-	AudioController::getInstance()->initilize();
+	Graphics::getInstance()->initialize(m_hMainWnd);
+	FontLoader::getInstance()->initialize();
+	AudioController::getInstance()->initialize();
 
 	Settings::loadAllSettingsJson();
 

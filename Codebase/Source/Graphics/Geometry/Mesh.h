@@ -51,7 +51,7 @@ private:
 
 	/* Calculates and sets boundingbox from vertex data */
 	void setupBoundingBox();
-	/* initilize octree with vertex data */
+	/* initialize octree with vertex data */
 	void setupTriangleOctree();
 
 public:

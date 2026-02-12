@@ -344,7 +344,7 @@ private: /* --- PRIVATE FUNCTIONS --- */
 	friend class D3DGame; // D3DGame class may use private functions
 	friend class D3DServer; // D3DServer class may use private functions
 
-	void initilize(HWND handle);
+	void initialize(HWND handle);
 	void initialiseBasic(HWND handle);
 
 	// --- Window settings ---

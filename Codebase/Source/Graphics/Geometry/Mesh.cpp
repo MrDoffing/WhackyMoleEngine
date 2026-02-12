@@ -35,7 +35,7 @@ void Mesh::fillOctree(Octree<Triangle>& octree, std::vector<Vertex>& vertices)
 
 	octree.reset();
 	size_t triangleCount = vertices.size() / 3;
-	octree.initilize(meshBoundingBox, 3, 6, triangleCount);
+	octree.initialize(meshBoundingBox, 3, 6, triangleCount);
 	for (size_t i = 0; i < triangleCount; i++)
 	{
 		size_t idx = i * 3;

@@ -39,7 +39,7 @@ void TestingState::init()
 	Graphics::getInstance()->getCamera(0).setPosition(float3(0, 0, -2.5f));
 
 	// init octree
-	m_octree.initilize(DirectX::BoundingBox(float3(4.f), float3(2.5f)), 3, 3); // 4, 0
+	m_octree.initialize(DirectX::BoundingBox(float3(4.f), float3(2.5f)), 3, 3); // 4, 0
 	for (size_t i = 0; i < 1000; i++)
 	{
 		DrawableMesh model;

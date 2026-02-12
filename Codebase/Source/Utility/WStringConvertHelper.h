@@ -7,17 +7,26 @@
 
 static std::wstring str2wstr(const std::string& s)
 {
-	if (s == "")
+	if (s.empty())
 		return std::wstring();
 	return std::wstring(s.begin(), s.end());
 }
 
-// this method is locale dependant. I don't know how that affects us.
+// This method is locale-dependent. Handles empty strings and conversion errors.
 static std::string wstr2str(const std::wstring& ws) {
-	size_t len = std::wcstombs(nullptr, ws.c_str(), 0);		// call with nullptr as destination to fetch length needed
+	if (ws.empty())
+		return std::string();
+
+	size_t len = std::wcstombs(nullptr, ws.c_str(), 0);
+	if (len == static_cast<size_t>(-1))
+	{
+		ErrorLogger::logWarning("wstr2str() wide-to-multibyte conversion failed.");
+		return std::string();
+	}
 	if (len == 0)
-		ErrorLogger::logWarning("wstr2str() called with empty string.");
-	std::vector<char> str(len + 1);		// +1 for nullTerminator
+		return std::string();
+
+	std::vector<char> str(len + 1);		// +1 for null terminator
 	std::wcstombs(str.data(), ws.c_str(), str.size());
 	return std::string(str.data());
 }

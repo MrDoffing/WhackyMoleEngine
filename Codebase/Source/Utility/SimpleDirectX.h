@@ -141,7 +141,7 @@ public:
 	/* returns number of elements, allocated in buffer resource (May not match template vector size) */
 	size_t getBufferElementCapacity() const;
 
-	/* Updates buffer resource from template data. Recreates resource buffer if size changed or if not yet initilized */
+	/* Updates buffer resource from template data. Recreates resource buffer if size changed or if not yet initialized */
 	void updateBuffer();
 
 	/* Bind as vertex resource */
@@ -173,7 +173,7 @@ public:
 	/* get resource format used when binding */
 	DXGI_FORMAT getFormat() const;
 
-	/* Updates buffer resource from template data. Recreates resource buffer if size changed or if not yet initilized */
+	/* Updates buffer resource from template data. Recreates resource buffer if size changed or if not yet initialized */
 	void updateBuffer();
 
 	/* Bind as index resource */
@@ -197,7 +197,7 @@ public:
 	/* Initilize class. Creates constant buffer from template description and template data */
 	bool init();
 
-	/* Updates buffer resource from template data. Creates buffer resource if not already initilized */
+	/* Updates buffer resource from template data. Creates buffer resource if not already initialized */
 	void updateBuffer();
 
 	/* Set template data */

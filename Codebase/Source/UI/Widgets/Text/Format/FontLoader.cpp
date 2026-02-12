@@ -112,7 +112,7 @@ FontLoader::~FontLoader()
 {
 }
 
-void FontLoader::initilize()
+void FontLoader::initialize()
 {
 	if (createFontBuilder())
 	{

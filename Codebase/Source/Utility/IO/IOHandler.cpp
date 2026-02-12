@@ -125,7 +125,7 @@ void IO::event_frameReset()
 	m_mouseMovementEventAccumulation = DirectX::XMINT2();
 }
 
-void IO::initilize(HWND hwnd)
+void IO::initialize(HWND hwnd)
 {
 	//key board
 	m_keyboard = std::make_unique<DirectX::Keyboard>(DirectX::Keyboard());

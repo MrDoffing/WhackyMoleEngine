@@ -1,4 +1,4 @@
-﻿#include "pch.h"
+#include "pch.h"
 #include "AudioDeviceManager.h"
 #include "ErrorLogger.h"
 #include "AudioDebug.h"
@@ -94,13 +94,13 @@ AudioDeviceManager::~AudioDeviceManager()
 
 
 
-bool AudioDeviceManager::initilize()
+bool AudioDeviceManager::initialize()
 {
 	bool success = true;
 	m_audioDevice = alcOpenDevice(nullptr);
 	if (!m_audioDevice)
 	{
-		ErrorLogger::logError("(AudioController) initilized failed to find a audio device");
+		ErrorLogger::logError("(AudioController) initialization failed to find an audio device");
 		success = false;
 	}
 	else
@@ -112,13 +112,13 @@ bool AudioDeviceManager::initilize()
 	m_audioContext = alcCreateContext(m_audioDevice, nullptr);
 	if (!m_audioContext)
 	{
-		ErrorLogger::logError("(AudioController) initilized failed to create an audio context");
+		ErrorLogger::logError("(AudioController) initialization failed to create an audio context");
 		success = false;
 	}
 
 	if (!alcMakeContextCurrent(m_audioContext))
 	{
-		ErrorLogger::logError("(AudioController) initilized failed to set audio context current");
+		ErrorLogger::logError("(AudioController) initialization failed to set audio context current");
 		success = false;
 	}
 

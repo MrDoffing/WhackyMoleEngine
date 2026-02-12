@@ -95,7 +95,7 @@ public:
 	/* Clears all branches and elements but keeps node setup */
 	void reset();
 
-	void initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve);
+	void initialize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve);
 
 	BaseNode();
 	virtual ~BaseNode();
@@ -129,7 +129,7 @@ private:
 		{
 			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<QuadNode>();
-			BaseNode<Element>::m_branches[i]->initilize(
+			BaseNode<Element>::m_branches[i]->initialize(
 				bb, BaseNode<Element>::m_layerMax, layer, BaseNode<Element>::m_capacity, cap);
 		}
 	}
@@ -166,7 +166,7 @@ private:
 		{
 			DirectX::BoundingBox bb(center + halfExtents * edges[i], halfExtents);
 			BaseNode<Element>::m_branches[i] = std::make_shared<OctNode>();
-			BaseNode<Element>::m_branches[i]->initilize(bb, BaseNode<Element>::m_layerMax,
+			BaseNode<Element>::m_branches[i]->initialize(bb, BaseNode<Element>::m_layerMax,
 				BaseNode<Element>::m_layer + 1, BaseNode<Element>::m_capacity, cap);
 		}
 	}
@@ -224,7 +224,7 @@ public:
 	size_t cullElements(float3 ray_point, float3 ray_direction, std::vector<Element*>& list);
 	size_t cullElements(float3 ray_point, float3 ray_direction, float ray_distance, std::vector<Element*>& list);
 
-	void initilize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve = 0);
+	void initialize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve = 0);
 	/* Clears element list and tree content but keeps base node */
 	void reset();
 	/* Clear element list and tree structure */
@@ -606,7 +606,7 @@ template <typename Element> inline void BaseNode<Element>::reset()
 }
 
 template <typename Element>
-inline void BaseNode<Element>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve)
+inline void BaseNode<Element>::initialize(DirectX::BoundingBox bb, size_t layerMax, size_t layer, size_t nodeCapacity, size_t reserve)
 {
 	reset();
 	m_boundingBox = bb;
@@ -774,7 +774,7 @@ template <typename Element, typename Node>
 inline void CullingTree<Element, Node>::changeBoundingBox(const DirectX::BoundingBox& bb)
 {
 	m_threadLock.lock();
-	m_node.initilize(bb, m_node.getLayerMax(), m_node.getLayerIndex(), m_node.getCapacity(), m_treeElements.size());
+	m_node.initialize(bb, m_node.getLayerMax(), m_node.getLayerIndex(), m_node.getCapacity(), m_treeElements.size());
 
 	for (size_t i = 0; i < m_treeElements.size(); i++)
 		m_node.add(m_treeElements[i]);
@@ -859,12 +859,12 @@ inline size_t CullingTree<Element, Node>::cullElements(float3 ray_point, float3 
 }
 
 template <typename Element, typename Node>
-inline void CullingTree<Element, Node>::initilize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve)
+inline void CullingTree<Element, Node>::initialize(DirectX::BoundingBox bb, size_t layerMax, size_t nodeCapacity, size_t reserve)
 {
 	clear();
 	m_threadLock.lock();
 	m_treeElements.reserve(reserve);
-	m_node.initilize(bb, layerMax, 0, nodeCapacity, reserve);
+	m_node.initialize(bb, layerMax, 0, nodeCapacity, reserve);
 	m_threadLock.unlock();
 }
 
@@ -884,7 +884,7 @@ template <typename Element, typename Node> inline void CullingTree<Element, Node
 {
 	m_threadLock.lock();
 	m_treeElements.clear();
-	m_node.initilize(m_node.getBoundingBox(), m_node.getLayerMax(), m_node.getLayerIndex(),
+	m_node.initialize(m_node.getBoundingBox(), m_node.getLayerMax(), m_node.getLayerIndex(),
 		m_node.getCapacity(), 0);
 	m_threadLock.unlock();
 }
@@ -909,7 +909,7 @@ template <typename Element, typename Node>
 inline CullingTree<Element, Node>::CullingTree(
 	DirectX::BoundingBox bb, size_t layerMax, size_t splitThreshold)
 {
-	initilize(bb, layerMax, splitThreshold);
+	initialize(bb, layerMax, splitThreshold);
 }
 
 template <typename Element, typename Node> inline CullingTree<Element, Node>::~CullingTree() {}

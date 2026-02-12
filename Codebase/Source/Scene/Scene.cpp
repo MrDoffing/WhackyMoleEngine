@@ -482,7 +482,7 @@ Scene::Scene()
 	else
 		NetworkObjectIdentifier::setClient(NetworkObjectStaticId::Scene);
 
-	m_octree.initilize(DirectX::BoundingBox(float3(0, 0, 0), float3(0, 0, 0)), 4, 5, 0);
+	m_octree.initialize(DirectX::BoundingBox(float3(0, 0, 0), float3(0, 0, 0)), 4, 5, 0);
 
 	m_gameObjects = std::make_shared<std::vector<std::shared_ptr<GameObject>>>();
 	for (size_t i = 0; i < Taggable::Tag::NrOfTags; i++)

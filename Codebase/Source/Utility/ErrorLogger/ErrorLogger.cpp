@@ -20,12 +20,16 @@ ErrorLogger::~ErrorLogger()
 	closeConsole();
 }
 
-void ErrorLogger::initilize()
+void ErrorLogger::initialize()
 {
 #ifdef DEV_MODE
 	AllocConsole();
-	freopen_s(m_this.m_filePtr.get(), "CONOUT$", "w", stdout);
-	m_this.m_isInitialized = true;
+	FILE* fp = nullptr;
+	if (freopen_s(&fp, "CONOUT$", "w", stdout) == 0 && fp != nullptr)
+	{
+		m_this.m_filePtr.reset(fp);
+		m_this.m_isInitialized = true;
+	}
 #endif
 }
 
@@ -37,16 +41,17 @@ bool ErrorLogger::isInitialized()
 void ErrorLogger::closeConsole()
 {
 #ifdef DEV_MODE
-	if (m_filePtr.get() != nullptr)
-		fclose(*m_filePtr);
+	m_filePtr.reset();
 #endif
 }
 
 void ErrorLogger::logLocation(const std::source_location location)
 {
 	std::string fileName = location.file_name();
-	// includes "C\user\...\actualFileName. Get last word
-	fileName = fileName.substr(fileName.rfind('\\') + 1, fileName.size() - 1);
+	// Extract filename from path (handles both \ and /)
+	size_t lastSlash = fileName.find_last_of("\\/");
+	if (lastSlash != std::string::npos)
+		fileName = fileName.substr(lastSlash + 1);
 
 	std::cout << "file: "
 		<< fileName << '('

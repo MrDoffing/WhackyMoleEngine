@@ -1,7 +1,9 @@
 #pragma once
 #include <iostream>
 #include <fstream>
+#include <algorithm>
 #include <Windows.h>
+#include <sys/stat.h>
 #include <vector>
 #include <string>
 #include "WStringConvertHelper.h"
@@ -61,14 +63,15 @@ namespace SimpleFilesystem
 			do {
 				std::wstring ws(data.cFileName);
 				std::string str;
-				std::transform(ws.begin(), ws.end(), std::back_inserter(str), [](wchar_t c) { return (char)c; });
+				std::transform(ws.begin(), ws.end(), std::back_inserter(str), [](wchar_t c) { return static_cast<char>(c); });
 				
 				v.push_back(str);
 			} while (FindNextFile(hFind, &data) != 0);
 			FindClose(hFind);
 		}
-		v.erase(v.begin()); // remove '.'
-		v.erase(v.begin()); // remove '..'
+		// Remove "." and ".." entries (order may vary)
+		v.erase(std::remove(v.begin(), v.end(), "."), v.end());
+		v.erase(std::remove(v.begin(), v.end(), ".."), v.end());
 	}
 
 	static void createDirectory(std::string path)
@@ -123,14 +126,21 @@ namespace SimpleFilesystem
 		if (source == nullptr || dest == nullptr)
 			return false; // failed
 
-		while (size = fread(buf, 1, BUFSIZ, source)) {
-			fwrite(buf, 1, size, dest);
+		while ((size = fread(buf, 1, BUFSIZ, source)) > 0)
+		{
+			if (fwrite(buf, 1, size, dest) != size)
+			{
+				fclose(source);
+				fclose(dest);
+				return false;
+			}
 		}
 
+		bool success = (ferror(source) == 0);
 		fclose(source);
 		fclose(dest);
 
-		return true;
+		return success;
 	}
 
 }

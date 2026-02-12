@@ -47,14 +47,16 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 	g_breakpadComment = std::string("MineralMadness | build=") + __DATE__ + " " + __TIME__;
 	SteamAPI_SetMiniDumpComment(g_breakpadComment.c_str());
 
-	//Memory leak check
+	// Memory leak check (Debug builds only - slows down Release)
+#ifdef _DEBUG
 	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
+#endif
 
 	// random seed
 	srand((unsigned int)time(NULL));
 
 	D3DGame game;
-	if (!game.initilize(hInstance, 1280, 720))
+	if (!game.initialize(hInstance, 1280, 720))
 		return 1; // failed initializing game
 	// high definition mouse input
 	RAWINPUTDEVICE Rid[1];

@@ -1322,7 +1322,7 @@ void Graphics::resize(UINT width, UINT height)
 	//ErrorLogger::log("(Graphics::resize) change size: " + std::to_string(width) + " " + std::to_string(height));
 
 	if (m_device.Get() == nullptr)
-		return; // is not initilized
+		return; // is not initialized
 
 	// 0.1. save previous screen size. Used when scaling UI positions
 	auto prevScreenSize = getScreenSize();
@@ -1444,7 +1444,7 @@ void Graphics::setScreenMode(HWND handle, ScreenMode mode, UINT width, UINT heig
 	m_screenMode = mode;
 }
 
-void Graphics::initilize(HWND handle)
+void Graphics::initialize(HWND handle)
 {
 	m_handlePtr = handle;
 

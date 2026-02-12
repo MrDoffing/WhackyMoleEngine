@@ -806,7 +806,7 @@ void MarchingCubeHandler::initOctree()
 	float3 worldStride(float3(1, 1, 1) / s_nrCubes); // local chunk size
 	size_t cap = (size_t)pow(s_nrCubes, 3); // element count
 	int branching = max((int)floor(log2(s_nrCubes)), 1); // optimal branching steps
-	m_octree->initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
+	m_octree->initialize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), branching, 1, cap);
 	for (size_t x = 0; x < s_nrCubes; x++)
 	{
 		for (size_t y = 0; y < s_nrCubes; y++)

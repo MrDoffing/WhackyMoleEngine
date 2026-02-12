@@ -259,7 +259,7 @@ void ParticleCache::updateParticles(float dt)
 	//{
 	//	updateParticle(&m_particles[perThread * threads + iParticle], dt);
 	//}
-	// if (threads > 0) // wait only if any threads were initilized
+	// if (threads > 0) // wait only if any threads were initialized
 	//ThreadPool::getInstance()->WaitForAll();
 
 	// main thread

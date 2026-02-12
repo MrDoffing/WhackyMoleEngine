@@ -56,7 +56,7 @@ public:
 	// Reset accumulated events
 	void event_frameReset();
 
-	void initilize(HWND hwnd);
+	void initialize(HWND hwnd);
 	void update();
 
 	// Returns true once when key is pressed

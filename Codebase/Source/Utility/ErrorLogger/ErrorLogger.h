@@ -1,14 +1,16 @@
 #pragma once
-#include <source_location>
+#include <cstdio>
+#include <memory>
 #include <mutex>
-#include <vector>
+#include <source_location>
 #include <string>
+#include <vector>
 
 class ErrorLogger 
 {
 
 public:
-	static void initilize();
+	static void initialize();
 	static bool isInitialized();
 	static void messageBox(std::string message);
 	static void messageBox(HRESULT res, std::wstring message);
@@ -28,7 +30,8 @@ public:
 
 private:
 	static ErrorLogger m_this;
-	std::unique_ptr<FILE*> m_filePtr = std::make_unique<FILE*>();
+	struct FileCloser { void operator()(FILE* p) const { if (p) fclose(p); } };
+	std::unique_ptr<FILE, FileCloser> m_filePtr;
 	bool m_isInitialized = false;
 	
 	// Thread-safe error accumulation for Steam reporting (64-bit Breakpad)

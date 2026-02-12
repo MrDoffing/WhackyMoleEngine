@@ -188,7 +188,7 @@ void MarchingCube::fillOctree(const std::vector<VertexData>& vertices)
 		return;
 	}
 	size_t triangleCount = vertices.size() / 3;
-	m_octreeMesh.initilize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), 3, 5, triangleCount);
+	m_octreeMesh.initialize(DirectX::BoundingBox(float3(0.5f), float3(0.5f)), 3, 5, triangleCount);
 	for (size_t i = 0; i < triangleCount; i++)
 	{
 		size_t idx = i * 3;

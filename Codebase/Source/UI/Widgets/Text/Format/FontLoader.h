@@ -52,7 +52,7 @@ private:
 public:
 	~FontLoader();
 
-	void initilize();
+	void initialize();
 	static FontLoader* getInstance();
 	static IDWriteFontCollection1* getFontCollection();
 	static IDWriteFontFace3* getFontFace(std::wstring fontName);
