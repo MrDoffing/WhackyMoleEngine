@@ -57,30 +57,31 @@ void MineralDrop::_update(float dt)
 
 	updateAnimation(dt);
 
-	if (isHost()) {
-		// Find closest player within pickup range
-		const auto& playerStates = *scene.getGameObjects<PlayerState>();
-		std::shared_ptr<PlayerState> closestPlayer = nullptr;
-		float closestDistance = PICKUP_RANGE;
-		for (std::shared_ptr<PlayerState> playerState : playerStates)
-		{
-			if (playerState->isInitialized()) {
-				I_Player& player = *playerState.get();
-				GameObject& playerObj = *playerState->getPlayerObject();
-				float distance = (playerObj.getPosition() - getPosition()).Length();
-				if (player.isAlive() && distance < closestDistance)
-				{
-					closestDistance = distance;
-					closestPlayer = playerState;
-				}
+	// Find closest player within pickup range
+	const auto& playerStates = *scene.getGameObjects<PlayerState>();
+	std::shared_ptr<PlayerState> closestPlayer = nullptr;
+	float closestDistance = PICKUP_RANGE;
+	for (std::shared_ptr<PlayerState> playerState : playerStates)
+	{
+		if (playerState->isInitialized()) {
+			I_Player& player = *playerState.get();
+			GameObject& playerObj = *playerState->getPlayerObject();
+			float distance = (playerObj.getPosition() - getPosition()).Length();
+			if (player.isAlive() && distance < closestDistance)
+			{
+				closestDistance = distance;
+				closestPlayer = playerState;
 			}
 		}
-		// collect for player
-		if (closestPlayer) {
+	}
+	// collect for player
+	if (closestPlayer) {
+		if (Network::getInstance()->getClientId() == closestPlayer->getClientId()) // is local player
+			playPickupSound();
+		m_sound_idle.stop();
+			
+		if (isHost()) {
 			closestPlayer->giveBagScore((int)m_minerals);
-			if (Network::getInstance()->getClientId() == closestPlayer->getClientId()) // is local player
-				playPickupSound();
-			m_sound_idle.stop();
 			markForDeletion();
 		}
 	}
