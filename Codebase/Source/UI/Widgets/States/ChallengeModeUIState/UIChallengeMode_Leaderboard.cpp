@@ -208,7 +208,7 @@ void UIChallengeMode_Leaderboard::updateInteraction(float dt)
 
 	LeaderboardManager& leaderboardMan = Network::getInstance()->getLeaderboardManager();
 	I_Leaderboard& leaderboard = leaderboardMan.get(m_leaderboadHandle);
-	if (m_leaderboadHandle == 0) {
+	if (m_leaderboadHandle == 0 && Network::getInstance()->m_steamConnected) {
 		// Fetch leaderboard entries from server
 		m_leaderboadHandle = leaderboardMan.findLeaderboard(m_leaderboardIdentifier);
 	}
