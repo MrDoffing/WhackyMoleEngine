@@ -815,6 +815,8 @@ void Graphics::updateResources(float dt)
 	m_shader_gammaCorrection.updateResources(dt);
 	m_shader_glowHorizontal.updateResources(dt);
 	m_shader_glowVertical.updateResources(dt);
+	m_shader_ssaoBlurHorizontal.updateResources(dt);
+	m_shader_ssaoBlurVertical.updateResources(dt);
 	m_shader_shadow.updateResources(dt);
 
 	// update active camera
@@ -1270,6 +1272,20 @@ void Graphics::imgui_properties_settings()
 			}
 			ImGui::Checkbox("Shadow Mapping", &m_useShadowMapping);
 			m_ssao.imgui_properties();
+			ImGui::SameLine();
+			if (ImGui::TreeNode("SSAO Blur##ssaoBlur"))
+			{
+				ImGui::PushItemWidth(150);
+				bool blurChanged = false;
+				blurChanged |= ImGui::SliderInt("samples", &m_cbuffer_ssaoBlur.size, 1, 4, "%d");
+				blurChanged |= ImGui::SliderFloat("gaussian dev", &m_cbuffer_ssaoBlur.gaussianDeviation, 0.2f, 2.0f, "%.2f");
+				blurChanged |= ImGui::SliderFloat("depth sigma", &m_cbuffer_ssaoBlur.depthSigma, 0.01f, 2.0f, "%.2f");
+				blurChanged |= ImGui::SliderFloat("normal power", &m_cbuffer_ssaoBlur.normalPower, 1.0f, 32.0f, "%.0f");
+				ImGui::PopItemWidth();
+				if (blurChanged)
+					m_cbuffer_ssaoBlur.updateBuffer();
+				ImGui::TreePop();
+			}
 			ImGui::SameLine();
 			if (ImGui::TreeNode("##fog"))
 			{
@@ -2421,14 +2437,14 @@ void Graphics::setSSAOquality(std::wstring setting)
 	else if (setting == Localization::getWString(L"ui.common.low"))
 	{
 		m_ssao.setEnabled(true);
-		m_ssao.setRadius(0.3f);
-		m_ssao.setRadius2(0.0f);
+		m_ssao.setRadius(1.0f);
+		m_ssao.setRadius2(0.5f);
 	}
 	else if (setting == Localization::getWString(L"ui.common.high"))
 	{
 		m_ssao.setEnabled(true);
-		m_ssao.setRadius(0.3f);
-		m_ssao.setRadius2(3.0f);
+		m_ssao.setRadius(2.0f);
+		m_ssao.setRadius2(1.0f);
 	}
 }
 
@@ -2439,7 +2455,7 @@ std::wstring Graphics::getSSAOquality() const
 	{
 		setting = Localization::getWString(L"ui.common.off");
 	}
-	else if (m_ssao.getRadius2Setting() < 3.0)
+	else if (m_ssao.getRadius2Setting() < 1.0)
 	{
 		setting = Localization::getWString(L"ui.common.low");
 	}
@@ -2656,9 +2672,9 @@ void Graphics::createShaders()
 		ARRAYSIZE(inputLayout_pasteSRV));
 
 
-	// SSAO
+	// HBAO+
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].createShaders(
-		"VertexShader_quad.hlsl", "", "PixelShader_deferred_ssao.hlsl", inputLayout_pasteSRV,
+		"VertexShader_quad.hlsl", "", "PixelShader_deferred_hbao.hlsl", inputLayout_pasteSRV,
 		ARRAYSIZE(inputLayout_pasteSRV));
 
 	// Copy texture
@@ -3723,6 +3739,12 @@ void Graphics::createResources()
 	m_shader_glowVertical.createShaders(
 		"VertexShader_quad.hlsl", "", "PixelShader_glowVertical.hlsl", inputLayout_pasteSRV,
 		2);
+	m_shader_ssaoBlurHorizontal.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_ssao_blur_horizontal.hlsl", inputLayout_pasteSRV,
+		2);
+	m_shader_ssaoBlurVertical.createShaders(
+		"VertexShader_quad.hlsl", "", "PixelShader_ssao_blur_vertical.hlsl", inputLayout_pasteSRV,
+		2);
 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_MarchingCubes[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -3761,6 +3783,7 @@ void Graphics::createResources()
 	m_cbuffer_gamma.init();
 	// SSAO
 	m_ssao.init();
+	m_cbuffer_ssaoBlur.init();
 	// Glow
 	m_cbuffer_glowIntensity.init();
 	// Volymetric Light
@@ -3953,17 +3976,14 @@ void Graphics::drawDeferredSSAO()
 	// Bind Shader
 	m_shaderCollection[PipelineStateIdentifier::State_SSAO].bindShadersAndLayout();
 
-	// Bind Deferred Views
-	ID3D11ShaderResourceView* srvs[4] = { nullptr };
-	srvs[0] = m_deferredSRVs[Deferred_Normal].Get();
-	srvs[1] = m_deferredSRVs[Deferred_ViewPosition].Get();
-	srvs[2] = m_depthBufferSRV.Get();
-	srvs[3] = m_deferredSRVs[Deferred_SmallDepth].Get();
-	Graphics3D::PSSetShaderResources(0, 4, srvs);
-
-	// Bind other shader resource views
-	ID3D11ShaderResourceView* srvs_ssao[1] = { m_ssao.getTexture() };
-	Graphics3D::PSSetShaderResources(6, 1, srvs_ssao);
+	// Bind Deferred Views (normal=0, viewPosition=1, random=6)
+	ID3D11ShaderResourceView* srvs[2] = {
+		m_deferredSRVs[Deferred_Normal].Get(),
+		m_deferredSRVs[Deferred_ViewPosition].Get()
+	};
+	Graphics3D::PSSetShaderResources(0, 2, srvs);
+	ID3D11ShaderResourceView* srvs_hbao[1] = { m_ssao.getTexture() };
+	Graphics3D::PSSetShaderResources(6, 1, srvs_hbao);
 
 	// Bind Vertex Data
 	m_vbuffer_quad.bind(0);
@@ -3985,37 +4005,37 @@ void Graphics::drawDeferredSSAO()
 	// Draw
 	Graphics3D::Draw(6, 0);
 
-	// blur image	
-	// setup variables
-	lockDC();
-	m_bpostProcess->SetEffect(DirectX::BasicPostProcess::GaussianBlur_5x5);
-	m_bpostProcess->SetGaussianParameter(1.f);
-	unlockDC();
+	// Custom separable Gaussian blur (replaces DirectXTK BasicPostProcess)
+	// Three blur passes (H-V-H-V-H-V) to match previous quality
+	Graphics3D::OMSetDepthStencilState(m_commonStates->DepthNone(), 1);
+	Graphics3D::RSSetViewports(1, &m_viewport);
+	m_cbuffer_ssaoBlur.bindPS(1);
+	samplers[0] = m_commonStates->LinearClamp();
+	Graphics3D::PSSetSamplers(0, 1, samplers);
 
-	// blur three times to remove artifacts
-	lockDC();
-	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
-	unlockDC();
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
-	lockDC();
-	m_bpostProcess->Process(m_deviceContext.Get());
-	unlockDC();
+	ID3D11ShaderResourceView* blurSRVs[3] = {
+		nullptr,
+		m_deferredSRVs[DeferredResource::Deferred_ViewPosition].Get(),
+		m_deferredSRVs[DeferredResource::Deferred_Normal].Get()
+	};
 
-	lockDC();
-	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get());
-	unlockDC();
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].GetAddressOf(), NULL);
-	lockDC();
-	m_bpostProcess->Process(m_deviceContext.Get());
-	unlockDC();
+	auto runBlurPass = [this, &blurSRVs](bool horizontal, ID3D11ShaderResourceView* source, ID3D11RenderTargetView* target) {
+		blurSRVs[0] = source;
+		Graphics3D::OMSetRenderTargets(1, &target, nullptr);
+		Graphics3D::PSSetShaderResources(0, 3, blurSRVs);
+		if (horizontal)
+			m_shader_ssaoBlurHorizontal.bindShadersAndLayout();
+		else
+			m_shader_ssaoBlurVertical.bindShadersAndLayout();
+		Graphics3D::Draw(6, 0);
+	};
 
-	lockDC();
-	m_bpostProcess->SetSourceTexture(m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get());
-	unlockDC();
-	Graphics3D::OMSetRenderTargets(1, m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].GetAddressOf(), NULL);
-	lockDC();
-	m_bpostProcess->Process(m_deviceContext.Get());
-	unlockDC();
+	// Three full Gaussian passes (H+V each), ping-ponging AO <-> Blurred. Final output in Blurred.
+	runBlurPass(true, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get(), m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get());
+	runBlurPass(false, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get(), m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].Get());
+	runBlurPass(true, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get(), m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get());
+	runBlurPass(false, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get(), m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusion].Get());
+	runBlurPass(true, m_deferredSRVs[DeferredResource::Deferred_AmbientOcclusion].Get(), m_deferredRTVs[DeferredResource::Deferred_AmbientOcclusionBlurred].Get());
 }
 
 void Graphics::drawDeferredFXAA()

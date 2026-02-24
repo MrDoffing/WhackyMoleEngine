@@ -2,88 +2,69 @@
 #include "SSAO.h"
 #include "Graphics.h"
 
-void SSAO::createKernels(float4 outKernels[])
-{
-	float4 kernel;
-	for (size_t i = 0; i < m_bufferData.nrKernels; i++)
-	{
-		kernel.x = RandomFloat(-1, 1);
-		kernel.y = RandomFloat(-1, 1);
-		kernel.z = RandomFloat(0, 1);
-		kernel.w = 0;
-		kernel.Normalize();
-
-		float scale = float(i) / float(m_bufferData.nrKernels);
-		scale = Lerp(0.1f, 1.f, scale * scale);
-		kernel *= scale;
-
-		outKernels[i] = kernel;
-	}
-}
-
 void SSAO::onEvent(const Event* e)
 {
 	EventID id = e->getID();
-	// This event should only be sent out whenever a change has been made
 	if (DelegateResolutionEvent::getEventID() == id)
 	{
-		const DelegateResolutionEvent* v = static_cast<const DelegateResolutionEvent*>(e);
-		UINT w = v->clientWidth;
-		UINT h = v->clientHeight;
-
 		int screenSizeX = Graphics::getInstance()->getScreenSize().x;
 		int screenSizeY = Graphics::getInstance()->getScreenSize().y;
 		m_bufferData.noiseScale = float2(screenSizeX / float(4), screenSizeY / float(4));
-
 		m_cbuffer.set(m_bufferData);
 		m_cbuffer.updateBuffer();
 	}
 }
+
 bool SSAO::isEnabled() const
 {
 	return m_enabled;
 }
+
 float SSAO::getRadiusSetting() const
 {
 	return m_bufferData.radius;
 }
+
 float SSAO::getRadius2Setting() const
 {
-	return m_bufferData.radius2;
+	return m_bufferData.falloffRadius;
 }
+
 void SSAO::setEnabled(bool state)
 {
 	m_enabled = state;
 }
+
 void SSAO::setRadius(float val)
 {
 	m_updatedBuffer = true;
 	m_bufferData.radius = val;
 }
+
 void SSAO::setRadius2(float val)
 {
 	m_updatedBuffer = true;
-	m_bufferData.radius2 = val;
+	m_bufferData.falloffRadius = val;
 }
 
 void SSAO::imgui_properties()
 {
-	ImGui::Checkbox("SSAO", &m_enabled);
+	ImGui::Checkbox("HBAO+", &m_enabled);
 	ImGui::SameLine();
-	if (ImGui::TreeNode("##ssao")) {
+	if (ImGui::TreeNode("##hbao")) {
 		ImGui::PushItemWidth(150);
 		if (ImGui::SliderFloat("applyLimit: ", &m_bufferData.applyLimit, 0, 1, "%.3f"))
 			m_updatedBuffer = true;
-		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0, 2, "%.01f"))
+		if (ImGui::SliderFloat("radius: ", &m_bufferData.radius, 0.1f, 5.0f, "%.2f"))
 			m_updatedBuffer = true;
-		if (ImGui::SliderFloat("radius2: ", &m_bufferData.radius2, 0, 5, "%.1f"))
+		if (ImGui::SliderFloat("bias: ", &m_bufferData.bias, 0.0f, 0.5f, "%.3f"))
 			m_updatedBuffer = true;
-		if (ImGui::SliderFloat("intensityPow: ", &m_bufferData.intensityPow, 1, 4, "%.1f"))
+		if (ImGui::SliderFloat("powerExponent: ", &m_bufferData.powerExponent, 0.5f, 4.0f, "%.2f"))
 			m_updatedBuffer = true;
-		if (ImGui::SliderFloat("intensityMul: ", &m_bufferData.intensityMul, 1, 4, "%.1f"))
+		if (ImGui::SliderFloat("aoMultiplier: ", &m_bufferData.aoMultiplier, 0.5f, 3.0f, "%.2f"))
 			m_updatedBuffer = true;
-		if (ImGui::SliderFloat("nrKernels: ", &m_bufferData.nrKernels, 1, 16, "%.f"))
-			m_updatedBuffer = true;		
+		if (ImGui::SliderFloat("falloffRadius: ", &m_bufferData.falloffRadius, 0.1f, 3.0f, "%.2f"))
+			m_updatedBuffer = true;
 		ImGui::PopItemWidth();
 		ImGui::TreePop();
 	}
@@ -98,16 +79,15 @@ void SSAO::init()
 
 void SSAO::createConstantBuffer()
 {
-	m_bufferData.nrKernels = 16;
-	m_bufferData.radius = 0.3f;
-	m_bufferData.radius2 = 3.f;
-	m_bufferData.intensityMul = 1.f;
-	m_bufferData.intensityPow = 1.f;
-	createKernels(m_bufferData.kernels);
+	m_bufferData.radius = 2.0f;
+	m_bufferData.bias = 0.1f;
+	m_bufferData.powerExponent = 2.0f;
+	m_bufferData.aoMultiplier = 1.0f;
+	m_bufferData.falloffRadius = 1.0f;
+	m_bufferData.applyLimit = 0.f;
 	int screenSizeX = Graphics::getInstance()->getScreenSize().x;
 	int screenSizeY = Graphics::getInstance()->getScreenSize().y;
 	m_bufferData.noiseScale = float2(screenSizeX / float(4), screenSizeY / float(4));
-
 
 	m_cbuffer.init();
 	m_cbuffer.set(m_bufferData);
@@ -128,7 +108,6 @@ void SSAO::createRandomTexture()
 	}
 
 	Microsoft::WRL::ComPtr<ID3D11Texture2D> tex2D;
-
 	D3D11_SUBRESOURCE_DATA sd;
 	sd.pSysMem = noise;
 	sd.SysMemPitch = sizeof(float3) * 4;
@@ -153,7 +132,6 @@ void SSAO::updateBuffers()
 		m_cbuffer.set(m_bufferData);
 		m_cbuffer.updateBuffer();
 	}
-
 	m_updatedBuffer = false;
 }
 

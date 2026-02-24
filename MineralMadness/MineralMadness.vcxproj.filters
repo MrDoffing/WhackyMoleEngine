@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <None Include="packages.config" />
@@ -36,7 +36,7 @@
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_copyDepth.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_ssao.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_hbao.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_FXAA.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_lines.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCube.hlsl" />
@@ -56,6 +56,8 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_Particles.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowHorizontal.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_glowVertical.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_ssao_blur_horizontal.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_ssao_blur_vertical.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlight_volymetricLight.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_shadow.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_deferred_spotlightWithCookie_shadowMap.hlsl" />

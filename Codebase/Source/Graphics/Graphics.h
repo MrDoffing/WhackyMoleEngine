@@ -208,6 +208,17 @@ private: // --- PRIVATE VARIABLES ---
 	ShaderSet m_shader_glowVertical;
 	bool m_enableGlow = true;
 
+	// SSAO Blur Resources (edge-aware bilateral blur)
+	struct SSAOBlurSettings {
+		int size = 2;
+		float gaussianDeviation = 1.0f;
+		float depthSigma = 0.5f;
+		float normalPower = 8.0f;
+	};
+	ConstantBuffer<SSAOBlurSettings> m_cbuffer_ssaoBlur;
+	ShaderSet m_shader_ssaoBlurHorizontal;
+	ShaderSet m_shader_ssaoBlurVertical;
+
 	//Bloom effect resources, move to own class? Feels overkill
 	Microsoft::WRL::ComPtr<ID3D11RenderTargetView> m_bloomRTV[2];
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_bloomSRV[2];

@@ -6,28 +6,24 @@ class PipelineInstance;
 class SSAO : public EventListener
 {
 private:
-	struct SSAOBuffer 
+	struct HBAOBuffer 
 	{
-		float4 kernels[16];
-		float2 noiseScale;
-		float nrKernels = 0;
-		float radius = 0;
-		float radius2 = 0;
-		float intensityMul = 0;
-		float intensityPow = 0;
+		float radius = 2.0f;
+		float bias = 0.1f;
+		float powerExponent = 2.0f;
+		float aoMultiplier = 1.0f;
+		float falloffRadius = 1.0f;
 		float applyLimit = 0.f;
+		float2 noiseScale = float2(1, 1);
 	};
-	SSAOBuffer m_bufferData;
-	ConstantBuffer<SSAOBuffer> m_cbuffer;
+	HBAOBuffer m_bufferData;
+	ConstantBuffer<HBAOBuffer> m_cbuffer;
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> m_randomTexture;
 
 	std::shared_ptr<PipelineInstance> m_pipelineInstance;
 	bool m_enabled = true;
 	bool m_updatedBuffer = false;
 
-private:
-	void createKernels(float4 outKernels[]); // Creates the kernels/sampling points 
-	
 protected:
 	void onEvent(const Event* e) override;
 public:
@@ -48,5 +44,3 @@ public:
 
 	void imgui_properties();
 };
-
-//todo: imgui inställningar för nrKernels och radius
