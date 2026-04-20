@@ -1562,6 +1562,7 @@ void MarchingCubeHandler::generateData_fillWithLayers()
 		{
 			for (int ix = 0; ix < m_sizeX; ix++)
 			{
+				int3 pixIdx(ix, iy, iz);
 				float3 np = float3((float)ix, (float)iy, (float)iz) / float3((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 				float3 wp = np * scale;
 
@@ -1586,16 +1587,22 @@ void MarchingCubeHandler::generateData_fillWithLayers()
 					for (float v : {lerpFX1, lerpFX2, lerpFY1, lerpFY2, lerpFZ1, lerpFZ2})
 						edgeLerpF = max(edgeLerpF, v);
 				}
-				// H1 -> H2 edge fade
+				// edge fade
+				bool anyDirt = true;
 				VoxelSubType dirtHX = VoxelSubType::Dirt_H1;
 				const float waveIntensity = 1.f;
-				float H1Height = (3.f / 4) * scale; // base height
+				float H0Height = (4.f / 5) * scale; // base height
+				H0Height += Map(perlinY, 0, 1, -0.5f, 0.5f) * waveIntensity; // apply perlin noise
+				float H1Height = (3.f / 5) * scale; // base height
 				H1Height += Map(perlinY, 0, 1, -0.5f, 0.5f) * waveIntensity; // apply perlin noise
-				float H2Height = (2.f / 4) * scale; // base height
+				float H2Height = (2.f / 5) * scale; // base height
 				H2Height += Map(perlinY, 0, 1, -0.5f, 0.5f) * waveIntensity; // apply perlin noise
-				float H3Height = (1.f / 4) * scale; // base height
+				float H3Height = (1.f / 5) * scale; // base height
 				H3Height += Map(perlinY, 0, 1, -0.5f, 0.5f) * waveIntensity; // apply perlin noise
-				if (wp.y > H1Height) { // H1
+				if (wp.y > H0Height) { // H1
+					anyDirt = false;
+				}
+				else if (wp.y > H1Height) { // H1
 					dirtHX = VoxelSubType::Dirt_H1;
 				}
 				else if (wp.y > H2Height) { // H2
@@ -1609,9 +1616,10 @@ void MarchingCubeHandler::generateData_fillWithLayers()
 				}
 				MCVoxel vox;
 				vox.setComponent(VoxelSubType::Bedrock, UINT8(edgeLerpF * 255.f));
-				vox.setComponent(dirtHX, UINT8((1.f - edgeLerpF) * 255.f));
+				vox.setComponent(dirtHX, anyDirt ? UINT8((1.f - edgeLerpF) * 255.f) : 0u);
 				// set terrain data
 				setTerrainPixel(ix, iy, iz, vox);
+				queueMarchingCube_pixelIndex(pixIdx);
 			}
 		}
 	}
@@ -1621,11 +1629,11 @@ void MarchingCubeHandler::generateData_adventure()
 {
 	generateData_fillWithLayers();
 
-	float3 mcPosition = getPosition();
-	float3 mcScale = getScale();
-	float3 cubePos1 = mcPosition + mcScale * float3(0, 0.9f, 0);
-	float3 cubePos2 = mcPosition + mcScale;
-	eraseTerrain_cube(cubePos1, cubePos2 - cubePos1);
+	//float3 mcPosition = getPosition();
+	//float3 mcScale = getScale();
+	//float3 cubePos1 = mcPosition + mcScale * float3(0, 0.95f, 0);
+	//float3 cubePos2 = mcPosition + mcScale;
+	//eraseTerrain_cube(cubePos1, cubePos2 - cubePos1);
 
 	setupVoronoiColoring();
 }
