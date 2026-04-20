@@ -2545,11 +2545,18 @@ void Graphics::createShaders()
 		{"COLOR", 0, DXGI_FORMAT_R32G32B32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"ROUGHNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
 		{"METALLICNESS", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
-		{"VOXELCOMPONENT", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
+		{"VOXELCOMPONENT", 0, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"VOXELCOMPONENT", 1, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"VOXELCOMPONENT", 2, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"VOXELCOMPONENT", 3, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"VOXELCOMPONENT", 4, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"VOXELCOMPONENT", 5, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"VOXELCOMPONENT", 6, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 },
+		{"VOXELCOMPONENT", 7, DXGI_FORMAT_R32_FLOAT, 1, D3D11_APPEND_ALIGNED_ELEMENT , D3D11_INPUT_PER_VERTEX_DATA, 0 }
 	};
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubes].createShaders(
-		"VertexShader_MarchingCube.hlsl", "GeometryShader_MarchingCube.hlsl", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
+		"VertexShader_MarchingCube.hlsl", "", "PixelShader_MarchingCube.hlsl", inputLayout_MarchingCubes,
 		ARRAYSIZE(inputLayout_MarchingCubes));
 
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubesMineral].createShaders(
@@ -2559,6 +2566,10 @@ void Graphics::createShaders()
 	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubeScanning].createShaders(
 		"VertexShader_MarchingCubeSimple.hlsl", "", "PixelShader_Scanning.hlsl", inputLayout_MarchingCubes,
 		2);
+
+	m_shaderCollection[PipelineStateIdentifier::State_MarchingCubesMoss].createShaders(
+		"VertexShader_MarchingCubeMoss.hlsl", "GeometryShader_MarchingCubeMoss.hlsl", "PixelShader_MarchingCubeMoss.hlsl", inputLayout_MarchingCubes,
+		ARRAYSIZE(inputLayout_MarchingCubes));
 
 	D3D11_INPUT_ELEMENT_DESC inputLayout_Animation[] = {
 		{"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D11_INPUT_PER_VERTEX_DATA, 0 },
@@ -2764,7 +2775,6 @@ void Graphics::updatePipelineStates()
 		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
-		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Geometry);
 	}
 
 	// MarchingCubeMineral State
@@ -2823,6 +2833,34 @@ void Graphics::updatePipelineStates()
 		// ConstantBuffers
 		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
 		state->setConstantBuffer(1, m_cbuffer_scannerProperties, PipelineStage::Stage_Fragment);
+	}
+
+	// MarchingCubeMoss State
+	id = PipelineStateIdentifier::State_MarchingCubesMoss;
+	state = &m_pipelineStates[id];
+	{
+		// Render View
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Albedo]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Normal]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Roughness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Metallicness]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_Emission]);
+		state->addRenderTargetView(m_deferredRTVs[DeferredResource::Deferred_ViewPosition]);
+		// Depth View
+		state->setDepthStencilView(m_depthBufferDSV);
+		// Viewport
+		state->setViewport(m_viewport);
+		// States
+		state->m_blendStateResource.blendState = m_commonStates->Opaque();
+		state->m_rasterizerState = m_commonStates->CullCounterClockwise();
+		state->m_depthState = m_DSS_DepthDefaultAndStencilWrite.Get();
+		// Shader
+		state->setShader(m_shaderCollection[id]);
+		// Topology
+		state->setPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		// ConstantBuffers
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Vertex);
+		state->setConstantBuffer(1, m_cameras[m_activeCamera].getConstantBuffer_CameraMatrices(), PipelineStage::Stage_Geometry);
 	}
 
 	// Model State

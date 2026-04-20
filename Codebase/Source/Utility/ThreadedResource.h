@@ -1,11 +1,5 @@
 #pragma once
 
-class ThreadedResourceItem {
-public:
-	virtual void onLoad() = 0;
-
-};
-
 template<typename STRUCT>
 class ThreadedResource {
 private:
@@ -16,15 +10,15 @@ private:
 
 private:
 	template<typename... Args>
-	void threadLoad(Args... args);
+	void threadLoad(std::function<void(STRUCT&)> onLoad, Args... args);
 
 public:
 	bool isLoaded() const;
 
 	template<typename... Args>
-	void load(Args... args);
+	void load(std::function<void(STRUCT&)> onLoad, Args... args);
 	template<typename... Args>
-	void loadSynchronous(Args... args);
+	void loadSynchronous(std::function<void(STRUCT&)> onLoad, Args... args);
 	void clear();
 	bool isEmpty() const;
 
@@ -70,12 +64,11 @@ inline STRUCT& ThreadedResource<STRUCT>::operator*() const
 
 template<typename STRUCT>
 template<typename ...Args>
-inline void ThreadedResource<STRUCT>::threadLoad(Args ...args)
+inline void ThreadedResource<STRUCT>::threadLoad(std::function<void(STRUCT&)> onLoad, Args ...args)
 {
 	m_data = std::make_unique<STRUCT>(args...); // constructor
-	ThreadedResourceItem* item = dynamic_cast<ThreadedResourceItem*>(m_data.get());
-	if (item != nullptr)
-		item->onLoad(); // call onLoad if derived from 'ThreadedResourceItem' class
+	if (onLoad)
+		onLoad(*m_data.get()); // custom onLoad behaviour
 	// mark as loaded
 	m_mtx.lock();
 	m_loaded = true;
@@ -84,21 +77,21 @@ inline void ThreadedResource<STRUCT>::threadLoad(Args ...args)
 
 template<typename STRUCT>
 template<typename ...Args>
-inline void ThreadedResource<STRUCT>::load(Args ...args)
+inline void ThreadedResource<STRUCT>::load(std::function<void(STRUCT&)> onLoad, Args ...args)
 {
 	clear();
 	m_empty = false;
-	std::thread thd(&ThreadedResource::threadLoad<Args...>, this, args...);
+	std::thread thd(&ThreadedResource::threadLoad<Args...>, this, onLoad, args...);
 	thd.detach();
 }
 
 template<typename STRUCT>
 template<typename ...Args>
-inline void ThreadedResource<STRUCT>::loadSynchronous(Args ...args)
+inline void ThreadedResource<STRUCT>::loadSynchronous(std::function<void(STRUCT&)> onLoad, Args ...args)
 {
 	clear();
 	m_empty = false;
-	ThreadedResource::threadLoad<Args...>(args...);
+	ThreadedResource::threadLoad<Args...>(onLoad, args...);
 }
 
 template<typename STRUCT>

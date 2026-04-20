@@ -26,13 +26,18 @@ struct g2p
     float4 wPos : WORLD_POSITION;
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
-    float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
+    float mossQuantity : MOSS;
     float4 displacement : DISPLACEMENT;
     int layer : LAYER;
     int nrLayers : NR_LAYERS;
 };
-// remember to add to teh default triangle att the bottom, or else it will not compile
+// remember to add to the default triangle att the bottom, or else it will not compile
 
+// Extract which components that shall have moss on top
+float extractMossQuantity(const float voxelComponents[NR_VOXEL_COMPONENTS])
+{
+    return 1.f - voxelComponents[6] + voxelComponents[7];
+}
 g2p makeVertex(v2g other)
 {
     g2p vertex;
@@ -45,11 +50,7 @@ g2p makeVertex(v2g other)
     vertex.wPos = other.wPos;
     vertex.wNormal = other.wNormal;
     vertex.drawMoss = other.drawMoss;
-
-    for (int i = 0; i < NR_VOXEL_COMPONENTS; i++)
-    {
-        vertex.voxelComponents[i] = other.voxelComponents[i];
-    }
+    vertex.mossQuantity = extractMossQuantity(other.voxelComponents);
     return vertex;
 }
 
@@ -167,6 +168,11 @@ void main(
     for (uint i = 0; i < 3; i++)
     {
         g2p vertex = makeVertex(input[i]);
+        
+        vertex.wPos.xyz += float3(vertex.wNormal * 0.01f);
+        vertex.vPos = mul(vertex.wPos, cb_camMatrices.viewMatrix);
+        vertex.hPos = mul(vertex.vPos, cb_camMatrices.projMatrix); // homogenous space
+        
         vertex.layer = 0;
         vertex.nrLayers = 0;
         vertex.displacement = float4(0, 0, 0, 1);

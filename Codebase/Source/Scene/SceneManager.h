@@ -69,6 +69,7 @@ private:
 
 	//Generate a cave and place minerals, deposit stations and the player in it.
 	void generateCave(float scale, int nrOfPlayers, uint32_t seed, int spawnIndex);
+	void generateAdventureCave(float scale, uint32_t seed);
 
 	void drawUI_textAboveHeads();
 	void drawTextAbovePlayer(PlayerObject& playerObject, std::wstring name);
@@ -116,6 +117,7 @@ public:
 
 	//Initialise cave
 	void createCave();
+	void createAdventure();
 
 	void onEvent(const Event* e);
 
@@ -124,14 +126,6 @@ public:
 	void startBenchmark();
 
 	SceneManager();
-};
-
-class SceneManagerLoader : public SceneManager, public ThreadedResourceItem {
-public:
-	void onLoad() override
-	{
-		createCave();
-	}
 };
 
 

@@ -76,7 +76,9 @@
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCubeSimple.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\VertexShader_MagneticField.hlsl" />
     <FxCompile Include="Source\Shaders\hlsl\PixelShader_MagneticField.hlsl" />
-    <FxCompile Include="Source\Shaders\hlsl\GeometryShader_MarchingCube.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\PixelShader_MarchingCubeMoss.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\VertexShader_MarchingCubeMoss.hlsl" />
+    <FxCompile Include="Source\Shaders\hlsl\GeometryShader_MarchingCubeMoss.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Assets\UI\Images\MineralMadnessHUD.png" />

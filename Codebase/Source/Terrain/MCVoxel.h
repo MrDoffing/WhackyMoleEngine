@@ -3,6 +3,10 @@
 enum class VoxelSubType : UINT8 {
 	Bedrock, // indestructable
 	Dirt,
+	Dirt_H1,
+	Dirt_H2,
+	Dirt_H3,
+	Dirt_H4,
 	Mineral,
 	Foam,
 	LENGTH

@@ -115,6 +115,22 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			componentColor[(UINT8)VoxelSubType::Dirt],
 			componentRoughness[(UINT8)VoxelSubType::Dirt],
 			componentMetallicness[(UINT8)VoxelSubType::Dirt]);
+		calcDirtH1Material(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Dirt_H1],
+			componentRoughness[(UINT8)VoxelSubType::Dirt_H1],
+			componentMetallicness[(UINT8)VoxelSubType::Dirt_H1]);
+		calcDirtH2Material(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Dirt_H2],
+			componentRoughness[(UINT8)VoxelSubType::Dirt_H2],
+			componentMetallicness[(UINT8)VoxelSubType::Dirt_H2]);
+		calcDirtH3Material(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Dirt_H3],
+			componentRoughness[(UINT8)VoxelSubType::Dirt_H3],
+			componentMetallicness[(UINT8)VoxelSubType::Dirt_H3]);
+		calcDirtH4Material(triPos, norm,
+			componentColor[(UINT8)VoxelSubType::Dirt_H4],
+			componentRoughness[(UINT8)VoxelSubType::Dirt_H4],
+			componentMetallicness[(UINT8)VoxelSubType::Dirt_H4]);
 		calcBedrockMaterial(triPos, norm,
 			componentColor[(UINT8)VoxelSubType::Bedrock],
 			componentRoughness[(UINT8)VoxelSubType::Bedrock],
@@ -139,39 +155,20 @@ void MarchingCube::singleMarchCube(int x, int y, int z)
 			const MCVoxel& triVox = triBlendedVoxels[ip];
 			/* Per vertex coloring. */
 			
-			// Blend materials
-			float3 voxelColor;
-			float voxelRougness = 0.f;
-			float voxelMetallincess = 0.f;
-			std::vector<std::pair<float, int>> componentWeight;
-
-			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
-			{
-				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
-				voxelColor += componentColor[iSub] * subContribution;
-				voxelRougness += componentRoughness[iSub] * subContribution;
-				voxelMetallincess += componentMetallicness[iSub] * subContribution;
-				componentWeight.push_back(std::pair<float, int>(subContribution, (int)iSub));
-			}
-
 			// set vertex
 			VertexData vertexData;
 			vertexData.position = triPos;
 			vertexData.normal = norm;
 			// set material
 			MaterialData materialData;
-			materialData.color = voxelColor;
-			materialData.roughness = voxelRougness;
-			materialData.metallicness = voxelMetallincess;
-
-			// Sort component weights
-			std::sort(std::begin(componentWeight), std::end(componentWeight),
-				[](std::pair<float, int> a, std::pair<float, int> b) {return a.first > b.first; });
-
-			materialData.voxelComponents.x = (float)componentWeight[0].second + Clamp(componentWeight[0].first, 0.f, 0.99f);	// don't want to something with 1.f weight to jump to the next type
-			materialData.voxelComponents.y = (float)componentWeight[1].second + Clamp(componentWeight[1].first, 0.f, 0.99f);
-			materialData.voxelComponents.z = (float)componentWeight[2].second + Clamp(componentWeight[2].first, 0.f, 0.99f);
-			materialData.voxelComponents.w = (float)componentWeight[3].second + Clamp(componentWeight[3].first, 0.f, 0.99f);
+			for (size_t iSub = 0; iSub < (UINT8)VoxelSubType::LENGTH; iSub++)
+			{
+				float subContribution = (float)triVox.getComponent((VoxelSubType)iSub) / triVox.getMass();
+				materialData.color += componentColor[iSub] * subContribution;
+				materialData.roughness += componentRoughness[iSub] * subContribution;
+				materialData.metallicness += componentMetallicness[iSub] * subContribution;
+				materialData.voxelComponents[iSub] = subContribution;
+			}
 
 			m_vertexBuffer.push_back(vertexData);
 			m_materialBuffer.push_back(materialData);
@@ -234,6 +231,13 @@ void MarchingCube::fillPipelineInstances()
 	m_pipelineInstance_scanning->setVertexBuffer(0, m_vertexBuffer);
 	m_pipelineInstance_scanning->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
 	m_pipelineInstance_scanning->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
+
+	// Moss
+	m_pipelineInstance_moss->setVertexBuffer(0, m_vertexBuffer);
+	m_pipelineInstance_moss->setVertexBuffer(1, m_materialBuffer);
+
+	m_pipelineInstance_moss->setConstantBuffer(0, getMatrixBuffer(), PipelineStage::Stage_Vertex);
+	m_pipelineInstance_moss->setVertexDrawCall((UINT)m_vertexBuffer.getBufferElementCapacity());
 }
 
 void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
@@ -241,6 +245,10 @@ void MarchingCube::bindColorBuffer(ConstantBuffer<TerrainColor>& cbuffer)
 	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Vertex);
 	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Geometry);
 	m_pipelineInstance_terrain->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Fragment);
+
+	m_pipelineInstance_moss->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Vertex);
+	m_pipelineInstance_moss->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Geometry);
+	m_pipelineInstance_moss->setConstantBuffer(2, cbuffer, PipelineStage::Stage_Fragment);
 }
 
 void MarchingCube::_draw(const float4x4& matrix)
@@ -249,6 +257,8 @@ void MarchingCube::_draw(const float4x4& matrix)
 		DrawableObject::updateMatrixBuffer(matrix);
 		// terrain
 		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_terrain, RenderingSection::OpaqueRendering);
+		// moss
+		Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_moss, RenderingSection::OpaqueRendering);
 		// Scanner
 		if (m_drawScanner)
 			Graphics::getInstance()->pushPipelineInstance(m_pipelineInstance_scanning, RenderingSection::LateRendering);
@@ -303,6 +313,121 @@ void MarchingCube::calcDirtMaterial(float3 tri, float3 normal, float3& outColor,
 	// Roughness
 	float floorRoughness = 1.0f;
 	float wallAndCeilRoughness = 0.5f;
+	float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
+
+	outColor = color;
+	outRoughness = roughness;
+	metallicness = 0.f;
+}
+
+void MarchingCube::calcDirtH1Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
+	float3 baseColor = float3(169.f, 69.f, 20.f) / 255.f; // brown
+	// Color
+	float3 floorColor = baseColor * 1.3f;
+	float3 wallColor = baseColor * 1.0f;
+	float3 ceilColor = baseColor * 0.85f;
+	float dotUp = normal.Dot(float3::Up); // 1=floor, 0=wall, -1=ceiling
+	float3 color;
+	float floorDotThreshold = 0.6f;
+	float ceilingDotThreshold = -0.6f;
+	if (dotUp > 0) {
+		float mix = Clamp<float>(Map(dotUp, floorDotThreshold - 0.1f, floorDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(wallColor, floorColor, mix);
+	}
+	else {
+		float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(ceilColor, wallColor, mix);
+	}
+	//color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	// Roughness
+	float floorRoughness = 1.0f;
+	float wallAndCeilRoughness = 0.5f;
+	float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
+
+	outColor = color;
+	outRoughness = roughness;
+	metallicness = 0.f;
+}
+
+void MarchingCube::calcDirtH2Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
+	float3 baseColor = float3(138.f, 122.f, 114.f) / 255.f; // grey
+	// Color
+	float3 floorColor = baseColor * 1.3f;
+	float3 wallColor = baseColor * 1.0f;
+	float3 ceilColor = baseColor * 0.85f;
+	float dotUp = normal.Dot(float3::Up); // 1=floor, 0=wall, -1=ceiling
+	float3 color;
+	float floorDotThreshold = 0.6f;
+	float ceilingDotThreshold = -0.6f;
+	if (dotUp > 0) {
+		float mix = Clamp<float>(Map(dotUp, floorDotThreshold - 0.1f, floorDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(wallColor, floorColor, mix);
+	}
+	else {
+		float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(ceilColor, wallColor, mix);
+	}
+	//color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	// Roughness
+	float floorRoughness = 0.6f;
+	float wallAndCeilRoughness = 0.3f;
+	float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
+
+	outColor = color;
+	outRoughness = roughness;
+	metallicness = 0.f;
+}
+void MarchingCube::calcDirtH3Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
+	float3 baseColor = float3(112.f, 19.f, 52.f) / 255.f; // dark red/purple
+	// Color
+	float3 floorColor = baseColor * 1.3f;
+	float3 wallColor = baseColor * 1.0f;
+	float3 ceilColor = baseColor * 0.85f;
+	float dotUp = normal.Dot(float3::Up); // 1=floor, 0=wall, -1=ceiling
+	float3 color;
+	float floorDotThreshold = 0.6f;
+	float ceilingDotThreshold = -0.6f;
+	if (dotUp > 0) {
+		float mix = Clamp<float>(Map(dotUp, floorDotThreshold - 0.1f, floorDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(wallColor, floorColor, mix);
+	}
+	else {
+		float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(ceilColor, wallColor, mix);
+	}
+	//color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	// Roughness
+	float floorRoughness = 1.0f;
+	float wallAndCeilRoughness = 0.5f;
+	float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
+
+	outColor = color;
+	outRoughness = roughness;
+	metallicness = 0.f;
+}
+
+void MarchingCube::calcDirtH4Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness) {
+	float3 baseColor = float3(23.f, 37.f, 87.f) / 255.f; // dark blue
+	// Color
+	float3 floorColor = baseColor * 1.3f;
+	float3 wallColor = baseColor * 1.0f;
+	float3 ceilColor = baseColor * 0.85f;
+	float dotUp = normal.Dot(float3::Up); // 1=floor, 0=wall, -1=ceiling
+	float3 color;
+	float floorDotThreshold = 0.6f;
+	float ceilingDotThreshold = -0.6f;
+	if (dotUp > 0) {
+		float mix = Clamp<float>(Map(dotUp, floorDotThreshold - 0.1f, floorDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(wallColor, floorColor, mix);
+	}
+	else {
+		float mix = Clamp<float>(Map(dotUp, ceilingDotThreshold - 0.1f, ceilingDotThreshold + 0.1f, 0, 1), 0, 1);
+		color = Lerp<float3>(ceilColor, wallColor, mix);
+	}
+	//color *= RandomFloat(0.98f, 1.02f); // slight bump to color
+	// Roughness
+	float floorRoughness = 0.6f;
+	float wallAndCeilRoughness = 0.3f;
 	float roughness = (dotUp > floorDotThreshold ? floorRoughness : wallAndCeilRoughness);
 
 	outColor = color;

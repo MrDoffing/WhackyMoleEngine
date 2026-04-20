@@ -5,7 +5,7 @@
 #define __Terrain_hlsli__
 
 #define NR_DIGGHOLES 60
-#define NR_VOXEL_COMPONENTS 4
+#define NR_VOXEL_COMPONENTS 8
 #define MAX_LAYERS 10   // increase causes crash
 
 

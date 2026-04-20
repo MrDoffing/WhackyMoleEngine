@@ -61,6 +61,7 @@ enum class GameModeType : uint8_t {
 	FFA8P,
 	Teams2,
 	Teams4,
+	Adventure,
 	LENGTH
 };
 struct GameModeInfo {
@@ -87,6 +88,10 @@ const std::array<const GameModeInfo, (uint8_t)GameModeType::LENGTH> GAME_MODE_IN
 	GameModeInfo{ // Teams4
 		8, // playerCapacity
 		4, // teamCapacity
+	},
+	GameModeInfo{ // Adventure
+		4, // playerCapacity
+		1, // teamCapacity
 	},
 };
 

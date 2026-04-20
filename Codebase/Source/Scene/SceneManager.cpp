@@ -345,6 +345,128 @@ void SceneManager::generateCave(float scale, int nrOfPlayers, uint32_t seed, int
 	m_scene.m_mc->clearDiggHoles();
 }
 
+void SceneManager::generateAdventureCave(float scale, uint32_t seed)
+{
+	const LobbySettings& lobbySettings = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings();
+
+	const float density = 130 / 20;
+	int size = (int)density * (int)scale;
+	m_scene.m_mc->init(size, size, size, scale);
+
+	//int nrOfPlayers = 4;
+	//m_scene.m_mc->generateData_testCave(nrOfPlayers, seed);
+	//callSrand();
+
+	m_scene.m_mc->generateData_adventure();
+
+	if (m_scene.m_EnableTerrainCollision)
+		m_scene.m_mc->runQueuedMarchingCubes(*Physics::get());
+	else
+		m_scene.m_mc->runQueuedMarchingCubes();
+
+	auto lamdaMarkForDeletion = [](auto& obj) {obj->markForDeletion(); };
+	std::ranges::for_each(*m_scene.getGameObjects<DepositStation>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<Mineral>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<MineralShard>(), lamdaMarkForDeletion);
+	std::ranges::for_each(*m_scene.getGameObjects<DecorationObject>(), lamdaMarkForDeletion);
+
+	//// Create the deposit stations
+	//if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit stations
+	//	int nrOfStations = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().numberOfCarts;
+	//	for (size_t i = 0; i < nrOfStations; i++) {
+	//		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_DepositStation, float3(-5.0f));
+	//		DepositStation* station = static_cast<DepositStation*>(obj.get());
+	//		float mapHeight = m_scene.m_mc->getScale().y;
+	//		int stationIndex = (int)i;
+	//		station->init(mapHeight, stationIndex);
+	//	}
+	//}
+	//callSrand();
+
+	// spawn player at starting location
+	m_scene.getPlayer().setPosition(m_scene.m_mc->getPosition() + float3(0.5f, 1.f, 0.5f) * scale + float3(0, 0.5f, 0));
+
+	// mineral generation and placement
+	//int nrOfMinerals = lobbySettings.mineralDensity * int(lobbySettings.mapsize);
+	//std::vector<MineralPlacer::MineralInitializer> mineralInitializers = MineralPlacer::placeMinerals(*m_scene.m_mc.get(), nrOfMinerals);
+	//if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
+	//	for (const auto& mineralData : mineralInitializers)
+	//	{
+	//		std::shared_ptr<GameObject> mineral = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Mineral);
+	//		Mineral* mineralObj = static_cast<Mineral*>(mineral.get());
+	//		Mineral::InitParams params;
+	//		params.position = mineralData.transform.getPosition();
+	//		params.rotation = mineralData.transform.getRotation();
+	//		params.scale = mineralData.transform.getScale();
+	//		params.mineralColor = mineralData.mineralColor;
+	//		params.lightColor = mineralData.lightColor;
+	//		params.setIndex = mineralData.setIndex;
+	//		params.damage = mineralData.damage;
+	//		mineralObj->init(params);
+	//	}
+	//}
+	//callSrand();
+
+	// decorative objects generation and placement
+	//float decorMul = 3.f;
+	//float sizeFactor = pow(lobbySettings.mapsize / 20.f, 1.5f);
+	//int nrOfDecors = (int)(NR_OF_MINERALS_PER_PLAYER * decorMul * sizeFactor);
+	//if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn minerals
+	//	std::vector<DecorationObject::InitParams> decorationsInitParams = DecorationPlacer::placeDecorObjects(*m_scene.m_mc.get(), nrOfDecors);
+	//	for (auto& params : decorationsInitParams)
+	//	{
+	//		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_Decoration);
+	//		DecorationObject* decor = static_cast<DecorationObject*>(obj.get());
+	//		decor->init(params);
+	//	}
+	//}
+	//callSrand();
+
+	/* borders */
+	std::vector<float3> boxPositions = {
+		float3(1,0,0),
+		//float3(0,1,0),
+		float3(0,0,1),
+		float3(-1,0,0),
+		float3(0,-1,0),
+		float3(0,0,-1),
+	};
+	float boxWallWidth = 0.001f;
+	std::vector<float3> boxScales = {
+		float3(boxWallWidth,1,1),
+		//float3(1,boxWallWidth,1),
+		float3(1,1,boxWallWidth),
+		float3(boxWallWidth,1,1),
+		float3(1,boxWallWidth,1),
+		float3(1,1,boxWallWidth),
+	};
+	float4x4 mcMatrix = m_scene.m_mc->getMatrix();
+	for (size_t i = 0; i < boxPositions.size(); i++)
+	{
+		float3 pos = float3::Transform(float3(0.5f) + boxPositions[i] * 0.5f, mcMatrix);
+		float3 scale = boxScales[i] * m_scene.m_mc->getScale();
+		std::shared_ptr<ImpenetrableBox> box = std::make_shared<ImpenetrableBox>(pos, scale);
+		m_scene.addGameObject(box);
+	}
+
+	// hotspots
+	for (size_t i = 0; i < 20; i++)
+	{
+		MineralPlacer::placeHotspot(m_scene);
+	}
+
+	// generate terrain meshes
+	if (m_scene.m_EnableTerrainCollision)
+		m_scene.m_mc->runQueuedMarchingCubes(*Physics::get());
+	else
+		m_scene.m_mc->runQueuedMarchingCubes();
+
+	// place decor
+	//m_scene.m_mc->placeDecor();
+
+	m_scene.m_mc->clearDiggHoles();
+}
+
 void SceneManager::createPhysicsPlane(physx::PxTransform pos, float4 normal)
 {
 	Physics* physics = Physics::get();
@@ -762,6 +884,79 @@ void SceneManager::createCave()
 		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NOT_MatchState);
 		MatchState* state = static_cast<MatchState*>(obj.get());
 		state->init(lobbySettings, teamsInfo);
+	}
+}
+
+void SceneManager::createAdventure()
+{
+	//Client* networkClient = Network::getInstance();
+	m_mineralNetIDCount = 0;
+	m_srandTimesCalled = 0;
+
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	const I_LobbyMatchCom& lobbyCom = lobbyManager.getLobby();
+	const bool isLobbyOwner = lobbyCom.isLobbyOwner();
+	const std::vector<LobbyPlayerInfo> players = lobbyCom.getLobbyPlayers();
+	const LobbySettings& lobbySettings = lobbyCom.getLobbySettings();
+	const std::vector<LobbyTeamInfo> teamsInfo = lobbyCom.getLobbyTeams();
+	const size_t nrOfPlayers = players.size();
+
+	const float caveScale = 20.f;
+
+	// Setup scene
+	float3 sceneSize = float3::One * caveScale;
+	DirectX::BoundingBox sceneArea = DirectX::BoundingBox(sceneSize / 2.f, sceneSize / 2.f);
+	m_scene.init(sceneArea);
+
+	// Setup cave
+	generateAdventureCave(caveScale, lobbySettings.seed);
+
+	// Setup host specific objects
+	if (isLobbyOwner) {
+		//// Create worms
+		//size_t playerCount = players.size();
+		//size_t wormCount = lobbySettings.wormCount;
+		//createWorms(wormCount);
+
+		//// Create bots
+		//if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) {
+		//	const std::vector<std::shared_ptr<GameClientConnection>>& connections = Network::getInstance()->getGameServer()->getClients();
+		//	size_t playerIndex = 0;
+		//	for (auto connection : connections)
+		//	{
+		//		bool isBot = (connection->getConnection()->getConnectorType() == ConnectorType::Bot);
+		//		if (isBot) {
+		//			// find free lobby bot
+		//			const LobbyPlayerInfo* lobbyPlayerRef = nullptr;
+		//			size_t lobbySlotIndex = 0;
+		//			for (size_t i = playerIndex; i < players.size(); i++)
+		//			{
+		//				const LobbyPlayerInfo& lobbyPlayer = players[i];
+		//				if (lobbyPlayer.m_isBot) {
+		//					lobbyPlayerRef = &lobbyPlayer;
+		//					lobbySlotIndex = i;
+		//					playerIndex = i + 1; // next loop will start at next player
+		//					break;
+		//				}
+		//			}
+		//			if (lobbyPlayerRef) {
+		//				// create bot
+		//				std::shared_ptr<BotPlayer> bot = std::make_shared<BotPlayer>(*lobbyPlayerRef, connection->getClientId());
+		//				m_scene.addGameObject(bot);
+		//				bot->setPosition(m_scene.m_mc->getPlayerSpawnPositions()[lobbySlotIndex % m_scene.m_mc->getPlayerSpawnPositions().size()]); // pick random spawn location
+		//			}
+		//			else {
+		//				// should not occur
+		//				ErrorLogger::logError("Failed creating bot for match!");
+		//			}
+		//		}
+		//	}
+		//}
+
+		//// create match state
+		//std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NOT_MatchState);
+		//MatchState* state = static_cast<MatchState*>(obj.get());
+		//state->init(lobbySettings, teamsInfo);
 	}
 }
 

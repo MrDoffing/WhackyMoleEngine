@@ -57,7 +57,8 @@ private:
 		L"FFA 4P",
 		L"FFA 8P",
 		L"Teams 4v4",
-		L"Teams 2v2v2v2"
+		L"Teams 2v2v2v2",
+		L"Adventure",
 	};
 	const std::wstring GAMEMODE_FILTER_STRING[(uint8_t)GameModeType::LENGTH] = {
 		L"All",
@@ -65,6 +66,7 @@ private:
 		L"FFA 8P",
 		L"Teams 4v4",
 		L"Teams 2v2v2v2"
+		L"Adventure"
 	};
 	std::shared_ptr<DropDownSelection> m_lobbyCreation_gamemode;
 	std::shared_ptr<Button> m_lobbyCreation_createButton;

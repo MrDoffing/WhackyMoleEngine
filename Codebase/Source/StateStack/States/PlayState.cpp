@@ -13,23 +13,6 @@
 #include <algorithm>
 #include "Leaderboards.h"
 
-namespace
-{
-	bool comparePlayers(const ServerToClient::ScoreboardEntry& a, const ServerToClient::ScoreboardEntry& b)
-	{
-		if (a.bankedScore != b.bankedScore)
-			return a.bankedScore > b.bankedScore;
-		return a.inventoryScore > b.inventoryScore;
-	}
-
-	bool compareTeams(const ServerToClient::ScoreboardTeamEntry& a, const ServerToClient::ScoreboardTeamEntry& b)
-	{
-		if (a.bankedScore != b.bankedScore)
-			return a.bankedScore > b.bankedScore;
-		return a.inventoryScore > b.inventoryScore;
-	}
-}
-
 void PlayState::onEvent(const Event* e)
 {
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
@@ -701,7 +684,12 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_loadoutQuickViewUI->setIsRootParent(true);
 	}
 
-	m_sceneManager.load();
+	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
+	const GameModeType gamemode = lobbyManager.getLobby().getLobbySettings().gamemode;
+	if (gamemode == GameModeType::Adventure)
+		m_sceneManager.load([](SceneManager& sm) { sm.createAdventure(); });
+	else
+		m_sceneManager.load([](SceneManager& sm) { sm.createCave(); });	
 }
 
 PlayState::~PlayState()

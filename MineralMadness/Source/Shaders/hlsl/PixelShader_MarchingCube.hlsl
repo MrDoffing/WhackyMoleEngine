@@ -22,10 +22,6 @@ struct v2p
     float3 wNormal : WORLD_NORMAL;
     float drawMoss : DRAWMOSS;
     float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
-    float4 displacement : DISPLACEMENT;
-    int layer : LAYER;
-    int nrLayers : NR_LAYERS;
-
 };
 
 cbuffer terrainColor : register(b2)
@@ -126,60 +122,16 @@ float3 pickColorOption(float3 color, float3 otherColor, int option)
 
 ColorCalcOutput colorCalcRock(v2p ip)
 {
-    float3 rockColor = float3(ip.color); // Base color for the rocks
-    float3 mossColor = float3(0.5f, 0.6f, 0.05f); // default color for the moss         
+    float3 rockColor = float3(ip.color); // Base color for the rocks        
     // color experiments
-    mossColor = pickColorOption(mossColor, rockColor, (int) cb_terrain.coloringSetting); // comment out or set option 0 to disable
-    mossColor *= clamp(ip.displacement.w, 0.5, 1); // make darker when trampled
-    float3 mossColor2 = ComplementaryColor(saturate(mossColor * 1.5), -0.1); // set to a close color
-    
+
     float noiseScale = 3.f; // Scale of the noise
     float mossScale = 1.5f; // Scale of the moss patches
     float rockScale = 1.5f; // Scale of the rock pattern
     
-    float mossThreshold = 0.5f; // Threshold to determine moss coverage
-    float heightValue = ip.wPos.y / cb_terrain.mapHeight;
-    mossThreshold = lerp(.5f, .4f, heightValue);
-    float angleValue = dot(float3(0, 1, 0), ip.wNormal);
-    angleValue = angleValue * 0.5f + 0.5f; // map from [-1,1] to [0,1]
-    mossThreshold = lerp(0.7f, mossThreshold, angleValue);
-    //mossScale = lerp(5.f, 1.5f, heightValue);
-
-    float layerDistance = 0.06f / (float) ip.nrLayers;
     float3 fragPos = ip.wPos.xyz;
-    if (ip.layer > 0)
-    {
-        const float mossStraightness = true ? 0.75 : cb_global.test.x; //[0, 1]    0: first moss version, 1: straight cylinders, 0.9-ish more like Genshin
-        fragPos -= ip.wNormal * layerDistance * mossStraightness * ip.layer; // bring to original. idea more oval shape
-    }
-    fragPos -= ip.displacement.xyz; // so that the "same" moss is moved.
     float3 scaledPos = fragPos * noiseScale;
 
-    const float layerInfluence = ip.layer / cb_terrain.maxLayers;
-    float mossTexture = fbm(scaledPos * mossScale);
-    
-    float thresholdLeft = 1 - mossThreshold;
-    float mossFactor = step(mossThreshold, mossTexture * ip.drawMoss);
-    if (ip.layer > 0)
-    {
-        clip(mossFactor - 0.5f); // clip removes if negative
-        
-        // if large patch of moss, generate noisier fuzz
-        const float fuzzScale = 26;
-        float fuzz = smoothNoise(scaledPos * mossScale * fuzzScale);
-        const float layerDropoff = 0.25f;
-        clip(fuzz - (0.5 + layerInfluence * layerDropoff));
-
-            // slightly larger patches of color
-        fuzz = smoothNoise(scaledPos * mossScale * 3);
-        fuzz = stepify(fuzz, 8);
-        fuzz = lerp(fuzz, 1, 0.2);
-        mossTexture = lerp(mossTexture, map(stepify(fuzz, 8), 0, 1, 0.3, 1), 0.9); // less dark spots. looked worse with brighter/different tip color
-        mossColor = colorLerp(mossColor, mossColor2, ip.layer / (float) ip.nrLayers);
-    }
-    mossTexture = lerp(mossTexture, 1, 0.1); // brighten.        
-    //mossTexture = stepify(mossTexture, 6);
-    
     // calc rock (maybe move to function     
     const float degree = 33.; // default values for preview
     const int level = 4;
@@ -189,11 +141,11 @@ ColorCalcOutput colorCalcRock(v2p ip)
     rockTexture = map(rockTexture, 0, modulu - 1, 0.6f, 1.f);
     rockTexture = lerp(rockTexture, 1.f, 0.3f); // make brighter
     
-    float3 finalColor = lerp(rockColor * rockTexture, mossColor * mossTexture, mossFactor);
+    float3 finalColor = rockColor * rockTexture;
     
     ColorCalcOutput op;
     op.albedo = finalColor;
-    op.roughness = lerp(ip.roughness, 0.95, mossFactor);
+    op.roughness = ip.roughness;
     return op;
 }
 
@@ -221,10 +173,14 @@ ColorCalcOutput colorCalcFoam(v2p ip)
 //enum
 //class VoxelSubType : UINT8
 //{
-//	Bedrock = 0,    // indestructable
-//	Dirt    = 1,
-//	Mineral = 2,    // mineral handeled in other shader
-//	Foam    = 3,
+//	Bedrock, // indestructable
+//	Dirt,
+//	Dirt_H1,
+//	Dirt_H2,
+//	Dirt_H3,
+//	Dirt_H4,
+//	Mineral, // handled in other shader
+//	Foam,
 //	LENGTH
 //};
 
@@ -244,19 +200,14 @@ DeferredViews main(v2p ip)
     }
         
     ColorCalcOutput material = (ColorCalcOutput) 0;
-    const float comp[2] =
-    {
-        ip.voxelComponents[0] + ip.voxelComponents[1],
-                            ip.voxelComponents[3]
-    };
-    ip.drawMoss *= comp[0]; // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
-    if (comp[0])
-        material = material.add(colorCalcRock(ip).mul(comp[0])); // Extra layer clipping is done here. Keep this first to save some work.
-    else
-        clip(-ip.layer);
-    
-    if (comp[1])
-        material = material.add(colorCalcFoam(ip).mul(comp[1]));
+    const float componentSum = 1.f; // sum of voxel components should be 1
+    const float mineralQuantity = ip.voxelComponents[6];
+    const float foamQuantity = ip.voxelComponents[7];
+    const float rockQuantity = componentSum - mineralQuantity - foamQuantity; // ignore mineral and foam
+    if (rockQuantity)
+        material = material.add(colorCalcRock(ip).mul(rockQuantity)); // Extra layer clipping is done here. Keep this first to save some work.
+    else if (foamQuantity)
+        material = material.add(colorCalcFoam(ip).mul(foamQuantity));
     views.albedo = float4(material.albedo, 1.f);
     views.roughness = material.roughness;
     return views;

@@ -19,12 +19,14 @@ static void InitializeGameModeStrings() {
 	GAMEMODE_TYPE_STRING[2] = Localization::getWString(L"ui.lobby.ffa_8p");
 	GAMEMODE_TYPE_STRING[3] = Localization::getWString(L"ui.lobby.teams_4v4");
 	GAMEMODE_TYPE_STRING[4] = Localization::getWString(L"ui.lobby.teams_2v2v2v2");
+	GAMEMODE_TYPE_STRING[5] = Localization::getWString(L"ui.lobby.adventure");
 
 	GAMEMODE_FILTER_STRING[0] = Localization::getWString(L"ui.lobby.all");
 	GAMEMODE_FILTER_STRING[1] = Localization::getWString(L"ui.lobby.ffa_4p");
 	GAMEMODE_FILTER_STRING[2] = Localization::getWString(L"ui.lobby.ffa_8p");
 	GAMEMODE_FILTER_STRING[3] = Localization::getWString(L"ui.lobby.teams_4v4");
 	GAMEMODE_FILTER_STRING[4] = Localization::getWString(L"ui.lobby.teams_2v2v2v2");
+	GAMEMODE_FILTER_STRING[5] = Localization::getWString(L"ui.lobby.adventure");
 }
 
 struct LobbyListItemInfo
@@ -105,6 +107,9 @@ public:
 			break;
 		case GameModeType::Teams4:
 			wstr_gamemode = Localization::getWString(L"ui.lobby.teams_2v2v2v2");
+			break;
+		case GameModeType::Adventure:
+			wstr_gamemode = Localization::getWString(L"ui.lobby.adventure");
 			break;
 		}
 		m_text_gamemode->setText(wstr_gamemode);

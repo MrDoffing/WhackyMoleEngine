@@ -142,7 +142,7 @@ void PlayerClient::_draw(const float4x4& matrix)
 			drawMovementTool = !drawMovementTool;
 #endif
 		if (drawMovementTool && m_movementTool)
-		{			
+		{
 			m_movementTool->draw();
 		}
 
@@ -259,8 +259,9 @@ void PlayerClient::initPhysicsFilter()
 void PlayerClient::onInitilization()
 {
 	LobbyPlayerInfo playerInfo;
-	if(Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId(), playerInfo)) {
-		PlayerData data;
+	const GameModeType gamemode = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().gamemode;
+	PlayerData data;
+	if (Network::getInstance()->getLobbyManager().getLobby().getLobbyPlayer(Network::getInstance()->getSteamId(), playerInfo)) {
 		data.clientId = Network::getInstance()->getClientId();
 		data.steamId = playerInfo.m_steamId;
 		data.name = playerInfo.m_name;
@@ -270,7 +271,14 @@ void PlayerClient::onInitilization()
 		data.health = 100.f;
 		data.scoreBank = 0;
 		data.scoreBag = 0;
-		data.loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
+		if (gamemode == GameModeType::Adventure) {
+			data.loadoutInfo.m_explosionToolType = ExplosionToolType::LENGTH;
+			data.loadoutInfo.m_meleeToolType = MeleeToolType::Shovel;
+			data.loadoutInfo.m_movementToolType = MovementToolType::LENGTH;
+			data.loadoutInfo.m_scannerToolType = ScannerToolType::TerrainScanner;
+		}
+		else
+			data.loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
 
 		std::shared_ptr<GameObject> playerState = getScene()->createNetworkGameObject(Scene::NetworkClass::NOT_PlayerState);
 		m_playerState = static_cast<PlayerState*>(playerState.get());
@@ -297,16 +305,21 @@ void PlayerClient::onInitilization()
 	m_depositEffect.link(getScene());
 	m_depositEffect.init();
 
-	PlayerLoadoutInfo& loadoutInfo = Network::getInstance()->getPlayerLoadoutInfo();
-	m_explosionTool = CreateExplosionTool(loadoutInfo.m_explosionToolType);
-	m_explosionTool->link(getScene());
-	m_explosionTool->onInitilization();
-	m_movementTool = CreateMovementTool(loadoutInfo.m_movementToolType, *this, *m_playerState);
-	m_movementTool->link(getScene());
-	m_movementTool->onInitilization();
-	m_meleeTool = CreateMeleeTool(loadoutInfo.m_meleeToolType);
-	m_meleeTool->link(getScene());
-	m_meleeTool->onInitilization();
+	m_explosionTool = CreateExplosionTool(data.loadoutInfo.m_explosionToolType);
+	if (m_explosionTool) {
+		m_explosionTool->link(getScene());
+		m_explosionTool->onInitilization();
+	}
+	m_movementTool = CreateMovementTool(data.loadoutInfo.m_movementToolType, *this, *m_playerState);
+	if (m_movementTool) {
+		m_movementTool->link(getScene());
+		m_movementTool->onInitilization();
+	}
+	m_meleeTool = CreateMeleeTool(data.loadoutInfo.m_meleeToolType);
+	if (m_meleeTool) {
+		m_meleeTool->link(getScene());
+		m_meleeTool->onInitilization();
+	}
 
 	sendHealthFeedback(0);	// init health UI
 
@@ -314,7 +327,7 @@ void PlayerClient::onInitilization()
 	m_animated_character.load("Mole.fbx");
 	m_eyeR.load("Mole_Eyes_Normal_R.fbx");
 	m_eyeL.load("Mole_Eyes_Normal_L.fbx");
-	m_hat.load(hatModelNames[(int)loadoutInfo.m_hatType]);
+	m_hat.load(hatModelNames[(int)data.loadoutInfo.m_hatType]);
 	m_mineralBag.load("bag.fbx");
 }
 
@@ -676,7 +689,8 @@ void PlayerClient::_update(float dt)
 
 		// handle air time achievement
 		if (!m_unlockedAirTimeAchievement) {
-			if (isOnGround() || m_movementTool->isMovementActive() || !isAlive())
+			const bool movementActive = (m_movementTool && m_movementTool->isMovementActive());
+			if (isOnGround() || movementActive || !isAlive())
 				m_airTimeTimer = 0.f;
 			else
 				m_airTimeTimer += dt;
@@ -1050,7 +1064,7 @@ void PlayerClient::onStateMachineTransition(StateMachineModeId from, StateMachin
 	m_animated_character.setNextAnimation(nextMode.m_animationType, nextMode.m_animationSpeed);
 	// Sync animation
 	getPlayerState()->syncAnimation(event);
-	
+
 	/* DEBUGGING */
 	//ErrorLogger::log(PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)from) + " -> " + 
 	//	PlayerStateMachine::ModeId::ToString((PlayerStateMachine::ModeId::Enum)to) + 
@@ -1084,6 +1098,45 @@ bool PlayerClient::pickupPowerup(PowerupType type)
 	}
 
 	return m_pickedUpPowerup;
+}
+
+void PlayerClient::setExplosiveTool(ExplosionToolType tool)
+{
+	if (m_explosionTool) {
+		m_explosionTool->unlink();
+		m_explosionTool.reset();
+	}
+	m_explosionTool = CreateExplosionTool(tool);
+	if (m_explosionTool) {
+		m_explosionTool->link(getScene());
+		m_explosionTool->onInitilization();
+	}
+}
+
+void PlayerClient::setMeleeTool(MeleeToolType tool)
+{
+	if (m_meleeTool) {
+		m_meleeTool->unlink();
+		m_meleeTool.reset();
+	}
+	m_meleeTool = CreateMeleeTool(tool);
+	if (m_meleeTool) {
+		m_meleeTool->link(getScene());
+		m_meleeTool->onInitilization();
+	}
+}
+
+void PlayerClient::setMovementTool(MovementToolType tool)
+{
+	if (m_movementTool) {
+		m_movementTool->unlink();
+		m_movementTool.reset();
+	}
+	m_movementTool = CreateMovementTool(tool, *this, *m_playerState);
+	if (m_movementTool) {
+		m_movementTool->link(getScene());
+		m_movementTool->onInitilization();
+	}
 }
 
 void PlayerClient::onHealthChanged(float previousHealth)

@@ -37,7 +37,7 @@ class MarchingCube : public DrawableObject
 		float3 color;
 		float roughness = 0.f;
 		float metallicness = 0.f;
-		float4 voxelComponents = float4(0.f);
+		std::array<float, (int)VoxelSubType::LENGTH> voxelComponents = { 0 };
 	};
 
 	/* Set of vertices that forms a triangle */
@@ -67,6 +67,7 @@ private:
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_mineral = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubesMineral);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_shadow = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubes);
 	std::shared_ptr< PipelineInstance> m_pipelineInstance_scanning = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubeScanning);
+	std::shared_ptr< PipelineInstance> m_pipelineInstance_moss = std::make_shared<PipelineInstance>(PipelineStateIdentifier::State_MarchingCubesMoss);
 	bool m_drawScanner = false;
 
 	VertexBuffer<VertexData> m_vertexBuffer;
@@ -102,10 +103,14 @@ private:
 	std::vector<std::shared_ptr<PipelineInstanceBase>> _getShadowInstances(const float4x4 matrix) override;
 
 	void calcDirtMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
+	void calcDirtH1Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
+	void calcDirtH2Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
+	void calcDirtH3Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
+	void calcDirtH4Material(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcBedrockMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcMineralMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness, float& metallicness);
 	void calcFoamMaterial(float3 tri, float3 normal, float3& outColor, float& outRoughness);
-	
+
 public:
 	MarchingCube();
 	~MarchingCube();

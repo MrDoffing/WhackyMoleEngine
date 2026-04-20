@@ -2,13 +2,11 @@
 #include "RepositoryInterfaces.h"
 #include "ThreadedResource.h"
 
-class ResourceItem : public ThreadedResourceItem
+class ResourceItem
 {
 public:
 	ResourcePtr m_data = nullptr; //owner
 	bool m_success = false;
-
-	void onLoad() override { }
 
 	ResourceItem(std::string path, I_ResourceRepository* repositoryPtr) {
 		m_data = repositoryPtr->loadResource(path);
@@ -53,10 +51,10 @@ public:
 	bool read(std::string path, bool asynchronous) {
 		m_latestCall_isAsynchronous = asynchronous; // remember call and reuse for hotreloading
 		if (asynchronous) {
-			m_resource.load(path, m_repositoryPtr);
+			m_resource.load({}, path, m_repositoryPtr);
 		}
 		else {
-			m_resource.loadSynchronous(path, m_repositoryPtr);
+			m_resource.loadSynchronous({}, path, m_repositoryPtr);
 		}
 		m_path = path;
 		m_latestReadTime = readAgeOfFile();
@@ -64,7 +62,7 @@ public:
 		return true;
 	}
 	void setResource(std::string path, const ResourcePtr resource) {
-		m_resource.loadSynchronous(resource);
+		m_resource.loadSynchronous({}, resource);
 		m_path = path;
 		m_latestReadTime = 0;
 	}

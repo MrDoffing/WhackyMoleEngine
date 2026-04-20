@@ -161,7 +161,7 @@ UIChallengeMode_Rules::UIChallengeMode_Rules(UIPosition position)
 		}
 
 		const std::array<std::wstring, (int)GameModeType::LENGTH> gameModeLocalization = {
-			L"", L"ui.lobby.ffa_4p", L"ui.lobby.ffa_8p", L"ui.lobby.teams_4v4", L"ui.lobby.teams_2v2v2v2"
+			L"", L"ui.lobby.ffa_4p", L"ui.lobby.ffa_8p", L"ui.lobby.teams_4v4", L"ui.lobby.teams_2v2v2v2", L"ui.lobby.adventure"
 		};
 		LobbySettings settings;
 		settings.gamemode = GameModeType::FFA4P;

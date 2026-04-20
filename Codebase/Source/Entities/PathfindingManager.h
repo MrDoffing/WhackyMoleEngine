@@ -87,11 +87,9 @@ private:
 		return cost;
 	}
 
-	struct PathfindingPoints : public ThreadedResourceItem {
+	struct PathfindingPoints {
 		std::vector<float3> points;
-		void onLoad() override {}
 		PathfindingPoints(float3 startPosition, float3 endPosition, PathfindingManager* m, PathSearchParams searchParams) {
-
 			points = m->pathfind(startPosition, endPosition, searchParams);
 		}
 	};
@@ -108,7 +106,7 @@ private:
 		ThreadedResource<PathfindingPoints> resource;
 		void load(PathfindingManager* m) {
 			active = true;
-			resource.load(start, end, m, searchParameters);
+			resource.load({}, start, end, m, searchParameters);
 		}
 	};
 	std::vector<std::shared_ptr<PathRequest>> m_requests;

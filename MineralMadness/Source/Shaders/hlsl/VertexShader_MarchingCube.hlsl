@@ -1,16 +1,16 @@
 #include "Headers/Terrain.hlsli"
 
-struct VertexInput 
+struct VertexInput
 {
     float3 pos : POSITION;
     float3 norm : NORMAL;
 };
-struct MaterialInput 
+struct MaterialInput
 {
     float3 color : COLOR;
     float roughness : ROUGHNESS;
     float metallicness : METALLICNESS;
-    float4 voxelComponents : VOXELCOMPONENT;
+    float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
 };
 
 
@@ -24,7 +24,7 @@ struct v2p
     float metallicness : METALLICNESS;
     float4 wPos : WORLD_POSITION;
     float3 wNormal : WORLD_NORMAL;
-    float drawMoss : DRAWMOSS;
+    float drawMoss : DRAWMOSS; // unused in this shader
     float voxelComponents[NR_VOXEL_COMPONENTS] : VOXELCOMPONENT; // size = nr voxel component
 };
 
@@ -43,36 +43,9 @@ cbuffer terrainColor : register(b2)
     TerrainInfo cb_terrain;
 }
 
-float easeInCubic(float x)
-{
-    return x * x;
-}
-
-float easeOutCubic(float x)
-{
-    return 1 - pow(1 - x, 3);
-}
-
-float getElement(float4 v, int el)
-{
-    switch (el)
-    {
-        case 0:
-            return v.x;
-        case 1:
-            return v.y;
-        case 2:
-            return v.z;
-        case 3:
-            return v.w;   
-        default:
-            return 0.f;
-    }
-}
-
 v2p main(VertexInput vertex, MaterialInput material)
 {
-    v2p output = (v2p)0;
+    v2p output = (v2p) 0;
     
     output.wPos = mul(float4(vertex.pos, 1), cb_objMatrices.worldMatrix); // world space
     output.wNormal = mul(float4(vertex.norm, 0), cb_objMatrices.worldInvTransMatrix).xyz; // world space
@@ -80,8 +53,6 @@ v2p main(VertexInput vertex, MaterialInput material)
     output.color = material.color;
     output.roughness = material.roughness;
     output.metallicness = material.metallicness;
-
-    
     
     output.vPos = mul(output.wPos, cb_camMatrices.viewMatrix); // view space
     output.hPos = mul(output.vPos, cb_camMatrices.projMatrix); // homogenous space
@@ -89,45 +60,7 @@ v2p main(VertexInput vertex, MaterialInput material)
     output.vNormal = mul(float4(output.wNormal, 0), cb_camMatrices.viewMatrix).xyz; // view space
     output.vNormal = normalize(output.vNormal);
     
-    float drawMoss = 1.f;
-    for (int i = 0; i < NR_DIGGHOLES; i++)
-    {
-        if (cb_terrain.diggHoles[i].w == 0)
-            continue;
-        
-        float v = pointInSphere(output.wPos.xyz, cb_terrain.diggHoles[i].xyz, cb_terrain.diggHoles[i].w);
-        v = pow(v, 3);
-
-        drawMoss = min(drawMoss, v);
-    }   
-    output.drawMoss = drawMoss;
+    output.voxelComponents = material.voxelComponents;
     
-    
-    for (int k = 0; k < NR_VOXEL_COMPONENTS; k++)
-    {
-        const float val = getElement(material.voxelComponents, k);
-        const int index = floor(val);
-        const float weight = frac(val);
-        
-        switch (index) // equivalent to output.voxelComponents[index] = weight, but fixes stupid l-value restriction
-        {
-            case 0:
-                output.voxelComponents[0] = weight;
-                break;
-            case 1:
-                output.voxelComponents[1] = weight;
-                break;
-            case 2:
-                output.voxelComponents[2] = weight;
-                break;
-            case 3:
-                output.voxelComponents[3] = weight;
-                break;
-            // Add more cases if you have more components
-            default:
-                // Handle unexpected indices
-                break;
-        }
-    }
     return output;
 }

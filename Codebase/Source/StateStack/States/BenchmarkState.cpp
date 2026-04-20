@@ -109,7 +109,7 @@ void BenchmarkState::calculateResults()
 
 BenchmarkState::BenchmarkState() : StateItem("BenchmarkState")
 {
-	m_sceneManager.load();
+	m_sceneManager.load([](SceneManager& sm) { sm.createCave(); });
 	EventListener::attach<FPSEvent>();
 	EventListener::attach<BenchmarkFinishedEvent>();
 

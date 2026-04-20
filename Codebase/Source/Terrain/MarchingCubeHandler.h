@@ -160,6 +160,8 @@ private:
 	void read_sceneNode_internal(std::ifstream& file) override;
 	void write_sceneNode_internal(std::ofstream& file) override;
 
+	void eraseTerrain_cube(float3 worldPos, float3 worldSize, float smoothingDataRange = 1.f);
+
 	void eraseDecor_sphere(float3 worldPos, float radius);
 	void addDiggHole(float3 worldPos, float radius);
 	void updateMossDisplacements();
@@ -235,6 +237,9 @@ public:
 	void generateData_fill();
 
 	void generateData_testCave(int nrOfPlayers = 2, unsigned int seed = rand());
+
+	void generateData_fillWithLayers();
+	void generateData_adventure();
 
 	void placeDecor();
 

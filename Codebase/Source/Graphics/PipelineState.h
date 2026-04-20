@@ -71,6 +71,7 @@ enum PipelineStateIdentifier
 	State_MarchingCubes,
 	State_MarchingCubesMineral,
 	State_MarchingCubeScanning,
+	State_MarchingCubesMoss,
 	State_LineBatch,
 	State_PasteSRV,
 	State_SSAO,

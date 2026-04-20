@@ -123,8 +123,8 @@ bool MarchingCubeHandler::queueMarchingCube_pixelIndex(int3 pixelIdx)
 	// add to queue
 	bool addedAnyCubeToQueue = queueMarchingCube(cubeIdx);
 	// check if adjacent
-	bool isAtEdge = (restIdx.x == 0 || restIdx.y == 0 || restIdx.z == 0 || 
-					 restIdx.x == dataStride.x - 1 || restIdx.y == dataStride.y - 1 || restIdx.z == dataStride.z - 1);
+	bool isAtEdge = (restIdx.x == 0 || restIdx.y == 0 || restIdx.z == 0 ||
+		restIdx.x == dataStride.x - 1 || restIdx.y == dataStride.y - 1 || restIdx.z == dataStride.z - 1);
 	if (isAtEdge) {
 		// add adjacent cubes
 		for (int ix = 0; ix < 3; ix++)
@@ -510,6 +510,39 @@ void MarchingCubeHandler::write_sceneNode_internal(std::ofstream& file)
 	fileWrite(file, m_sizeZ);
 	fileWrite(file, getScale().x);
 	fileWrite(file, m_latestSeed);
+}
+
+void MarchingCubeHandler::eraseTerrain_cube(float3 worldPos, float3 worldSize, float smoothingDataRange)
+{
+	Profiler::start("damageSphere");
+	const float3 lPos = translateWorldToDataSpace(worldPos);
+	float3 lSize = worldSize * float3((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ) / getScale();
+
+	for (int iz = (int)max(0, ceilf(lPos.z)); iz < (int)min(floorf(lPos.z + lSize.z), m_sizeZ - 1); iz++)
+	{
+		for (int iy = (int)max(0, ceilf(lPos.y)); iy < (int)min(floorf(lPos.y + lSize.y), m_sizeY - 1); iy++)
+		{
+			for (int ix = (int)max(0, ceilf(lPos.x)); ix < (int)min(floorf(lPos.x + lSize.x), m_sizeX - 1); ix++)
+			{
+				float3 point = float3((float)ix, (float)iy, (float)iz);
+				float distToCubeEdge = smoothingDataRange;
+				distToCubeEdge = min(distToCubeEdge, abs(lPos.x - point.x));
+				distToCubeEdge = min(distToCubeEdge, abs(lPos.y - point.y));
+				distToCubeEdge = min(distToCubeEdge, abs(lPos.z - point.z));
+				distToCubeEdge = min(distToCubeEdge, abs((lPos.x + lSize.x) - point.x));
+				distToCubeEdge = min(distToCubeEdge, abs((lPos.y + lSize.y) - point.y));
+				distToCubeEdge = min(distToCubeEdge, abs((lPos.z + lSize.z) - point.z));
+				float falloff = Map(distToCubeEdge, 0, smoothingDataRange, 0, 1);
+				float pixelFade = Clamp<float>(falloff, 0, 1);
+				UINT8 voxelDamage = UINT8(pixelFade * 255.f);
+				MCVoxel pix = getTerrainPixel(ix, iy, iz);
+				pix.setMassAndKeepProportions(255 - voxelDamage);
+				setTerrainPixel(ix, iy, iz, pix);
+				queueMarchingCube_pixelIndex(int3(ix, iy, iz));
+			}
+		}
+	}
+	Profiler::stop();
 }
 
 float3 MarchingCubeHandler::translateDataToWorldSpace(int3 dataIdx) const
@@ -1127,15 +1160,19 @@ float3 MarchingCubeHandler::sampleTerrainColor(float3 worldPosition)
 
 float3 MarchingCubeHandler::sampleTerrainColor_localSpace(float3 localPosition)
 {
-	auto closestToPosition = [&](VoronoiPoint& lhs, VoronoiPoint& rhs)
-		{
-			const float dist = (lhs.pos - localPosition).LengthSquared();
-			const float dist2 = (rhs.pos - localPosition).LengthSquared();
-			return dist < dist2;
-		};
-	const VoronoiPoint pickedVoiPoint = *std::ranges::min_element(m_voronoiPoints, closestToPosition);
+	if (m_voronoiPoints.empty())
+		return float3::Zero;
+	else {
+		auto closestToPosition = [&](VoronoiPoint& lhs, VoronoiPoint& rhs)
+			{
+				const float dist = (lhs.pos - localPosition).LengthSquared();
+				const float dist2 = (rhs.pos - localPosition).LengthSquared();
+				return dist < dist2;
+			};
+		const VoronoiPoint pickedVoiPoint = *std::ranges::min_element(m_voronoiPoints, closestToPosition);
 
-	return pickedVoiPoint.color;
+		return pickedVoiPoint.color;
+	}
 }
 
 void MarchingCubeHandler::runAllMarchingCubes(Physics& physics)
@@ -1497,6 +1534,100 @@ void MarchingCubeHandler::generateData_testCave(int nrOfPlayers, unsigned int se
 		m_playerSpawnPositions.at(i) = nearestPoint.pos;
 	}
 	Profiler::stop();
+}
+
+void MarchingCubeHandler::generateData_fillWithLayers()
+{
+	std::vector<float3> perlinNoisePoints;
+	float volume = getScale().x * getScale().x * 1.f;
+	int points = (int)round(volume);
+	for (size_t i = 0; i < points; i++)
+		perlinNoisePoints.push_back(float3(RandomFloat(), RandomFloat(), RandomFloat()));
+
+	std::vector<std::vector<float>> perlinTexture;
+	perlinTexture.resize(m_sizeX);
+	for (size_t ix = 0; ix < perlinTexture.size(); ix++)
+	{
+		perlinTexture[ix].resize(m_sizeY);
+		for (size_t iy = 0; iy < perlinTexture[ix].size(); iy++)
+		{
+			perlinTexture[ix][iy] = samplePerlin(perlinNoisePoints, float2((float)ix / m_sizeX, (float)iy / m_sizeY));
+		}
+	}
+
+	float scale = getScale().x;
+	for (int iz = 0; iz < m_sizeZ; iz++)
+	{
+		for (int iy = 0; iy < m_sizeY; iy++)
+		{
+			for (int ix = 0; ix < m_sizeX; ix++)
+			{
+				float3 np = float3((float)ix, (float)iy, (float)iz) / float3((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
+				float3 wp = np * scale;
+
+				float perlinX = perlinTexture[iy][iz];
+				float perlinY = perlinTexture[ix][iz];
+				float perlinZ = perlinTexture[ix][iy];
+
+				float edgeLerpF = 0.f;
+				{ // bedrock edge fade
+					float waveMin = 0.f;
+					float waveMax = 0.6f;
+					float smoothDist = 0.4f;
+					float waveFX = Map(perlinX, 0, 1, waveMin, waveMax);
+					float waveFY = Map(perlinY, 0, 1, waveMin, waveMax);
+					float waveFZ = Map(perlinZ, 0, 1, waveMin, waveMax);
+					float lerpFX1 = Clamp<float>(Map(wp.x - waveFX, 0, smoothDist, 1, 0), 0, 1);
+					float lerpFX2 = Clamp<float>(Map(abs(wp.x - scale) - waveFX, 0, smoothDist, 1, 0), 0, 1);
+					float lerpFY1 = Clamp<float>(Map(wp.y - waveFY, 0, smoothDist, 1, 0), 0, 1);
+					float lerpFY2 = Clamp<float>(Map(abs(wp.y - scale) - waveFY, 0, smoothDist, 1, 0), 0, 1);
+					float lerpFZ1 = Clamp<float>(Map(wp.z - waveFZ, 0, smoothDist, 1, 0), 0, 1);
+					float lerpFZ2 = Clamp<float>(Map(abs(wp.z - scale) - waveFZ, 0, smoothDist, 1, 0), 0, 1);
+					for (float v : {lerpFX1, lerpFX2, lerpFY1, lerpFY2, lerpFZ1, lerpFZ2})
+						edgeLerpF = max(edgeLerpF, v);
+				}
+				// H1 -> H2 edge fade
+				VoxelSubType dirtHX = VoxelSubType::Dirt_H1;
+				const float waveIntensity = 1.f;
+				float H1Height = (3.f / 4) * scale; // base height
+				H1Height += Map(perlinY, 0, 1, -0.5f, 0.5f) * waveIntensity; // apply perlin noise
+				float H2Height = (2.f / 4) * scale; // base height
+				H2Height += Map(perlinY, 0, 1, -0.5f, 0.5f) * waveIntensity; // apply perlin noise
+				float H3Height = (1.f / 4) * scale; // base height
+				H3Height += Map(perlinY, 0, 1, -0.5f, 0.5f) * waveIntensity; // apply perlin noise
+				if (wp.y > H1Height) { // H1
+					dirtHX = VoxelSubType::Dirt_H1;
+				}
+				else if (wp.y > H2Height) { // H2
+					dirtHX = VoxelSubType::Dirt_H2;
+				}
+				else if (wp.y > H3Height) { // H3
+					dirtHX = VoxelSubType::Dirt_H3;
+				}
+				else { // H4
+					dirtHX = VoxelSubType::Dirt_H4;
+				}
+				MCVoxel vox;
+				vox.setComponent(VoxelSubType::Bedrock, UINT8(edgeLerpF * 255.f));
+				vox.setComponent(dirtHX, UINT8((1.f - edgeLerpF) * 255.f));
+				// set terrain data
+				setTerrainPixel(ix, iy, iz, vox);
+			}
+		}
+	}
+}
+
+void MarchingCubeHandler::generateData_adventure()
+{
+	generateData_fillWithLayers();
+
+	float3 mcPosition = getPosition();
+	float3 mcScale = getScale();
+	float3 cubePos1 = mcPosition + mcScale * float3(0, 0.9f, 0);
+	float3 cubePos2 = mcPosition + mcScale;
+	eraseTerrain_cube(cubePos1, cubePos2 - cubePos1);
+
+	setupVoronoiColoring();
 }
 
 void MarchingCubeHandler::placeDecor()

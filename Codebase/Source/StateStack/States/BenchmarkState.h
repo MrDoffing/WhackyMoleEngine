@@ -13,7 +13,7 @@ class BenchmarkState : public StateItem, public EventListener
 {
 private:
 	//SceneManager m_sceneManager;
-	ThreadedResource<SceneManagerLoader> m_sceneManager;
+	ThreadedResource<SceneManager> m_sceneManager;
 	bool m_loaded = false;
 
 	// General UI components for the HUD

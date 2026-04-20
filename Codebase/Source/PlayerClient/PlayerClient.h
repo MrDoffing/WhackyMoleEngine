@@ -223,4 +223,8 @@ public:
 	bool havePowerupCapacity();
 	// Adds a powerup to the players powerup queue. If failed to pickup powerup, for example capacity is full, it returns false.
 	bool pickupPowerup(PowerupType type);
+
+	void setExplosiveTool(ExplosionToolType tool);
+	void setMeleeTool(MeleeToolType tool);
+	void setMovementTool(MovementToolType tool);
 };

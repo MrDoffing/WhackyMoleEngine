@@ -28,7 +28,7 @@
 class PlayState : public StateItem, public EventListener
 {
 private:
-	ThreadedResource<SceneManagerLoader> m_sceneManager;
+	ThreadedResource<SceneManager> m_sceneManager;
 	bool m_loaded = false;
 	bool m_matchStarted = false;
 

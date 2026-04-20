@@ -2069,7 +2069,7 @@ LobbyV2UIState::LobbyV2UIState() : StateItem("LobbyV2UIState")
 							}
 							{ // element
 								const std::vector<std::wstring> gamemodesStr = {
-								Localization::getWString(L"ui.lobby.ffa_4p"), Localization::getWString(L"ui.lobby.ffa_8p"), Localization::getWString(L"ui.lobby.teams_4v4"), Localization::getWString(L"ui.lobby.teams_2v2v2v2")
+								Localization::getWString(L"ui.lobby.ffa_4p"), Localization::getWString(L"ui.lobby.ffa_8p"), Localization::getWString(L"ui.lobby.teams_4v4"), Localization::getWString(L"ui.lobby.teams_2v2v2v2"), Localization::getWString(L"ui.lobby.adventure")
 								};
 								const float2 size(500.f, 50.f);
 								std::shared_ptr<UIFlipSelector> node = std::make_shared<UIFlipSelector>(UIPosition(float2(itemRect.right - 25.f, (itemRect.top + itemRect.bottom) / 2), size, HorAlign::Right, VerAlign::Center));

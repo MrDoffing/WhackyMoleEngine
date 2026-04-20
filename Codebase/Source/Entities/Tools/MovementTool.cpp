@@ -74,8 +74,8 @@ std::unique_ptr<MovementTool> CreateMovementTool(MovementToolType toolType, Char
 	switch (toolType)
 	{
 	default:
-		ErrorLogger::logWarning("Movement Tool (" + std::to_string((UINT8)toolType) + ") not implemented! Creating default instead.");
-		// Fall through
+		ErrorLogger::logWarning("Movement Tool (" + std::to_string((UINT8)toolType) + ") not implemented!");
+		break;
 	case MovementToolType::Grapple:
 		toolPtr = std::make_unique<GrappleTool>(controller, playerState);
 		break;
