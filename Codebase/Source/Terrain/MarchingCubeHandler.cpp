@@ -224,8 +224,9 @@ void MarchingCubeHandler::onInternalMessage(int type, DataStream& message)
 		float3 worldPosition;
 		float worldRadius;
 		float smoothingDataRange;
-		message >> worldPosition >> worldRadius >> smoothingDataRange;
-		damageSphere(worldPosition, worldRadius, smoothingDataRange);
+		VoxelBitMask voxelMask;
+		message >> worldPosition >> worldRadius >> smoothingDataRange >> voxelMask;
+		damageSphere(worldPosition, worldRadius, smoothingDataRange, voxelMask);
 		break;
 	}
 }
@@ -1826,48 +1827,14 @@ float3 MarchingCubeHandler::getVoxelSize() const
 	return getScale() / float3((float)m_sizeX, (float)m_sizeY, (float)m_sizeZ);
 }
 
-void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange)
-{
-	Profiler::start("damageSphere");
-	const float3 pos = translateWorldToDataSpace(worldPos);
-	const float radius = translateWorldLengthToDataSpace(worldRadius);
-
-	//raise destruction
-	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
-	{
-		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
-		{
-			for (int ix = (int)max(0, floorf(pos.x - radius)); ix < (int)min(ceilf(pos.x + radius), m_sizeX - 1); ix++)
-			{
-				float3 testAgainst = float3((float)ix, (float)iy, (float)iz);
-				float length = (pos - testAgainst).Length();
-				if (length < radius)
-				{
-					float falloff = Map(length, radius - smoothingDataRange, radius, 1, 0);
-					float pixelFade = Clamp<float>(falloff, 0, 1);
-					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
-					MCVoxel pix = getTerrainPixel(ix, iy, iz);
-					pix.destroy(voxelDamage);
-					setTerrainPixel(ix, iy, iz, pix);
-					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
-				}
-			}
-		}
-	}
-	Profiler::stop();
-
-	// destroy decor
-	eraseDecor_sphere(worldPos, worldRadius);
-	addDiggHole(worldPos, worldRadius);
-}
-
-void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents)
+VoxelDestruction MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, const VoxelBitMask& voxelMask)
 {
 	Profiler::start("damageSphere");
 	float3 pos = translateWorldToDataSpace(worldPos);
 	const float radius = translateWorldLengthToDataSpace(worldRadius);
 
 	//raise destruction
+	VoxelDestruction destructionArray = { 0 };
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
 	{
 		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
@@ -1882,16 +1849,12 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
 					MCVoxel pixCopy = pix;
-					pix.destroy(voxelDamage);
+					pix.destroy(voxelDamage, voxelMask);
 					setTerrainPixel(ix, iy, iz, pix);
 					queueMarchingCube_pixelIndex(int3(ix, iy, iz));
 
-					//for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-					//	if (pixCopy.components[i] > 0 && pix.components[i] == 0)
-					//		destroyedComponents[i]++;
-					//}
 					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+						destructionArray[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
 					}
 				}
 			}
@@ -1902,14 +1865,26 @@ void MarchingCubeHandler::damageSphere(float3 worldPos, float worldRadius, float
 	// destroy decor
 	eraseDecor_sphere(worldPos, worldRadius);
 	addDiggHole(worldPos, worldRadius);
+
+	return destructionArray;
 }
 
-void MarchingCubeHandler::checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents) const
+VoxelDestruction MarchingCubeHandler::damageSphere_synced(float3 worldPos, float worldRadius, float smoothingDataRange, const VoxelBitMask& voxelMask)
+{
+	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(NetworkMessage::SphereDestruction, NetworkMessageDestination::Others);
+	msg << worldPos << worldRadius << smoothingDataRange << voxelMask;
+	msg.send();
+
+	return damageSphere(worldPos, worldRadius, smoothingDataRange, voxelMask);
+}
+
+VoxelDestruction MarchingCubeHandler::checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange, const VoxelBitMask& voxelMask) const
 {
 	float3 pos = translateWorldToDataSpace(worldPos);
 	const float radius = translateWorldLengthToDataSpace(worldRadius);
 
 	//check destruction
+	VoxelDestruction destructionArray = { 0 };
 	for (int iz = (int)max(0, floorf(pos.z - radius)); iz < (int)min(ceilf(pos.z + radius), m_sizeZ - 1); iz++)
 	{
 		for (int iy = (int)max(0, floorf(pos.y - radius)); iy < (int)min(ceilf(pos.y + radius), m_sizeY - 1); iy++)
@@ -1924,15 +1899,16 @@ void MarchingCubeHandler::checkComponentDestruction(float3 worldPos, float world
 					UINT8 voxelDamage = UINT8(pixelFade * 255.f);
 					MCVoxel pix = getTerrainPixel(ix, iy, iz);
 					MCVoxel pixCopy = pix;
-					pix.destroy(voxelDamage);
+					pix.destroy(voxelDamage, voxelMask);
 
 					for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-						destroyedComponents[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
+						destructionArray[i] += pixCopy.getComponent((VoxelSubType)i) - pix.getComponent((VoxelSubType)i);
 					}
 				}
 			}
 		}
 	}
+	return destructionArray;
 }
 
 void MarchingCubeHandler::damageCylinder(float3 pos, float radius, float height, UINT8 strength)
@@ -2012,13 +1988,6 @@ void MarchingCubeHandler::smoothTerrain()
 			}
 		}
 	}
-}
-
-void MarchingCubeHandler::syncSphereDestruction(float3 worldPos, float worldRadius, float smoothingDataRange)
-{
-	ObjectMessage msg = NetworkObjectIdentifier::createInternalMessage(NetworkMessage::SphereDestruction, NetworkMessageDestination::Others);
-	msg << worldPos << worldRadius << smoothingDataRange;
-	msg.send();
 }
 
 void MarchingCubeHandler::addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength)

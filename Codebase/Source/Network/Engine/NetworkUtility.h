@@ -172,9 +172,6 @@ struct ServerToClient
 		StartMatch,
 
 		GeneralBroadcast,
-
-		// In match messages (This is not an optimal solution and functionality should be moved to network objects)
-		SyncTerrainDestruction
 	};
 
 	struct ScoreBoardData

@@ -4,6 +4,7 @@
 #include "ParticleSystem.h"
 #include "SoundEntity.h"
 #include "FilterGroups.h"
+#include "MCVoxel.h"
 
 struct MeleeToolSettings
 {
@@ -16,6 +17,7 @@ struct MeleeToolSettings
 	float hitRange = 0.84f; // max raycast distance (used when raycasting against bugs)
 	float digRadius = 0.4f; // terrain destruction radius
 	float knockbackStrength = 2.f; // player knockback strength
+	VoxelBitMask voxelDestroyMask = VoxelBitMask::FullExceptBedrock(); // which voxel types that can be destroyed
 };
 
 /* Interface Class */
@@ -35,6 +37,8 @@ private:
 	SoundEntity m_sound_hit_hard;
 	SoundEntity m_sound_hit_soft;
 	SoundEntity m_sound_dig;
+
+	SoundEntity m_sound_terrainPickaxeHit;
 
 	// Particles
 	std::shared_ptr<ParticleSystem> m_diggingParticles;

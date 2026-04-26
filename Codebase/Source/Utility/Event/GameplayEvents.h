@@ -70,14 +70,6 @@ struct Event_ClaimedPowerupShard : TypedEvent<Event_ClaimedPowerupShard>
 	int nrOfMinerals = 0;
 };
 
-struct Event_TerrainDestruction : TypedEvent<Event_TerrainDestruction>
-{
-	float3 position;
-	float radius = 0;
-	float smoothingDataRange = 0.5f;
-	UINT8 destructionCause = 0; // enum NetShared::TerrainDestructionCause;
-};
-
 struct MoveDepositStation : TypedEvent<MoveDepositStation>
 {
 	int stationId = -1;

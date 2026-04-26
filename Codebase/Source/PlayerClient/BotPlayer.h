@@ -205,6 +205,7 @@ private:
 	SoundEntity m_takeDamageSound;
 	SoundEntity m_hitSound;
 	SoundEntity m_deathSound;
+	SoundEntity m_sound_terrainPickaxeHit;
 
 	// MineralBag
 	DrawableMesh m_meshMineralBag; // probably replace with animated later

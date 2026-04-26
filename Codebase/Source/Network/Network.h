@@ -109,8 +109,6 @@ public:
 
 	// -- General network functions --
 
-	void syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause);
-
 	bool userOwnsApp(AppId_t appId) const;
 
 	// -- In-game variables --

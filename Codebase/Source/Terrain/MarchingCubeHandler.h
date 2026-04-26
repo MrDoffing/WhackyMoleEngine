@@ -14,6 +14,8 @@
 class Physics;
 class PathfindingManager;
 
+typedef std::array<float, (UINT8)VoxelSubType::LENGTH> VoxelDestruction;
+
 // Creates and handles the marching cubes and the terrain data
 class MarchingCubeHandler : public GameObject, public EventListener
 {
@@ -251,12 +253,11 @@ public:
 	float3 getVoxelSize() const;
 
 	// Destroy terrain in a sphere
-	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f);
-	void damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents);
-	void checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange, std::array<float, (UINT8)VoxelSubType::LENGTH>& destroyedComponents) const;
+	VoxelDestruction damageSphere(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f, const VoxelBitMask& voxelMask = VoxelBitMask::FullExceptBedrock());
+	VoxelDestruction damageSphere_synced(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f, const VoxelBitMask& voxelMask = VoxelBitMask::FullExceptBedrock()); // Note: As of now, works for both host and clients
+	VoxelDestruction checkComponentDestruction(float3 worldPos, float worldRadius, float smoothingDataRange = 1.f, const VoxelBitMask& voxelMask = VoxelBitMask::FullExceptBedrock()) const;
 	void damageCylinder(float3 worldPos, float radius = 0.5f, float height = 0.5f, UINT8 strength = 180);
 	void smoothTerrain();
-	void syncSphereDestruction(float3 worldPos, float worldRadius, float smoothingDataRange); // Note: As of now, works for both host and clients
 
 	void addFoamPlatform(float3 worldPos, float radius, float height, UINT8 strength = 180);
 

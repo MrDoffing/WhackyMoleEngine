@@ -195,8 +195,8 @@ void NuclearBomb::explode()
 	m_haveExploded = true;
 
 	// Destroy the terrain
-	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
-	scene->m_mc->damageSphere(explosionPosition, m_currentBlastRadius, 0.5f, destruction);
+	std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = 
+		scene->m_mc->damageSphere(explosionPosition, m_currentBlastRadius, 0.5f);
 	if (isHost()) {
 		float3 voxelSize = scene->m_mc->getVoxelSize();
 		float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;

@@ -974,7 +974,6 @@ SceneManager::SceneManager()
 	attach<PlayerDeadEvent>();
 	attach<PlayerDisconnectedEvent>();
 	attach<Event_ClaimedPowerupShard>();
-	attach<Event_TerrainDestruction>();
 	attach<MoveDepositStation>();
 	attach<HotspotSpawnedEvent>();
 	attach<Event_PickedUpPowerup>();
@@ -1003,30 +1002,6 @@ void SceneManager::onEvent(const Event* e)
 				m_currentMineralPickup++;
 			}
 			m_mineralPickupTimer.reset();
-		}
-	}
-	else if (Event_TerrainDestruction::getEventID() == id) {
-		const Event_TerrainDestruction* data = static_cast<const Event_TerrainDestruction*>(e);
-		m_scene.m_mc->damageSphere(data->position, data->radius, data->smoothingDataRange);
-		if ((NetShared::TerrainDestructionCause)data->destructionCause == NetShared::TerrainDestructionCause::Pickaxe) {
-			// Sound
-			m_sound_terrainPickaxeHit.setPosition(data->position);
-			m_sound_terrainPickaxeHit.play();
-			// Particles
-			std::shared_ptr<ParticleSystem> particleSystem = m_scene.createGameObject<ParticleSystem>();
-			particleSystem->loadPreset("digging");
-			particleSystem->markForDeletion();
-			float3 sampledColor = m_scene.m_mc->sampleTerrainColor(data->position);
-			float3 terrainHSV = rgb2hsv(sampledColor);
-			if (particleSystem->getCacheCount() > 0) {
-				std::vector<float3>& particleColors = particleSystem->getCache(0)->getDescription().colors;
-				particleColors.clear();
-				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
-				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
-				particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
-				particleSystem->setPosition(data->position);
-				particleSystem->burst();
-			}
 		}
 	}
 	else if (MoveDepositStation::getEventID() == id)

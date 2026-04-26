@@ -273,7 +273,7 @@ void PlayerClient::onInitilization()
 		data.scoreBag = 0;
 		if (gamemode == GameModeType::Adventure) {
 			data.loadoutInfo.m_explosionToolType = ExplosionToolType::LENGTH;
-			data.loadoutInfo.m_meleeToolType = MeleeToolType::Shovel;
+			data.loadoutInfo.m_meleeToolType = MeleeToolType::UpgradablePickaxe;
 			data.loadoutInfo.m_movementToolType = MovementToolType::LENGTH;
 			data.loadoutInfo.m_scannerToolType = ScannerToolType::TerrainScanner;
 		}

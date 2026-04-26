@@ -973,16 +973,29 @@ bool BotPlayer::discardHeldBomb()
 
 void BotPlayer::digArea(float3 position)
 {
-	const float smoothingDataRange = 0.5f;
-	getScene()->m_mc->damageSphere(position, m_digRadius, smoothingDataRange);
+	// destroy terrain
+	getScene()->m_mc->damageSphere_synced(position, m_digRadius, 0.5f, VoxelBitMask::FullExceptBedrock());
 
-	Event_TerrainDestruction event;
-	event.position = position;
-	event.radius = m_digRadius;
-	event.smoothingDataRange = smoothingDataRange;
-	event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
-	event.dispatch();
-	Network::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
+	// sound
+	m_sound_terrainPickaxeHit.setPosition(position);
+	m_sound_terrainPickaxeHit.play();
+
+	{ // Particles
+		std::shared_ptr<ParticleSystem> particleSystem = getScene()->createGameObject<ParticleSystem>();
+		particleSystem->loadPreset("digging");
+		particleSystem->markForDeletion();
+		float3 sampledColor = getScene()->m_mc->sampleTerrainColor(position);
+		float3 terrainHSV = rgb2hsv(sampledColor);
+		if (particleSystem->getCacheCount() > 0) {
+			std::vector<float3>& particleColors = particleSystem->getCache(0)->getDescription().colors;
+			particleColors.clear();
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+			particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+			particleSystem->setPosition(position);
+			particleSystem->burst();
+		}
+	}
 
 	usePickaxe();
 }
@@ -1346,6 +1359,7 @@ void BotPlayer::onInitilization()
 	m_takeDamageSound.setSound("takeDamage");
 	m_hitSound.setSound("moleHit");
 	m_deathSound.setSound("death");
+	m_sound_terrainPickaxeHit.setSound("hitRock");
 }
 
 void BotPlayer::_update(float dt)

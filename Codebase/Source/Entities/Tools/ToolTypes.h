@@ -12,6 +12,7 @@ enum class MeleeToolType : UINT8 {
 	Pickaxe,
 	Shovel,
 	Drill,
+	UpgradablePickaxe,
 	LENGTH
 };
 

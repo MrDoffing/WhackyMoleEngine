@@ -88,19 +88,6 @@ void Network::imguiNetworkStats()
 
 }
 
-void Network::syncTerrainDestruction(float3 position, float radius, float smoothingDataRange, NetShared::TerrainDestructionCause cause)
-{
-	NetShared::TerrainDestruction data;
-	data.position = position;
-	data.radius = radius;
-	data.smoothingDataRange = smoothingDataRange;
-	data.destructionCause = cause;
-	DataStream message = createMessageToServer(ClientToServer::Message::Forward);
-	message << ServerToClient::Message::SyncTerrainDestruction;
-	message << data;
-	sendMessageToServer(message);
-}
-
 bool Network::userOwnsApp(AppId_t appId) const
 {
 	if (SteamApps()) {

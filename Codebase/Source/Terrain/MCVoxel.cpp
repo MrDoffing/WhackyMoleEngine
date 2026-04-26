@@ -21,6 +21,14 @@ UINT8 MCVoxel::getComponent(VoxelSubType type) const
 	return components[(UINT8)type];
 }
 
+UINT8 MCVoxel::getComponents(VoxelBitMask voxelMask) const {
+	UINT8 mass = 0u;
+	for (size_t i = 0; i < voxelMask.mask.size(); i++)
+		if (voxelMask[i])
+			mass += components[i];
+	return mass;
+}
+
 void MCVoxel::setComponent(VoxelSubType type, UINT8 value)
 {
 	UINT8 massWithoutComponent = mass - components[(UINT8)type];
@@ -63,15 +71,15 @@ void MCVoxel::setMassAndKeepProportions(UINT8 value)
 	}
 }
 
-void MCVoxel::destroy(UINT8 value)
+void MCVoxel::destroy(UINT8 value, const VoxelBitMask& voxelMask)
 {
-	UINT8 destructableMass = getMass() - getComponent(VoxelSubType::Bedrock);
+	UINT8 destructableMass = getComponents(voxelMask);
 	if (destructableMass != 0) {
 		UINT8 destructedMass = (value <= destructableMass ? destructableMass - value : 0); // subtract but clamp at zero.
 		float modifier = (float)destructedMass / destructableMass;
 		for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++) {
-			if (i != (UINT8)VoxelSubType::Bedrock) {
-				setComponent((VoxelSubType)i, Clamp<UINT8>((UINT8)round(components[i] * modifier), 0u, 255u));
+			if (voxelMask[i]) {
+				setComponent((VoxelSubType)i, (UINT8)round(components[i] * modifier));
 			}
 		}
 	}

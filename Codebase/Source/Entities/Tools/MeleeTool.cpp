@@ -16,6 +16,7 @@
 #include "PickaxeTool.h"
 #include "ShovelTool.h"
 #include "DrillTool.h"
+#include "UpgradablePickaxeTool.h"
 
 void MeleeTool::update(float dt)
 {
@@ -117,6 +118,7 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 	const MeleeToolSettings& toolParams = getStats();
 	const float maxRayDist = toolParams.hitRange;
 	const float destructionRadius = toolParams.digRadius;
+	const VoxelBitMask voxelMask = toolParams.voxelDestroyMask;
 
 	// raycast variables
 	const float3 rayPoint = getPosition();
@@ -166,13 +168,16 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 		if (!onlyCheck) {
 			m_sound_dig.setPosition(getPosition());
 			m_sound_dig.play();
+			m_sound_terrainPickaxeHit.setPosition(intersectionPoint);
+			m_sound_terrainPickaxeHit.play();
 
 			//GamePad vibration
 			GP::getInstance()->startDigVibration();
 
+			// Destroy terrain and do hit effect
+			VoxelDestruction destruction = getScene()->m_mc->damageSphere_synced(intersectionPoint, destructionRadius, 0.5f, voxelMask);
+
 			// Mineral collection
-			std::array<float, (UINT8)VoxelSubType::LENGTH> destruction = { 0 };
-			scene->m_mc->checkComponentDestruction(intersectionPoint, destructionRadius, 0.5f, destruction);
 			float3 voxelSize = scene->m_mc->getVoxelSize();
 			float voxelVolume = voxelSize.x * voxelSize.y * voxelSize.z;
 			float mineralVolumeDestruction = voxelVolume * destruction[(UINT8)VoxelSubType::Mineral] / 255.f;
@@ -183,20 +188,28 @@ bool MeleeTool::pickaxeDestroyTerrain(bool onlyCheck)
 				scene->m_player->giveBagScore(mineralValue);
 			}
 
-			// log destruction
+			// log destruction for userStats
 			float totalDestruction = 0.f;
 			for (size_t i = 0; i < (UINT8)VoxelSubType::LENGTH; i++)
 				totalDestruction += voxelVolume * destruction[(UINT8)i] / 255.f;
 			Network::getInstance()->getStatsManager().userStat_incrementTerrainDestroyedMelee(totalDestruction);
 
-			// Destroy terrain and do hit effect
-			Event_TerrainDestruction event;
-			event.position = intersectionPoint;
-			event.radius = destructionRadius;
-			event.smoothingDataRange = 0.5f;
-			event.destructionCause = (UINT8)NetShared::TerrainDestructionCause::Pickaxe;
-			event.dispatch();
-			Network::getInstance()->syncTerrainDestruction(event.position, event.radius, event.smoothingDataRange, (NetShared::TerrainDestructionCause)event.destructionCause);
+			{ // Particles
+				std::shared_ptr<ParticleSystem> particleSystem = getScene()->createGameObject<ParticleSystem>();
+				particleSystem->loadPreset("digging");
+				particleSystem->markForDeletion();
+				float3 sampledColor = getScene()->m_mc->sampleTerrainColor(intersectionPoint);
+				float3 terrainHSV = rgb2hsv(sampledColor);
+				if (particleSystem->getCacheCount() > 0) {
+					std::vector<float3>& particleColors = particleSystem->getCache(0)->getDescription().colors;
+					particleColors.clear();
+					particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1)));
+					particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 1.2f)));
+					particleColors.push_back(hsv2rgb(terrainHSV * float3(1, 1, 0.8f)));
+					particleSystem->setPosition(intersectionPoint);
+					particleSystem->burst();
+				}
+			}
 
 			// Destroy decorations
 			const std::vector<std::shared_ptr<DecorationObject>>* decors = scene->getGameObjects<DecorationObject>();
@@ -480,6 +493,8 @@ void MeleeTool::onInitilization()
 	m_sound_hitmarker.setSound("hitmarker");
 	m_sound_hitIndestructable.setSound("hitIndestructable");
 
+	m_sound_terrainPickaxeHit.setSound("hitRock");
+
 	switch (m_toolType)
 	{
 	case MeleeToolType::Pickaxe:
@@ -498,7 +513,7 @@ void MeleeTool::onInitilization()
 		m_sound_dig.setSound("silence");
 		break;
 	}
-	
+
 }
 
 MeleeTool::MeleeTool(MeleeToolType toolType)
@@ -524,6 +539,9 @@ std::unique_ptr<MeleeTool> CreateMeleeTool(MeleeToolType toolType)
 		break;
 	case MeleeToolType::Drill:
 		toolPtr = std::make_unique<DrillTool>();
+		break;
+	case MeleeToolType::UpgradablePickaxe:
+		toolPtr = std::make_unique<UpgradablePickaxeTool>();
 		break;
 	}
 

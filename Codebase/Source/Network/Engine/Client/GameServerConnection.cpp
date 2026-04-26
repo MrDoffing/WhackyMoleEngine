@@ -85,16 +85,6 @@ void GameServerConnection::onMessage(int id, DataStream receivedMessage)
 		}
 		break;
 	}
-	case ServerToClient::Message::SyncTerrainDestruction: {
-		NetShared::TerrainDestruction data;
-		receivedMessage >> data;
-		Event_TerrainDestruction ev;
-		ev.position = data.position;
-		ev.radius = data.radius;
-		ev.destructionCause = (UINT8)data.destructionCause;
-		ev.dispatch();
-		break;
-	}
 	default:
 		ErrorLogger::log("Unhandled packet received with id: " + std::to_string(id));
 		break;
