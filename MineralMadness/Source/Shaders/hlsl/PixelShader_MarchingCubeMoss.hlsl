@@ -209,19 +209,18 @@ DeferredViews main(v2p ip)
     views.metallicness = ip.metallicness;
     views.emission = float4(0, 0, 0, 1.f);
     views.vposition = ip.vPos;
-    
+
     if (cb_terrain.detailSetting == 0.f)
     {
         return views;
     }
-        
     ColorCalcOutput material = (ColorCalcOutput) 0;
     const float mossQuantity = ip.mossQuantity;
-    ip.drawMoss *= mossQuantity; // scale with suitable components. This also makes sure no extra layers are present in other materials. IF we want extra layers in another material this might need change...
+    ip.drawMoss *= mossQuantity;
     if (mossQuantity)
         material = material.add(colorCalcMoss(ip).mul(mossQuantity)); // Extra layer clipping is done here. Keep this first to save some work.
     else
-        clip(-ip.layer);
+        clip(-1.f);
     views.albedo = float4(material.albedo, 1.f);
     views.roughness = material.roughness;
     return views;
