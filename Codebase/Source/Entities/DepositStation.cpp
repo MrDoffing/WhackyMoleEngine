@@ -502,8 +502,14 @@ DepositStation::DepositStation() : GameObject(Identifier::GetClassID<DepositStat
 	m_depositAvailableSound.setSound("deposit_available");
 	m_depositCloseSound.setSound("depositClose");
 
-	m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
-	m_inactiveDuration = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().cartRespawnTime;
+	if (Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().gamemode == GameModeType::Adventure) {
+		m_stationCapacity = 9999;
+		m_inactiveDuration = 1.f;
+	}
+	else {
+		m_stationCapacity = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().pointsPerCart;
+		m_inactiveDuration = Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().cartRespawnTime;
+	}
 
 	m_tutorialCart = Network::getInstance()->getLobbyManager().getType() == LobbyMatchType::Tutorial;
 }

@@ -87,7 +87,7 @@ UIPosition::UIPosition(const D2D1_RECT_F& rect)
 	m_position = m_center;
 }
 
-UIRect UIPosition::getRect()
+UIRect UIPosition::getRect() const
 {
 	return UIRect(
 		m_left,
@@ -97,13 +97,13 @@ UIRect UIPosition::getRect()
 	);
 }
 
-float2 UIPosition::getPosition()
+float2 UIPosition::getPosition() const
 {
 	return m_position;
 }
 
 
-float2 UIPosition::getPosition(HorAlign horAlign, VerAlign verAlign)
+float2 UIPosition::getPosition(HorAlign horAlign, VerAlign verAlign) const
 {
 	float2 position = float2(0.0f);
 
@@ -133,52 +133,52 @@ float2 UIPosition::getPosition(HorAlign horAlign, VerAlign verAlign)
 	return position;
 }
 
-HorAlign UIPosition::getHorizontalAlignment()
+HorAlign UIPosition::getHorizontalAlignment() const
 {
 	return m_horiAlign;
 }
 
-VerAlign UIPosition::getVerticalAlignment()
+VerAlign UIPosition::getVerticalAlignment() const
 {
 	return m_verAlign;
 }
 
-float2 UIPosition::getSize()
+float2 UIPosition::getSize() const
 {
 	return float2(m_width, m_height);
 }
 
-float2 UIPosition::getCenter()
+float2 UIPosition::getCenter() const
 {
 	return m_center;
 }
 
-float UIPosition::getWidth()
+float UIPosition::getWidth() const
 {
 	return m_width;
 }
 
-float UIPosition::getHeight()
+float UIPosition::getHeight() const
 {
 	return m_height;
 }
 
-float UIPosition::getLeftEdge()
+float UIPosition::getLeftEdge() const
 {
 	return m_left;
 }
 
-float UIPosition::getRightEdge()
+float UIPosition::getRightEdge() const
 {
 	return m_right;
 }
 
-float UIPosition::getTopEdge()
+float UIPosition::getTopEdge() const
 {
 	return m_top;
 }
 
-float UIPosition::getBottomEdge()
+float UIPosition::getBottomEdge() const
 {
 	return m_bottom;
 }

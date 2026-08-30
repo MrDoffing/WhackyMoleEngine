@@ -42,6 +42,7 @@ private:
 	std::shared_ptr<LoadingScreen> m_loadingScreen;
 
 	// General UI components for the HUD
+	std::shared_ptr<UIGroup> m_root; // most ui components is not child of this object!
 	Cursor m_mouse;
 	std::unique_ptr<Crosshair> m_crosshair;
 	std::unique_ptr<JetpackUI> m_jetpackUI;
@@ -134,6 +135,11 @@ private:
 
 	// Challenge stuff
 	bool m_isChallengeMode = false;
+
+	// Adventure stuff
+	std::shared_ptr<Text> m_text_openUpgradeStation;
+
+	bool isInMenu() const;
 
 public:
 	PlayState();

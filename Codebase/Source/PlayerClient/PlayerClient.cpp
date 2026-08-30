@@ -61,6 +61,7 @@ PlayerClient::PlayerClient() :
 
 	attach<PlayerNearDepositStationEvent>();
 	attach<KnockBackEvent>();
+	attach<UpgradeEvent>();
 }
 
 PlayerClient::~PlayerClient()
@@ -236,6 +237,26 @@ void PlayerClient::onEvent(const Event* e)
 
 		/*std::cout << "Knockback, Strength: " << data->knockback.Length() << " ";
 		ErrorLogger::logFloat3("Direction", data->knockback);*/
+	}
+	if (UpgradeEvent::getEventID() == id) {
+		const UpgradeEvent* data = static_cast<const UpgradeEvent*>(e);
+		switch (data->upgrade)
+		{
+		case UpgradeEvent::BuyBomb: {
+			m_explosionTool = CreateExplosionTool(ExplosionToolType::UpgradableDynamite);
+			if (m_explosionTool) {
+				m_explosionTool->link(getScene());
+				m_explosionTool->onInitilization();
+			}
+		} break;
+		case UpgradeEvent::BuyGrapple: {
+			m_movementTool = CreateMovementTool(MovementToolType::Grapple, *this, *m_playerState);
+			if (m_movementTool) {
+				m_movementTool->link(getScene());
+				m_movementTool->onInitilization();
+			}
+		} break;
+		}
 	}
 }
 

@@ -4,9 +4,22 @@
 #include "UIShape.h"
 #include "Sound.h"
 #include "Text.h"
+#include "Controls.h"
 
 class UIButton : public UIComponent
 {
+public:
+	struct Format {
+		UIRect textIndentation;
+		UIRect edgeIndentation;
+		float edgeRoundness = 5.f;
+		size_t edgeRoundnessQuality = 8u;
+		float shadowOffset = 0.f;
+		Color colorFront;
+		Color colorShadow;
+		Color colorText;
+		float outlineThickness = 0.f;
+	};
 private:
 	float m_textIndentLeft = 0.f;
 	float m_textIndentTop = 0.f;
@@ -55,11 +68,14 @@ private:
 private:
 	void refreshUI() override;
 	void draw(const D2D1::Matrix3x2F& transform) override {};
+	void _update(float dt) override;
 public:
 	UIButton(UIPosition position = UIPosition());
 
 	bool checkMouseIntersection() override;
 	bool checkPlayingAnimation();
+
+	void setFormat(const Format& format);
 
 	void setTextIndentation(float indentLeft, float indentTop, float indentRight, float indentBottom);
 	void setEdgeIndentation(float indentTopLeft, float indentTopRight, float indentBottomLeft, float indentBottomRight);
@@ -70,6 +86,10 @@ public:
 	void setColor(Color front, Color shadow, Color text = Color(float3::One, 1.f));
 	void setOutlineThickness(float thickness);
 	void scaleTextToFit();
+	/* Resizes the button width and height to fit text.
+	   Keeps position and alignment.
+	   Takes into account the text, font and text indentation. */
+	void scaleRectToFitText();
 	void init();
 
 	void updateInteraction(float dt);
@@ -77,6 +97,7 @@ public:
 
 	void setPressed(bool state);
 	bool isPressed() const;
+	bool checkPressed(Controls::ControlFunction controlFunction);
 
 	void setHover(bool state);
 	bool isHovered() const;

@@ -117,3 +117,27 @@ struct ForceLeaveScoreboardStateEvent : TypedEvent<ForceLeaveScoreboardStateEven
 {
 
 };
+
+struct UpgradeEvent : TypedEvent<UpgradeEvent>
+{
+	enum Upgrade {
+		PickaxeTier1,
+		PickaxeTier2,
+		PickaxeTier3,
+		PickaxeRadius1,
+		PickaxeRadius2,
+		PickaxeRadius3,
+		PickaxeSpeed1,
+		PickaxeSpeed2,
+		PickaxeSpeed3,
+		BuyBomb,
+		BombStrength1,
+		BombStrength2,
+		BombStrength3,
+		BombCooldown1,
+		BombCooldown2,
+		BombCooldown3,
+		BuyGrapple,
+		LENGTH
+	} upgrade;
+};

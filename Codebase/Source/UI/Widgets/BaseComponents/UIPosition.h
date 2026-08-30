@@ -30,19 +30,19 @@ public:
 
 	void scaleWidget(float percentage);
 
-	UIRect getRect();
-	float2 getPosition();
-	float2 getPosition(HorAlign horAlign, VerAlign verAlign);
-	HorAlign getHorizontalAlignment();
-	VerAlign getVerticalAlignment();
-	float2 getSize();
-	float2 getCenter();
-	float getWidth();
-	float getHeight();
-	float getLeftEdge();
-	float getRightEdge();
-	float getTopEdge();
-	float getBottomEdge();
+	UIRect getRect() const;
+	float2 getPosition() const;
+	float2 getPosition(HorAlign horAlign, VerAlign verAlign) const;
+	HorAlign getHorizontalAlignment() const;
+	VerAlign getVerticalAlignment() const;
+	float2 getSize() const;
+	float2 getCenter() const;
+	float getWidth() const;
+	float getHeight() const;
+	float getLeftEdge() const;
+	float getRightEdge() const;
+	float getTopEdge() const;
+	float getBottomEdge() const;
 
 	void setPosition(float2 position);
 	void setSize(float2 size);

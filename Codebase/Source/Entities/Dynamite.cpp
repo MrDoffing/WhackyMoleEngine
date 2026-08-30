@@ -369,6 +369,26 @@ void Dynamite::init(ClientID clientIdOwner, BombType type)
 		m_blastDamage = 90 / 2;
 		setParticleName("explosion_clusterOffShoots");
 		break;
+	case BombType::BombUpgradeBase:
+		m_blastForce = 700.f;
+		m_blastRadius = 1.0f;
+		m_blastDamage = 60;
+		break;
+	case BombType::BombUpgrade1:
+		m_blastForce = 700.f;
+		m_blastRadius = 1.2f;
+		m_blastDamage = 80;
+		break;
+	case BombType::BombUpgrade2:
+		m_blastForce = 700.f;
+		m_blastRadius = 1.5f;
+		m_blastDamage = 110;
+		break;
+	case BombType::BombUpgrade3:
+		m_blastForce = 700.f;
+		m_blastRadius = 2.0f;
+		m_blastDamage = 150;
+		break;
 	}
 
 	if (isHost()) {

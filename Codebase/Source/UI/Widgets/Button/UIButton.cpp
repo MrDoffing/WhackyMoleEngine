@@ -55,6 +55,11 @@ void UIButton::refreshUI()
 	m_interpolatedFrontColor = m_frontColor;
 }
 
+void UIButton::_update(float dt)
+{
+	updateInteraction(dt);
+}
+
 bool UIButton::checkMouseIntersection()
 {
 	if (!isVisible())
@@ -67,6 +72,16 @@ bool UIButton::checkMouseIntersection()
 bool UIButton::checkPlayingAnimation()
 {
 	return m_playingPressAnimation;
+}
+
+void UIButton::setFormat(const UIButton::Format& format)
+{
+	setTextIndentation(format.textIndentation.left, format.textIndentation.top, format.textIndentation.right, format.textIndentation.bottom);
+	setEdgeIndentation(format.edgeIndentation.left, format.edgeIndentation.top, format.edgeIndentation.right, format.edgeIndentation.bottom);
+	setEdgeRoundess(format.edgeRoundness, format.edgeRoundnessQuality);
+	setShadowOffset(format.shadowOffset);
+	setColor(format.colorFront, format.colorShadow, format.colorText);
+	setOutlineThickness(format.outlineThickness);
 }
 
 void UIButton::setTextIndentation(float indentLeft, float indentTop, float indentRight, float indentBottom)
@@ -130,6 +145,13 @@ void UIButton::scaleTextToFit()
 
 	//setUIPosition(uiPos);
 	m_textUI->setUIPosition(tempPos);
+}
+
+void UIButton::scaleRectToFitText()
+{
+	const UIPosition pos = getUIPosition();
+	float2 inheritedSize = m_textUI->getTextMetrics() + float2(m_textIndentLeft + m_textIndentRight, m_textIndentTop + m_textIndentBottom);
+	setUIPosition(UIPosition(pos.getPosition(), inheritedSize, pos.getHorizontalAlignment(), pos.getVerticalAlignment()));
 }
 
 void UIButton::init()
@@ -273,6 +295,19 @@ void UIButton::setPressed(bool state)
 bool UIButton::isPressed() const
 {
 	return m_pressed;
+}
+
+bool UIButton::checkPressed(Controls::ControlFunction controlFunction)
+{
+	bool pressed = false;
+	if (isPressed() && checkPlayingAnimation() == false) {
+		pressed = true;
+		setPressed(false);
+	}
+	else if (isHovered() && Controls::controlReleased(controlFunction)) {
+		setPressed(true);
+	}
+	return pressed;
 }
 
 void UIButton::setHover(bool state)

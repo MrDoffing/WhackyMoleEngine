@@ -55,6 +55,8 @@ public:
 	float getFontSize();
 	float2 getTextMetrics();
 
+	void scaleRectToFitText();
+
 	IDWriteTextLayout* getTextLayout();
 	std::wstring getText() const;
 	void refreshUI() override;

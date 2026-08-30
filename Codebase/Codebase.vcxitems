@@ -15,6 +15,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\ShovelHook.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\UpgradableDynamiteThrower.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\UpgradablePickaxeTool.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\Leaderboards.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.h" />
@@ -24,10 +25,12 @@
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Leaderboard\LeaderboardQuery.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\Network\Lobby\Lobby_ChallengeMode.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\ChallengeModeUIState.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\UpgradeMenuUIState.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\CharacterPreviewer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\PlayerAnimationStateMachine.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\PlayerClient\TestPlayer.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Settings\SettingsUI\SettingsUI.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\BaseComponents\UIWidgetFormats.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)Source\StateStack\States\TutorialUIState.h" />
@@ -380,9 +383,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\ShovelHook.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\UpgradableDynamiteThrower.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Entities\Tools\UpgradablePickaxeTool.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Stats\IOSteamStats.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\Network\Stats\StatsManager.cpp" />
+    <ClCompile Include="$(MSBuildThisFileDirectory)Source\StateStack\States\UpgradeMenuUIState.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Settings\SettingsUI\SettingsUI.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\LoadingScreen\LoadingScreen.cpp" />
     <ClCompile Include="$(MSBuildThisFileDirectory)Source\UI\Widgets\MineralMadnessLogo\MineralMadnessLogo.cpp" />

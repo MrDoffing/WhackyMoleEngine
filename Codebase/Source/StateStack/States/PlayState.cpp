@@ -12,6 +12,8 @@
 #include <unordered_map>
 #include <algorithm>
 #include "Leaderboards.h"
+#include "DepositStation.h"
+#include "UpgradeMenuUIState.h"
 
 void PlayState::onEvent(const Event* e)
 {
@@ -460,6 +462,11 @@ void PlayState::refreshLocalizedText()
 	}
 }
 
+bool PlayState::isInMenu() const
+{
+	return !m_pauseStateStack.isEmpty();
+}
+
 PlayState::PlayState() : StateItem("PlayState")
 {
 	EventListener::attach<DelegatePlayerHealthEvent>();
@@ -488,6 +495,9 @@ PlayState::PlayState() : StateItem("PlayState")
 	EventListener::attach<LocalizationChangedEvent>();
 
 	float2 screenSize = float2((float)Graphics::getInstance()->getClientSize().x, (float)Graphics::getInstance()->getClientSize().y);
+
+	m_root = std::make_shared<UIGroup>();
+	m_root->setIsRootParent(true);
 
 	// UI
 	std::shared_ptr<TextFormat> textFormat = std::make_shared<TextFormat>(UIFonts::GameUI::General(), 30.0f);
@@ -684,12 +694,16 @@ PlayState::PlayState() : StateItem("PlayState")
 		m_loadoutQuickViewUI->setIsRootParent(true);
 	}
 
+	m_text_openUpgradeStation = std::make_unique<Text>(UIPosition(float2(screenSize.x * 0.5f, screenSize.y * 0.2f), float2(300.0f, 50.0f), HorAlign::Center, VerAlign::Top), textBodyFormat, Localization::getWString(L"ui.adventure.open_upgrade_station"));
+	m_text_openUpgradeStation->setVisibility(false);
+	m_root->addChild(m_text_openUpgradeStation);
+
 	LobbyManager& lobbyManager = Network::getInstance()->getLobbyManager();
 	const GameModeType gamemode = lobbyManager.getLobby().getLobbySettings().gamemode;
 	if (gamemode == GameModeType::Adventure)
 		m_sceneManager.load([](SceneManager& sm) { sm.createAdventure(); });
 	else
-		m_sceneManager.load([](SceneManager& sm) { sm.createCave(); });	
+		m_sceneManager.load([](SceneManager& sm) { sm.createCave(); });
 }
 
 PlayState::~PlayState()
@@ -748,26 +762,22 @@ void PlayState::update(float dt)
 			return; // Must exit func as will crash due to Lobby reset.
 		}
 
+		m_pauseStateStack.update(dt);
 		if (m_inPauseMenu)
 		{
-			if (!m_pauseStateStack.isEmpty())
-				m_pauseStateStack.update(dt);
-			else
+			m_pauseMenu->update();
+
+			if (m_pauseMenu->settingsButtonPressed())
 			{
-				m_pauseMenu->update();
+				m_pauseStateStack.push<SettingsUIState>();
+			}
 
-				if (m_pauseMenu->settingsButtonPressed())
-				{
-					m_pauseStateStack.push<SettingsUIState>();
-				}
-
-				if (m_pauseMenu->backButtonPressed())
-				{
-					Network::getInstance()->getLobbyManager().leaveMatchLobby();
-					pop_one(false);
-					AudioController::getInstance()->flush(SoundType::Effect);
-					return; // Must exit func as will crash due to Lobby reset
-				}
+			if (m_pauseMenu->backButtonPressed())
+			{
+				Network::getInstance()->getLobbyManager().leaveMatchLobby();
+				pop_one(false);
+				AudioController::getInstance()->flush(SoundType::Effect);
+				return; // Must exit func as will crash due to Lobby reset
 			}
 		}
 
@@ -788,15 +798,29 @@ void PlayState::update(float dt)
 		if (Controls::controlPressed(Controls::PAUSE) && m_pauseStateStack.isEmpty())
 			m_inPauseMenu = !m_inPauseMenu;
 
+		{ // handle upgrade menu open logic
+			const std::vector<std::shared_ptr<DepositStation>>& stations = *scene.getGameObjects<DepositStation>();
+			if (!stations.empty()) {
+				const float upgradeRange = 1.f;
+				const bool inRangeOfUpgradeStation = (float3::Distance(scene.getPlayer().getPosition(), stations[0]->getPosition()) < upgradeRange);
+				if (inRangeOfUpgradeStation && Controls::controlPressed(Controls::INTERACT)) {
+					m_pauseStateStack.push<UpgradeMenuUIState>();
+				}
+				m_text_openUpgradeStation->setVisibility(inRangeOfUpgradeStation);
+			}
+		}
+
 #if DEV_MODE
 		if (IO::get()->keyPressed(DirectX::Keyboard::H))
 			m_renderHud = !m_renderHud;
 #endif
 
-		if (m_inPauseMenu)
-			IO::get()->setMouseModeAbsolute();
-		else
-			IO::get()->setMouseModeRelative();
+		if (!isInMenu()) {
+			if (m_inPauseMenu)
+				IO::get()->setMouseModeAbsolute();
+			else
+				IO::get()->setMouseModeRelative();
+		}
 
 #if DEV_MODE
 		if (IO::keyPressed(DirectX::Keyboard::Keys::Back))
@@ -989,13 +1013,13 @@ void PlayState::draw()
 	if (m_sceneManager.isLoaded() && !m_loadingScreen->isVisible())
 		m_sceneManager->draw();
 
-	if (m_inPauseMenu && !m_pauseStateStack.isEmpty())
+	if (!m_pauseStateStack.isEmpty())
 		m_pauseStateStack.draw();
 }
 
 void PlayState::drawUI()
 {
-	if (m_inPauseMenu && !m_pauseStateStack.isEmpty()) {
+	if (!m_pauseStateStack.isEmpty()) {
 		m_pauseStateStack.drawUI();
 		return;
 	}
@@ -1020,6 +1044,8 @@ void PlayState::drawUI()
 				Profiler::start("SceneManager");
 				m_sceneManager->drawUI();
 				Profiler::stop();
+
+				m_root->render();
 
 				Profiler::start("Damage Effect");
 				m_hurtFlash->render();

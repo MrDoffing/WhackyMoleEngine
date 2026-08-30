@@ -65,7 +65,7 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 		}
 		if (io->keyDown(DirectX::Keyboard::M))
 		{
-			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin - float(dt)* 0.1f;
+			m_cameraRotationSpeedMin = m_cameraRotationSpeedMin - float(dt) * 0.1f;
 		}
 		if (io->keyDown(DirectX::Keyboard::V))
 		{
@@ -166,9 +166,9 @@ void SceneManager::gameModeUpdate(IO* io, float dt)
 				movement += float3(gp->leftStickX(), float(gp->gamePadDown(GamePadButton::A) - gp->gamePadDown(GamePadButton::X)), gp->leftStickY());
 				float camMoveSpeed = m_cameraMovementSpeed * (io->keyDown(DirectX::Keyboard::LeftControl) ? m_cameraSpeedMin : m_cameraSpeedMax);
 
-				camera.move(camera.getRight()* movement.x* camMoveSpeed* float(dt));
-				camera.move(camera.getUp()* movement.y* camMoveSpeed* float(dt));
-				camera.move(camera.getForward()* movement.z* camMoveSpeed* float(dt));
+				camera.move(camera.getRight() * movement.x * camMoveSpeed * float(dt));
+				camera.move(camera.getUp() * movement.y * camMoveSpeed * float(dt));
+				camera.move(camera.getForward() * movement.z * camMoveSpeed * float(dt));
 
 				// Rotation (delta time should not be applied here)
 				DirectX::XMINT2 mouseMovement = io->getMouseMovement();
@@ -382,6 +382,14 @@ void SceneManager::generateAdventureCave(float scale, uint32_t seed)
 	//	}
 	//}
 	//callSrand();
+	if (Network::getInstance()->getGameConnectionType() == GameConnectionType::Host) { // only host should spawn deposit station
+		std::shared_ptr<GameObject> obj = m_scene.createNetworkGameObject(Scene::NetworkClass::NOT_DepositStation, float3(-5.0f));
+		DepositStation* station = static_cast<DepositStation*>(obj.get());
+		float mapHeight = m_scene.m_mc->getScale().y;
+		int stationIndex = (int)0;
+		station->init(mapHeight, stationIndex);
+		station->setTargetPosition(m_scene.m_mc->getPosition() + m_scene.m_mc->getScale() * float3(0.5f, 0.9f, 0.5f));
+	}
 
 	// spawn player at starting location
 	m_scene.getPlayer().setPosition(m_scene.m_mc->getPosition() + float3(0.5f, 1.f, 0.5f) * scale + float3(0, 0.5f, 0));

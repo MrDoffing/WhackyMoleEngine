@@ -87,6 +87,45 @@ void UpgradablePickaxeTool::_update(float dt)
 	}
 }
 
+void UpgradablePickaxeTool::onEvent(const Event* e)
+{
+	EventID id = e->getID();
+	if (UpgradeEvent::getEventID() == id)
+	{
+		const UpgradeEvent* v = static_cast<const UpgradeEvent*>(e);
+		MeleeToolSettings toolSettings = MeleeTool::getStats();
+		switch (v->upgrade)
+		{
+		case UpgradeEvent::Upgrade::PickaxeRadius1:
+			toolSettings.digRadius = 0.5f; // default: 0.4f
+			break;
+		case UpgradeEvent::Upgrade::PickaxeRadius2:
+			toolSettings.digRadius = 0.625f;
+			break;
+		case UpgradeEvent::Upgrade::PickaxeRadius3:
+			toolSettings.digRadius = 0.782f;
+			break;
+		case UpgradeEvent::Upgrade::PickaxeTier1:
+			// default: VoxelBitMask::FullExceptBedrock() - VoxelSubType::Dirt_H2 - VoxelSubType::Dirt_H3 - VoxelSubType::Dirt_H4;
+			toolSettings.voxelDestroyMask = VoxelBitMask::FullExceptBedrock() - VoxelSubType::Dirt_H3 - VoxelSubType::Dirt_H4;
+			break;
+		case UpgradeEvent::Upgrade::PickaxeTier2:
+			toolSettings.voxelDestroyMask = VoxelBitMask::FullExceptBedrock() - VoxelSubType::Dirt_H4;
+			break;
+		case UpgradeEvent::Upgrade::PickaxeTier3:
+			toolSettings.voxelDestroyMask = VoxelBitMask::FullExceptBedrock();
+			break;
+		case UpgradeEvent::Upgrade::PickaxeSpeed1:
+			break;
+		case UpgradeEvent::Upgrade::PickaxeSpeed2:
+			break;
+		case UpgradeEvent::Upgrade::PickaxeSpeed3:
+			break;
+		}
+		MeleeTool::setStats(toolSettings);
+	}
+}
+
 void UpgradablePickaxeTool::setState(State state)
 {
 	m_state = state;
@@ -153,6 +192,8 @@ void UpgradablePickaxeTool::onInitilization()
 UpgradablePickaxeTool::UpgradablePickaxeTool()
 	: MeleeTool(MeleeToolType::UpgradablePickaxe)
 {
+	EventListener::attach<UpgradeEvent>();
+
 	MeleeToolSettings toolSettings;
 	toolSettings.sweepHitSphereRadius = 0.2f; // sweep sphere radius
 	toolSettings.sweepOffset = 0.05f; // sweep offset from origin position

@@ -12,7 +12,11 @@ public:
 	enum class BombType {
 		Bomb,
 		Cluster,
-		ClusterChild
+		ClusterChild,
+		BombUpgradeBase,
+		BombUpgrade1,
+		BombUpgrade2,
+		BombUpgrade3,
 	};
 private:
 	enum class InternalMessage {

@@ -443,6 +443,12 @@
         "use_scanner": "Use scanner"
       },
       "title": "Tutorial:"
+    },
+    "adventure": {
+      "upgrade_menu": {
+        "title": "Upgrades"
+      },
+      "open_upgrade_station": "Open Upgrade Station (F)"
     }
   }
 }

@@ -154,7 +154,7 @@ void UIComponent::setIsRootParent(bool parent)
 		//const float ratioWidth = (float)v->clientWidth / (float)v->prevClientWidth;
 		//const float2 newTranslation = getTranslation() * float2(ratioWidth, ratioHeight);
 		//setTranslation(newTranslation);
-		
+
 		// Handle scaling
 		// UI will scale down when below default size.
 		//const float2 sizeReference = MINIMUM_SCREEN_SIZE_FOR_UI_SCALING;
@@ -206,7 +206,7 @@ void UIComponent::checkControllerSelection() {
 			m_stickInUse = false;
 		}
 		if (Controls::controlReleased(Controls::LEFT) || (GP::getInstance()->leftStickX() < -0.5f && !m_stickInUse)) {
-			if (getNeighbour(UINode::left) != nullptr){
+			if (getNeighbour(UINode::left) != nullptr) {
 				m_stickInUse = true;
 				m_selectedNeighbour = static_cast<UIComponent*>(getNeighbour(UINode::left).get());
 			}
@@ -237,6 +237,59 @@ void UIComponent::checkControllerSelection() {
 void UIComponent::setControllerSelected(bool selected)
 {
 	m_controllerSelected = selected;
+}
+
+UIRect UIComponent::getBoundingRect() const
+{
+	UIRect boundingRect;
+	const D2D1::Matrix3x2F objectMatrix = getMatrix();
+	const UIRect rect = getUIPosition().getRect();
+	const std::vector<float2> edges = {
+		float2(rect.left, rect.top),
+		float2(rect.right, rect.top),
+		float2(rect.left, rect.bottom),
+		float2(rect.right, rect.bottom)
+	};
+	for (size_t i = 0; i < edges.size(); i++)
+	{
+		float2 point = edges[i];
+		D2D1_POINT_2F transformedPoint = objectMatrix.TransformPoint(D2D1::Point2F(point.x, point.y));
+		point = float2(transformedPoint.x, transformedPoint.y);
+		if (i == 0) {
+			boundingRect.left = point.x;
+			boundingRect.top = point.y;
+			boundingRect.right = point.x;
+			boundingRect.bottom = point.y;
+		}
+		else {
+			boundingRect.left = min(boundingRect.left, point.x);
+			boundingRect.top = min(boundingRect.top, point.y);
+			boundingRect.right = max(boundingRect.right, point.x);
+			boundingRect.bottom = max(boundingRect.bottom, point.y);
+		}
+	}
+	return boundingRect;
+}
+
+UIRect UIComponent::calcBoundingRectOfChildren() const
+{
+	const std::vector<std::shared_ptr<UINode>>& children = getChildren();
+	if (children.empty())
+		return UIRect();
+	UIRect boundingRect = static_cast<UIComponent*>(children[0].get())->getUIPosition().getRect();
+	for (size_t i = 0; i < children.size(); i++)
+	{
+		const UIRect childBoundingRect = static_cast<UIComponent*>(children[i].get())->getBoundingRect();
+		if (i == 0)
+			boundingRect = childBoundingRect;
+		else {
+			boundingRect.left = min(boundingRect.left, childBoundingRect.left);
+			boundingRect.top = min(boundingRect.top, childBoundingRect.top);
+			boundingRect.right = max(boundingRect.right, childBoundingRect.right);
+			boundingRect.bottom = max(boundingRect.bottom, childBoundingRect.bottom);
+		}
+	}
+	return boundingRect;
 }
 
 float UIComponent::getGlobalScale() const
@@ -297,6 +350,19 @@ void UIComponent::render(const D2D1::Matrix3x2F& parent)
 	}
 }
 
-UIPosition UIComponent::getUIPosition() {
+void UIComponent::update(float dt)
+{
+	// update self
+	_update(dt);
+	// update children
+	const std::vector<std::shared_ptr<UINode>>& nodes = UINode::getChildren();
+	for (size_t i = 0; i < nodes.size(); i++)
+	{
+		UIComponent* component = static_cast<UIComponent*>(nodes[i].get());
+		component->update(dt);
+	}
+}
+
+UIPosition UIComponent::getUIPosition() const {
 	return m_UIPosition;
 }

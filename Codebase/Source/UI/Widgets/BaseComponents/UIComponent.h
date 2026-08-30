@@ -50,11 +50,15 @@ protected:
 	// Events for settings or when screen resolution changes
 	virtual void refreshUI() {};
 	virtual void draw(const D2D1::Matrix3x2F& transform) {};
+	virtual void _update(float dt) {};
 	void onEvent(const Event* e) override;
 
 public:
 	UIComponent() noexcept;
 	virtual ~UIComponent() = default;
+
+	UIRect getBoundingRect() const;
+	UIRect calcBoundingRectOfChildren() const;
 
 	float getGlobalScale() const;
 	void setDynamicScaling(bool dynamic = true);
@@ -70,7 +74,9 @@ public:
 
 	//Positon functions
 	void setUIPosition(UIPosition position);
-	UIPosition getUIPosition();
+	UIPosition getUIPosition() const;
 
 	virtual void render(const D2D1::Matrix3x2F& parent = D2D1::Matrix3x2F::Identity());
+
+	void update(float dt);
 };

@@ -80,7 +80,7 @@ void TimeLimitUI::calculateTimeLimit(int seconds)
 	// Calculate time for the icon
 	float2 iconCoordinates = float2(0.0f, m_screenPaddingTop + -m_iconPadding + (m_backgroundSize.y * 0.5f)); //I want to place it not quite in the middle of the background
 	float gameTime = (float)(Network::getInstance()->getLobbyManager().getLobby().getLobbySettings().gameTime * 60);
-	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f))
+	if (seconds < m_timeIntervalCounter * (gameTime / 8.0f) && m_timeIntervalCounter > 0)
 	{
 		m_timeLimitIcon->load(L"time" + std::to_wstring(m_timeIntervalCounter) + L"_8.svg");
 		m_timeIntervalCounter--;

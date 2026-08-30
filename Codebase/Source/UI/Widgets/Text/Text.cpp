@@ -231,6 +231,13 @@ float2 Text::getTextMetrics()
 	return m_textMetrics;
 }
 
+void Text::scaleRectToFitText()
+{
+	const UIPosition pos = getUIPosition();
+	float2 inheritedSize = getTextMetrics();
+	setUIPosition(UIPosition(pos.getPosition(), inheritedSize, pos.getHorizontalAlignment(), pos.getVerticalAlignment()));
+}
+
 IDWriteTextLayout* Text::getTextLayout()
 {
 	if (this->createTextLayout())

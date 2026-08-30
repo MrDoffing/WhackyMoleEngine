@@ -2,8 +2,9 @@
 #include "MeleeTool.h"
 #include "DrawableAnimation.h"
 #include "SoundEntity.h"
+#include "EventListener.h"
 
-class UpgradablePickaxeTool : public MeleeTool
+class UpgradablePickaxeTool : public MeleeTool, EventListener
 {
 private:
 	enum class State {
@@ -31,6 +32,8 @@ private:
 
 	void _draw(const float4x4& matrix) override;
 	void _update(float dt) override;
+
+	void onEvent(const Event* e) override;
 
 public:
 
